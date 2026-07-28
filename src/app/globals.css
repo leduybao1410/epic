@@ -1,26 +1,49 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* Colors — Epic Coffee Roaster design tokens */
+  --color-kraft: #f4efe5;
+  --color-alt: #efe7d6;
+  --color-ink: #221a10;
+  --color-body: #4a4032;
+  --color-body-muted: #6a5f4c;
+  --color-muted: #8a7c63;
+  --color-border: #ddd3c1;
+  --color-border-strong: #cabfa8;
+  --color-orange: #c25e2e;
+  --color-orange-dark: #b1502a;
+  --color-orange-light: #f0c9a5;
+  --color-panel: #221a10;
+  --color-panel-alt: #2c2519;
+  --color-panel-border: #4a4032;
+  --color-panel-body: #d8cebc;
+  --color-cream: #f4efe5;
+  --color-teal: #2c9e93;
+  --color-green: #3e7248;
+  --color-amber: #e07b36;
+
+  /* Fonts */
+  --font-display: var(--font-display), "Cormorant Garamond", serif;
+  --font-sans: var(--font-sans), "Archivo", sans-serif;
+  --font-mono: var(--font-mono), "Space Mono", monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-kraft);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
 }

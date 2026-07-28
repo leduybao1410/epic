@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Epic Coffee Roaster — Website
 
-## Getting Started
+Marketing site for Epic Coffee Roaster, built from the `design_handoff_epic_website/` reference prototype.
 
-First, run the development server:
+## Stack
+
+- [Next.js](https://nextjs.org) (App Router, TypeScript)
+- [Tailwind CSS v4](https://tailwindcss.com) — design tokens (colors, fonts) defined in `src/app/globals.css`
+- `next/font/google` — Cormorant Garamond (display), Archivo (body/UI), Space Mono (labels/prices)
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app/` — routes: `/` (Home), `/coffee`, `/roastery`, `/menu`, `/wholesale`, `/visit`
+- `src/components/` — shared shell (`NavBar`, `Footer`), `CartContext` (client-side "add to bag" state), `WholesaleForm`
+- `src/lib/data.ts` — bean catalog, menu items, hours, nav items — single source of truth for copy/content
+- `public/assets/` — photography from the design handoff
 
-## Learn More
+## Known gaps (see design handoff README for full detail)
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Cart** — "Add to bag" tracks an item count via React context only; there's no persistence, checkout, or backend. Wire to a real cart/commerce backend before launch.
+- **Wholesale form** — submits client-side only (no request is sent anywhere). Needs a real endpoint.
+- **Map** — Visit page still shows the placeholder box from the prototype; swap for a Google Maps/Mapbox embed.
+- **Product photography** — bean cards use a striped placeholder; real bag photography is still needed (see design handoff README).
+- **Roastery imagery** — `roaster-finest.jpg`, `roaster-epic.jpg`, `roaster-passion.jpg`, `roaster-perfection.jpg` are promotional graphics with baked-in marketing text/logos, not clean photography. They're used as full-bleed hero/gallery images on `/roastery` and `/wholesale`, where their embedded text can clash with the page's own headline copy. Worth swapping for plain photos if available.

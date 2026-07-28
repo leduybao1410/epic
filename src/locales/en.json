@@ -1,0 +1,167 @@
+{
+  "nav": {
+    "coffee": "Our Coffee",
+    "roastery": "The Roastery",
+    "menu": "Café & Menu",
+    "wholesale": "Wholesale",
+    "visit": "Visit",
+    "shopBtn": "Shop Beans"
+  },
+  "footer": {
+    "tagline": "Doing better each day."
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "From Cầu Đất to your cup · Since 2014",
+      "titleLine1": "Doing better,",
+      "titleLine2": "each day.",
+      "body": "A single specialty roastery, a robusta farm in Đà Lạt, and a neighbourhood café on Ngô Thời Nhiệm — all three, real.",
+      "ctaShop": "Explore our coffee",
+      "ctaVisit": "Visit the café"
+    },
+    "intro": {
+      "eyebrow": "Farm · Roastery · Cup",
+      "title": "One story, told honestly from cherry to cup.",
+      "body1": "Epic grows robusta on red basalt soil at Cầu Đất, roasts it in a working Sài Gòn roastery running since 2014, and brews it to order at the bar. We source single origins from a real, catalogued network — no “direct trade” theatre.",
+      "quote": "“Nine single-origin lots, eleven retail labels, five pour-overs on the board.”"
+    },
+    "featured": {
+      "title": "Featured beans",
+      "viewAll": "View all 11 labels →"
+    },
+    "cafeStrip": {
+      "eyebrow": "The café · Quận 3",
+      "title": "Concrete, wood & sage tile on Ngô Thời Nhiệm.",
+      "body": "Pour-over at the bar, a quiet lounge upstairs, a leafy patio. Open 7:00–22:30, every day.",
+      "cta": "Get directions"
+    }
+  },
+  "coffee": {
+    "eyebrow": "Shop · Whole bean & ground",
+    "title": "Our coffee",
+    "body": "Eleven labels roasted in-house — from the everyday Phin Home to washed single origins. Roasted to order, shipped across Việt Nam.",
+    "filters": {
+      "All": "All",
+      "SINGLE ORIGIN": "Single Origin",
+      "SIGNATURE": "Signature",
+      "BLEND": "Blends",
+      "DECAF": "Decaf",
+      "EVERYDAY": "Everyday"
+    },
+    "addToBag": "Add to bag →"
+  },
+  "roastery": {
+    "hero": {
+      "eyebrow": "The roastery · Since 2014",
+      "titleLine1": "Every bean roasted",
+      "titleLine2": "to perfection."
+    },
+    "intro": {
+      "eyebrow": "A working drum roastery",
+      "title": "Green beans, drum roasters and a decade of profiles.",
+      "body1": "Since 2014 we've roasted in-house in Sài Gòn — dialling profiles cup by cup for our own bar and for partners across Việt Nam. Green beans arrive in sacks, get sorted, roasted on the drum, rested and packed to order.",
+      "body2": "Beyond retail we offer B2B roasting, OEM packaging, café set-up and barista training."
+    },
+    "steps": {
+      "source": { "title": "Source", "body": "Green beans from Cầu Đất and a catalogued single-origin network." },
+      "sort": { "title": "Sort", "body": "Hand-checked and graded before every roast." },
+      "roast": { "title": "Roast", "body": "Profiled cup by cup on the drum, dialled since 2014." },
+      "restPack": { "title": "Rest & pack", "body": "Rested for peak flavour, then packed to order." }
+    },
+    "cta": {
+      "eyebrow": "For partners",
+      "title": "Wholesale, OEM & café set-up.",
+      "button": "Work with us →"
+    }
+  },
+  "menu": {
+    "hero": {
+      "eyebrow": "Café · 49 Ngô Thời Nhiệm, Quận 3",
+      "title": "On the board today"
+    },
+    "pourover": {
+      "title": "Specialty pour-over",
+      "label": "BREWED TO ORDER · PER CUP"
+    },
+    "espresso": {
+      "title": "Espresso & signatures",
+      "label": "HOUSE ROBUSTA + ARABICA BLEND"
+    }
+  },
+  "wholesale": {
+    "hero": {
+      "eyebrow": "Wholesale · B2B · OEM",
+      "title": "Coffee for cafés, offices & brands.",
+      "body": "We roast, blend and pack for partners across Việt Nam — from single-café accounts to full private-label OEM programmes, with equipment and training to match."
+    },
+    "services": {
+      "wholesale": {
+        "tag": "WHOLESALE",
+        "title": "Roasted to spec",
+        "body": "House labels or bespoke profiles, roasted fresh and delivered on a schedule that fits your bar."
+      },
+      "oem": {
+        "tag": "OEM",
+        "title": "Private label",
+        "body": "Your brand, our roastery — full private-label packaging, from small runs to retail volume."
+      },
+      "setup": {
+        "tag": "SET-UP",
+        "title": "Equipment & training",
+        "body": "Café set-up, grinder dial-in, brew recipes and hands-on barista training for your team."
+      }
+    },
+    "contact": {
+      "title": "Let's talk volume.",
+      "body": "Tell us about your café or brand and we'll send a sample kit and pricing. Minimums start at 5kg / month.",
+      "formBusiness": "Business name",
+      "formContact": "Email or Zalo",
+      "formMessage": "What do you need?",
+      "submit": "Request pricing",
+      "success": "Thanks — we've got your details and will follow up with a sample kit and pricing shortly."
+    }
+  },
+  "visit": {
+    "hero": {
+      "eyebrow": "Visit · Quận 3, TP. HCM",
+      "title": "Come sit with us."
+    },
+    "address": {
+      "eyebrow": "Address"
+    },
+    "hours": {
+      "weekday": "Monday – Friday",
+      "weekend": "Saturday – Sunday",
+      "holiday": "Public holidays"
+    },
+    "map": "[ map — 49 Ngô Thời Nhiệm ]"
+  },
+  "products": {
+    "phin-home": { "notes": "Everyday phin — dark chocolate, bold" },
+    "robusta-honey": { "notes": "Sweet, deep finish, bold body" },
+    "arabica-honey": { "notes": "Chocolate, full body, long finish" },
+    "arabica-washed": { "notes": "Clean, floral, gentle acidity" },
+    "ethiopia-konga": { "notes": "Green apple, lemongrass, citrus" },
+    "ethiopia-yirgacheffe": { "notes": "Jasmine, lychee, bergamot" },
+    "kenya-nyeri-aa": { "notes": "Tomato, lychee, bright & juicy" },
+    "colombia-pink-bourbon": { "notes": "Berry, pineapple, syrupy" },
+    "peru-cajamarca": { "notes": "Caramel, red apple, balanced" },
+    "house-espresso": { "notes": "Cocoa, brown sugar, thick crema" },
+    "decaf-da-lat": { "notes": "Nutty, smooth, caffeine-free" }
+  },
+  "pourovers": {
+    "ethiopia-konga": { "notes": "green apple, lemongrass" },
+    "kenya-nyeri-aa": { "notes": "tomato, lychee, bright" },
+    "ethiopia-yirgacheffe": { "notes": "jasmine, lychee" },
+    "colombia-pink-bourbon": { "notes": "berry, pineapple" },
+    "peru-cajamarca": { "notes": "caramel, red apple" }
+  },
+  "espressoMenu": {
+    "ca-phe-sua-da": { "notes": "phin, condensed milk" },
+    "espresso": { "notes": "house blend" },
+    "cappuccino": { "notes": "silky microfoam" },
+    "ca-phe-muoi": { "notes": "salted cream" },
+    "cold-brew": { "notes": "18h steep" },
+    "bac-xiu": { "notes": "milk-forward" }
+  }
+}

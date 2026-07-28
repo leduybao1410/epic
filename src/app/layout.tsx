@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Cormorant_Garamond, Archivo, Space_Mono } from "next/font/google";
 import "./globals.css";
-import { NavBar } from "@/components/NavBar";
-import { Footer } from "@/components/Footer";
-import { CartProvider } from "@/components/CartContext";
+import { DEFAULT_LOCALE } from "@/i18n/paths";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-display",
@@ -30,22 +29,24 @@ export const metadata: Metadata = {
     "A single specialty roastery, a robusta farm in Đà Lạt, and a neighbourhood café on Ngô Thời Nhiệm — all three, real.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Set by src/proxy.ts once the request resolves to a /:lang-prefixed path —
+  // the [lang] segment where locale is authoritative is a child of this
+  // layout, so <html lang> reads it back via a header instead of params.
+  const headerList = await headers();
+  const locale = headerList.get("x-locale") ?? DEFAULT_LOCALE;
+
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${cormorant.variable} ${archivo.variable} ${spaceMono.variable}`}
     >
       <body className="min-h-screen bg-kraft font-sans text-ink antialiased">
-        <CartProvider>
-          <NavBar />
-          {children}
-          <Footer />
-        </CartProvider>
+        {children}
       </body>
     </html>
   );

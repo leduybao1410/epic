@@ -4,15 +4,16 @@ import { useMemo, useState } from "react";
 import {
   beans,
   coffeeFilters,
-  filterLabels,
   tagColors,
   type Bean,
 } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
+import { useI18n } from "@/i18n/use-locale";
 
 export default function CoffeePage() {
   const [active, setActive] = useState<(typeof coffeeFilters)[number]>("All");
   const { addToBag } = useCart();
+  const { t } = useI18n();
 
   const visibleBeans = useMemo(
     () => (active === "All" ? beans : beans.filter((b) => b.tag === active)),
@@ -23,14 +24,13 @@ export default function CoffeePage() {
     <div>
       <div className="border-b border-border px-14 pt-[76px] pb-10">
         <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
-          Shop · Whole bean &amp; ground
+          {t("coffee.eyebrow")}
         </div>
         <h1 className="my-[14px] font-display text-[68px] leading-[1.02] font-normal">
-          Our coffee
+          {t("coffee.title")}
         </h1>
         <p className="max-w-[620px] text-[17px] leading-[1.6] text-body">
-          Eleven labels roasted in-house — from the everyday Phin Home to
-          washed single origins. Roasted to order, shipped across Việt Nam.
+          {t("coffee.body")}
         </p>
         <div className="mt-[30px] flex flex-wrap gap-[10px]">
           {coffeeFilters.map((f) => {
@@ -46,7 +46,7 @@ export default function CoffeePage() {
                     : "bg-transparent text-[#3a3226] hover:border-ink"
                 }`}
               >
-                {filterLabels[f]}
+                {t(`coffee.filters.${f}`)}
               </button>
             );
           })}
@@ -63,6 +63,8 @@ export default function CoffeePage() {
 }
 
 function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
+  const { t } = useI18n();
+
   return (
     <div>
       <div
@@ -77,7 +79,7 @@ function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
           className="absolute top-3 left-3 px-[9px] py-1 text-[10px] tracking-[0.1em] text-white"
           style={{ backgroundColor: tagColors[bean.tag] }}
         >
-          {bean.tag}
+          {t(`coffee.filters.${bean.tag}`)}
         </span>
       </div>
       <div className="mt-4 font-mono text-[11px] tracking-[0.12em] text-orange-dark">
@@ -85,7 +87,7 @@ function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
       </div>
       <div className="mt-1 mb-0.5 font-display text-[26px]">{bean.name}</div>
       <div className="min-h-[38px] text-[13px] leading-[1.5] text-body-muted">
-        {bean.notes}
+        {t(`products.${bean.slug}.notes`, bean.notes)}
       </div>
       <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
         <span className="font-mono text-[15px]">{bean.price}</span>
@@ -94,7 +96,7 @@ function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
           onClick={onAdd}
           className="cursor-pointer text-[12px] tracking-[0.08em] text-orange uppercase hover:text-ink"
         >
-          Add to bag →
+          {t("coffee.addToBag")}
         </button>
       </div>
     </div>

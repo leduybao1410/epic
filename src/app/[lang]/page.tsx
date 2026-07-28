@@ -1,8 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { featuredBeans } from "@/lib/data";
+import { getTranslations, t } from "@/i18n/locales";
+import { localizePath } from "@/i18n/paths";
+import type { Locale } from "@/i18n/types";
 
-export default function HomePage() {
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ lang: Locale }>;
+}) {
+  const { lang } = await params;
+  const dict = getTranslations(lang);
+  const tt = (key: string, fallback?: string) => t(dict, key, fallback);
+  const path = (href: string) => localizePath(href, lang);
+
   return (
     <div>
       {/* Hero */}
@@ -23,29 +35,28 @@ export default function HomePage() {
         />
         <div className="absolute bottom-16 left-14 max-w-[640px] text-kraft">
           <div className="mb-5 font-mono text-[13px] tracking-[0.2em] text-orange-light uppercase">
-            From Cầu Đất to your cup · Since 2014
+            {tt("home.hero.eyebrow")}
           </div>
           <h1 className="font-display text-[92px] leading-[0.98] tracking-[-0.01em] font-normal">
-            Doing better,
+            {tt("home.hero.titleLine1")}
             <br />
-            <span className="italic">each day.</span>
+            <span className="italic">{tt("home.hero.titleLine2")}</span>
           </h1>
           <p className="my-[26px] max-w-[460px] text-[17px] leading-[1.6] text-[#ece3d3]">
-            A single specialty roastery, a robusta farm in Đà Lạt, and a
-            neighbourhood café on Ngô Thời Nhiệm — all three, real.
+            {tt("home.hero.body")}
           </p>
           <div className="flex gap-[14px]">
             <Link
-              href="/coffee"
+              href={path("/coffee")}
               className="bg-orange px-[30px] py-[15px] text-[14px] tracking-[0.06em] text-white uppercase transition-opacity hover:opacity-90"
             >
-              Explore our coffee
+              {tt("home.hero.ctaShop")}
             </Link>
             <Link
-              href="/visit"
+              href={path("/visit")}
               className="border-[1.5px] border-kraft px-[30px] py-[15px] text-[14px] tracking-[0.06em] text-kraft uppercase transition-colors hover:bg-kraft hover:text-ink"
             >
-              Visit the café
+              {tt("home.hero.ctaVisit")}
             </Link>
           </div>
         </div>
@@ -55,42 +66,32 @@ export default function HomePage() {
       <div className="grid grid-cols-1 gap-12 px-14 py-[88px] md:grid-cols-2 md:gap-[72px]">
         <div>
           <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
-            Farm · Roastery · Cup
+            {tt("home.intro.eyebrow")}
           </div>
           <h2 className="mt-4 font-display text-[52px] leading-[1.08] font-normal">
-            One story, told honestly from cherry to cup.
+            {tt("home.intro.title")}
           </h2>
         </div>
         <div className="self-center text-[16px] leading-[1.8] text-body">
-          <p className="mb-[18px]">
-            Epic grows robusta on red basalt soil at Cầu Đất, roasts it in a
-            working Sài Gòn roastery running since 2014, and brews it to
-            order at the bar. We source single origins from a real,
-            catalogued network — no &ldquo;direct trade&rdquo; theatre.
-          </p>
-          <p className="font-display text-[24px] text-ink italic">
-            &ldquo;Nine single-origin lots, eleven retail labels, five
-            pour-overs on the board.&rdquo;
-          </p>
+          <p className="mb-[18px]">{tt("home.intro.body1")}</p>
+          <p className="font-display text-[24px] text-ink italic">{tt("home.intro.quote")}</p>
         </div>
       </div>
 
       {/* Featured beans */}
       <div className="px-14 pb-[90px]">
         <div className="mb-9 flex items-baseline justify-between border-t border-border pt-[30px]">
-          <h2 className="font-display text-[40px] font-normal">
-            Featured beans
-          </h2>
+          <h2 className="font-display text-[40px] font-normal">{tt("home.featured.title")}</h2>
           <Link
-            href="/coffee"
+            href={path("/coffee")}
             className="text-[14px] tracking-[0.06em] text-orange-dark uppercase hover:text-ink"
           >
-            View all 11 labels →
+            {tt("home.featured.viewAll")}
           </Link>
         </div>
         <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3">
           {featuredBeans.map((b) => (
-            <Link key={b.slug} href="/coffee" className="group">
+            <Link key={b.slug} href={path("/coffee")} className="group">
               <div
                 className="flex aspect-[4/5] items-center justify-center font-mono text-[12px] text-[#a89a7f]"
                 style={{
@@ -106,7 +107,9 @@ export default function HomePage() {
               <div className="mt-1 mb-0.5 font-display text-[27px] group-hover:text-orange">
                 {b.name}
               </div>
-              <div className="text-[14px] text-body-muted">{b.notes}</div>
+              <div className="text-[14px] text-body-muted">
+                {tt(`products.${b.slug}.notes`, b.notes)}
+              </div>
             </Link>
           ))}
         </div>
@@ -124,20 +127,19 @@ export default function HomePage() {
         </div>
         <div className="flex flex-col justify-center bg-panel px-14 py-20 text-kraft">
           <div className="font-mono text-[13px] tracking-[0.16em] text-orange-light uppercase">
-            The café · Quận 3
+            {tt("home.cafeStrip.eyebrow")}
           </div>
           <h2 className="my-4 font-display text-[48px] leading-[1.1] font-normal">
-            Concrete, wood &amp; sage tile on Ngô Thời Nhiệm.
+            {tt("home.cafeStrip.title")}
           </h2>
           <p className="mb-7 text-[16px] leading-[1.75] text-panel-body">
-            Pour-over at the bar, a quiet lounge upstairs, a leafy patio.
-            Open 7:00–22:30, every day.
+            {tt("home.cafeStrip.body")}
           </p>
           <Link
-            href="/visit"
+            href={path("/visit")}
             className="self-start border-[1.5px] border-kraft px-7 py-[14px] text-[14px] tracking-[0.06em] uppercase transition-colors hover:bg-kraft hover:text-ink"
           >
-            Get directions
+            {tt("home.cafeStrip.cta")}
           </Link>
         </div>
       </div>

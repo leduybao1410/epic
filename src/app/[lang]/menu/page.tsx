@@ -1,11 +1,21 @@
 import Image from "next/image";
 import { pourovers, espresso } from "@/lib/data";
+import { getTranslations, t } from "@/i18n/locales";
+import type { Locale } from "@/i18n/types";
 
 export const metadata = {
   title: "Café & Menu — Epic Coffee Roaster",
 };
 
-export default function MenuPage() {
+export default async function MenuPage({
+  params,
+}: {
+  params: Promise<{ lang: Locale }>;
+}) {
+  const { lang } = await params;
+  const dict = getTranslations(lang);
+  const tt = (key: string, fallback?: string) => t(dict, key, fallback);
+
   return (
     <div>
       {/* Hero */}
@@ -26,10 +36,10 @@ export default function MenuPage() {
         />
         <div className="absolute bottom-14 left-14 text-kraft">
           <div className="mb-4 font-mono text-[13px] tracking-[0.2em] text-orange-light uppercase">
-            Café · 49 Ngô Thời Nhiệm, Quận 3
+            {tt("menu.hero.eyebrow")}
           </div>
           <h1 className="font-display text-[76px] leading-[1.0] font-normal">
-            On the board today
+            {tt("menu.hero.title")}
           </h1>
         </div>
       </div>
@@ -38,19 +48,21 @@ export default function MenuPage() {
       <div className="grid grid-cols-1 gap-12 px-14 py-20 md:grid-cols-2 md:gap-[72px]">
         <div>
           <h2 className="mb-2 font-display text-[34px] font-normal">
-            Specialty pour-over
+            {tt("menu.pourover.title")}
           </h2>
           <div className="mb-5 font-mono text-[12px] tracking-[0.1em] text-orange-dark">
-            BREWED TO ORDER · PER CUP
+            {tt("menu.pourover.label")}
           </div>
           {pourovers.map((m) => (
             <div
-              key={m.name}
+              key={m.id}
               className="flex justify-between gap-5 border-b border-border py-[15px]"
             >
               <span className="text-[16px]">
                 {m.name}{" "}
-                <span className="text-[14px] text-muted">· {m.notes}</span>
+                <span className="text-[14px] text-muted">
+                  · {tt(`pourovers.${m.id}.notes`, m.notes)}
+                </span>
               </span>
               <span className="font-mono whitespace-nowrap text-orange">
                 {m.price}
@@ -60,19 +72,21 @@ export default function MenuPage() {
         </div>
         <div>
           <h2 className="mb-2 font-display text-[34px] font-normal">
-            Espresso &amp; signatures
+            {tt("menu.espresso.title")}
           </h2>
           <div className="mb-5 font-mono text-[12px] tracking-[0.1em] text-orange-dark">
-            HOUSE ROBUSTA + ARABICA BLEND
+            {tt("menu.espresso.label")}
           </div>
           {espresso.map((m) => (
             <div
-              key={m.name}
+              key={m.id}
               className="flex justify-between gap-5 border-b border-border py-[15px]"
             >
               <span className="text-[16px]">
                 {m.name}{" "}
-                <span className="text-[14px] text-muted">· {m.notes}</span>
+                <span className="text-[14px] text-muted">
+                  · {tt(`espressoMenu.${m.id}.notes`, m.notes)}
+                </span>
               </span>
               <span className="font-mono whitespace-nowrap text-orange">
                 {m.price}

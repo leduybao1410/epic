@@ -1,11 +1,21 @@
 import Image from "next/image";
 import { hours } from "@/lib/data";
+import { getTranslations, t } from "@/i18n/locales";
+import type { Locale } from "@/i18n/types";
 
 export const metadata = {
   title: "Visit — Epic Coffee Roaster",
 };
 
-export default function VisitPage() {
+export default async function VisitPage({
+  params,
+}: {
+  params: Promise<{ lang: Locale }>;
+}) {
+  const { lang } = await params;
+  const dict = getTranslations(lang);
+  const tt = (key: string, fallback?: string) => t(dict, key, fallback);
+
   return (
     <div>
       {/* Hero */}
@@ -26,10 +36,10 @@ export default function VisitPage() {
         />
         <div className="absolute bottom-14 left-14 text-kraft">
           <div className="mb-4 font-mono text-[13px] tracking-[0.2em] text-orange-light uppercase">
-            Visit · Quận 3, TP. HCM
+            {tt("visit.hero.eyebrow")}
           </div>
           <h1 className="font-display text-[76px] leading-[1.0] font-normal">
-            Come sit with us.
+            {tt("visit.hero.title")}
           </h1>
         </div>
       </div>
@@ -38,7 +48,7 @@ export default function VisitPage() {
       <div className="grid grid-cols-1 gap-12 px-14 py-20 md:grid-cols-2 md:gap-[72px]">
         <div>
           <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
-            Address
+            {tt("visit.address.eyebrow")}
           </div>
           <h2 className="mt-3 mb-[26px] font-display text-[40px] leading-[1.15] font-normal">
             49 Ngô Thời Nhiệm,
@@ -48,10 +58,10 @@ export default function VisitPage() {
           <div className="border-t border-border">
             {hours.map((h) => (
               <div
-                key={h.day}
+                key={h.id}
                 className="flex justify-between border-b border-border py-[14px] text-[16px]"
               >
-                <span>{h.day}</span>
+                <span>{tt(`visit.hours.${h.id}`)}</span>
                 <span className="font-mono text-body-muted">{h.time}</span>
               </div>
             ))}
@@ -63,7 +73,7 @@ export default function VisitPage() {
         </div>
         <div>
           <div className="flex h-[300px] items-center justify-center border border-border-strong bg-[#e4dac3] font-mono text-[13px] text-[#a89a7f]">
-            [ map — 49 Ngô Thời Nhiệm ]
+            {tt("visit.map")}
           </div>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <div className="relative aspect-[4/3]">

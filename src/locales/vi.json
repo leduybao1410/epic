@@ -1,0 +1,167 @@
+{
+  "nav": {
+    "coffee": "Cà Phê",
+    "roastery": "Xưởng Rang",
+    "menu": "Quán & Menu",
+    "wholesale": "Bán Sỉ",
+    "visit": "Ghé Thăm",
+    "shopBtn": "Mua Cà Phê"
+  },
+  "footer": {
+    "tagline": "Mỗi ngày một điều tốt hơn."
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Từ Cầu Đất đến tách cà phê của bạn · Từ năm 2014",
+      "titleLine1": "Mỗi ngày,",
+      "titleLine2": "một điều tốt hơn.",
+      "body": "Một xưởng rang cà phê đặc sản duy nhất, một nông trại robusta ở Đà Lạt, và một quán cà phê khu phố trên đường Ngô Thời Nhiệm — cả ba đều có thật.",
+      "ctaShop": "Khám phá cà phê",
+      "ctaVisit": "Ghé thăm quán"
+    },
+    "intro": {
+      "eyebrow": "Nông trại · Xưởng rang · Tách cà phê",
+      "title": "Một câu chuyện, kể thật từ trái cà phê đến tách cà phê.",
+      "body1": "Epic trồng robusta trên đất bazan đỏ tại Cầu Đất, rang tại xưởng rang đang hoạt động ở Sài Gòn từ năm 2014, và pha theo yêu cầu ngay tại quầy. Chúng tôi tìm nguồn cà phê đơn vùng từ một mạng lưới có thật, có danh mục rõ ràng — không phải màn kịch “direct trade”.",
+      "quote": "“Chín lô cà phê đơn vùng, mười một dòng sản phẩm bán lẻ, năm loại pour-over trên bảng menu.”"
+    },
+    "featured": {
+      "title": "Cà phê nổi bật",
+      "viewAll": "Xem tất cả 11 dòng sản phẩm →"
+    },
+    "cafeStrip": {
+      "eyebrow": "Quán cà phê · Quận 3",
+      "title": "Bê tông, gỗ & gạch men xanh xám trên đường Ngô Thời Nhiệm.",
+      "body": "Pour-over tại quầy, không gian yên tĩnh trên lầu, sân hiên rợp bóng cây. Mở cửa 7:00–22:30, mỗi ngày.",
+      "cta": "Chỉ đường"
+    }
+  },
+  "coffee": {
+    "eyebrow": "Cửa hàng · Nguyên hạt & xay sẵn",
+    "title": "Cà phê của chúng tôi",
+    "body": "Mười một dòng sản phẩm tự rang — từ Phin Home dùng hàng ngày đến các loại đơn vùng chế biến ướt. Rang theo đơn, giao hàng khắp Việt Nam.",
+    "filters": {
+      "All": "Tất cả",
+      "SINGLE ORIGIN": "Đơn vùng",
+      "SIGNATURE": "Đặc trưng",
+      "BLEND": "Phối trộn",
+      "DECAF": "Không caffeine",
+      "EVERYDAY": "Hàng ngày"
+    },
+    "addToBag": "Thêm vào giỏ →"
+  },
+  "roastery": {
+    "hero": {
+      "eyebrow": "Xưởng rang · Từ năm 2014",
+      "titleLine1": "Mỗi hạt cà phê được rang",
+      "titleLine2": "đến hoàn hảo."
+    },
+    "intro": {
+      "eyebrow": "Xưởng rang trống đang hoạt động",
+      "title": "Hạt xanh, máy rang trống và một thập kỷ công thức rang.",
+      "body1": "Từ năm 2014, chúng tôi tự rang cà phê tại Sài Gòn — tinh chỉnh công thức rang từng mẻ cho quầy của mình và cho các đối tác khắp Việt Nam. Hạt cà phê xanh về đến nơi theo từng bao, được phân loại, rang trên máy trống, ủ nghỉ và đóng gói theo đơn.",
+      "body2": "Ngoài bán lẻ, chúng tôi còn cung cấp dịch vụ rang B2B, đóng gói OEM, setup quán cà phê và đào tạo pha chế."
+    },
+    "steps": {
+      "source": { "title": "Tìm nguồn", "body": "Hạt xanh từ Cầu Đất và mạng lưới đơn vùng có danh mục rõ ràng." },
+      "sort": { "title": "Phân loại", "body": "Kiểm tra và phân loại thủ công trước mỗi mẻ rang." },
+      "roast": { "title": "Rang", "body": "Tinh chỉnh công thức trên máy rang trống, được hoàn thiện từ năm 2014." },
+      "restPack": { "title": "Ủ nghỉ & đóng gói", "body": "Ủ nghỉ để đạt hương vị tốt nhất, sau đó đóng gói theo đơn." }
+    },
+    "cta": {
+      "eyebrow": "Dành cho đối tác",
+      "title": "Bán sỉ, OEM & setup quán cà phê.",
+      "button": "Hợp tác cùng chúng tôi →"
+    }
+  },
+  "menu": {
+    "hero": {
+      "eyebrow": "Quán cà phê · 49 Ngô Thời Nhiệm, Quận 3",
+      "title": "Menu hôm nay"
+    },
+    "pourover": {
+      "title": "Pour-over đặc sản",
+      "label": "PHA THEO YÊU CẦU · MỖI LY"
+    },
+    "espresso": {
+      "title": "Espresso & đồ uống đặc trưng",
+      "label": "PHỐI TRỘN ROBUSTA + ARABICA CỦA QUÁN"
+    }
+  },
+  "wholesale": {
+    "hero": {
+      "eyebrow": "Bán sỉ · B2B · OEM",
+      "title": "Cà phê cho quán, văn phòng & thương hiệu.",
+      "body": "Chúng tôi rang, phối trộn và đóng gói cho các đối tác khắp Việt Nam — từ các quán cà phê đơn lẻ đến chương trình OEM nhãn hàng riêng toàn diện, cùng thiết bị và đào tạo đi kèm."
+    },
+    "services": {
+      "wholesale": {
+        "tag": "BÁN SỈ",
+        "title": "Rang theo yêu cầu",
+        "body": "Nhãn hàng có sẵn hoặc công thức riêng, rang tươi mới và giao theo lịch phù hợp với quán của bạn."
+      },
+      "oem": {
+        "tag": "OEM",
+        "title": "Nhãn hàng riêng",
+        "body": "Thương hiệu của bạn, xưởng rang của chúng tôi — đóng gói nhãn hàng riêng toàn diện, từ lô nhỏ đến sản lượng bán lẻ."
+      },
+      "setup": {
+        "tag": "SETUP",
+        "title": "Thiết bị & đào tạo",
+        "body": "Setup quán cà phê, canh chỉnh máy xay, công thức pha chế và đào tạo pha chế trực tiếp cho đội ngũ của bạn."
+      }
+    },
+    "contact": {
+      "title": "Cùng trao đổi về sản lượng.",
+      "body": "Cho chúng tôi biết về quán hoặc thương hiệu của bạn, chúng tôi sẽ gửi bộ mẫu và bảng giá. Số lượng tối thiểu từ 5kg/tháng.",
+      "formBusiness": "Tên doanh nghiệp",
+      "formContact": "Email hoặc Zalo",
+      "formMessage": "Bạn cần gì?",
+      "submit": "Yêu cầu báo giá",
+      "success": "Cảm ơn — chúng tôi đã nhận được thông tin và sẽ liên hệ gửi bộ mẫu cùng bảng giá sớm nhất."
+    }
+  },
+  "visit": {
+    "hero": {
+      "eyebrow": "Ghé thăm · Quận 3, TP. HCM",
+      "title": "Ghé ngồi cùng chúng tôi."
+    },
+    "address": {
+      "eyebrow": "Địa chỉ"
+    },
+    "hours": {
+      "weekday": "Thứ Hai – Thứ Sáu",
+      "weekend": "Thứ Bảy – Chủ Nhật",
+      "holiday": "Ngày lễ"
+    },
+    "map": "[ bản đồ — 49 Ngô Thời Nhiệm ]"
+  },
+  "products": {
+    "phin-home": { "notes": "Phin dùng hàng ngày — sô-cô-la đen, đậm vị" },
+    "robusta-honey": { "notes": "Ngọt, hậu vị sâu, vị đậm" },
+    "arabica-honey": { "notes": "Sô-cô-la, vị đầy, hậu vị dài" },
+    "arabica-washed": { "notes": "Thanh, hương hoa, chua nhẹ" },
+    "ethiopia-konga": { "notes": "Táo xanh, sả, cam quýt" },
+    "ethiopia-yirgacheffe": { "notes": "Hoa nhài, vải thiều, cam bergamot" },
+    "kenya-nyeri-aa": { "notes": "Cà chua, vải thiều, tươi sáng & mọng nước" },
+    "colombia-pink-bourbon": { "notes": "Dâu rừng, dứa, vị sánh" },
+    "peru-cajamarca": { "notes": "Caramel, táo đỏ, cân bằng" },
+    "house-espresso": { "notes": "Ca cao, đường nâu, crema dày" },
+    "decaf-da-lat": { "notes": "Vị hạt, mượt, không caffeine" }
+  },
+  "pourovers": {
+    "ethiopia-konga": { "notes": "táo xanh, sả" },
+    "kenya-nyeri-aa": { "notes": "cà chua, vải thiều, tươi sáng" },
+    "ethiopia-yirgacheffe": { "notes": "hoa nhài, vải thiều" },
+    "colombia-pink-bourbon": { "notes": "dâu rừng, dứa" },
+    "peru-cajamarca": { "notes": "caramel, táo đỏ" }
+  },
+  "espressoMenu": {
+    "ca-phe-sua-da": { "notes": "phin, sữa đặc" },
+    "espresso": { "notes": "phối trộn riêng của quán" },
+    "cappuccino": { "notes": "microfoam mịn" },
+    "ca-phe-muoi": { "notes": "kem muối" },
+    "cold-brew": { "notes": "ủ 18 giờ" },
+    "bac-xiu": { "notes": "đậm sữa" }
+  }
+}

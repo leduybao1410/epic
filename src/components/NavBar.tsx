@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navItems } from "@/lib/data";
@@ -15,52 +16,176 @@ export function NavBar() {
   const { t } = useI18n();
   const localizedPath = useLocalizedPath();
   const activePath = stripLocaleSegment(pathname);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const closeMenu = () => setIsMenuOpen(false);
+
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isMenuOpen]);
 
   return (
-    <nav className="sticky top-0 z-[100] flex items-center justify-between gap-6 border-b border-border bg-kraft/92 px-14 py-[22px] backdrop-blur-md">
-      <Link
-        href={localizedPath("/")}
-        className="font-display text-[28px] font-semibold tracking-[0.02em] text-ink"
-      >
-        EPIC{" "}
-        <span className="font-sans text-[13px] font-medium tracking-[0.32em] text-[#7a6f5c]">
-          COFFEE ROASTER
-        </span>
-      </Link>
-
-      <div className="hidden items-center gap-8 text-sm tracking-[0.05em] md:flex">
-        {navItems.map((item) => {
-          const active = activePath === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={localizedPath(item.href)}
-              className={`border-b-2 pb-[3px] transition-colors ${
-                active
-                  ? "border-orange text-orange"
-                  : "border-transparent text-[#3a3226] hover:text-orange"
-              }`}
-            >
-              {t(`nav.${item.key}`)}
-            </Link>
-          );
-        })}
-      </div>
-
-      <div className="flex items-center gap-5">
-        <LanguageSwitcher />
+    <>
+      <nav className="sticky top-0 z-[100] flex items-center justify-between gap-4 border-b border-border bg-kraft/92 px-5 py-4 backdrop-blur-md md:gap-6 md:px-14 md:py-[22px]">
         <Link
-          href={localizedPath("/coffee")}
-          className="relative border-[1.5px] border-ink px-[22px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft"
+          href={localizedPath("/")}
+          className="font-display text-2xl font-semibold tracking-[0.02em] text-ink md:text-[28px]"
         >
-          {t("nav.shopBtn")}
+          EPIC{" "}
+          <span className="hidden font-sans text-[13px] font-medium tracking-[0.32em] text-[#7a6f5c] sm:inline">
+            COFFEE ROASTER
+          </span>
+        </Link>
+
+        <div className="hidden items-center gap-8 text-sm tracking-[0.05em] md:flex">
+          {navItems.map((item) => {
+            const active = activePath === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={localizedPath(item.href)}
+                className={`border-b-2 pb-[3px] transition-colors ${
+                  active
+                    ? "border-orange text-orange"
+                    : "border-transparent text-[#3a3226] hover:text-orange"
+                }`}
+              >
+                {t(`nav.${item.key}`)}
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="hidden items-center gap-5 md:flex">
+          <LanguageSwitcher />
+          <Link
+            href={localizedPath("/coffee")}
+            className="relative border-[1.5px] border-ink px-[22px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft"
+          >
+            {t("nav.shopBtn")}
+            {count > 0 && (
+              <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-orange font-mono text-[11px] text-white">
+                {count}
+              </span>
+            )}
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsMenuOpen(true)}
+          aria-label={t("nav.openMenu", "Open menu")}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
+          className="relative flex h-10 w-10 shrink-0 items-center justify-center text-ink md:hidden"
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <line x1="3" y1="7" x2="21" y2="7" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17" x2="21" y2="17" />
+          </svg>
           {count > 0 && (
-            <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-orange font-mono text-[11px] text-white">
+            <span className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white">
               {count}
             </span>
           )}
-        </Link>
+        </button>
+      </nav>
+
+      {/* Backdrop + sidebar for the mobile menu. Kept mounted (rather than
+          conditionally rendered) so the slide/fade transitions can play. */}
+      <div
+        className={`fixed inset-0 z-[110] md:hidden ${isMenuOpen ? "" : "pointer-events-none"}`}
+      >
+        <div
+          onClick={() => setIsMenuOpen(false)}
+          aria-hidden="true"
+          className={`absolute inset-0 bg-ink/40 transition-opacity duration-300 ${
+            isMenuOpen ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        <div
+          id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-hidden={!isMenuOpen}
+          className={`absolute top-0 right-0 flex h-full w-[82%] max-w-[340px] flex-col gap-8 border-l border-border bg-kraft px-7 py-6 shadow-xl transition-transform duration-300 ${
+            isMenuOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="font-display text-xl font-semibold tracking-[0.02em] text-ink">
+              EPIC
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsMenuOpen(false)}
+              aria-label={t("nav.closeMenu", "Close menu")}
+              className="flex h-10 w-10 items-center justify-center text-ink"
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <line x1="5" y1="5" x2="19" y2="19" />
+                <line x1="19" y1="5" x2="5" y2="19" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-1 text-base tracking-[0.03em]">
+            {navItems.map((item) => {
+              const active = activePath === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={localizedPath(item.href)}
+                  onClick={closeMenu}
+                  className={`border-b border-border py-3 transition-colors ${
+                    active ? "text-orange" : "text-[#3a3226] hover:text-orange"
+                  }`}
+                >
+                  {t(`nav.${item.key}`)}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="mt-auto flex flex-col gap-5">
+            <LanguageSwitcher />
+            <Link
+              href={localizedPath("/coffee")}
+              onClick={closeMenu}
+              className="relative flex items-center justify-center border-[1.5px] border-ink px-[22px] py-[12px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft"
+            >
+              {t("nav.shopBtn")}
+              {count > 0 && (
+                <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-orange font-mono text-[11px] text-white">
+                  {count}
+                </span>
+              )}
+            </Link>
+          </div>
+        </div>
       </div>
-    </nav>
+    </>
   );
 }

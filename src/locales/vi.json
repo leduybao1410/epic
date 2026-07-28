@@ -5,7 +5,9 @@
     "menu": "Quán & Menu",
     "wholesale": "Bán Sỉ",
     "visit": "Ghé Thăm",
-    "shopBtn": "Mua Cà Phê"
+    "shopBtn": "Mua Cà Phê",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu"
   },
   "footer": {
     "tagline": "Mỗi ngày một điều tốt hơn."

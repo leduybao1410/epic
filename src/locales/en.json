@@ -5,7 +5,9 @@
     "menu": "Café & Menu",
     "wholesale": "Wholesale",
     "visit": "Visit",
-    "shopBtn": "Shop Beans"
+    "shopBtn": "Shop Beans",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "footer": {
     "tagline": "Doing better each day."

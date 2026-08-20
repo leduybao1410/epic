@@ -1,0 +1,180 @@
+import "server-only";
+
+/**
+ * Server-only client for the WooCommerce REST API (v3), used purely as an
+ * order/customer datastore. The product catalog stays in `src/lib/data.ts` —
+ * this file never reads or writes WooCommerce products.
+ *
+ * Auth: HTTPS Basic Auth with the store's REST API consumer key/secret.
+ * This only works because these calls run server-side (Route Handlers);
+ * the credentials must never be sent to the browser.
+ */
+
+const WC_URL = process.env.WC_URL;
+const WC_CONSUMER_KEY = process.env.WC_CONSUMER_KEY;
+const WC_CONSUMER_SECRET = process.env.WC_CONSUMER_SECRET;
+
+export class WooCommerceConfigError extends Error {}
+export class WooCommerceApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status?: number,
+    public readonly details?: unknown,
+  ) {
+    super(message);
+  }
+}
+
+function requireConfig() {
+  if (!WC_URL || !WC_CONSUMER_KEY || !WC_CONSUMER_SECRET) {
+    throw new WooCommerceConfigError(
+      "WC_URL, WC_CONSUMER_KEY and WC_CONSUMER_SECRET must be set (see .env.example).",
+    );
+  }
+  return { url: WC_URL.replace(/\/$/, ""), key: WC_CONSUMER_KEY, secret: WC_CONSUMER_SECRET };
+}
+
+async function wcFetch<T>(
+  path: string,
+  options: { method?: "GET" | "POST" | "PUT"; body?: unknown } = {},
+): Promise<T> {
+  const { url, key, secret } = requireConfig();
+  const auth = Buffer.from(`${key}:${secret}`).toString("base64");
+
+  const res = await fetch(`${url}/wp-json/wc/v3${path}`, {
+    method: options.method ?? "GET",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Basic ${auth}`,
+    },
+    body: options.body ? JSON.stringify(options.body) : undefined,
+    cache: "no-store",
+  });
+
+  const json = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new WooCommerceApiError(
+      (json && typeof json === "object" && "message" in json
+        ? String((json as { message: unknown }).message)
+        : undefined) ?? `WooCommerce request to ${path} failed (HTTP ${res.status})`,
+      res.status,
+      json,
+    );
+  }
+
+  return json as T;
+}
+
+export type WcLineItem = {
+  /**
+   * WooCommerce's numeric product ID. Required so the created order line
+   * links back to the actual product record — without it, WooCommerce
+   * stores the line as a free-text item with no product association, which
+   * silently breaks stock decrement and per-product sales reporting.
+   */
+  product_id: number;
+  name: string;
+  quantity: number;
+  /** Line total in VND, as a string (WooCommerce convention). */
+  total: string;
+};
+
+export type WcAddress = {
+  first_name: string;
+  phone: string;
+  address_1: string;
+  /** GHN ward name */
+  address_2?: string;
+  city: string; // GHN district name
+  state: string; // GHN province name
+  country: "VN";
+};
+
+export type CreateWcOrderInput = {
+  lineItems: WcLineItem[];
+  shippingFee: number;
+  billing: WcAddress & { email?: string };
+  shipping: WcAddress;
+  /** Private note visible only in wp-admin, e.g. GHN address codes for debugging. */
+  customerNote?: string;
+  internalNote: string;
+};
+
+export type WcOrder = {
+  id: number;
+  number: string;
+  status: string;
+};
+
+export function createOrder(input: CreateWcOrderInput) {
+  return wcFetch<WcOrder>("/orders", {
+    method: "POST",
+    body: {
+      payment_method: "cod",
+      payment_method_title: "Thanh toán khi nhận hàng (COD)",
+      status: "processing",
+      set_paid: false,
+      billing: input.billing,
+      shipping: input.shipping,
+      line_items: input.lineItems,
+      shipping_lines: [
+        {
+          method_id: "ghn",
+          method_title: "GHN — Giao Hàng Nhanh",
+          total: String(Math.round(input.shippingFee)),
+        },
+      ],
+      customer_note: input.customerNote,
+    },
+  }).then(async (order) => {
+    // Order note is a separate endpoint; failures here shouldn't block the
+    // order itself, so this is best-effort.
+    try {
+      await wcFetch(`/orders/${order.id}/notes`, {
+        method: "POST",
+        body: { note: input.internalNote, customer_note: false },
+      });
+    } catch {
+      // best-effort only
+    }
+    return order;
+  });
+}
+
+export function attachShipmentToOrder(
+  orderId: number,
+  ghnOrderCode: string,
+  expectedDeliveryTime?: string,
+) {
+  return wcFetch<WcOrder>(`/orders/${orderId}`, {
+    method: "PUT",
+    body: {
+      meta_data: [
+        { key: "_ghn_order_code", value: ghnOrderCode },
+        { key: "_ghn_expected_delivery", value: expectedDeliveryTime ?? "" },
+      ],
+    },
+  });
+}
+
+/** Marks an order as needing manual follow-up when GHN shipment creation fails. */
+export function flagOrderForManualShipping(orderId: number, reason: string) {
+  return wcFetch<WcOrder>(`/orders/${orderId}`, {
+    method: "PUT",
+    body: { status: "on-hold" },
+  }).then(async (order) => {
+    try {
+      await wcFetch(`/orders/${orderId}/notes`, {
+        method: "POST",
+        body: {
+          note: `GHN shipment creation failed — needs manual booking. Reason: ${reason}`,
+          customer_note: false,
+        },
+      });
+    } catch {
+      // best-effort only
+    }
+    return order;
+  });
+}

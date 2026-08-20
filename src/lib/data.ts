@@ -6,12 +6,30 @@ export type BeanTag =
   | "DECAF";
 
 export type Bean = {
+  /**
+   * WooCommerce's own numeric product ID. This is what the checkout order
+   * line items link back to (`product_id` in WcLineItem) so an order in
+   * wp-admin resolves to the real product record — stock decrements,
+   * per-product sales reports, etc. `slug` is used everywhere else in the
+   * cart/UI because it's stable and human-readable, but WooCommerce orders
+   * need the numeric id.
+   */
+  id: number;
   slug: string;
   name: string;
   origin: string;
   notes: string;
   price: string;
   tag: BeanTag;
+  /**
+   * Shipping weight in grams, used for GHN fee calculation and shipment
+   * creation. Defaults to 250 (a standard retail bag) — replace with the
+   * real per-product weight once known.
+   */
+  weightGrams: number;
+  inStock: boolean;
+  /** Product photo URL from WooCommerce, or null if none is set there. */
+  image: string | null;
 };
 
 export const tagColors: Record<BeanTag, string> = {
@@ -22,108 +40,21 @@ export const tagColors: Record<BeanTag, string> = {
   DECAF: "#8a7c63",
 };
 
-/* `name`/`notes` are the English fallback text — the localized copy for each
-   locale lives in src/locales/{en,vi}.json under products.<slug>, keyed by
-   `slug`. `origin`, `price`, and `tag` are locale-independent. */
-export const beans: Bean[] = [
-  {
-    slug: "phin-home",
-    name: "Phin Home",
-    origin: "CẦU ĐẤT · ROBUSTA",
-    notes: "Everyday phin — dark chocolate, bold",
-    price: "95.000₫",
-    tag: "EVERYDAY",
-  },
-  {
-    slug: "robusta-honey",
-    name: "Robusta Honey",
-    origin: "CẦU ĐẤT · HONEY",
-    notes: "Sweet, deep finish, bold body",
-    price: "150.000₫",
-    tag: "SIGNATURE",
-  },
-  {
-    slug: "arabica-honey",
-    name: "Arabica Honey",
-    origin: "CẦU ĐẤT · HONEY",
-    notes: "Chocolate, full body, long finish",
-    price: "165.000₫",
-    tag: "SIGNATURE",
-  },
-  {
-    slug: "arabica-washed",
-    name: "Arabica Washed",
-    origin: "CẦU ĐẤT · WASHED",
-    notes: "Clean, floral, gentle acidity",
-    price: "170.000₫",
-    tag: "SINGLE ORIGIN",
-  },
-  {
-    slug: "ethiopia-konga",
-    name: "Ethiopia Konga",
-    origin: "YIRGACHEFFE · NATURAL",
-    notes: "Green apple, lemongrass, citrus",
-    price: "210.000₫",
-    tag: "SINGLE ORIGIN",
-  },
-  {
-    slug: "ethiopia-yirgacheffe",
-    name: "Ethiopia Yirgacheffe",
-    origin: "YIRGACHEFFE · WASHED",
-    notes: "Jasmine, lychee, bergamot",
-    price: "210.000₫",
-    tag: "SINGLE ORIGIN",
-  },
-  {
-    slug: "kenya-nyeri-aa",
-    name: "Kenya Nyeri AA",
-    origin: "NYERI · WASHED",
-    notes: "Tomato, lychee, bright & juicy",
-    price: "235.000₫",
-    tag: "SINGLE ORIGIN",
-  },
-  {
-    slug: "colombia-pink-bourbon",
-    name: "Colombia Pink Bourbon",
-    origin: "HUILA · WASHED",
-    notes: "Berry, pineapple, syrupy",
-    price: "230.000₫",
-    tag: "SINGLE ORIGIN",
-  },
-  {
-    slug: "peru-cajamarca",
-    name: "Peru Cajamarca",
-    origin: "CAJAMARCA · WASHED",
-    notes: "Caramel, red apple, balanced",
-    price: "215.000₫",
-    tag: "SINGLE ORIGIN",
-  },
-  {
-    slug: "house-espresso",
-    name: "House Espresso",
-    origin: "BLEND · ROBUSTA + ARABICA",
-    notes: "Cocoa, brown sugar, thick crema",
-    price: "160.000₫",
-    tag: "BLEND",
-  },
-  {
-    slug: "decaf-da-lat",
-    name: "Decaf Đà Lạt",
-    origin: "CẦU ĐẤT · SWISS WATER",
-    notes: "Nutty, smooth, caffeine-free",
-    price: "175.000₫",
-    tag: "DECAF",
-  },
-];
+/* Bean data is NOT stored here — it's fetched live from WooCommerce on
+   every request via src/lib/products.ts (getProducts() / getFeaturedProducts()),
+   so a price or stock change in WooCommerce shows up on the site immediately
+   with no re-sync step. This file only keeps the parts WooCommerce doesn't
+   model: the tag→color mapping and the shop's filter chips below.
 
-export const featuredBeans = [beans[1], beans[4], beans[2]];
+   `name`/`notes` on a live Bean are the English fallback text — the
+   localized copy for each locale lives in src/locales/{en,vi}.json under
+   products.<slug>, keyed by `slug`. */
 
 export const coffeeFilters: ("All" | BeanTag)[] = [
   "All",
   "SINGLE ORIGIN",
   "SIGNATURE",
   "BLEND",
-  "DECAF",
 ];
 
 export const roastSteps = [

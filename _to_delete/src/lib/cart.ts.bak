@@ -1,0 +1,55 @@
+import { beans, type Bean } from "@/lib/data";
+import { parseVndPrice } from "@/lib/currency";
+
+/** What the client sends: just slug + quantity, never price/weight. */
+export type CartLine = {
+  slug: string;
+  quantity: number;
+};
+
+export type ResolvedCartLine = {
+  bean: Bean;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+};
+
+export class InvalidCartError extends Error {}
+
+/**
+ * Resolves client-supplied {slug, quantity} pairs against the server's own
+ * product catalog. Prices and weights always come from here, never from the
+ * client — this is what the fee and checkout endpoints use so a tampered
+ * client-side total can't affect the COD amount collected by the shipper.
+ */
+export function resolveCartLines(lines: CartLine[]): ResolvedCartLine[] {
+  if (!Array.isArray(lines) || lines.length === 0) {
+    throw new InvalidCartError("Cart is empty.");
+  }
+
+  return lines.map((line) => {
+    const bean = beans.find((b) => b.slug === line.slug);
+    if (!bean) {
+      throw new InvalidCartError(`Unknown product: ${line.slug}`);
+    }
+    const quantity = Math.floor(line.quantity);
+    if (!Number.isFinite(quantity) || quantity < 1 || quantity > 99) {
+      throw new InvalidCartError(`Invalid quantity for ${line.slug}`);
+    }
+    const unitPrice = parseVndPrice(bean.price);
+    return {
+      bean,
+      quantity,
+      unitPrice,
+      lineTotal: unitPrice * quantity,
+    };
+  });
+}
+
+export function cartSubtotal(lines: ResolvedCartLine[]): number {
+  return lines.reduce((sum, l) => sum + l.lineTotal, 0);
+}
+
+export function cartWeightGrams(lines: ResolvedCartLine[]): number {
+  return lines.reduce((sum, l) => sum + l.bean.weightGrams * l.quantity, 0);
+}

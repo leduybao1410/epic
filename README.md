@@ -38,9 +38,19 @@ Ported from the `Barista Collective/website` Remix app's `LanguageSwitcher` patt
 
 To add a new translatable string: add the key to **both** `en.json` and `vi.json`, then reference it via `t("your.key")` (server pages) or `t("your.key")` from `useI18n()` (client components).
 
+## Checkout & shipping (COD via GHN, orders in WooCommerce)
+
+The cart now tracks real line items (qty per bean, persisted to `localStorage`) instead of just a click count. `/cart` → `/checkout` → `/checkout/success` is a full pay-on-delivery flow:
+
+- **Address** — `/checkout` uses cascading Province → District → Ward selects sourced live from GHN's own master-data endpoints (`src/app/api/ghn/*`, backed by `src/lib/ghn.ts`), so the codes sent to GHN are always valid.
+- **Live shipping fee** — once a ward is selected, `src/app/api/shipping/fee` calls GHN's fee-calculation API (`service_type_id: 2`, standard nationwide service) and returns it to the page; it recalculates whenever the address or cart changes.
+- **Placing an order** — `src/app/api/checkout` recomputes the fee server-side (never trusts the client number), creates a WooCommerce order (`src/lib/woocommerce.ts`, payment method `cod`) as the order-of-record, then creates the actual GHN shipment (`src/lib/ghn.ts`, `payment_type_id: 2`, `cod_amount = subtotal + shipping fee`) and attaches the GHN tracking code back onto the WooCommerce order. If GHN shipment creation fails after the WooCommerce order exists, the order is flagged `on-hold` with a note instead of being lost — the customer still gets a confirmation, and the shop follows up manually.
+- **WooCommerce is order-storage only** — the product catalog stays in `src/lib/data.ts`; nothing here reads or writes WooCommerce products. Copy `.env.example` to `.env.local` and fill in `GHN_TOKEN` / `GHN_SHOP_ID` (from your GHN merchant dashboard) and `WC_URL` / `WC_CONSUMER_KEY` / `WC_CONSUMER_SECRET` (from your WordPress site's WooCommerce → Settings → Advanced → REST API).
+- **Product weight** — `Bean.weightGrams` in `src/lib/data.ts` currently defaults to 250 (a standard retail bag) for every product, since real per-product weights weren't available yet. Update these with actual weights before relying on the fee calculation in production — GHN's fee tiers are weight-sensitive.
+- Before going live, double-check the exact GHN request/response field names against your dashboard's live API docs — `api.ghn.vn/home/docs/detail` is a JS-rendered page that doesn't expose full parameter tables to a plain fetch, so `src/lib/ghn.ts` was written against GHN's publicly documented v2 REST API shape rather than a page-by-page read of that doc.
+
 ## Known gaps (see design handoff README for full detail)
 
-- **Cart** — "Add to bag" tracks an item count via React context only; there's no persistence, checkout, or backend. Wire to a real cart/commerce backend before launch.
 - **Wholesale form** — submits client-side only (no request is sent anywhere). Needs a real endpoint.
 - **Map** — Visit page still shows the placeholder box from the prototype; swap for a Google Maps/Mapbox embed.
 - **Product photography** — bean cards use a striped placeholder; real bag photography is still needed (see design handoff README).

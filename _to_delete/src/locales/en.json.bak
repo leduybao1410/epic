@@ -1,0 +1,215 @@
+{
+  "nav": {
+    "coffee": "Our Coffee",
+    "roastery": "The Roastery",
+    "menu": "Café & Menu",
+    "wholesale": "Wholesale",
+    "visit": "Visit",
+    "shopBtn": "Shop Beans",
+    "cart": "Bag"
+  },
+  "footer": {
+    "tagline": "Doing better each day."
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "From Cầu Đất to your cup · Since 2014",
+      "titleLine1": "Doing better,",
+      "titleLine2": "each day.",
+      "body": "A single specialty roastery, a robusta farm in Đà Lạt, and a neighbourhood café on Ngô Thời Nhiệm — all three, real.",
+      "ctaShop": "Explore our coffee",
+      "ctaVisit": "Visit the café"
+    },
+    "intro": {
+      "eyebrow": "Farm · Roastery · Cup",
+      "title": "One story, told honestly from cherry to cup.",
+      "body1": "Epic grows robusta on red basalt soil at Cầu Đất, roasts it in a working Sài Gòn roastery running since 2014, and brews it to order at the bar. We source single origins from a real, catalogued network — no “direct trade” theatre.",
+      "quote": "“Four single-origin lots, ten retail labels, five pour-overs on the board.”"
+    },
+    "featured": {
+      "title": "Featured beans",
+      "viewAll": "View all 10 labels →"
+    },
+    "cafeStrip": {
+      "eyebrow": "The café · Quận 3",
+      "title": "Concrete, wood & sage tile on Ngô Thời Nhiệm.",
+      "body": "Pour-over at the bar, a quiet lounge upstairs, a leafy patio. Open 7:00–22:30, every day.",
+      "cta": "Get directions"
+    }
+  },
+  "coffee": {
+    "eyebrow": "Shop · Whole bean & ground",
+    "title": "Our coffee",
+    "body": "Ten labels roasted in-house — from the everyday Robusta Natural to washed single origins and house blends. Roasted to order, shipped across Việt Nam.",
+    "filters": {
+      "All": "All",
+      "SINGLE ORIGIN": "Single Origin",
+      "SIGNATURE": "Signature",
+      "BLEND": "Blends",
+      "DECAF": "Decaf",
+      "EVERYDAY": "Everyday"
+    },
+    "addToBag": "Add to bag →"
+  },
+  "roastery": {
+    "hero": {
+      "eyebrow": "The roastery · Since 2014",
+      "titleLine1": "Every bean roasted",
+      "titleLine2": "to perfection."
+    },
+    "intro": {
+      "eyebrow": "A working drum roastery",
+      "title": "Green beans, drum roasters and a decade of profiles.",
+      "body1": "Since 2014 we've roasted in-house in Sài Gòn — dialling profiles cup by cup for our own bar and for partners across Việt Nam. Green beans arrive in sacks, get sorted, roasted on the drum, rested and packed to order.",
+      "body2": "Beyond retail we offer B2B roasting, OEM packaging, café set-up and barista training."
+    },
+    "steps": {
+      "source": { "title": "Source", "body": "Green beans from Cầu Đất and a catalogued single-origin network." },
+      "sort": { "title": "Sort", "body": "Hand-checked and graded before every roast." },
+      "roast": { "title": "Roast", "body": "Profiled cup by cup on the drum, dialled since 2014." },
+      "restPack": { "title": "Rest & pack", "body": "Rested for peak flavour, then packed to order." }
+    },
+    "cta": {
+      "eyebrow": "For partners",
+      "title": "Wholesale, OEM & café set-up.",
+      "button": "Work with us →"
+    }
+  },
+  "menu": {
+    "hero": {
+      "eyebrow": "Café · 49 Ngô Thời Nhiệm, Quận 3",
+      "title": "On the board today"
+    },
+    "pourover": {
+      "title": "Specialty pour-over",
+      "label": "BREWED TO ORDER · PER CUP"
+    },
+    "espresso": {
+      "title": "Espresso & signatures",
+      "label": "HOUSE ROBUSTA + ARABICA BLEND"
+    }
+  },
+  "wholesale": {
+    "hero": {
+      "eyebrow": "Wholesale · B2B · OEM",
+      "title": "Coffee for cafés, offices & brands.",
+      "body": "We roast, blend and pack for partners across Việt Nam — from single-café accounts to full private-label OEM programmes, with equipment and training to match."
+    },
+    "services": {
+      "wholesale": {
+        "tag": "WHOLESALE",
+        "title": "Roasted to spec",
+        "body": "House labels or bespoke profiles, roasted fresh and delivered on a schedule that fits your bar."
+      },
+      "oem": {
+        "tag": "OEM",
+        "title": "Private label",
+        "body": "Your brand, our roastery — full private-label packaging, from small runs to retail volume."
+      },
+      "setup": {
+        "tag": "SET-UP",
+        "title": "Equipment & training",
+        "body": "Café set-up, grinder dial-in, brew recipes and hands-on barista training for your team."
+      }
+    },
+    "contact": {
+      "title": "Let's talk volume.",
+      "body": "Tell us about your café or brand and we'll send a sample kit and pricing. Minimums start at 5kg / month.",
+      "formBusiness": "Business name",
+      "formContact": "Email or Zalo",
+      "formMessage": "What do you need?",
+      "submit": "Request pricing",
+      "success": "Thanks — we've got your details and will follow up with a sample kit and pricing shortly."
+    }
+  },
+  "visit": {
+    "hero": {
+      "eyebrow": "Visit · Quận 3, TP. HCM",
+      "title": "Come sit with us."
+    },
+    "address": {
+      "eyebrow": "Address"
+    },
+    "hours": {
+      "weekday": "Monday – Friday",
+      "weekend": "Saturday – Sunday",
+      "holiday": "Public holidays"
+    },
+    "map": "[ map — 49 Ngô Thời Nhiệm ]"
+  },
+  "products": {
+    "robusta-natural": { "notes": "Everyday robusta — bold, low acidity" },
+    "arabica": { "notes": "Baked, caramel, citrus, nutty" },
+    "robusta-honey": { "notes": "Caramel, honey, nutty, chocolate" },
+    "peru-cajamarca-jaen": { "notes": "Red apple, hazelnut, chocolate" },
+    "brazil-guima-cafe-rodomunho-32248": { "notes": "Dark cherry, vanilla, toffee" },
+    "ethiopia": { "notes": "Apricot, lime, delicate tea notes" },
+    "daily-muse-blend": { "notes": "Peanut butter, raisin, chocolate" },
+    "sweet-love-blend": { "notes": "Chocolate, red apple, hazelnut" },
+    "cozy-blend": { "notes": "Chocolate, cherry, vanilla" },
+    "gentle-brew-blend-4": { "notes": "Chocolate, red apple, hazelnut" }
+  },
+  "pourovers": {
+    "ethiopia-konga": { "notes": "green apple, lemongrass" },
+    "kenya-nyeri-aa": { "notes": "tomato, lychee, bright" },
+    "ethiopia-yirgacheffe": { "notes": "jasmine, lychee" },
+    "colombia-pink-bourbon": { "notes": "berry, pineapple" },
+    "peru-cajamarca": { "notes": "caramel, red apple" }
+  },
+  "espressoMenu": {
+    "ca-phe-sua-da": { "notes": "phin, condensed milk" },
+    "espresso": { "notes": "house blend" },
+    "cappuccino": { "notes": "silky microfoam" },
+    "ca-phe-muoi": { "notes": "salted cream" },
+    "cold-brew": { "notes": "18h steep" },
+    "bac-xiu": { "notes": "milk-forward" }
+  },
+  "cart": {
+    "title": "Your bag",
+    "empty": "Your bag is empty.",
+    "browse": "Browse coffee →",
+    "quantity": "Qty",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "checkoutBtn": "Go to checkout →"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "contact": "Contact details",
+    "name": "Full name",
+    "phone": "Phone number",
+    "email": "Email (optional)",
+    "address": "Delivery address",
+    "province": "Province / City",
+    "district": "District",
+    "ward": "Ward",
+    "selectProvince": "Select province/city",
+    "selectDistrict": "Select district",
+    "selectWard": "Select ward",
+    "selectDistrictFirst": "Select a province first",
+    "selectWardFirst": "Select a district first",
+    "street": "Street address",
+    "streetPlaceholder": "House number, street name…",
+    "orderSummary": "Order summary",
+    "subtotal": "Subtotal",
+    "shippingFee": "Shipping fee",
+    "calculatingFee": "Calculating shipping fee…",
+    "selectAddressForFee": "Select your full address to see the shipping fee",
+    "total": "Total (pay on delivery)",
+    "codNotice": "Pay on delivery — you'll pay the courier in cash when your order arrives.",
+    "placeOrder": "Place order (COD) →",
+    "placingOrder": "Placing order…",
+    "emptyCart": "Your bag is empty.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "errorAddress": "We couldn't calculate shipping for this address.",
+    "success": {
+      "title": "Order placed!",
+      "body": "Thanks — your order is confirmed.",
+      "orderNumber": "Order number",
+      "tracking": "GHN tracking code",
+      "eta": "Estimated delivery",
+      "manualFollowUp": "We'll confirm shipping details with you shortly.",
+      "backHome": "Back to home"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { featuredBeans } from "@/lib/data";
+import { getFeaturedProducts } from "@/lib/products";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
@@ -14,6 +14,9 @@ export default async function HomePage({
   const dict = getTranslations(lang);
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
   const path = (href: string) => localizePath(href, lang);
+  // Live from WooCommerce — if it's unreachable, just skip the section
+  // rather than failing the whole homepage.
+  const featuredBeans = await getFeaturedProducts().catch(() => []);
 
   return (
     <div>
@@ -78,42 +81,61 @@ export default async function HomePage({
         </div>
       </div>
 
-      {/* Featured beans */}
-      <div className="px-14 pb-[90px]">
-        <div className="mb-9 flex items-baseline justify-between border-t border-border pt-[30px]">
-          <h2 className="font-display text-[40px] font-normal">{tt("home.featured.title")}</h2>
-          <Link
-            href={path("/coffee")}
-            className="text-[14px] tracking-[0.06em] text-orange-dark uppercase hover:text-ink"
-          >
-            {tt("home.featured.viewAll")}
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3">
-          {featuredBeans.map((b) => (
-            <Link key={b.slug} href={path("/coffee")} className="group">
-              <div
-                className="flex aspect-[4/5] items-center justify-center font-mono text-[12px] text-[#a89a7f]"
-                style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(38deg, #e6dcc7 0 12px, #efe7d6 12px 24px)",
-                }}
-              >
-                [ bag — {b.name} ]
-              </div>
-              <div className="mt-4 font-mono text-[11px] tracking-[0.12em] text-orange-dark">
-                {b.origin}
-              </div>
-              <div className="mt-1 mb-0.5 font-display text-[27px] group-hover:text-orange">
-                {b.name}
-              </div>
-              <div className="text-[14px] text-body-muted">
-                {tt(`products.${b.slug}.notes`, b.notes)}
-              </div>
+      {/* Featured beans — live from WooCommerce; section is skipped entirely
+          if the catalog couldn't be reached rather than showing an empty grid. */}
+      {featuredBeans.length > 0 && (
+        <div className="px-14 pb-[90px]">
+          <div className="mb-9 flex items-baseline justify-between border-t border-border pt-[30px]">
+            <h2 className="font-display text-[40px] font-normal">{tt("home.featured.title")}</h2>
+            <Link
+              href={path("/coffee")}
+              className="text-[14px] tracking-[0.06em] text-orange-dark uppercase hover:text-ink"
+            >
+              {tt("home.featured.viewAll")}
             </Link>
-          ))}
+          </div>
+          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3">
+            {featuredBeans.map((b) => (
+              <Link key={b.slug} href={path("/coffee")} className="group">
+                <div
+                  className="flex aspect-[4/5] items-center justify-center overflow-hidden font-mono text-[12px] text-[#a89a7f]"
+                  style={{
+                    backgroundImage: b.image
+                      ? undefined
+                      : "repeating-linear-gradient(38deg, #e6dcc7 0 12px, #efe7d6 12px 24px)",
+                  }}
+                >
+                  {b.image ? (
+                    // Product photos are served from the shop owner's own
+                    // WordPress/WooCommerce site, whose domain isn't known at
+                    // build time (comes from the WC_URL env var), so
+                    // next/image's static remotePatterns allowlist doesn't
+                    // fit here.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={b.image}
+                      alt={b.name}
+                      className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span>[ bag — {b.name} ]</span>
+                  )}
+                </div>
+                <div className="mt-4 font-mono text-[11px] tracking-[0.12em] text-orange-dark">
+                  {b.origin}
+                </div>
+                <div className="mt-1 mb-0.5 font-display text-[27px] group-hover:text-orange">
+                  {b.name}
+                </div>
+                <div className="text-[14px] text-body-muted">
+                  {tt(`products.${b.slug}.notes`, b.notes)}
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Café strip */}
       <div className="grid grid-cols-1 items-stretch md:grid-cols-[1.1fr_0.9fr]">

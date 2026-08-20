@@ -62,15 +62,21 @@ export function NavBar() {
         <div className="hidden items-center gap-5 md:flex">
           <LanguageSwitcher />
           <Link
+            href={localizedPath("/cart")}
+            className="relative border-[1.5px] border-transparent px-[10px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:text-orange"
+          >
+            {t("nav.cart")}
+            {count > 0 && (
+              <span className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white">
+                {count}
+              </span>
+            )}
+          </Link>
+          <Link
             href={localizedPath("/coffee")}
             className="relative border-[1.5px] border-ink px-[22px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft"
           >
             {t("nav.shopBtn")}
-            {count > 0 && (
-              <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-orange font-mono text-[11px] text-white">
-                {count}
-              </span>
-            )}
           </Link>
         </div>
 
@@ -172,16 +178,23 @@ export function NavBar() {
           <div className="mt-auto flex flex-col gap-5">
             <LanguageSwitcher />
             <Link
+              href={localizedPath("/cart")}
+              onClick={closeMenu}
+              className="relative flex items-center justify-center border-[1.5px] border-transparent px-[22px] py-[12px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:text-orange"
+            >
+              {t("nav.cart")}
+              {count > 0 && (
+                <span className="absolute top-1 right-6 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white">
+                  {count}
+                </span>
+              )}
+            </Link>
+            <Link
               href={localizedPath("/coffee")}
               onClick={closeMenu}
               className="relative flex items-center justify-center border-[1.5px] border-ink px-[22px] py-[12px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft"
             >
               {t("nav.shopBtn")}
-              {count > 0 && (
-                <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-orange font-mono text-[11px] text-white">
-                  {count}
-                </span>
-              )}
             </Link>
           </div>
         </div>

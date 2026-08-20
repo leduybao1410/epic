@@ -1,0 +1,191 @@
+export type BeanTag =
+  | "EVERYDAY"
+  | "SIGNATURE"
+  | "SINGLE ORIGIN"
+  | "BLEND"
+  | "DECAF";
+
+export type Bean = {
+  slug: string;
+  name: string;
+  origin: string;
+  notes: string;
+  price: string;
+  tag: BeanTag;
+  /**
+   * Shipping weight in grams, used for GHN fee calculation and shipment
+   * creation. Defaults to 250 (a standard retail bag) — replace with the
+   * real per-product weight once known.
+   */
+  weightGrams: number;
+};
+
+export const tagColors: Record<BeanTag, string> = {
+  EVERYDAY: "#3E7248",
+  SIGNATURE: "#C25E2E",
+  "SINGLE ORIGIN": "#2C9E93",
+  BLEND: "#E07B36",
+  DECAF: "#8a7c63",
+};
+
+/* `name`/`notes` are the English fallback text — the localized copy for each
+   locale lives in src/locales/{en,vi}.json under products.<slug>, keyed by
+   `slug`. `origin`, `price`, and `tag` are locale-independent.
+
+   This catalog is synced from the store's WooCommerce product list
+   (admin.epicroastery.coffee, category "Cà Phê", product IDs 13–22) — slug,
+   name, price and weightGrams mirror WooCommerce directly. `origin` and
+   `notes` are curated short display copy (WooCommerce's own description
+   field is long-form marketing copy, not a short tasting-note string), so
+   re-sync those two fields by hand if the WooCommerce descriptions change.
+   NOTE: WooCommerce products #13 (Robusta Natural) and #15 (Robusta Honey)
+   currently share the exact same long-form description text (both describe
+   the Honey process) — likely a copy/paste mistake in the source sheet.
+   `origin` below for Robusta Natural was written from the product *name*
+   ("Natural") rather than that duplicated description; worth fixing the
+   WooCommerce description for #13 at the source. */
+export const beans: Bean[] = [
+  {
+    slug: "robusta-natural",
+    name: "Robusta Natural",
+    origin: "BẢO LỘC · ROBUSTA",
+    notes: "Everyday robusta — bold, low acidity",
+    price: "96.000₫",
+    tag: "EVERYDAY",
+    weightGrams: 250,
+  },
+  {
+    slug: "arabica",
+    name: "Arabica",
+    origin: "LÂM ĐỒNG · WASHED",
+    notes: "Baked, caramel, citrus, nutty",
+    price: "128.000₫",
+    tag: "SINGLE ORIGIN",
+    weightGrams: 250,
+  },
+  {
+    slug: "robusta-honey",
+    name: "Robusta Honey",
+    origin: "BẢO LỘC · HONEY",
+    notes: "Caramel, honey, nutty, chocolate",
+    price: "120.000₫",
+    tag: "SIGNATURE",
+    weightGrams: 250,
+  },
+  {
+    slug: "peru-cajamarca-jaen",
+    name: "Peru — Cajamarca Jaen",
+    origin: "CAJAMARCA, PERU · WASHED",
+    notes: "Red apple, hazelnut, chocolate",
+    price: "157.600₫",
+    tag: "SINGLE ORIGIN",
+    weightGrams: 250,
+  },
+  {
+    slug: "brazil-guima-cafe-rodomunho-32248",
+    name: 'Brazil — Guima Cafe Rodomunho "32248"',
+    origin: "CERRADO MINEIRO, BRAZIL · NATURAL",
+    notes: "Dark cherry, vanilla, toffee",
+    price: "160.000₫",
+    tag: "SINGLE ORIGIN",
+    weightGrams: 250,
+  },
+  {
+    slug: "ethiopia",
+    name: "Ethiopia",
+    origin: "YIRGACHEFFE · WASHED",
+    notes: "Apricot, lime, delicate tea notes",
+    price: "200.000₫",
+    tag: "SINGLE ORIGIN",
+    weightGrams: 250,
+  },
+  {
+    slug: "daily-muse-blend",
+    name: "Daily Muse Blend — Arabica & Robusta",
+    origin: "BLEND · ARABICA + ROBUSTA",
+    notes: "Peanut butter, raisin, chocolate",
+    price: "124.000₫",
+    tag: "BLEND",
+    weightGrams: 250,
+  },
+  {
+    slug: "sweet-love-blend",
+    name: "Sweet Love Blend — Peru & Robusta Honey",
+    origin: "BLEND · PERU + ROBUSTA HONEY",
+    notes: "Chocolate, red apple, hazelnut",
+    price: "148.000₫",
+    tag: "BLEND",
+    weightGrams: 250,
+  },
+  {
+    slug: "cozy-blend",
+    name: "Cozy Blend — Brazil & Robusta Honey",
+    origin: "BLEND · BRAZIL + ROBUSTA HONEY",
+    notes: "Chocolate, cherry, vanilla",
+    price: "152.000₫",
+    tag: "BLEND",
+    weightGrams: 250,
+  },
+  {
+    slug: "gentle-brew-blend-4",
+    name: "Gentle Brew Blend 4 — Brazil & Peru",
+    origin: "BLEND · BRAZIL + PERU",
+    notes: "Chocolate, red apple, hazelnut",
+    price: "159.200₫",
+    tag: "BLEND",
+    weightGrams: 250,
+  },
+];
+
+export const featuredBeans = [beans[2], beans[5], beans[6]];
+
+export const coffeeFilters: ("All" | BeanTag)[] = [
+  "All",
+  "SINGLE ORIGIN",
+  "SIGNATURE",
+  "BLEND",
+];
+
+export const roastSteps = [
+  { id: "source", no: "01" },
+  { id: "sort", no: "02" },
+  { id: "roast", no: "03" },
+  { id: "restPack", no: "04" },
+];
+
+export const pourovers = [
+  { id: "ethiopia-konga", name: "Ethiopia Konga", notes: "green apple, lemongrass", price: "70.000₫" },
+  { id: "kenya-nyeri-aa", name: "Kenya Nyeri AA", notes: "tomato, lychee, bright", price: "75.000₫" },
+  { id: "ethiopia-yirgacheffe", name: "Ethiopia Yirgacheffe", notes: "jasmine, lychee", price: "70.000₫" },
+  { id: "colombia-pink-bourbon", name: "Colombia Pink Bourbon", notes: "berry, pineapple", price: "80.000₫" },
+  { id: "peru-cajamarca", name: "Peru Cajamarca", notes: "caramel, red apple", price: "70.000₫" },
+];
+
+export const espresso = [
+  { id: "ca-phe-sua-da", name: "Cà phê sữa đá", notes: "phin, condensed milk", price: "45.000₫" },
+  { id: "espresso", name: "Espresso", notes: "house blend", price: "45.000₫" },
+  { id: "cappuccino", name: "Cappuccino", notes: "silky microfoam", price: "55.000₫" },
+  { id: "ca-phe-muoi", name: "Cà phê muối", notes: "salted cream", price: "55.000₫" },
+  { id: "cold-brew", name: "Cold brew", notes: "18h steep", price: "60.000₫" },
+  { id: "bac-xiu", name: "Bạc xỉu", notes: "milk-forward", price: "50.000₫" },
+];
+
+export const services = [
+  { id: "wholesale", no: "01" },
+  { id: "oem", no: "02" },
+  { id: "setup", no: "03" },
+];
+
+export const hours = [
+  { id: "weekday", time: "7:00 – 22:30" },
+  { id: "weekend", time: "7:00 – 22:30" },
+  { id: "holiday", time: "8:00 – 22:00" },
+];
+
+export const navItems = [
+  { href: "/coffee", key: "coffee" },
+  { href: "/roastery", key: "roastery" },
+  { href: "/menu", key: "menu" },
+  { href: "/wholesale", key: "wholesale" },
+  { href: "/visit", key: "visit" },
+];

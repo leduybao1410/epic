@@ -7,7 +7,8 @@
     "visit": "Ghé Thăm",
     "shopBtn": "Mua Cà Phê",
     "openMenu": "Mở menu",
-    "closeMenu": "Đóng menu"
+    "closeMenu": "Đóng menu",
+    "cart": "Giỏ Hàng"
   },
   "footer": {
     "tagline": "Mỗi ngày một điều tốt hơn."
@@ -25,11 +26,11 @@
       "eyebrow": "Nông trại · Xưởng rang · Tách cà phê",
       "title": "Một câu chuyện, kể thật từ trái cà phê đến tách cà phê.",
       "body1": "Epic trồng robusta trên đất bazan đỏ tại Cầu Đất, rang tại xưởng rang đang hoạt động ở Sài Gòn từ năm 2014, và pha theo yêu cầu ngay tại quầy. Chúng tôi tìm nguồn cà phê đơn vùng từ một mạng lưới có thật, có danh mục rõ ràng — không phải màn kịch “direct trade”.",
-      "quote": "“Chín lô cà phê đơn vùng, mười một dòng sản phẩm bán lẻ, năm loại pour-over trên bảng menu.”"
+      "quote": "“Bốn lô cà phê đơn vùng, mười dòng sản phẩm bán lẻ, năm loại pour-over trên bảng menu.”"
     },
     "featured": {
       "title": "Cà phê nổi bật",
-      "viewAll": "Xem tất cả 11 dòng sản phẩm →"
+      "viewAll": "Xem tất cả 10 dòng sản phẩm →"
     },
     "cafeStrip": {
       "eyebrow": "Quán cà phê · Quận 3",
@@ -41,7 +42,7 @@
   "coffee": {
     "eyebrow": "Cửa hàng · Nguyên hạt & xay sẵn",
     "title": "Cà phê của chúng tôi",
-    "body": "Mười một dòng sản phẩm tự rang — từ Phin Home dùng hàng ngày đến các loại đơn vùng chế biến ướt. Rang theo đơn, giao hàng khắp Việt Nam.",
+    "body": "Mười dòng sản phẩm tự rang — từ Robusta Natural dùng hàng ngày đến các loại đơn vùng và blend đặc trưng. Rang theo đơn, giao hàng khắp Việt Nam.",
     "filters": {
       "All": "Tất cả",
       "SINGLE ORIGIN": "Đơn vùng",
@@ -50,7 +51,9 @@
       "DECAF": "Không caffeine",
       "EVERYDAY": "Hàng ngày"
     },
-    "addToBag": "Thêm vào giỏ →"
+    "addToBag": "Thêm vào giỏ →",
+    "outOfStock": "Hết hàng",
+    "loadError": "Không thể tải danh mục sản phẩm lúc này — vui lòng thử lại sau ít phút."
   },
   "roastery": {
     "hero": {
@@ -139,17 +142,16 @@
     "map": "[ bản đồ — 49 Ngô Thời Nhiệm ]"
   },
   "products": {
-    "phin-home": { "notes": "Phin dùng hàng ngày — sô-cô-la đen, đậm vị" },
-    "robusta-honey": { "notes": "Ngọt, hậu vị sâu, vị đậm" },
-    "arabica-honey": { "notes": "Sô-cô-la, vị đầy, hậu vị dài" },
-    "arabica-washed": { "notes": "Thanh, hương hoa, chua nhẹ" },
-    "ethiopia-konga": { "notes": "Táo xanh, sả, cam quýt" },
-    "ethiopia-yirgacheffe": { "notes": "Hoa nhài, vải thiều, cam bergamot" },
-    "kenya-nyeri-aa": { "notes": "Cà chua, vải thiều, tươi sáng & mọng nước" },
-    "colombia-pink-bourbon": { "notes": "Dâu rừng, dứa, vị sánh" },
-    "peru-cajamarca": { "notes": "Caramel, táo đỏ, cân bằng" },
-    "house-espresso": { "notes": "Ca cao, đường nâu, crema dày" },
-    "decaf-da-lat": { "notes": "Vị hạt, mượt, không caffeine" }
+    "robusta-natural": { "notes": "Robusta hàng ngày — đậm, ít chua" },
+    "arabica": { "notes": "Nướng nhẹ, caramel, cam quýt, hạt" },
+    "robusta-honey": { "notes": "Caramel, mật ong, hạt, sô-cô-la" },
+    "peru-cajamarca-jaen": { "notes": "Táo đỏ, hạt dẻ, sô-cô-la" },
+    "brazil-guima-cafe-rodomunho-32248": { "notes": "Anh đào đen, vani, kẹo bơ" },
+    "ethiopia": { "notes": "Mơ, chanh, hương trà nhẹ" },
+    "daily-muse-blend": { "notes": "Bơ đậu phộng, nho khô, sô-cô-la" },
+    "sweet-love-blend": { "notes": "Sô-cô-la, táo đỏ, hạt dẻ" },
+    "cozy-blend": { "notes": "Sô-cô-la, anh đào, vani" },
+    "gentle-brew-blend-4": { "notes": "Sô-cô-la, táo đỏ, hạt dẻ" }
   },
   "pourovers": {
     "ethiopia-konga": { "notes": "táo xanh, sả" },
@@ -165,5 +167,53 @@
     "ca-phe-muoi": { "notes": "kem muối" },
     "cold-brew": { "notes": "ủ 18 giờ" },
     "bac-xiu": { "notes": "đậm sữa" }
+  },
+  "cart": {
+    "title": "Giỏ hàng của bạn",
+    "empty": "Giỏ hàng của bạn đang trống.",
+    "browse": "Xem cà phê →",
+    "quantity": "SL",
+    "remove": "Xoá",
+    "subtotal": "Tạm tính",
+    "checkoutBtn": "Tiến hành thanh toán →"
+  },
+  "checkout": {
+    "title": "Thanh toán",
+    "contact": "Thông tin liên hệ",
+    "name": "Họ và tên",
+    "phone": "Số điện thoại",
+    "email": "Email (không bắt buộc)",
+    "address": "Địa chỉ giao hàng",
+    "province": "Tỉnh / Thành phố",
+    "district": "Quận / Huyện",
+    "ward": "Phường / Xã",
+    "selectProvince": "Chọn tỉnh/thành phố",
+    "selectDistrict": "Chọn quận/huyện",
+    "selectWard": "Chọn phường/xã",
+    "selectDistrictFirst": "Vui lòng chọn tỉnh/thành phố trước",
+    "selectWardFirst": "Vui lòng chọn quận/huyện trước",
+    "street": "Địa chỉ cụ thể",
+    "streetPlaceholder": "Số nhà, tên đường…",
+    "orderSummary": "Tóm tắt đơn hàng",
+    "subtotal": "Tạm tính",
+    "shippingFee": "Phí vận chuyển",
+    "calculatingFee": "Đang tính phí vận chuyển…",
+    "selectAddressForFee": "Chọn đầy đủ địa chỉ để xem phí vận chuyển",
+    "total": "Tổng cộng (thanh toán khi nhận hàng)",
+    "codNotice": "Thanh toán khi nhận hàng — bạn sẽ thanh toán tiền mặt cho shipper khi nhận được đơn hàng.",
+    "placeOrder": "Đặt hàng (COD) →",
+    "placingOrder": "Đang đặt hàng…",
+    "emptyCart": "Giỏ hàng của bạn đang trống.",
+    "errorGeneric": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+    "errorAddress": "Không thể tính phí vận chuyển cho địa chỉ này.",
+    "success": {
+      "title": "Đặt hàng thành công!",
+      "body": "Cảm ơn bạn — đơn hàng của bạn đã được xác nhận.",
+      "orderNumber": "Mã đơn hàng",
+      "tracking": "Mã vận đơn GHN",
+      "eta": "Dự kiến giao hàng",
+      "manualFollowUp": "Chúng tôi sẽ liên hệ xác nhận thông tin vận chuyển với bạn sớm nhất.",
+      "backHome": "Về trang chủ"
+    }
   }
 }

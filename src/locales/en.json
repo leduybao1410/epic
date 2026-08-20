@@ -7,7 +7,8 @@
     "visit": "Visit",
     "shopBtn": "Shop Beans",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "cart": "Bag"
   },
   "footer": {
     "tagline": "Doing better each day."
@@ -25,11 +26,11 @@
       "eyebrow": "Farm · Roastery · Cup",
       "title": "One story, told honestly from cherry to cup.",
       "body1": "Epic grows robusta on red basalt soil at Cầu Đất, roasts it in a working Sài Gòn roastery running since 2014, and brews it to order at the bar. We source single origins from a real, catalogued network — no “direct trade” theatre.",
-      "quote": "“Nine single-origin lots, eleven retail labels, five pour-overs on the board.”"
+      "quote": "“Four single-origin lots, ten retail labels, five pour-overs on the board.”"
     },
     "featured": {
       "title": "Featured beans",
-      "viewAll": "View all 11 labels →"
+      "viewAll": "View all 10 labels →"
     },
     "cafeStrip": {
       "eyebrow": "The café · Quận 3",
@@ -41,7 +42,7 @@
   "coffee": {
     "eyebrow": "Shop · Whole bean & ground",
     "title": "Our coffee",
-    "body": "Eleven labels roasted in-house — from the everyday Phin Home to washed single origins. Roasted to order, shipped across Việt Nam.",
+    "body": "Ten labels roasted in-house — from the everyday Robusta Natural to washed single origins and house blends. Roasted to order, shipped across Việt Nam.",
     "filters": {
       "All": "All",
       "SINGLE ORIGIN": "Single Origin",
@@ -50,7 +51,9 @@
       "DECAF": "Decaf",
       "EVERYDAY": "Everyday"
     },
-    "addToBag": "Add to bag →"
+    "addToBag": "Add to bag →",
+    "outOfStock": "Out of stock",
+    "loadError": "Couldn't load the live catalog right now — please try again shortly."
   },
   "roastery": {
     "hero": {
@@ -139,17 +142,16 @@
     "map": "[ map — 49 Ngô Thời Nhiệm ]"
   },
   "products": {
-    "phin-home": { "notes": "Everyday phin — dark chocolate, bold" },
-    "robusta-honey": { "notes": "Sweet, deep finish, bold body" },
-    "arabica-honey": { "notes": "Chocolate, full body, long finish" },
-    "arabica-washed": { "notes": "Clean, floral, gentle acidity" },
-    "ethiopia-konga": { "notes": "Green apple, lemongrass, citrus" },
-    "ethiopia-yirgacheffe": { "notes": "Jasmine, lychee, bergamot" },
-    "kenya-nyeri-aa": { "notes": "Tomato, lychee, bright & juicy" },
-    "colombia-pink-bourbon": { "notes": "Berry, pineapple, syrupy" },
-    "peru-cajamarca": { "notes": "Caramel, red apple, balanced" },
-    "house-espresso": { "notes": "Cocoa, brown sugar, thick crema" },
-    "decaf-da-lat": { "notes": "Nutty, smooth, caffeine-free" }
+    "robusta-natural": { "notes": "Everyday robusta — bold, low acidity" },
+    "arabica": { "notes": "Baked, caramel, citrus, nutty" },
+    "robusta-honey": { "notes": "Caramel, honey, nutty, chocolate" },
+    "peru-cajamarca-jaen": { "notes": "Red apple, hazelnut, chocolate" },
+    "brazil-guima-cafe-rodomunho-32248": { "notes": "Dark cherry, vanilla, toffee" },
+    "ethiopia": { "notes": "Apricot, lime, delicate tea notes" },
+    "daily-muse-blend": { "notes": "Peanut butter, raisin, chocolate" },
+    "sweet-love-blend": { "notes": "Chocolate, red apple, hazelnut" },
+    "cozy-blend": { "notes": "Chocolate, cherry, vanilla" },
+    "gentle-brew-blend-4": { "notes": "Chocolate, red apple, hazelnut" }
   },
   "pourovers": {
     "ethiopia-konga": { "notes": "green apple, lemongrass" },
@@ -165,5 +167,53 @@
     "ca-phe-muoi": { "notes": "salted cream" },
     "cold-brew": { "notes": "18h steep" },
     "bac-xiu": { "notes": "milk-forward" }
+  },
+  "cart": {
+    "title": "Your bag",
+    "empty": "Your bag is empty.",
+    "browse": "Browse coffee →",
+    "quantity": "Qty",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "checkoutBtn": "Go to checkout →"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "contact": "Contact details",
+    "name": "Full name",
+    "phone": "Phone number",
+    "email": "Email (optional)",
+    "address": "Delivery address",
+    "province": "Province / City",
+    "district": "District",
+    "ward": "Ward",
+    "selectProvince": "Select province/city",
+    "selectDistrict": "Select district",
+    "selectWard": "Select ward",
+    "selectDistrictFirst": "Select a province first",
+    "selectWardFirst": "Select a district first",
+    "street": "Street address",
+    "streetPlaceholder": "House number, street name…",
+    "orderSummary": "Order summary",
+    "subtotal": "Subtotal",
+    "shippingFee": "Shipping fee",
+    "calculatingFee": "Calculating shipping fee…",
+    "selectAddressForFee": "Select your full address to see the shipping fee",
+    "total": "Total (pay on delivery)",
+    "codNotice": "Pay on delivery — you'll pay the courier in cash when your order arrives.",
+    "placeOrder": "Place order (COD) →",
+    "placingOrder": "Placing order…",
+    "emptyCart": "Your bag is empty.",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "errorAddress": "We couldn't calculate shipping for this address.",
+    "success": {
+      "title": "Order placed!",
+      "body": "Thanks — your order is confirmed.",
+      "orderNumber": "Order number",
+      "tracking": "GHN tracking code",
+      "eta": "Estimated delivery",
+      "manualFollowUp": "We'll confirm shipping details with you shortly.",
+      "backHome": "Back to home"
+    }
   }
 }

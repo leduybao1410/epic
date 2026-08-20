@@ -31,7 +31,7 @@ export default async function MenuPage({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(20,14,8,0.35), rgba(20,14,8,0.7))",
+              "linear-gradient(180deg, rgba(10,10,10,0.35), rgba(10,10,10,0.7))",
           }}
         />
         <div className="absolute bottom-14 left-14 text-kraft">
@@ -98,7 +98,7 @@ export default async function MenuPage({
 
       {/* Gallery */}
       <div className="grid grid-cols-1 gap-4 px-14 pb-24 sm:grid-cols-3">
-        <div className="relative aspect-square">
+        <div className="relative aspect-square overflow-hidden rounded-2xl">
           <Image
             src="/assets/pourover.jpg"
             alt="Pour-over station"
@@ -106,7 +106,7 @@ export default async function MenuPage({
             className="object-cover"
           />
         </div>
-        <div className="relative aspect-square">
+        <div className="relative aspect-square overflow-hidden rounded-2xl">
           <Image
             src="/assets/drink.jpg"
             alt="Signature drink"
@@ -114,7 +114,7 @@ export default async function MenuPage({
             className="object-cover"
           />
         </div>
-        <div className="relative aspect-square">
+        <div className="relative aspect-square overflow-hidden rounded-2xl">
           <Image
             src="/assets/espresso-machine.jpg"
             alt="Espresso machine"

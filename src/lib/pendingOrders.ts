@@ -118,6 +118,9 @@ export type PendingOrderLineItem = {
   name: string;
   quantity: number;
   total: string;
+  /** Mirrors WcLineItem['meta_data'] in src/lib/woocommerce.ts — carried
+   *  through unchanged from checkout to the order the webhook creates. */
+  meta_data?: { key: string; value: string }[];
 };
 
 export type PendingOrderAddress = {

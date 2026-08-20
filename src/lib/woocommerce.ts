@@ -85,6 +85,14 @@ export type WcLineItem = {
   quantity: number;
   /** Line total in VND, as a string (WooCommerce convention). */
   total: string;
+  /**
+   * Per-line-item meta, e.g. the customer's grind/brew-method preference
+   * (see resolveCartLines's `grindLabel` in src/lib/cart.ts). Not
+   * underscore-prefixed, so WooCommerce shows it in the order's line-item
+   * table in both wp-admin and the customer-facing order emails/pages —
+   * deliberately visible to staff preparing the order, not hidden meta.
+   */
+  meta_data?: WcMetaEntry[];
 };
 
 export type WcAddress = {

@@ -31,7 +31,7 @@ export default async function VisitPage({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(20,14,8,0.3), rgba(20,14,8,0.7))",
+              "linear-gradient(180deg, rgba(10,10,10,0.3), rgba(10,10,10,0.7))",
           }}
         />
         <div className="absolute bottom-14 left-14 text-kraft">
@@ -72,11 +72,11 @@ export default async function VisitPage({
           </div>
         </div>
         <div>
-          <div className="flex h-[300px] items-center justify-center border border-border-strong bg-[#e4dac3] font-mono text-[13px] text-[#a89a7f]">
+          <div className="flex h-[300px] items-center justify-center rounded-2xl border border-border-strong bg-alt font-mono text-[13px] text-muted">
             {tt("visit.map")}
           </div>
           <div className="mt-3 grid grid-cols-2 gap-3">
-            <div className="relative aspect-[4/3]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
               <Image
                 src="/assets/lounge.jpg"
                 alt="Lounge"
@@ -84,7 +84,7 @@ export default async function VisitPage({
                 className="object-cover"
               />
             </div>
-            <div className="relative aspect-[4/3]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
               <Image
                 src="/assets/bar-counter.jpg"
                 alt="Bar counter"

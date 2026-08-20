@@ -46,7 +46,7 @@ export default async function WholesalePage({
       {/* Services */}
       <div className="grid grid-cols-1 gap-7 px-14 py-20 sm:grid-cols-2 md:grid-cols-3">
         {services.map((s) => (
-          <div key={s.id} className="bg-alt px-8 py-9">
+          <div key={s.id} className="rounded-2xl bg-alt px-8 py-9">
             <div className="font-mono text-[12px] tracking-[0.12em] text-orange">
               {s.no} / {tt(`wholesale.services.${s.id}.tag`)}
             </div>

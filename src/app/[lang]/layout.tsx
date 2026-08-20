@@ -4,6 +4,7 @@ import { getTranslations } from "@/i18n/locales";
 import { LocaleProvider } from "@/context/LocaleContext";
 import { CartProvider } from "@/components/CartContext";
 import { NavBar } from "@/components/NavBar";
+import { CartSidebar } from "@/components/CartSidebar";
 import { Footer } from "@/components/Footer";
 
 export function generateStaticParams() {
@@ -33,6 +34,7 @@ export default async function LangLayout({
         <NavBar />
         {children}
         <Footer />
+        <CartSidebar />
       </CartProvider>
     </LocaleProvider>
   );

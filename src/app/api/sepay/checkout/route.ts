@@ -137,6 +137,7 @@ export async function POST(request: Request) {
         name: l.bean.name,
         quantity: l.quantity,
         total: String(l.lineTotal),
+        meta_data: [{ key: "Phân loại", value: l.grindLabel }],
       })),
       billing: {
         first_name: customer.name,

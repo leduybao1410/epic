@@ -26,13 +26,13 @@ type StatusResponse =
   | { status: "expired" }
   | { status: "failed"; reason: string }
   | {
-      status: "paid";
-      orderNumber: string;
-      trackingCode: string | null;
-      eta: string | null;
-      total: number;
-      warning?: string;
-    };
+    status: "paid";
+    orderNumber: string;
+    trackingCode: string | null;
+    eta: string | null;
+    total: number;
+    warning?: string;
+  };
 
 export default function SepayCheckoutPage() {
   return (
@@ -186,7 +186,7 @@ function SepayCheckoutContent() {
           <p className="text-[15px] text-orange-dark">{t("checkout.sepay.expired")}</p>
           <Link
             href={localizedPath("/checkout")}
-            className="inline-block border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90"
+            className="inline-block rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90"
           >
             {t("checkout.sepay.tryAgain")}
           </Link>
@@ -205,7 +205,7 @@ function SepayCheckoutContent() {
         <div className="max-w-[420px] space-y-6">
           <p className="text-[15px] text-body-muted">{t("checkout.sepay.instructions")}</p>
 
-          <div className="border border-border p-6 text-center">
+          <div className="rounded-2xl border border-border p-6 text-center">
             {stashed.qrImage && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -254,8 +254,8 @@ function SepayCheckoutContent() {
             {t("checkout.sepay.waiting")}
           </p>
 
-          {process.env.NODE_ENV !== "production" && (
-            <div className="space-y-2 border border-dashed border-border p-4 text-center">
+          {Boolean(process.env.IS_PRODUCTION) && (
+            <div className="space-y-2 rounded-2xl border border-dashed border-border p-4 text-center">
               <p className="text-[11px] tracking-[0.08em] text-body-muted uppercase">
                 Dev only — local SePay webhook simulation
               </p>
@@ -263,7 +263,7 @@ function SepayCheckoutContent() {
                 type="button"
                 onClick={triggerTestPayment}
                 disabled={testPaymentState.kind === "sending"}
-                className="inline-block border-[1.5px] border-ink bg-ink px-[20px] py-[10px] text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90 disabled:opacity-50"
+                className="inline-block rounded-full border-[1.5px] border-ink bg-ink px-[20px] py-[10px] text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90 disabled:opacity-50"
               >
                 {testPaymentState.kind === "sending" ? "Sending…" : "Test payment →"}
               </button>

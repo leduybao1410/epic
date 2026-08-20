@@ -1,11 +1,19 @@
-import type { Bean } from "@/lib/data";
+import type { Bean, GrindType } from "@/lib/data";
+import { DEFAULT_GRIND, GRIND_LABELS_VI, isGrindType } from "@/lib/data";
 import { getProducts } from "@/lib/products";
 import { parseVndPrice } from "@/lib/currency";
 
-/** What the client sends: just slug + quantity, never price/weight. */
+/**
+ * What the client sends: slug + quantity, never price/weight — plus an
+ * optional grind preference. `grind` is validated against the known set
+ * below and defaulted if missing/invalid (e.g. an older cached cart from
+ * before this field existed, or a tampered value), never trusted as-is;
+ * it also never affects price.
+ */
 export type CartLine = {
   slug: string;
   quantity: number;
+  grind?: string;
 };
 
 export type ResolvedCartLine = {
@@ -13,6 +21,9 @@ export type ResolvedCartLine = {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  grind: GrindType;
+  /** Vietnamese label for the WooCommerce order line-item note — see the checkout API routes. */
+  grindLabel: string;
 };
 
 export class InvalidCartError extends Error {}
@@ -46,11 +57,14 @@ export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartL
       throw new InvalidCartError(`Invalid quantity for ${line.slug}`);
     }
     const unitPrice = parseVndPrice(bean.price);
+    const grind: GrindType = isGrindType(line.grind) ? line.grind : DEFAULT_GRIND;
     return {
       bean,
       quantity,
       unitPrice,
       lineTotal: unitPrice * quantity,
+      grind,
+      grindLabel: GRIND_LABELS_VI[grind],
     };
   });
 }

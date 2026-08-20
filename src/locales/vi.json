@@ -32,6 +32,10 @@
       "title": "Cà phê nổi bật",
       "viewAll": "Xem tất cả 10 dòng sản phẩm →"
     },
+    "bestSellers": {
+      "title": "Bán chạy nhất",
+      "viewAll": "Xem tất cả 10 dòng sản phẩm →"
+    },
     "cafeStrip": {
       "eyebrow": "Quán cà phê · Quận 3",
       "title": "Bê tông, gỗ & gạch men xanh xám trên đường Ngô Thời Nhiệm.",
@@ -45,15 +49,58 @@
     "body": "Mười dòng sản phẩm tự rang — từ Robusta Natural dùng hàng ngày đến các loại đơn vùng và blend đặc trưng. Rang theo đơn, giao hàng khắp Việt Nam.",
     "filters": {
       "All": "Tất cả",
-      "SINGLE ORIGIN": "Đơn vùng",
+      "SINGLE ORIGIN": "Single Origin",
       "SIGNATURE": "Đặc trưng",
       "BLEND": "Phối trộn",
       "DECAF": "Không caffeine",
       "EVERYDAY": "Hàng ngày"
     },
     "addToBag": "Thêm vào giỏ →",
+    "added": "Đã thêm ✓",
     "outOfStock": "Hết hàng",
-    "loadError": "Không thể tải danh mục sản phẩm lúc này — vui lòng thử lại sau ít phút."
+    "bestSeller": "Bán chạy",
+    "loadError": "Không thể tải danh mục sản phẩm lúc này — vui lòng thử lại sau ít phút.",
+    "filterVariety": "Giống",
+    "filterCountry": "Quốc gia",
+    "filterProcess": "Sơ chế",
+    "filterElevation": "Độ cao",
+    "moreFilters": "Thêm bộ lọc",
+    "clearFilters": "Xóa bộ lọc",
+    "noResults": "Không có sản phẩm phù hợp với bộ lọc này."
+  },
+  "productDetail": {
+    "breadcrumbLabel": "Đường dẫn",
+    "shop": "Cửa hàng",
+    "netWeight": "Trọng lượng tịnh",
+    "origin": "Xuất xứ",
+    "category": "Phân loại",
+    "variety": "Giống",
+    "elevation": "Độ cao",
+    "availability": "Tình trạng",
+    "inStock": "Còn hàng",
+    "about": "Về loại cà phê này",
+    "related": "Có thể bạn cũng thích",
+    "addToBag": "Thêm vào giỏ",
+    "increment": "Tăng số lượng",
+    "decrement": "Giảm số lượng",
+    "grindLabel": "Phân Loại",
+    "packLabel": "Trọng Lượng",
+    "grind": {
+      "phin": "Pha phin",
+      "may": "Pha máy",
+      "hat": "Nguyên hạt",
+      "coldbrew": "Pha Coldbrew"
+    },
+    "pack": {
+      "one": "1 Túi 250g",
+      "two": "2 Túi 250g"
+    }
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "Không tìm thấy trang này",
+    "body": "Trang có thể đã được di chuyển, hoặc liên kết không còn hiệu lực.",
+    "cta": "Xem cà phê của chúng tôi →"
   },
   "roastery": {
     "hero": {
@@ -68,10 +115,22 @@
       "body2": "Ngoài bán lẻ, chúng tôi còn cung cấp dịch vụ rang B2B, đóng gói OEM, setup quán cà phê và đào tạo pha chế."
     },
     "steps": {
-      "source": { "title": "Tìm nguồn", "body": "Hạt xanh từ Cầu Đất và mạng lưới đơn vùng có danh mục rõ ràng." },
-      "sort": { "title": "Phân loại", "body": "Kiểm tra và phân loại thủ công trước mỗi mẻ rang." },
-      "roast": { "title": "Rang", "body": "Tinh chỉnh công thức trên máy rang trống, được hoàn thiện từ năm 2014." },
-      "restPack": { "title": "Ủ nghỉ & đóng gói", "body": "Ủ nghỉ để đạt hương vị tốt nhất, sau đó đóng gói theo đơn." }
+      "source": {
+        "title": "Tìm nguồn",
+        "body": "Hạt xanh từ Cầu Đất và mạng lưới đơn vùng có danh mục rõ ràng."
+      },
+      "sort": {
+        "title": "Phân loại",
+        "body": "Kiểm tra và phân loại thủ công trước mỗi mẻ rang."
+      },
+      "roast": {
+        "title": "Rang",
+        "body": "Tinh chỉnh công thức trên máy rang trống, được hoàn thiện từ năm 2014."
+      },
+      "restPack": {
+        "title": "Ủ nghỉ & đóng gói",
+        "body": "Ủ nghỉ để đạt hương vị tốt nhất, sau đó đóng gói theo đơn."
+      }
     },
     "cta": {
       "eyebrow": "Dành cho đối tác",
@@ -142,31 +201,73 @@
     "map": "[ bản đồ — 49 Ngô Thời Nhiệm ]"
   },
   "products": {
-    "robusta-natural": { "notes": "Robusta hàng ngày — đậm, ít chua" },
-    "arabica": { "notes": "Nướng nhẹ, caramel, cam quýt, hạt" },
-    "robusta-honey": { "notes": "Caramel, mật ong, hạt, sô-cô-la" },
-    "peru-cajamarca-jaen": { "notes": "Táo đỏ, hạt dẻ, sô-cô-la" },
-    "brazil-guima-cafe-rodomunho-32248": { "notes": "Anh đào đen, vani, kẹo bơ" },
-    "ethiopia": { "notes": "Mơ, chanh, hương trà nhẹ" },
-    "daily-muse-blend": { "notes": "Bơ đậu phộng, nho khô, sô-cô-la" },
-    "sweet-love-blend": { "notes": "Sô-cô-la, táo đỏ, hạt dẻ" },
-    "cozy-blend": { "notes": "Sô-cô-la, anh đào, vani" },
-    "gentle-brew-blend-4": { "notes": "Sô-cô-la, táo đỏ, hạt dẻ" }
+    "robusta-natural": {
+      "notes": "Robusta hàng ngày — đậm, ít chua"
+    },
+    "arabica": {
+      "notes": "Nướng nhẹ, caramel, cam quýt, hạt"
+    },
+    "robusta-honey": {
+      "notes": "Caramel, mật ong, hạt, sô-cô-la"
+    },
+    "peru-cajamarca-jaen": {
+      "notes": "Táo đỏ, hạt dẻ, sô-cô-la"
+    },
+    "brazil-guima-cafe-rodomunho-32248": {
+      "notes": "Anh đào đen, vani, kẹo bơ"
+    },
+    "ethiopia": {
+      "notes": "Mơ, chanh, hương trà nhẹ"
+    },
+    "daily-muse-blend": {
+      "notes": "Bơ đậu phộng, nho khô, sô-cô-la"
+    },
+    "sweet-love-blend": {
+      "notes": "Sô-cô-la, táo đỏ, hạt dẻ"
+    },
+    "cozy-blend": {
+      "notes": "Sô-cô-la, anh đào, vani"
+    },
+    "gentle-brew-blend-4": {
+      "notes": "Sô-cô-la, táo đỏ, hạt dẻ"
+    }
   },
   "pourovers": {
-    "ethiopia-konga": { "notes": "táo xanh, sả" },
-    "kenya-nyeri-aa": { "notes": "cà chua, vải thiều, tươi sáng" },
-    "ethiopia-yirgacheffe": { "notes": "hoa nhài, vải thiều" },
-    "colombia-pink-bourbon": { "notes": "dâu rừng, dứa" },
-    "peru-cajamarca": { "notes": "caramel, táo đỏ" }
+    "ethiopia-konga": {
+      "notes": "táo xanh, sả"
+    },
+    "kenya-nyeri-aa": {
+      "notes": "cà chua, vải thiều, tươi sáng"
+    },
+    "ethiopia-yirgacheffe": {
+      "notes": "hoa nhài, vải thiều"
+    },
+    "colombia-pink-bourbon": {
+      "notes": "dâu rừng, dứa"
+    },
+    "peru-cajamarca": {
+      "notes": "caramel, táo đỏ"
+    }
   },
   "espressoMenu": {
-    "ca-phe-sua-da": { "notes": "phin, sữa đặc" },
-    "espresso": { "notes": "phối trộn riêng của quán" },
-    "cappuccino": { "notes": "microfoam mịn" },
-    "ca-phe-muoi": { "notes": "kem muối" },
-    "cold-brew": { "notes": "ủ 18 giờ" },
-    "bac-xiu": { "notes": "đậm sữa" }
+    "ca-phe-sua-da": {
+      "notes": "phin, sữa đặc"
+    },
+    "espresso": {
+      "notes": "phối trộn riêng của quán"
+    },
+    "cappuccino": {
+      "notes": "microfoam mịn"
+    },
+    "ca-phe-muoi": {
+      "notes": "kem muối"
+    },
+    "cold-brew": {
+      "notes": "ủ 18 giờ"
+    },
+    "bac-xiu": {
+      "notes": "đậm sữa"
+    }
   },
   "cart": {
     "title": "Giỏ hàng của bạn",
@@ -190,6 +291,7 @@
     "selectProvince": "Chọn tỉnh/thành phố",
     "selectDistrict": "Chọn quận/huyện",
     "selectWard": "Chọn phường/xã",
+    "searchWard": "Nhập để tìm phường/xã…",
     "selectDistrictFirst": "Vui lòng chọn tỉnh/thành phố trước",
     "selectWardFirst": "Vui lòng chọn quận/huyện trước",
     "street": "Địa chỉ cụ thể",

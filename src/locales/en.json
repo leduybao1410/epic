@@ -32,6 +32,10 @@
       "title": "Featured beans",
       "viewAll": "View all 10 labels →"
     },
+    "bestSellers": {
+      "title": "Best sellers",
+      "viewAll": "View all 10 labels →"
+    },
     "cafeStrip": {
       "eyebrow": "The café · Quận 3",
       "title": "Concrete, wood & sage tile on Ngô Thời Nhiệm.",
@@ -52,8 +56,51 @@
       "EVERYDAY": "Everyday"
     },
     "addToBag": "Add to bag →",
+    "added": "Added ✓",
     "outOfStock": "Out of stock",
-    "loadError": "Couldn't load the live catalog right now — please try again shortly."
+    "bestSeller": "Best seller",
+    "loadError": "Couldn't load the live catalog right now — please try again shortly.",
+    "filterVariety": "Variety",
+    "filterCountry": "Country",
+    "filterProcess": "Process",
+    "filterElevation": "Elevation",
+    "moreFilters": "More filters",
+    "clearFilters": "Clear filters",
+    "noResults": "No coffees match these filters."
+  },
+  "productDetail": {
+    "breadcrumbLabel": "Breadcrumb",
+    "shop": "Shop",
+    "netWeight": "Net weight",
+    "origin": "Origin",
+    "category": "Category",
+    "variety": "Variety",
+    "elevation": "Elevation",
+    "availability": "Availability",
+    "inStock": "In stock",
+    "about": "About this coffee",
+    "related": "You might also like",
+    "addToBag": "Add to bag",
+    "increment": "Increase quantity",
+    "decrement": "Decrease quantity",
+    "grindLabel": "Grind",
+    "packLabel": "Pack size",
+    "grind": {
+      "phin": "Phin filter",
+      "may": "Espresso machine",
+      "hat": "Whole bean",
+      "coldbrew": "Cold brew"
+    },
+    "pack": {
+      "one": "1 Bag · 250g",
+      "two": "2 Bags · 250g"
+    }
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "We couldn't find that page",
+    "body": "It may have been moved, or the link is out of date.",
+    "cta": "Browse our coffee →"
   },
   "roastery": {
     "hero": {
@@ -190,6 +237,7 @@
     "selectProvince": "Select province/city",
     "selectDistrict": "Select district",
     "selectWard": "Select ward",
+    "searchWard": "Type to search ward…",
     "selectDistrictFirst": "Select a province first",
     "selectWardFirst": "Select a district first",
     "street": "Street address",

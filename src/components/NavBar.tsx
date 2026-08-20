@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navItems } from "@/lib/data";
@@ -12,12 +12,29 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export function NavBar() {
   const pathname = usePathname();
-  const { count } = useCart();
+  const { count, pulse, toggleSidebar } = useCart();
   const { t } = useI18n();
   const localizedPath = useLocalizedPath();
   const activePath = stripLocaleSegment(pathname);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const closeMenu = () => setIsMenuOpen(false);
+
+  // Bump the cart badge whenever an item is added — tied to CartContext's
+  // `pulse` counter (which only fires on addToBag) rather than `count`, so
+  // it doesn't false-trigger on the initial localStorage hydration or when
+  // a quantity is edited/removed from the cart page.
+  const [cartBump, setCartBump] = useState(false);
+  const isFirstPulse = useRef(true);
+
+  useEffect(() => {
+    if (isFirstPulse.current) {
+      isFirstPulse.current = false;
+      return;
+    }
+    setCartBump(true);
+    const timer = setTimeout(() => setCartBump(false), 550);
+    return () => clearTimeout(timer);
+  }, [pulse]);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -35,7 +52,7 @@ export function NavBar() {
           className="font-display text-2xl font-semibold tracking-[0.02em] text-ink md:text-[28px]"
         >
           EPIC{" "}
-          <span className="hidden font-sans text-[13px] font-medium tracking-[0.32em] text-[#7a6f5c] sm:inline">
+          <span className="hidden font-sans text-[13px] font-medium tracking-[0.32em] text-muted sm:inline">
             COFFEE ROASTER
           </span>
         </Link>
@@ -50,7 +67,7 @@ export function NavBar() {
                 className={`border-b-2 pb-[3px] transition-colors ${
                   active
                     ? "border-orange text-orange"
-                    : "border-transparent text-[#3a3226] hover:text-orange"
+                    : "border-transparent text-body hover:text-orange"
                 }`}
               >
                 {t(`nav.${item.key}`)}
@@ -61,24 +78,59 @@ export function NavBar() {
 
         <div className="hidden items-center gap-5 md:flex">
           <LanguageSwitcher />
-          <Link
-            href={localizedPath("/cart")}
-            className="relative border-[1.5px] border-transparent px-[10px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:text-orange"
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            className="relative cursor-pointer border-[1.5px] border-transparent px-[10px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:text-orange"
           >
             {t("nav.cart")}
             {count > 0 && (
-              <span className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white">
+              <span
+                className={`absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white ${
+                  cartBump ? "animate-cart-bump" : ""
+                }`}
+              >
                 {count}
               </span>
             )}
-          </Link>
+          </button>
           <Link
             href={localizedPath("/coffee")}
-            className="relative border-[1.5px] border-ink px-[22px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft"
+            className="relative rounded-full border-[1.5px] border-ink px-[22px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft"
           >
             {t("nav.shopBtn")}
           </Link>
         </div>
+
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label={t("nav.cart")}
+          className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center text-ink md:hidden"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 7h12l-1 13H7L6 7Z" />
+            <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+          </svg>
+          {count > 0 && (
+            <span
+              className={`absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white ${
+                cartBump ? "animate-cart-bump" : ""
+              }`}
+            >
+              {count}
+            </span>
+          )}
+        </button>
 
         <button
           type="button"
@@ -103,7 +155,11 @@ export function NavBar() {
             <line x1="3" y1="17" x2="21" y2="17" />
           </svg>
           {count > 0 && (
-            <span className="absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white">
+            <span
+              className={`absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white ${
+                cartBump ? "animate-cart-bump" : ""
+              }`}
+            >
               {count}
             </span>
           )}
@@ -166,7 +222,7 @@ export function NavBar() {
                   href={localizedPath(item.href)}
                   onClick={closeMenu}
                   className={`border-b border-border py-3 transition-colors ${
-                    active ? "text-orange" : "text-[#3a3226] hover:text-orange"
+                    active ? "text-orange" : "text-body hover:text-orange"
                   }`}
                 >
                   {t(`nav.${item.key}`)}
@@ -177,22 +233,29 @@ export function NavBar() {
 
           <div className="mt-auto flex flex-col gap-5">
             <LanguageSwitcher />
-            <Link
-              href={localizedPath("/cart")}
-              onClick={closeMenu}
-              className="relative flex items-center justify-center border-[1.5px] border-transparent px-[22px] py-[12px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:text-orange"
+            <button
+              type="button"
+              onClick={() => {
+                closeMenu();
+                toggleSidebar();
+              }}
+              className="relative flex cursor-pointer items-center justify-center border-[1.5px] border-transparent px-[22px] py-[12px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:text-orange"
             >
               {t("nav.cart")}
               {count > 0 && (
-                <span className="absolute top-1 right-6 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white">
+                <span
+                  className={`absolute top-1 right-6 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white ${
+                    cartBump ? "animate-cart-bump" : ""
+                  }`}
+                >
                   {count}
                 </span>
               )}
-            </Link>
+            </button>
             <Link
               href={localizedPath("/coffee")}
               onClick={closeMenu}
-              className="relative flex items-center justify-center border-[1.5px] border-ink px-[22px] py-[12px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft"
+              className="relative flex items-center justify-center rounded-full border-[1.5px] border-ink px-[22px] py-[12px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft"
             >
               {t("nav.shopBtn")}
             </Link>

@@ -28,7 +28,7 @@ export function LanguageSwitcher() {
       <Link
         href={hrefFor("vi")}
         onClick={() => setCookie("vi")}
-        className={`${base} ${locale === "vi" ? "text-orange" : "text-[#7a6f5c] hover:text-ink"}`}
+        className={`${base} ${locale === "vi" ? "text-orange" : "text-muted hover:text-ink"}`}
         aria-current={locale === "vi" ? "page" : undefined}
         aria-label="Tiếng Việt"
       >
@@ -40,7 +40,7 @@ export function LanguageSwitcher() {
       <Link
         href={hrefFor("en")}
         onClick={() => setCookie("en")}
-        className={`${base} ${locale === "en" ? "text-orange" : "text-[#7a6f5c] hover:text-ink"}`}
+        className={`${base} ${locale === "en" ? "text-orange" : "text-muted hover:text-ink"}`}
         aria-current={locale === "en" ? "page" : undefined}
         aria-label="English"
       >

@@ -1,31 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  /* Colors — Epic Coffee Roaster design tokens */
-  --color-kraft: #f4efe5;
-  --color-alt: #efe7d6;
-  --color-ink: #221a10;
-  --color-body: #4a4032;
-  --color-body-muted: #6a5f4c;
-  --color-muted: #8a7c63;
-  --color-border: #ddd3c1;
-  --color-border-strong: #cabfa8;
-  --color-orange: #c25e2e;
-  --color-orange-dark: #b1502a;
-  --color-orange-light: #f0c9a5;
-  --color-panel: #221a10;
-  --color-panel-alt: #2c2519;
-  --color-panel-border: #4a4032;
-  --color-panel-body: #d8cebc;
-  --color-cream: #f4efe5;
-  --color-teal: #2c9e93;
-  --color-green: #3e7248;
-  --color-amber: #e07b36;
+  /* Colors — Epic Coffee Roaster design tokens (Minimal Modern direction) */
+  --color-kraft: #fafaf8;
+  --color-alt: #f1f0ec;
+  --color-ink: #121212;
+  --color-body: #46453f;
+  --color-body-muted: #6e6d64;
+  --color-muted: #9b9a8e;
+  --color-border: #e7e5de;
+  --color-border-strong: #d3d1c6;
+  --color-orange: #c2410c;
+  --color-orange-dark: #9a330a;
+  --color-orange-light: #ffd9b8;
+  --color-panel: #121212;
+  --color-panel-alt: #1c1c1c;
+  --color-panel-border: #333333;
+  --color-panel-body: #c9c7be;
+  --color-cream: #fafaf8;
+
+  /* Radius */
+  --radius-card: 1rem;
+  --radius-pill: 999px;
 
   /* Fonts */
-  --font-display: var(--font-display), "Cormorant Garamond", serif;
-  --font-sans: var(--font-sans), "Archivo", sans-serif;
-  --font-mono: var(--font-mono), "Space Mono", monospace;
+  --font-display: var(--font-display), "Inter", sans-serif;
+  --font-sans: var(--font-sans), "Inter", sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", monospace;
 }
 
 html,
@@ -46,4 +47,57 @@ img {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* Cart feedback — bump the header cart badge whenever an item is added,
+   and flash a confirmation ring on the product card that triggered it. */
+@keyframes cart-bump {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  35% {
+    transform: scale(1.35) rotate(-6deg);
+  }
+  60% {
+    transform: scale(0.92) rotate(2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes add-flash-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(194, 65, 12, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(194, 65, 12, 0);
+  }
+}
+
+@keyframes add-pop {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-cart-bump {
+  animation: cart-bump 550ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.animate-add-flash-ring {
+  animation: add-flash-ring 700ms ease-out;
+}
+
+.animate-add-pop {
+  animation: add-pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }

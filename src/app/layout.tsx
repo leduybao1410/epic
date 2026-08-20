@@ -1,26 +1,28 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { Cormorant_Garamond, Archivo, Space_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { DEFAULT_LOCALE } from "@/i18n/paths";
 
-const cormorant = Cormorant_Garamond({
+// Minimal Modern direction: one grotesk sans for display + body copy,
+// one mono for numerals/labels — replaces the old Cormorant/Archivo/Space
+// Mono trio from the "Warm Editorial" direction.
+const inter = Inter({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const archivo = Archivo({
+const interSans = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const spaceMono = Space_Mono({
+const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["400", "500", "700"],
 });
 
 export const metadata: Metadata = {
@@ -43,7 +45,7 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${cormorant.variable} ${archivo.variable} ${spaceMono.variable}`}
+      className={`${inter.variable} ${interSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-kraft font-sans text-ink antialiased">
         {children}

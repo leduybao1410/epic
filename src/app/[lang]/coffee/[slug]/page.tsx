@@ -1,0 +1,236 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getProductBySlug, getRelatedProducts, ProductsUnavailableError } from "@/lib/products";
+import { getTranslations, t } from "@/i18n/locales";
+import { localizePath } from "@/i18n/paths";
+import type { Locale } from "@/i18n/types";
+import type { Bean } from "@/lib/data";
+import { ProductGallery } from "@/components/ProductGallery";
+import { ProductPurchase } from "@/components/ProductPurchase";
+
+async function loadBean(slug: string): Promise<{ bean: Bean | null; loadError: boolean }> {
+  try {
+    return { bean: await getProductBySlug(slug), loadError: false };
+  } catch (err) {
+    if (err instanceof ProductsUnavailableError) return { bean: null, loadError: true };
+    throw err;
+  }
+}
+
+/** "Caramel, honey, nutty, chocolate" -> ["Caramel", "Honey", "Nutty", "Chocolate"] —
+ *  turns the existing comma-separated tasting-notes copy into individual pills,
+ *  without needing a new structured field for it. */
+function notesToPills(notes: string): string[] {
+  return notes
+    .split(/[,·]/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s) => s.charAt(0).toUpperCase() + s.slice(1));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: Locale; slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const { bean } = await loadBean(slug);
+  if (!bean) return { title: "Coffee — Epic Coffee Roaster" };
+  return {
+    title: `${bean.name} — Epic Coffee Roaster`,
+    description: bean.excerpt[0] ?? bean.description[0] ?? bean.notes,
+  };
+}
+
+export default async function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ lang: Locale; slug: string }>;
+}) {
+  const { lang, slug } = await params;
+  const dict = getTranslations(lang);
+  const tt = (key: string, fallback?: string) => t(dict, key, fallback);
+  const path = (href: string) => localizePath(href, lang);
+
+  const { bean, loadError } = await loadBean(slug);
+  if (!bean && !loadError) notFound();
+
+  const related = bean ? await getRelatedProducts(bean) : [];
+  const notes = bean ? t(dict, `products.${bean.slug}.notes`, bean.notes) : "";
+  const notePills = notesToPills(notes);
+  const galleryImages = bean ? (bean.images.length > 0 ? bean.images : bean.image ? [bean.image] : []) : [];
+
+  return (
+    <div>
+      {/* Breadcrumb */}
+      <div className="px-14 pt-8">
+        <nav
+          aria-label={tt("productDetail.breadcrumbLabel", "Breadcrumb")}
+          className="flex flex-wrap items-center gap-x-2 font-mono text-[12px] tracking-[0.04em] text-body-muted"
+        >
+          <Link href={path("/coffee")} className="transition-colors hover:text-orange">
+            {tt("productDetail.shop", "Shop")}
+          </Link>
+          {bean && (
+            <>
+              <span aria-hidden="true">/</span>
+              <Link
+                href={path("/coffee")}
+                className="transition-colors hover:text-orange"
+              >
+                {tt(`coffee.filters.${bean.tag}`)}
+              </Link>
+              <span aria-hidden="true">/</span>
+              <span className="text-ink">{bean.name}</span>
+            </>
+          )}
+        </nav>
+      </div>
+
+      {loadError && (
+        <p className="px-14 py-16 text-[15px] text-orange-dark">{tt("coffee.loadError")}</p>
+      )}
+
+      {bean && (
+        <>
+          {/* Product */}
+          <div className="grid grid-cols-1 gap-12 px-14 pt-8 pb-20 md:grid-cols-[40%_1fr] md:gap-[56px] lg:grid-cols-[35%_1fr]">
+            <ProductGallery
+              images={galleryImages}
+              name={bean.name}
+              badge={tt(`coffee.filters.${bean.tag}`)}
+              outOfStockLabel={bean.inStock ? null : tt("coffee.outOfStock")}
+              dimmed={!bean.inStock}
+            />
+
+            <div className="self-start">
+              <div className="font-mono text-[12px] tracking-[0.14em] text-orange-dark uppercase">
+                {bean.origin}
+              </div>
+              <h1 className="mt-3 mb-4 font-display text-[44px] leading-[1.05] font-normal">
+                {bean.name}
+              </h1>
+
+              {notePills.length > 0 && (
+                <div className="mb-5 flex flex-wrap gap-2">
+                  {notePills.map((pill) => (
+                    <span
+                      key={pill}
+                      className="rounded-full bg-alt px-[14px] py-[7px] text-[13px] text-body"
+                    >
+                      {pill}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="font-mono text-[26px]">{bean.price}</div>
+
+              {bean.excerpt.length > 0 && (
+                <div className="mt-4 space-y-2 text-[15px] leading-[1.6] text-body-muted">
+                  {bean.excerpt.map((paragraph, i) => (
+                    <p key={i}>{paragraph}</p>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-7">
+                <ProductPurchase bean={bean} />
+              </div>
+
+              {/* Facts */}
+              <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-6 text-[13px]">
+                <div>
+                  <span className="text-muted">{tt("productDetail.origin", "Origin")}: </span>
+                  <span className="text-body">{bean.origin}</span>
+                </div>
+                <div>
+                  <span className="text-muted">{tt("productDetail.netWeight", "Net weight")}: </span>
+                  <span className="text-body">{bean.weightGrams}g</span>
+                </div>
+                <div>
+                  <span className="text-muted">{tt("productDetail.category", "Category")}: </span>
+                  <span className="text-body">{tt(`coffee.filters.${bean.tag}`)}</span>
+                </div>
+                {bean.variety.length > 0 && (
+                  <div>
+                    <span className="text-muted">{tt("productDetail.variety", "Variety")}: </span>
+                    <span className="text-body">{bean.variety.join(" + ")}</span>
+                  </div>
+                )}
+                {bean.elevation.length > 0 && (
+                  <div>
+                    <span className="text-muted">{tt("productDetail.elevation", "Elevation")}: </span>
+                    <span className="text-body">{bean.elevation.join(", ")}</span>
+                  </div>
+                )}
+                <div>
+                  <span className="text-muted">{tt("productDetail.availability", "Availability")}: </span>
+                  <span className="text-body">
+                    {bean.inStock
+                      ? tt("productDetail.inStock", "In stock")
+                      : tt("coffee.outOfStock")}
+                  </span>
+                </div>
+              </div>
+
+              {bean.description.length > 0 && (
+                <div className="mt-8 border-t border-border pt-8">
+                  <h2 className="mb-3 font-display text-[20px] font-normal">
+                    {tt("productDetail.about", "About this coffee")}
+                  </h2>
+                  <div className="space-y-3 text-[14px] leading-[1.7] text-body">
+                    {bean.description.map((paragraph, i) => (
+                      <p key={i}>{paragraph}</p>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Related */}
+          {related.length > 0 && (
+            <div className="border-t border-border px-14 py-16">
+              <h2 className="mb-8 font-display text-[30px] font-normal">
+                {tt("productDetail.related", "You might also like")}
+              </h2>
+              <div className="grid grid-cols-1 gap-x-7 gap-y-8 sm:grid-cols-2 md:grid-cols-4">
+                {related.map((r) => (
+                  <Link key={r.slug} href={path(`/coffee/${r.slug}`)} className="group block">
+                    <div
+                      className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
+                        r.image ? "" : "bg-alt"
+                      }`}
+                      style={{ opacity: r.inStock ? 1 : 0.5 }}
+                    >
+                      {r.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={r.image}
+                          alt={r.name}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span>[ bag — {r.name} ]</span>
+                      )}
+                    </div>
+                    <div className="mt-4 font-mono text-[11px] tracking-[0.12em] text-orange-dark">
+                      {r.origin}
+                    </div>
+                    <div className="mt-1 mb-0.5 font-display text-[22px] transition-colors group-hover:text-orange">
+                      {r.name}
+                    </div>
+                    <div className="font-mono text-[14px]">{r.price}</div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

@@ -61,7 +61,7 @@ function CheckoutSuccessContent() {
         {t("checkout.success.body")}
       </p>
 
-      <div className="max-w-[420px] space-y-3 border border-border p-6 font-mono text-[14px]">
+      <div className="max-w-[420px] space-y-3 rounded-2xl border border-border p-6 font-mono text-[14px]">
         <Row label={t("checkout.success.orderNumber")} value={orderNumber} />
         {trackingCode && <Row label={t("checkout.success.tracking")} value={trackingCode} />}
         {eta && <Row label={t("checkout.success.eta")} value={eta} />}

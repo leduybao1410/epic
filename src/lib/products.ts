@@ -4,18 +4,20 @@ import { formatVnd, parseVndPrice } from "@/lib/currency";
 
 /**
  * Live product catalog — fetched from WooCommerce on every request
- * (`cache: "no-store"`), not copied into the codebase. Price, stock, name
- * and weight always reflect whatever is currently in WooCommerce; there is
- * no build step or manual re-sync involved.
+ * (`cache: "no-store"`), not copied into the codebase. Price, stock, name,
+ * weight, category, attributes and tags always reflect whatever is
+ * currently in WooCommerce; there is no build step or manual re-sync
+ * involved.
  *
- * WooCommerce doesn't model a short "origin" display tag or a shop-section
- * grouping (EVERYDAY/SIGNATURE/SINGLE ORIGIN/BLEND) as structured fields —
- * its own fields are name/price/stock/weight/long-form description. Those
- * two purely-cosmetic bits are curated here, keyed by the WooCommerce
- * product slug, and everything else comes straight from the API. If a
- * product's *classification* changes (e.g. it becomes a blend), update
- * CATALOG_COPY; if its *price or stock* changes, do nothing — it's already
- * live.
+ * WooCommerce doesn't have a single "origin display string" field, so
+ * `deriveOrigin()` below builds one from the pa_region/pa_country/pa_process
+ * product attributes (see WOOCOMMERCE_TAXONOMY_PLAN.md for how those were
+ * set up in wp-admin). Similarly `deriveTag()` maps the "Cà Phê Nguyên
+ * Chất"/"Cà Phê Blend" categories and the Everyday/Signature/Decaf tags
+ * onto the site's own BeanTag enum. Nothing here is hand-curated per
+ * product slug anymore — reclassifying a product (e.g. giving it a new
+ * region, or moving it into "Cà Phê Blend") in wp-admin is enough; no code
+ * change needed.
  */
 
 const WC_URL = process.env.WC_URL;
@@ -25,44 +27,24 @@ const WC_CONSUMER_SECRET = process.env.WC_CONSUMER_SECRET;
 // WooCommerce. Override via env if the category is ever recreated (its
 // numeric ID would change; the slug "ca-phe" would not).
 const PRODUCT_CATEGORY_ID = process.env.WC_PRODUCT_CATEGORY_ID ?? "16";
+// Subcategory slugs created for the Single Origin / Blend split (see
+// WOOCOMMERCE_TAXONOMY_PLAN.md). Slugs, not ids, so they survive the
+// category ever being deleted and recreated in wp-admin.
+const BLEND_CATEGORY_SLUG = "ca-phe-blend";
+// Global attribute slugs (Products → Attributes in wp-admin). WooCommerce
+// always prefixes a global attribute's taxonomy slug with "pa_".
+const ATTR_VARIETY = "pa_variety";
+const ATTR_COUNTRY = "pa_country";
+const ATTR_REGION = "pa_region";
+const ATTR_ELEVATION = "pa_elevation";
+const ATTR_PROCESS = "pa_process";
+// Tag slugs that describe a marketing tier rather than a flavor note — kept
+// out of the flavor-note list `deriveNotes()` builds, and used by
+// `deriveTag()` to set EVERYDAY/SIGNATURE/DECAF.
+const TIER_TAG_SLUGS = new Set(["everyday", "signature", "decaf"]);
 
 export class ProductsUnavailableError extends Error {}
 
-type CatalogCopy = { origin: string; tag: BeanTag };
-
-const CATALOG_COPY: Record<string, CatalogCopy> = {
-  "robusta-natural": { origin: "BẢO LỘC · ROBUSTA", tag: "EVERYDAY" },
-  arabica: { origin: "LÂM ĐỒNG · WASHED", tag: "SINGLE ORIGIN" },
-  "robusta-honey": { origin: "BẢO LỘC · HONEY", tag: "SIGNATURE" },
-  "peru-cajamarca-jaen": { origin: "CAJAMARCA, PERU · WASHED", tag: "SINGLE ORIGIN" },
-  "brazil-guima-cafe-rodomunho-32248": {
-    origin: "CERRADO MINEIRO, BRAZIL · NATURAL",
-    tag: "SINGLE ORIGIN",
-  },
-  ethiopia: { origin: "YIRGACHEFFE · WASHED", tag: "SINGLE ORIGIN" },
-  "daily-muse-blend": { origin: "BLEND · ARABICA + ROBUSTA", tag: "BLEND" },
-  "sweet-love-blend": { origin: "BLEND · PERU + ROBUSTA HONEY", tag: "BLEND" },
-  "cozy-blend": { origin: "BLEND · BRAZIL + ROBUSTA HONEY", tag: "BLEND" },
-  "gentle-brew-blend-4": { origin: "BLEND · BRAZIL + PERU", tag: "BLEND" },
-};
-
-// English fallback tasting notes (used if a slug has no matching key in
-// src/locales/{en,vi}.json under products.<slug>.notes — see useI18n's t()
-// fallback pattern used throughout the rest of the site).
-const FALLBACK_NOTES: Record<string, string> = {
-  "robusta-natural": "Everyday robusta — bold, low acidity",
-  arabica: "Baked, caramel, citrus, nutty",
-  "robusta-honey": "Caramel, honey, nutty, chocolate",
-  "peru-cajamarca-jaen": "Red apple, hazelnut, chocolate",
-  "brazil-guima-cafe-rodomunho-32248": "Dark cherry, vanilla, toffee",
-  ethiopia: "Apricot, lime, delicate tea notes",
-  "daily-muse-blend": "Peanut butter, raisin, chocolate",
-  "sweet-love-blend": "Chocolate, red apple, hazelnut",
-  "cozy-blend": "Chocolate, cherry, vanilla",
-  "gentle-brew-blend-4": "Chocolate, red apple, hazelnut",
-};
-
-const DEFAULT_COPY: CatalogCopy = { origin: "EPIC COFFEE ROASTER", tag: "SIGNATURE" };
 const DEFAULT_WEIGHT_KG = 0.25;
 
 function decodeHtmlEntities(text: string): string {
@@ -75,6 +57,29 @@ function decodeHtmlEntities(text: string): string {
     .replace(/&#(\d+);/g, (_match, code: string) => String.fromCharCode(Number(code)));
 }
 
+/**
+ * WooCommerce's description/short_description fields are HTML (the shop
+ * owner writes them in the WP editor). The product detail page just wants
+ * plain paragraphs, so this turns block-level tags into paragraph breaks,
+ * strips everything else, and decodes entities — good enough for the kind
+ * of copy WooCommerce descriptions actually contain (a few short paragraphs,
+ * maybe a list), without pulling in an HTML sanitizer for one field.
+ */
+function htmlToParagraphs(html: string | undefined): string[] {
+  if (!html) return [];
+  const withBreaks = html
+    .replace(/<\/(p|div|li|h[1-6])>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "");
+  return decodeHtmlEntities(withBreaks)
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+type WcTerm = { id: number; name: string; slug: string };
+type WcAttribute = { id: number; name: string; slug: string; options: string[] };
+
 type WcProduct = {
   id: number;
   slug: string;
@@ -84,7 +89,75 @@ type WcProduct = {
   weight: string;
   stock_status: string;
   images: { src: string }[];
+  description?: string;
+  short_description?: string;
+  categories?: WcTerm[];
+  tags?: WcTerm[];
+  attributes?: WcAttribute[];
 };
+
+/** All option values for a given global attribute slug (e.g. "pa_variety") on this product. Empty array if the attribute isn't set. */
+function attrOptions(attributes: WcAttribute[] | undefined, slug: string): string[] {
+  return attributes?.find((a) => a.slug === slug)?.options ?? [];
+}
+
+/**
+ * BLEND comes from the "Cà Phê Blend" category (see BLEND_CATEGORY_SLUG);
+ * otherwise a same-named product tag (Decaf/Signature/Everyday, checked in
+ * that priority order) sets the tier; a plain single-origin product with
+ * none of those tags defaults to "SINGLE ORIGIN".
+ */
+function deriveTag(categories: WcTerm[] | undefined, tags: WcTerm[] | undefined): BeanTag {
+  const categorySlugs = new Set((categories ?? []).map((c) => c.slug));
+  const tagSlugs = new Set((tags ?? []).map((t) => t.slug));
+  if (categorySlugs.has(BLEND_CATEGORY_SLUG)) return "BLEND";
+  if (tagSlugs.has("decaf")) return "DECAF";
+  if (tagSlugs.has("signature")) return "SIGNATURE";
+  if (tagSlugs.has("everyday")) return "EVERYDAY";
+  return "SINGLE ORIGIN";
+}
+
+/**
+ * Short display string for the shop grid/detail page header, built from the
+ * pa_region/pa_country/pa_process attribute values:
+ *  - Single origin, Vietnam: "REGION · PROCESS" (e.g. "BẢO LỘC · NATURAL").
+ *  - Single origin, other countries: "REGION, COUNTRY · PROCESS" (falls
+ *    back to just COUNTRY if no region attribute is set).
+ *  - Blend: "BLEND · " + whichever attribute actually varies across the
+ *    blend's components — countries if it's a multi-country blend,
+ *    otherwise varieties (e.g. an Arabica+Robusta blend from one country).
+ *  - No attributes set at all yet (brand-new product): "EPIC COFFEE ROASTER".
+ */
+function deriveOrigin(
+  tag: BeanTag,
+  variety: string[],
+  country: string[],
+  region: string[],
+  processMethod: string[],
+): string {
+  if (tag === "BLEND") {
+    const uniqCountries = Array.from(new Set(country));
+    const parts = uniqCountries.length > 1 ? uniqCountries : Array.from(new Set(variety));
+    return parts.length > 0 ? `BLEND · ${parts.map((p) => p.toUpperCase()).join(" + ")}` : "BLEND";
+  }
+
+  const place = region[0] ?? country[0];
+  if (!place) return "EPIC COFFEE ROASTER";
+
+  const placeLabel = region[0] && country[0] && country[0] !== "Vietnam"
+    ? `${region[0]}, ${country[0]}`
+    : place;
+  const proc = processMethod[0];
+  return proc ? `${placeLabel.toUpperCase()} · ${proc.toUpperCase()}` : placeLabel.toUpperCase();
+}
+
+/** Flavor-note tags only (tier tags like Everyday/Signature/Decaf excluded), comma-joined in whatever order WooCommerce returns them. Empty string if the product has no flavor tags yet. */
+function deriveNotes(tags: WcTerm[] | undefined): string {
+  return (tags ?? [])
+    .filter((t) => !TIER_TAG_SLUGS.has(t.slug))
+    .map((t) => t.name)
+    .join(", ");
+}
 
 function requireConfig() {
   if (!WC_URL || !WC_CONSUMER_KEY || !WC_CONSUMER_SECRET) {
@@ -96,22 +169,57 @@ function requireConfig() {
 }
 
 function toBean(p: WcProduct): Bean {
-  const copy = CATALOG_COPY[p.slug] ?? DEFAULT_COPY;
   const priceNumber = parseVndPrice(p.price || p.regular_price || "0");
   const weightKg = Number.parseFloat(p.weight);
+
+  const variety = attrOptions(p.attributes, ATTR_VARIETY);
+  const country = attrOptions(p.attributes, ATTR_COUNTRY);
+  const region = attrOptions(p.attributes, ATTR_REGION);
+  const elevation = attrOptions(p.attributes, ATTR_ELEVATION);
+  const processMethod = attrOptions(p.attributes, ATTR_PROCESS);
+
+  const tag = deriveTag(p.categories, p.tags);
+  const origin = deriveOrigin(tag, variety, country, region, processMethod);
+  const notes = deriveNotes(p.tags);
 
   return {
     id: p.id,
     slug: p.slug,
     name: decodeHtmlEntities(p.name),
-    origin: copy.origin,
-    tag: copy.tag,
-    notes: FALLBACK_NOTES[p.slug] ?? "",
+    origin,
+    tag,
+    notes,
+    variety,
+    country,
+    region,
+    elevation,
+    process: processMethod,
     price: formatVnd(priceNumber),
     weightGrams: Math.round((Number.isFinite(weightKg) ? weightKg : DEFAULT_WEIGHT_KG) * 1000),
     inStock: p.stock_status === "instock",
     image: p.images?.[0]?.src ?? null,
+    images: (p.images ?? []).map((img) => img.src).filter(Boolean),
+    description: htmlToParagraphs(p.description || p.short_description),
+    excerpt: htmlToParagraphs(p.short_description || p.description).slice(0, 2),
   };
+}
+
+async function fetchWcProducts(queryParams: string): Promise<WcProduct[]> {
+  const { url, key, secret } = requireConfig();
+  const auth = Buffer.from(`${key}:${secret}`).toString("base64");
+
+  const res = await fetch(`${url}/wp-json/wc/v3/products?${queryParams}`, {
+    headers: { Authorization: `Basic ${auth}` },
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    throw new ProductsUnavailableError(
+      `WooCommerce products request failed (HTTP ${res.status})`,
+    );
+  }
+
+  return (await res.json()) as WcProduct[];
 }
 
 /**
@@ -122,31 +230,34 @@ function toBean(p: WcProduct): Bean {
  * `next: { revalidate: 60 }` (or similar) instead of no-store.
  */
 export async function getProducts(): Promise<Bean[]> {
-  const { url, key, secret } = requireConfig();
-  const auth = Buffer.from(`${key}:${secret}`).toString("base64");
-
-  const res = await fetch(
-    `${url}/wp-json/wc/v3/products?category=${PRODUCT_CATEGORY_ID}&per_page=100&status=publish&orderby=menu_order&order=asc`,
-    {
-      headers: { Authorization: `Basic ${auth}` },
-      cache: "no-store",
-    },
+  const raw = await fetchWcProducts(
+    `category=${PRODUCT_CATEGORY_ID}&per_page=100&status=publish&orderby=menu_order&order=asc`,
   );
-
-  if (!res.ok) {
-    throw new ProductsUnavailableError(
-      `WooCommerce products request failed (HTTP ${res.status})`,
-    );
-  }
-
-  const raw = (await res.json()) as WcProduct[];
   return raw.map(toBean);
 }
 
-const FEATURED_SLUGS = ["robusta-honey", "ethiopia", "daily-muse-blend"];
+/**
+ * Best-selling coffee bags, ranked by WooCommerce's own sales count
+ * (`orderby=popularity` sorts by `total_sales`) — this reflects what
+ * customers have actually bought, not a curated pick.
+ */
+export async function getBestSellers(limit = 5): Promise<Bean[]> {
+  const raw = await fetchWcProducts(
+    `category=${PRODUCT_CATEGORY_ID}&per_page=${limit}&status=publish&orderby=popularity&order=desc`,
+  );
+  return raw.map(toBean);
+}
+
+const FEATURED_SLUGS = [
+  "robusta-honey",
+  "ethiopia",
+  "daily-muse-blend",
+  "robusta-natural",
+  "peru-cajamarca-jaen",
+];
 
 /** Curated homepage picks, by slug, still with live price/stock. Falls back
- *  to the first 3 live products if none of the curated slugs are found
+ *  to the first 5 live products if none of the curated slugs are found
  *  (e.g. one was deleted in WooCommerce). */
 export async function getFeaturedProducts(): Promise<Bean[]> {
   const all = await getProducts();
@@ -154,5 +265,34 @@ export async function getFeaturedProducts(): Promise<Bean[]> {
   const featured = FEATURED_SLUGS.map((slug) => bySlug.get(slug)).filter(
     (b): b is Bean => b !== undefined,
   );
-  return featured.length > 0 ? featured : all.slice(0, 3);
+  return featured.length > 0 ? featured : all.slice(0, 5);
+}
+
+/**
+ * Single product for the product detail page, looked up by slug directly
+ * against WooCommerce's own `?slug=` filter (not by fetching the whole
+ * catalog and scanning) — cheaper, and it's the same live no-store fetch as
+ * everything else here. Scoped to the shop category so a slug from outside
+ * it (or a stale/deleted product) correctly resolves to "not found" rather
+ * than leaking an unrelated WooCommerce product onto the site.
+ */
+export async function getProductBySlug(slug: string): Promise<Bean | null> {
+  const raw = await fetchWcProducts(
+    `slug=${encodeURIComponent(slug)}&category=${PRODUCT_CATEGORY_ID}&status=publish`,
+  );
+  return raw[0] ? toBean(raw[0]) : null;
+}
+
+/**
+ * Other beans to show on the product detail page — same tag/category as the
+ * current one, current product excluded, capped to `limit`. Falls back to
+ * any other in-stock products if the tag has nothing else, so the section
+ * never renders empty next to a lone single-origin or blend.
+ */
+export async function getRelatedProducts(bean: Bean, limit = 4): Promise<Bean[]> {
+  const all = await getProducts();
+  const others = all.filter((b) => b.slug !== bean.slug);
+  const sameTag = others.filter((b) => b.tag === bean.tag);
+  const picks = sameTag.length > 0 ? sameTag : others;
+  return picks.slice(0, limit);
 }

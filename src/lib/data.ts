@@ -17,10 +17,41 @@ export type Bean = {
   id: number;
   slug: string;
   name: string;
+  /**
+   * Short display string built from the WooCommerce attributes below (e.g.
+   * "BẢO LỘC · NATURAL", "BLEND · ARABICA + ROBUSTA") — see
+   * `deriveOrigin()` in products.ts. Not a WooCommerce field itself.
+   */
   origin: string;
+  /**
+   * Flavor-note tasting notes, comma-joined from this product's WooCommerce
+   * tags (its tier tag — Everyday/Signature/Decaf — excluded). Falls back to
+   * an empty string if the product has no flavor tags yet. The visible copy
+   * on the shop grid/detail page actually comes from
+   * `products.<slug>.notes` in src/locales/{en,vi}.json when present —
+   * this field is the live fallback used when no locale override exists
+   * (e.g. a brand-new product with no translated copy yet).
+   */
   notes: string;
   price: string;
+  /**
+   * Derived from WooCommerce's own category/tag structure — see
+   * `deriveTag()` in products.ts. "BLEND" comes from the "Cà Phê Blend"
+   * category; EVERYDAY/SIGNATURE/DECAF come from a same-named product tag;
+   * anything else in the "Cà Phê Nguyên Chất" category defaults to
+   * "SINGLE ORIGIN".
+   */
   tag: BeanTag;
+  /** WooCommerce `pa_variety` attribute values (e.g. ["Arabica"], or ["Arabica", "Robusta"] for a blend). Empty if unset. */
+  variety: string[];
+  /** WooCommerce `pa_country` attribute values. Empty if unset. */
+  country: string[];
+  /** WooCommerce `pa_region` attribute values — skipped for most blends. Empty if unset. */
+  region: string[];
+  /** WooCommerce `pa_elevation` attribute values (growing elevation, e.g. "600–1000m"). Empty if unset. */
+  elevation: string[];
+  /** WooCommerce `pa_process` attribute values (e.g. "Washed", "Honey", "Natural") — usually empty for blends. Empty if unset. */
+  process: string[];
   /**
    * Shipping weight in grams, used for GHN fee calculation and shipment
    * creation. Defaults to 250 (a standard retail bag) — replace with the
@@ -28,8 +59,28 @@ export type Bean = {
    */
   weightGrams: number;
   inStock: boolean;
-  /** Product photo URL from WooCommerce, or null if none is set there. */
+  /** Product photo URL from WooCommerce, or null if none is set there. Same as `images[0]`. */
   image: string | null;
+  /**
+   * Every product photo WooCommerce has for this product, in its own image
+   * order — powers the product detail page's thumbnail gallery. Empty array
+   * if none are set there.
+   */
+  images: string[];
+  /**
+   * Long-form product description, as paragraphs — WooCommerce's own
+   * description (falling back to short_description) for this product, HTML
+   * stripped down to plain paragraphs. Only used on the product detail page;
+   * empty array if the shop owner hasn't written one for this product yet.
+   */
+  description: string[];
+  /**
+   * Short intro blurb, as paragraphs — WooCommerce's own short_description
+   * (falling back to the start of description). Used for the one/two-line
+   * summary directly under the price on the product detail page; the fuller
+   * `description` above goes in the "About this coffee" section.
+   */
+  excerpt: string[];
 };
 
 export const tagColors: Record<BeanTag, string> = {
@@ -42,9 +93,10 @@ export const tagColors: Record<BeanTag, string> = {
 
 /* Bean data is NOT stored here — it's fetched live from WooCommerce on
    every request via src/lib/products.ts (getProducts() / getFeaturedProducts()),
-   so a price or stock change in WooCommerce shows up on the site immediately
-   with no re-sync step. This file only keeps the parts WooCommerce doesn't
-   model: the tag→color mapping and the shop's filter chips below.
+   so a price, stock, category, attribute, or tag change in WooCommerce shows
+   up on the site immediately with no re-sync step. This file only keeps the
+   parts WooCommerce doesn't model: the tag→color mapping and the shop's
+   filter chips below.
 
    `name`/`notes` on a live Bean are the English fallback text — the
    localized copy for each locale lives in src/locales/{en,vi}.json under
@@ -55,6 +107,63 @@ export const coffeeFilters: ("All" | BeanTag)[] = [
   "SINGLE ORIGIN",
   "SIGNATURE",
   "BLEND",
+];
+
+/**
+ * Grind/brew-method preference — a prep instruction for the roastery (how
+ * the beans should be ground before shipping), never a price or product
+ * change. Selectable on the product page and editable per line in the cart;
+ * threaded through checkout as WooCommerce order line-item meta so staff see
+ * it when preparing the order (see resolveCartLines in src/lib/cart.ts and
+ * the checkout API routes).
+ *
+ * `labelKey`/`fallback` follow the same pattern as the rest of the site's
+ * copy: looked up via useI18n()/t() (client) or t(dict, key, fallback)
+ * (server), with the Vietnamese copy living in locales/vi.json.
+ */
+export type GrindType = "phin" | "may" | "hat" | "coldbrew";
+
+export const GRIND_OPTIONS: { value: GrindType; labelKey: string; fallback: string }[] = [
+  { value: "phin", labelKey: "productDetail.grind.phin", fallback: "Phin filter" },
+  { value: "may", labelKey: "productDetail.grind.may", fallback: "Espresso machine" },
+  { value: "hat", labelKey: "productDetail.grind.hat", fallback: "Whole bean" },
+  { value: "coldbrew", labelKey: "productDetail.grind.coldbrew", fallback: "Cold brew" },
+];
+
+/**
+ * Whole bean — the "no processing decision made yet" default: it doesn't
+ * commit the roastery to an irreversible grind before the customer has
+ * chosen one. Swap to "phin" here (and reorder GRIND_OPTIONS above) if a
+ * different default reflects how most customers actually order.
+ */
+export const DEFAULT_GRIND: GrindType = "hat";
+
+export function isGrindType(value: unknown): value is GrindType {
+  return typeof value === "string" && GRIND_OPTIONS.some((g) => g.value === value);
+}
+
+/**
+ * Vietnamese label for a grind value, used server-side for the WooCommerce
+ * order line-item note — wp-admin staff read Vietnamese regardless of which
+ * storefront locale the customer shopped in.
+ */
+export const GRIND_LABELS_VI: Record<GrindType, string> = {
+  phin: "Pha phin",
+  may: "Pha máy",
+  hat: "Nguyên hạt",
+  coldbrew: "Pha Coldbrew",
+};
+
+/**
+ * Pack-size options — how many 250g bags one "add to bag" action adds. Not
+ * a separate WooCommerce product or variation: picking "2" simply sets the
+ * cart line's quantity to 2, so price (unitPrice × quantity) and shipping
+ * weight (weightGrams × quantity) already work correctly with zero backend
+ * changes — see resolveCartLines/cartWeightGrams in src/lib/cart.ts.
+ */
+export const PACK_OPTIONS: { value: number; labelKey: string; fallback: string }[] = [
+  { value: 1, labelKey: "productDetail.pack.one", fallback: "1 Bag · 250g" },
+  { value: 2, labelKey: "productDetail.pack.two", fallback: "2 Bags · 250g" },
 ];
 
 export const roastSteps = [

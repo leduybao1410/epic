@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd } from "@/lib/currency";
+import { GRIND_OPTIONS } from "@/lib/data";
 
 type GhnProvince = { ProvinceID: number; ProvinceName: string };
 type GhnDistrict = { DistrictID: number; ProvinceID: number; DistrictName: string };
@@ -42,7 +43,7 @@ export default function CheckoutPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const cartLines = useMemo(
-    () => items.map((i) => ({ slug: i.bean.slug, quantity: i.quantity })),
+    () => items.map((i) => ({ slug: i.bean.slug, quantity: i.quantity, grind: i.grind })),
     [items],
   );
   const cartKey = useMemo(() => JSON.stringify(cartLines), [cartLines]);
@@ -226,7 +227,7 @@ export default function CheckoutPage() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
+                className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
               />
             </Field>
             <Field label={t("checkout.phone")}>
@@ -235,7 +236,7 @@ export default function CheckoutPage() {
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
+                className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
               />
             </Field>
             <Field label={t("checkout.email")}>
@@ -243,7 +244,7 @@ export default function CheckoutPage() {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
+                className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
               />
             </Field>
           </fieldset>
@@ -284,7 +285,7 @@ export default function CheckoutPage() {
                   districtId={districtId}
                   value={wardCode}
                   onChange={handleWardChange}
-                  placeholder={t("checkout.selectWard")}
+                  placeholder={t("checkout.searchWard")}
                 />
               )}
             </Field>
@@ -295,26 +296,31 @@ export default function CheckoutPage() {
                 value={streetAddress}
                 onChange={(e) => setStreetAddress(e.target.value)}
                 placeholder={t("checkout.streetPlaceholder")}
-                className="w-full border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
+                className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
               />
             </Field>
           </fieldset>
         </div>
 
         <div>
-          <div className="border border-border p-6">
+          <div className="rounded-2xl border border-border p-6">
             <h2 className="mb-4 font-mono text-[12px] tracking-[0.1em] text-orange-dark uppercase">
               {t("checkout.orderSummary")}
             </h2>
 
             <ul className="mb-4 space-y-1 text-[13px] text-body-muted">
-              {items.map((i) => (
-                <li key={i.bean.slug} className="flex justify-between">
-                  <span>
-                    {i.bean.name} × {i.quantity}
-                  </span>
-                </li>
-              ))}
+              {items.map((i) => {
+                const grindOpt = GRIND_OPTIONS.find((g) => g.value === i.grind);
+                const grindLabel = grindOpt ? t(grindOpt.labelKey, grindOpt.fallback) : "";
+                return (
+                  <li key={`${i.bean.slug}-${i.grind}`} className="flex justify-between">
+                    <span>
+                      {i.bean.name} × {i.quantity}
+                      {grindLabel ? ` · ${grindLabel}` : ""}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
 
             <div className="space-y-2 border-t border-border pt-4 font-mono text-[14px]">
@@ -375,7 +381,7 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={!canSubmit}
-              className="mt-6 w-full cursor-pointer border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="mt-6 w-full cursor-pointer rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {submitting
                 ? t("checkout.placingOrder")
@@ -409,7 +415,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 const selectClassName =
-  "w-full border border-border-strong bg-transparent px-3 py-[10px] text-[14px] disabled:opacity-40";
+  "w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px] disabled:opacity-40";
 
 function DisabledSelect({ placeholder }: { placeholder: string }) {
   return (
@@ -521,6 +527,56 @@ function DistrictSelect({
   );
 }
 
+/**
+ * Accent-insensitive normalization for matching/ranking Vietnamese ward
+ * names as the user types — mirrors the `normalizeVN()` used by the WP
+ * plugin's admin ward combo (assets/admin.js): NFD-decompose, strip
+ * combining marks, fold đ/Đ, lowercase, trim.
+ */
+function normalizeVN(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .trim();
+}
+
+/**
+ * Ranks wards for a live suggestion list: prefix matches first, then by
+ * where the match falls, then shorter names, then alphabetically. Capped
+ * at 30 results so a 100+ ward province list (e.g. Hà Nội post-merger)
+ * doesn't render an unbounded dropdown.
+ */
+function filterWards(wards: GhnWard[], query: string): GhnWard[] {
+  const q = normalizeVN(query);
+  if (!q) return [];
+  const scored: { item: GhnWard; rank: number; index: number; length: number }[] = [];
+  for (const item of wards) {
+    const normName = normalizeVN(item.WardName);
+    const index = normName.indexOf(q);
+    if (index === -1) continue;
+    scored.push({ item, rank: index === 0 ? 0 : 1, index, length: normName.length });
+  }
+  scored.sort((a, b) => {
+    if (a.rank !== b.rank) return a.rank - b.rank;
+    if (a.index !== b.index) return a.index - b.index;
+    if (a.length !== b.length) return a.length - b.length;
+    return a.item.WardName.localeCompare(b.item.WardName);
+  });
+  return scored.slice(0, 30).map((s) => s.item);
+}
+
+/**
+ * A district can have dozens of wards, and scrolling a plain <select> to
+ * find one is painful — this is the same searchable-combobox treatment
+ * applied to the WordPress admin plugin's ward fields: a text input with a
+ * live, ranked, accent-insensitive suggestion list (not a native
+ * <datalist>, which can't match "Dien Bien" against "Phường Điện Biên").
+ * Only an exact match — typed or picked — is ever committed via onChange,
+ * so a half-typed search can't silently submit the wrong ward.
+ */
 function WardSelect({
   districtId,
   value,
@@ -533,6 +589,11 @@ function WardSelect({
   placeholder: string;
 }) {
   const [wards, setWards] = useState<GhnWard[]>([]);
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const blurTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const listboxId = useId();
 
   useEffect(() => {
     let cancelled = false;
@@ -549,23 +610,110 @@ function WardSelect({
     };
   }, [districtId]);
 
+  useEffect(() => {
+    return () => {
+      if (blurTimeout.current) clearTimeout(blurTimeout.current);
+    };
+  }, []);
+
+  const suggestions = useMemo(() => filterWards(wards, query), [wards, query]);
+
+  useEffect(() => {
+    setActiveIndex(suggestions.length > 0 ? 0 : -1);
+  }, [suggestions]);
+
+  function selectWard(w: GhnWard) {
+    onChange(w.WardCode, w.WardName);
+    setQuery(w.WardName);
+    setOpen(false);
+    setActiveIndex(-1);
+  }
+
+  function handleInputChange(text: string) {
+    setQuery(text);
+    setOpen(true);
+    const exact = wards.find((w) => normalizeVN(w.WardName) === normalizeVN(text));
+    if (exact) {
+      onChange(exact.WardCode, exact.WardName);
+    } else if (value) {
+      onChange("", "");
+    }
+  }
+
+  function handleBlur() {
+    blurTimeout.current = setTimeout(() => {
+      // If what's left in the box isn't an exact ward name, don't leave a
+      // stale code committed — canSubmit already gates on `value`/wardCode.
+      const exact = wards.find((w) => normalizeVN(w.WardName) === normalizeVN(query));
+      if (!exact && value) onChange("", "");
+      setOpen(false);
+    }, 150);
+  }
+
   return (
-    <select
-      required
-      value={value}
-      onChange={(e) => {
-        const code = e.target.value;
-        const w = wards.find((x) => x.WardCode === code);
-        onChange(code, w?.WardName ?? "");
-      }}
-      className={selectClassName}
-    >
-      <option value="">{placeholder}</option>
-      {wards.map((w) => (
-        <option key={w.WardCode} value={w.WardCode}>
-          {w.WardName}
-        </option>
-      ))}
-    </select>
+    <span className="relative block">
+      <input
+        type="text"
+        required
+        autoComplete="off"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={open && suggestions.length > 0}
+        aria-controls={listboxId}
+        value={query}
+        placeholder={placeholder}
+        onChange={(e) => handleInputChange(e.target.value)}
+        onFocus={() => {
+          if (blurTimeout.current) clearTimeout(blurTimeout.current);
+          if (query) setOpen(true);
+        }}
+        onBlur={handleBlur}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setOpen(true);
+            setActiveIndex((i) => Math.min(i + 1, suggestions.length - 1));
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setActiveIndex((i) => Math.max(i - 1, 0));
+          } else if (e.key === "Enter") {
+            if (open && activeIndex >= 0 && suggestions[activeIndex]) {
+              e.preventDefault();
+              selectWard(suggestions[activeIndex]);
+            }
+          } else if (e.key === "Escape") {
+            setOpen(false);
+          }
+        }}
+        className={selectClassName}
+      />
+      {open && suggestions.length > 0 && (
+        <ul
+          id={listboxId}
+          role="listbox"
+          className="absolute inset-x-0 top-full z-10 mt-1 max-h-[260px] overflow-y-auto rounded-xl border border-border-strong bg-kraft shadow-lg"
+        >
+          {suggestions.map((w, i) => (
+            <li
+              key={w.WardCode}
+              role="option"
+              aria-selected={i === activeIndex}
+              onMouseDown={(e) => {
+                // Fires before the input's onBlur — prevents blur from
+                // closing/clearing the list before the click registers.
+                e.preventDefault();
+                selectWard(w);
+              }}
+              onMouseEnter={() => setActiveIndex(i)}
+              className={`cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2 text-[14px] ${
+                i === activeIndex ? "bg-ink text-kraft" : "text-ink"
+              }`}
+            >
+              {w.WardName}
+            </li>
+          ))}
+        </ul>
+      )}
+    </span>
   );
 }

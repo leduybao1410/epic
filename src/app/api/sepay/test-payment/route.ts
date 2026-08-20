@@ -21,7 +21,7 @@ import { POST as sepayWebhook } from "@/app/api/sepay/webhook/route";
  * Disabled outside development so it can never be reachable once deployed.
  */
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV === "production") {
+  if (Boolean(process.env.IS_PRODUCTION)) {
     return NextResponse.json({ error: "Not available in production" }, { status: 404 });
   }
 

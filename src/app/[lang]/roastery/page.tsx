@@ -35,7 +35,7 @@ export default async function RoasteryPage({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(27,23,16,0.55) 0%, rgba(27,23,16,0.15) 45%, rgba(27,23,16,0.85) 100%)",
+              "linear-gradient(180deg, rgba(10,10,10,0.55) 0%, rgba(10,10,10,0.15) 45%, rgba(10,10,10,0.85) 100%)",
           }}
         />
         <div className="absolute bottom-[60px] left-14 max-w-[640px] text-kraft">
@@ -69,7 +69,7 @@ export default async function RoasteryPage({
       {/* Process steps */}
       <div className="grid grid-cols-1 gap-6 px-14 pb-10 sm:grid-cols-2 md:grid-cols-4">
         {roastSteps.map((s) => (
-          <div key={s.id} className="border-t-2 border-orange pt-5">
+          <div key={s.id} className="rounded-2xl border border-border bg-alt/60 p-6 pt-5">
             <div className="font-display text-[56px] leading-[0.9] text-orange">
               {s.no}
             </div>
@@ -85,7 +85,7 @@ export default async function RoasteryPage({
 
       {/* Gallery */}
       <div className="grid grid-cols-1 gap-4 px-14 py-14 sm:grid-cols-3">
-        <div className="relative aspect-[3/4]">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
           <Image
             src="/assets/roaster-passion.jpg"
             alt="Roasters and sacks"
@@ -94,7 +94,7 @@ export default async function RoasteryPage({
             style={{ objectPosition: "center 80%" }}
           />
         </div>
-        <div className="relative aspect-[3/4]">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
           <Image
             src="/assets/roaster-epic.jpg"
             alt="Roasting"
@@ -102,7 +102,7 @@ export default async function RoasteryPage({
             className="object-cover"
           />
         </div>
-        <div className="relative aspect-[3/4]">
+        <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
           <Image
             src="/assets/roaster-perfection.jpg"
             alt="Roaster detail"
@@ -124,7 +124,7 @@ export default async function RoasteryPage({
         </div>
         <Link
           href={path("/wholesale")}
-          className="bg-orange px-[34px] py-4 text-[14px] tracking-[0.06em] text-white uppercase transition-opacity hover:opacity-90"
+          className="rounded-full bg-orange px-[34px] py-4 text-[14px] tracking-[0.06em] text-white uppercase transition-opacity hover:opacity-90"
         >
           {tt("roastery.cta.button")}
         </Link>

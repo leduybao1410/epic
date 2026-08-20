@@ -1,4 +1,5 @@
 import "server-only";
+import { fetchWithRetry } from "@/lib/httpRetry";
 
 /**
  * Server-only client for the WooCommerce REST API (v3), used purely as an
@@ -41,15 +42,21 @@ async function wcFetch<T>(
   const { url, key, secret } = requireConfig();
   const auth = Buffer.from(`${key}:${secret}`).toString("base64");
 
-  const res = await fetch(`${url}/wp-json/wc/v3${path}`, {
-    method: options.method ?? "GET",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Basic ${auth}`,
-    },
-    body: options.body ? JSON.stringify(options.body) : undefined,
-    cache: "no-store",
-  });
+  let res: Response;
+  try {
+    res = await fetchWithRetry(`${url}/wp-json/wc/v3${path}`, {
+      method: options.method ?? "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Basic ${auth}`,
+      },
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      cache: "no-store",
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown network error";
+    throw new WooCommerceApiError(`Could not reach WooCommerce (${path}): ${message}`, undefined, err);
+  }
 
   const json = await res.json().catch(() => null);
 
@@ -96,7 +103,7 @@ export type WcMetaEntry = { key: string; value: string };
 /**
  * Which payment method this order was placed with. Defaults to COD (the
  * site's original/only flow) so existing callers of `createOrder` don't need
- * to change. A prepaid gateway (e.g. VietQR) passes its own id/title and
+ * to change. A prepaid gateway (e.g. SePay) passes its own id/title and
  * `setPaid: true` — WooCommerce records `date_paid` and reports it correctly
  * in payment-method breakdowns instead of everything looking like COD.
  */
@@ -121,11 +128,11 @@ export type CreateWcOrderInput = {
   /** Private note visible only in wp-admin, e.g. GHN address codes for debugging. */
   customerNote?: string;
   internalNote: string;
-  /** Defaults to COD, unpaid — pass an explicit prepaid method (e.g. VietQR) to override. */
+  /** Defaults to COD, unpaid — pass an explicit prepaid method (e.g. SePay) to override. */
   paymentMethod?: WcPaymentMethod;
   /** Order status on creation. Defaults to "processing" (matches the existing COD flow). */
   status?: string;
-  /** Arbitrary order meta to attach at creation time (e.g. VietQR order/reference codes). */
+  /** Arbitrary order meta to attach at creation time (e.g. SePay order/reference codes). */
   metaData?: WcMetaEntry[];
 };
 

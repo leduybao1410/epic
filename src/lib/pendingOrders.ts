@@ -1,21 +1,27 @@
 import "server-only";
+import { fetchWithRetry } from "@/lib/httpRetry";
 
 /**
- * Holds VietQR checkout state that must NOT become a WooCommerce order until
+ * Holds SePay checkout state that must NOT become a WooCommerce order until
  * the payment webhook confirms the transfer actually landed. The site is
  * deployed as Next.js serverless functions (no long-lived process, no local
  * DB), so this needs somewhere else to live — rather than pull in a third
  * party store, it's backed by a small custom table on the existing
- * WordPress/WooCommerce site (see `wordpress-plugins/epic-vietqr-payment`),
+ * WordPress/WooCommerce site (see `wordpress-plugins/epic-payment-store`),
  * reached over a couple of custom REST routes that plugin registers. No new
  * infrastructure to provision, no new npm dependency — this file is a thin
  * `fetch` wrapper, same shape as `woocommerce.ts`.
  *
- * Setup: install & activate the `epic-vietqr-payment` plugin, set a shared
- * secret in **WooCommerce → Settings → VietQR Payment**, and put that same
- * value in `EPIC_VIETQR_SHARED_SECRET` here.
+ * This plugin is payment-provider-agnostic by design (it never does anything
+ * VietQR- or SePay-specific — it's just a pending/completed handoff store),
+ * which is what let this file switch from VietQR to SePay without the
+ * plugin itself changing shape, only its name.
  *
- * Two record types, both keyed by the VietQR `orderId`:
+ * Setup: install & activate the `epic-payment-store` plugin, set a shared
+ * secret in **WooCommerce → Settings → Payment Store**, and put that same
+ * value in `EPIC_PAYMENT_SHARED_SECRET` here.
+ *
+ * Two record types, both keyed by the SePay-order `orderId`:
  *  - "pending" — everything needed to create the WooCommerce order once
  *    paid (cart, address, computed totals). Written at checkout, read
  *    exactly once via an atomic claim by the webhook — the plugin's claim
@@ -28,7 +34,7 @@ import "server-only";
  */
 
 const WC_URL = process.env.WC_URL;
-const EPIC_VIETQR_SHARED_SECRET = process.env.EPIC_VIETQR_SHARED_SECRET;
+const EPIC_PAYMENT_SHARED_SECRET = process.env.EPIC_PAYMENT_SHARED_SECRET;
 
 export class PendingOrderStoreConfigError extends Error {}
 export class PendingOrderStoreApiError extends Error {
@@ -43,14 +49,14 @@ export class PendingOrderStoreApiError extends Error {
 function requireConfig() {
   const missing = [
     !WC_URL && "WC_URL",
-    !EPIC_VIETQR_SHARED_SECRET && "EPIC_VIETQR_SHARED_SECRET",
+    !EPIC_PAYMENT_SHARED_SECRET && "EPIC_PAYMENT_SHARED_SECRET",
   ].filter(Boolean);
   if (missing.length) {
     throw new PendingOrderStoreConfigError(
-      `${missing.join(" and ")} must be set (see .env.example) — VietQR checkout has nowhere to hold pending orders until payment confirms without the epic-vietqr-payment plugin.`,
+      `${missing.join(" and ")} must be set (see .env.example) — SePay checkout has nowhere to hold pending orders until payment confirms without the epic-payment-store plugin.`,
     );
   }
-  return { url: WC_URL!.replace(/\/$/, ""), secret: EPIC_VIETQR_SHARED_SECRET! };
+  return { url: WC_URL!.replace(/\/$/, ""), secret: EPIC_PAYMENT_SHARED_SECRET! };
 }
 
 async function pluginFetch<T>(
@@ -71,15 +77,23 @@ async function pluginFetch<T>(
 ): Promise<T | null> {
   const { url, secret } = requireConfig();
 
-  const res = await fetch(`${url}/wp-json/epic-vietqr/v1${path}`, {
-    method: options.method ?? "GET",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Epic-Secret": secret,
-    },
-    body: options.body ? JSON.stringify(options.body) : undefined,
-    cache: "no-store",
-  });
+  let res: Response;
+  try {
+    res = await fetchWithRetry(`${url}/wp-json/epic-payment/v1${path}`, {
+      method: options.method ?? "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Epic-Secret": secret,
+      },
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      cache: "no-store",
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown network error";
+    throw new PendingOrderStoreApiError(
+      `Could not reach the epic-payment-store WordPress plugin (${path}): ${message}`,
+    );
+  }
 
   if (res.status === 404 && options.notFoundIsNull) return null;
 
@@ -89,7 +103,7 @@ async function pluginFetch<T>(
     const message =
       json && typeof json === "object" && "message" in json
         ? String((json as { message: unknown }).message)
-        : `epic-vietqr-payment request to ${path} failed (HTTP ${res.status})`;
+        : `epic-payment-store request to ${path} failed (HTTP ${res.status})`;
     throw new PendingOrderStoreApiError(message, res.status);
   }
 

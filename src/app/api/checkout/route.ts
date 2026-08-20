@@ -1,17 +1,6 @@
 import { NextResponse } from "next/server";
-import {
-  calculateFee,
-  createShipment,
-  GhnApiError,
-  GhnConfigError,
-} from "@/lib/ghn";
-import {
-  attachShipmentToOrder,
-  createOrder,
-  flagOrderForManualShipping,
-  WooCommerceApiError,
-  WooCommerceConfigError,
-} from "@/lib/woocommerce";
+import { calculateFee, GhnApiError, GhnConfigError } from "@/lib/ghn";
+import { createOrder, WooCommerceApiError, WooCommerceConfigError } from "@/lib/woocommerce";
 import { cartSubtotal, InvalidCartError, resolveCartLines, type CartLine } from "@/lib/cart";
 import { ProductsUnavailableError } from "@/lib/products";
 import { formatVnd } from "@/lib/currency";
@@ -107,8 +96,13 @@ export async function POST(request: Request) {
 
   const total = subtotal + shippingFee;
 
-  // 1) Create the WooCommerce order — this is the order-of-record even if
-  //    the GHN shipment creation below fails.
+  // Create the WooCommerce order — this is the order-of-record. GHN
+  // shipment booking is deliberately NOT done here: it used to fire
+  // automatically right after order creation, but shipments (COD amount,
+  // recipient, weight) now always get a staff review first — see the
+  // "Create GHN shipment(s)" bulk action and the per-order "Ship via GHN"
+  // button in the epic-ghn-shipping wp-admin plugin. This route's whole job
+  // ends at placing the order.
   let order;
   try {
     order = await createOrder({
@@ -153,52 +147,16 @@ export async function POST(request: Request) {
     throw err;
   }
 
-  // 2) Create the actual GHN shipment. If this fails, the WooCommerce order
-  //    still exists — flag it for manual booking rather than losing it.
-  try {
-    const shipment = await createShipment({
-      toName: customer.name,
-      toPhone: customer.phone,
-      toAddress: address.streetAddress,
-      toDistrictId: Number(address.districtId),
-      toWardCode: address.wardCode,
-      codAmount: total,
-      insuranceValue: subtotal,
-      items: lines.map((l) => ({
-        name: l.bean.name,
-        quantity: l.quantity,
-        weightGrams: l.bean.weightGrams,
-      })),
-      note: `WooCommerce order #${order.number}`,
-    });
-
-    await attachShipmentToOrder(order.id, shipment.order_code, shipment.expected_delivery_time);
-
-    return NextResponse.json({
-      orderNumber: order.number,
-      trackingCode: shipment.order_code,
-      eta: shipment.expected_delivery_time,
-      subtotal,
-      shippingFee,
-      total,
-    });
-  } catch (err) {
-    const reason = err instanceof Error ? err.message : "Unknown error";
-    await flagOrderForManualShipping(order.id, reason).catch(() => {
-      // If even this fails, the order is still safely recorded in WooCommerce
-      // with its default status — worst case the shop owner notices it
-      // hasn't shipped and books it manually.
-    });
-
-    return NextResponse.json({
-      orderNumber: order.number,
-      trackingCode: null,
-      eta: null,
-      subtotal,
-      shippingFee,
-      total,
-      warning:
-        "Your order was placed, but we couldn't book the shipment automatically. Our team will confirm shipping with you shortly.",
-    });
-  }
+  return NextResponse.json({
+    orderNumber: order.number,
+    // No GHN shipment exists yet at this point, by design — see the comment
+    // above. trackingCode/eta stay null until staff book it from wp-admin;
+    // the success page already renders the tracking row conditionally, so
+    // it just quietly doesn't show one yet.
+    trackingCode: null,
+    eta: null,
+    subtotal,
+    shippingFee,
+    total,
+  });
 }

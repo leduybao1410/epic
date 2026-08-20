@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { getCompletedOrder, peekPendingOrder } from "@/lib/pendingOrders";
 
 /**
- * Polled by the checkout page while a VietQR QR is on screen. Never touches
- * WooCommerce or GHN itself — it only reports whatever `/api/vietqr/webhook`
+ * Polled by the checkout page while a SePay QR is on screen. Never touches
+ * WooCommerce or GHN itself — it only reports whatever `/api/sepay/webhook`
  * has (or hasn't) written yet.
  */
 export async function GET(request: Request) {

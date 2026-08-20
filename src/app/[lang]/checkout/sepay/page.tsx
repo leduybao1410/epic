@@ -10,6 +10,10 @@ import { formatVnd } from "@/lib/currency";
 
 type StashedQr = {
   qrImage: string;
+  bankCode: string;
+  bankAccount: string;
+  accountName: string;
+  transferMessage: string;
   subtotal: number;
   shippingFee: number;
   total: number;
@@ -30,15 +34,15 @@ type StatusResponse =
       warning?: string;
     };
 
-export default function VietQrCheckoutPage() {
+export default function SepayCheckoutPage() {
   return (
     <Suspense fallback={null}>
-      <VietQrCheckoutContent />
+      <SepayCheckoutContent />
     </Suspense>
   );
 }
 
-function VietQrCheckoutContent() {
+function SepayCheckoutContent() {
   const params = useSearchParams();
   const router = useRouter();
   const { clear } = useCart();
@@ -50,10 +54,33 @@ function VietQrCheckoutContent() {
   const [stashed, setStashed] = useState<StashedQr | null>(null);
   const [status, setStatus] = useState<StatusResponse>({ status: "pending" });
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const [testPaymentState, setTestPaymentState] = useState<
+    { kind: "idle" } | { kind: "sending" } | { kind: "error"; message: string }
+  >({ kind: "idle" });
+
+  async function triggerTestPayment() {
+    if (!stashed) return;
+    setTestPaymentState({ kind: "sending" });
+    try {
+      const res = await fetch("/api/sepay/test-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId, amount: stashed.total }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setTestPaymentState({ kind: "error", message: data?.error ?? "Test webhook call failed" });
+        return;
+      }
+      setTestPaymentState({ kind: "idle" });
+    } catch {
+      setTestPaymentState({ kind: "error", message: "Could not reach the test-payment endpoint" });
+    }
+  }
 
   useEffect(() => {
     if (!orderId) return;
-    const raw = sessionStorage.getItem(`vietqr:${orderId}`);
+    const raw = sessionStorage.getItem(`sepay:${orderId}`);
     if (raw) {
       try {
         setStashed(JSON.parse(raw));
@@ -81,7 +108,7 @@ function VietQrCheckoutContent() {
 
     const poll = async () => {
       try {
-        const res = await fetch(`/api/vietqr/status?orderId=${encodeURIComponent(orderId)}`, {
+        const res = await fetch(`/api/sepay/status?orderId=${encodeURIComponent(orderId)}`, {
           cache: "no-store",
         });
         const data: StatusResponse = await res.json();
@@ -118,7 +145,12 @@ function VietQrCheckoutContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
 
-  const expired = status.status === "expired" || secondsLeft === 0;
+  // Server truth only — a client clock reaching zero doesn't mean the
+  // pending record actually expired (the poll above keeps running and will
+  // pick up a "paid" result that lands right around the deadline; trusting
+  // the local timer here would flash a false "expired" for a payment that
+  // actually succeeded).
+  const expired = status.status === "expired";
 
   if (!orderId) {
     return (
@@ -136,65 +168,110 @@ function VietQrCheckoutContent() {
   return (
     <div className="px-14 pt-[76px] pb-24">
       <h1 className="mb-3 font-display text-[52px] leading-[1.02] font-normal">
-        {t("checkout.vietqr.title")}
+        {t("checkout.sepay.title")}
       </h1>
 
       {status.status === "failed" ? (
         <div className="max-w-[420px] space-y-4">
-          <p className="text-[15px] text-orange-dark">{t("checkout.vietqr.failed")}</p>
+          <p className="text-[15px] text-orange-dark">{t("checkout.sepay.failed")}</p>
           <Link
             href={localizedPath("/checkout")}
             className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
           >
-            {t("checkout.vietqr.tryAgain")}
+            {t("checkout.sepay.tryAgain")}
           </Link>
         </div>
       ) : expired ? (
         <div className="max-w-[420px] space-y-4">
-          <p className="text-[15px] text-orange-dark">{t("checkout.vietqr.expired")}</p>
+          <p className="text-[15px] text-orange-dark">{t("checkout.sepay.expired")}</p>
           <Link
             href={localizedPath("/checkout")}
             className="inline-block border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90"
           >
-            {t("checkout.vietqr.tryAgain")}
+            {t("checkout.sepay.tryAgain")}
           </Link>
         </div>
       ) : !stashed ? (
         <div className="max-w-[420px] space-y-4">
-          <p className="text-[15px] text-body-muted">{t("checkout.vietqr.sessionLost")}</p>
+          <p className="text-[15px] text-body-muted">{t("checkout.sepay.sessionLost")}</p>
           <Link
             href={localizedPath("/checkout")}
             className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
           >
-            {t("checkout.vietqr.tryAgain")}
+            {t("checkout.sepay.tryAgain")}
           </Link>
         </div>
       ) : (
         <div className="max-w-[420px] space-y-6">
-          <p className="text-[15px] text-body-muted">{t("checkout.vietqr.instructions")}</p>
+          <p className="text-[15px] text-body-muted">{t("checkout.sepay.instructions")}</p>
 
           <div className="border border-border p-6 text-center">
             {stashed.qrImage && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={stashed.qrImage}
-                alt={t("checkout.vietqr.title")}
+                alt={t("checkout.sepay.title")}
                 className="mx-auto h-[260px] w-[260px] object-contain"
               />
             )}
             <p className="mt-4 font-mono text-[20px]">{formatVnd(stashed.total)}</p>
             {secondsLeft !== null && (
               <p className="mt-2 text-[12px] text-body-muted">
-                {t("checkout.vietqr.expiresIn")} {Math.floor(secondsLeft / 60)}:
+                {t("checkout.sepay.expiresIn")} {Math.floor(secondsLeft / 60)}:
                 {String(secondsLeft % 60).padStart(2, "0")}
               </p>
             )}
           </div>
 
+          {stashed.bankAccount && (
+            <div className="space-y-2 text-[13px]">
+              <p className="tracking-[0.08em] text-body-muted uppercase">
+                {t("checkout.sepay.manualTitle")}
+              </p>
+              <dl className="space-y-1">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-body-muted">{t("checkout.sepay.bank")}</dt>
+                  <dd>{stashed.bankCode}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-body-muted">{t("checkout.sepay.accountNumber")}</dt>
+                  <dd className="font-mono">{stashed.bankAccount}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-body-muted">{t("checkout.sepay.accountName")}</dt>
+                  <dd>{stashed.accountName}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-body-muted">{t("checkout.sepay.transferMessage")}</dt>
+                  <dd className="font-mono">{stashed.transferMessage}</dd>
+                </div>
+              </dl>
+            </div>
+          )}
+
           <p className="flex items-center justify-center gap-2 text-[13px] text-body-muted">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-orange" />
-            {t("checkout.vietqr.waiting")}
+            {t("checkout.sepay.waiting")}
           </p>
+
+          {process.env.NODE_ENV !== "production" && (
+            <div className="space-y-2 border border-dashed border-border p-4 text-center">
+              <p className="text-[11px] tracking-[0.08em] text-body-muted uppercase">
+                Dev only — local SePay webhook simulation
+              </p>
+              <button
+                type="button"
+                onClick={triggerTestPayment}
+                disabled={testPaymentState.kind === "sending"}
+                className="inline-block border-[1.5px] border-ink bg-ink px-[20px] py-[10px] text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                {testPaymentState.kind === "sending" ? "Sending…" : "Test payment →"}
+              </button>
+              {testPaymentState.kind === "error" && (
+                <p className="text-[12px] text-orange-dark">{testPaymentState.message}</p>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

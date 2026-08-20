@@ -1,4 +1,5 @@
 import "server-only";
+import { fetchWithRetry } from "@/lib/httpRetry";
 
 /**
  * Server-only client for the GHN (Giao Hàng Nhanh) shipping API.
@@ -7,19 +8,28 @@ import "server-only";
  * function here is called from Next.js Route Handlers under
  * `src/app/api/ghn/*` and `src/app/api/checkout`.
  *
- * NOTE: api.ghn.vn/home/docs/detail is a JS-rendered SPA that doesn't expose
- * its parameter tables to a plain fetch, so the endpoint paths and payload
- * shapes below follow GHN's publicly documented v2 REST API (master-data +
- * shipping-order). Before going live, sanity-check the exact field names
- * against your GHN dashboard's API docs / Postman collection — some fields
- * (e.g. `service_type_id` values, whether `from_district_id` is required)
- * have changed between GHN API revisions.
+ * Verified 2026-08-20 against api.ghn.vn/home/docs/detail (Calculate Fee,
+ * Create Order, Get Province/District/Ward pages) — endpoint paths, header
+ * names, and payload shapes below match GHN's own docs. Note:
+ * `from_name`/`from_address`/etc. are omitted from createShipment's payload
+ * on purpose — per GHN's docs, omitting them makes GHN default to the
+ * shop's registered pickup address, which must be set under "Quản lý cửa
+ * hàng" in the merchant dashboard before going live.
+ *
+ * GHN staging and production are separate accounts with separate
+ * tokens/shop IDs (dev-online-gateway.ghn.vn vs online-gateway.ghn.vn), so
+ * `IS_PRODUCTION` picks between the `_DEV`/`_PROD`-suffixed env vars rather
+ * than one set of vars being hand-edited per deploy.
  */
 
+const IS_PRODUCTION = process.env.IS_PRODUCTION === "true";
 const GHN_API_BASE =
-  process.env.GHN_API_BASE ?? "https://online-gateway.ghn.vn/shiip/public-api";
-const GHN_TOKEN = process.env.GHN_TOKEN;
-const GHN_SHOP_ID = process.env.GHN_SHOP_ID;
+  (IS_PRODUCTION ? process.env.GHN_API_BASE_PROD : process.env.GHN_API_BASE_DEV) ??
+  (IS_PRODUCTION
+    ? "https://online-gateway.ghn.vn/shiip/public-api"
+    : "https://dev-online-gateway.ghn.vn/shiip/public-api");
+const GHN_TOKEN = IS_PRODUCTION ? process.env.GHN_TOKEN_PROD : process.env.GHN_TOKEN_DEV;
+const GHN_SHOP_ID = IS_PRODUCTION ? process.env.GHN_SHOP_ID_PROD : process.env.GHN_SHOP_ID_DEV;
 
 /** Standard (as opposed to express) delivery — GHN's default nationwide service. */
 const STANDARD_SERVICE_TYPE_ID = 2;
@@ -37,8 +47,9 @@ export class GhnApiError extends Error {
 
 function requireConfig() {
   if (!GHN_TOKEN || !GHN_SHOP_ID) {
+    const suffix = IS_PRODUCTION ? "_PROD" : "_DEV";
     throw new GhnConfigError(
-      "GHN_TOKEN and GHN_SHOP_ID must be set (see .env.example).",
+      `GHN_TOKEN${suffix} and GHN_SHOP_ID${suffix} must be set (see .env.example).`,
     );
   }
   return { token: GHN_TOKEN, shopId: GHN_SHOP_ID };
@@ -50,16 +61,22 @@ async function ghnFetch<T>(
 ): Promise<T> {
   const { token, shopId } = requireConfig();
 
-  const res = await fetch(`${GHN_API_BASE}${path}`, {
-    method: options.method ?? "GET",
-    headers: {
-      "Content-Type": "application/json",
-      Token: token,
-      ShopId: shopId,
-    },
-    body: options.body ? JSON.stringify(options.body) : undefined,
-    cache: "no-store",
-  });
+  let res: Response;
+  try {
+    res = await fetchWithRetry(`${GHN_API_BASE}${path}`, {
+      method: options.method ?? "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Token: token,
+        ShopId: shopId,
+      },
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      cache: "no-store",
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown network error";
+    throw new GhnApiError(`Could not reach GHN (${path}): ${message}`, undefined, err);
+  }
 
   const json = (await res.json().catch(() => null)) as {
     code?: number;
@@ -164,7 +181,7 @@ export type CreateShipmentInput = {
   toWardCode: string;
   /**
    * Cash the shipper collects on delivery. For COD this is the full order
-   * total; for orders already paid (e.g. via VietQR) this must be 0 — GHN
+   * total; for orders already paid (e.g. via SePay) this must be 0 — GHN
    * would otherwise double-collect money the customer already sent.
    */
   codAmount: number;

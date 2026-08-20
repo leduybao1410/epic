@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# scratch files pending manual deletion — see SEPAY_NEXT_STEPS.md
+/_to_delete/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

@@ -2,12 +2,7 @@ import { NextResponse } from "next/server";
 import { calculateFee, GhnApiError, GhnConfigError } from "@/lib/ghn";
 import { cartSubtotal, InvalidCartError, resolveCartLines, type CartLine } from "@/lib/cart";
 import { ProductsUnavailableError } from "@/lib/products";
-import {
-  generateQr,
-  generateVietQrOrderId,
-  VietQrApiError,
-  VietQrConfigError,
-} from "@/lib/vietqr";
+import { buildQrImageUrl, generateSepayOrderId, requireMerchantConfig, SepayConfigError } from "@/lib/sepay";
 import {
   PENDING_ORDER_TTL_SECONDS,
   PendingOrderStoreApiError,
@@ -16,14 +11,14 @@ import {
 } from "@/lib/pendingOrders";
 
 /**
- * Starts a VietQR-paid checkout. Unlike `/api/checkout` (COD), this route
- * NEVER creates a WooCommerce order — it only computes the total, generates
- * a QR, and stashes the checkout payload in the pending-order store. The
- * WooCommerce order is created exactly once, from `/api/vietqr/webhook`,
- * only after VietQR confirms the transfer actually happened.
+ * Starts a SePay-paid checkout. Unlike `/api/checkout` (COD), this route
+ * NEVER creates a WooCommerce order — it only computes the total, builds a
+ * QR image URL, and stashes the checkout payload in the pending-order store.
+ * The WooCommerce order is created exactly once, from `/api/sepay/webhook`,
+ * only after SePay confirms the transfer actually happened.
  */
 
-type VietQrCheckoutRequestBody = {
+type SepayCheckoutRequestBody = {
   customer: { name: string; phone: string; email?: string };
   address: {
     provinceId: number;
@@ -42,7 +37,7 @@ function isNonEmptyString(v: unknown): v is string {
 }
 
 export async function POST(request: Request) {
-  let body: VietQrCheckoutRequestBody;
+  let body: SepayCheckoutRequestBody;
   try {
     body = await request.json();
   } catch {
@@ -108,29 +103,29 @@ export async function POST(request: Request) {
   }
 
   const total = subtotal + shippingFee;
-  const orderId = generateVietQrOrderId();
+  const orderId = generateSepayOrderId();
 
-  // 1) Ask VietQR for a dynamic, order-specific QR. Nothing is written to
-  //    WooCommerce yet — if this fails, the customer's cart is untouched.
-  let qr;
+  // 1) Build the SePay/VietQR QR image URL. This is a pure string builder —
+  //    no network call, so unlike the old VietQR flow there's no "could not
+  //    reach the QR provider" failure mode to handle here at all.
+  let qrImage: string;
+  let bankCode: string, bankAccount: string, accountName: string;
   try {
-    qr = await generateQr({ orderId, amount: total });
+    const merchant = requireMerchantConfig();
+    bankCode = merchant.bankCode;
+    bankAccount = merchant.bankAccount;
+    accountName = merchant.accountName;
+    qrImage = buildQrImageUrl({ orderId, amount: total });
   } catch (err) {
-    if (err instanceof VietQrConfigError) {
+    if (err instanceof SepayConfigError) {
       return NextResponse.json({ error: err.message }, { status: 500 });
-    }
-    if (err instanceof VietQrApiError) {
-      return NextResponse.json(
-        { error: `Could not generate a payment QR: ${err.message}` },
-        { status: 502 },
-      );
     }
     throw err;
   }
 
   // 2) Stash everything the webhook will need to actually place the order.
-  //    This is the ONLY place checkout data is persisted for a VietQR
-  //    payment — the WooCommerce order itself is created later, on callback.
+  //    This is the ONLY place checkout data is persisted for a SePay
+  //    payment — the WooCommerce order itself is created later, on webhook.
   try {
     await putPendingOrder({
       orderId,
@@ -178,14 +173,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: err.message }, { status: 500 });
     }
     if (err instanceof PendingOrderStoreApiError) {
-      // Most likely cause: the epic-vietqr-payment WordPress plugin isn't
+      // Most likely cause: the epic-payment-store WordPress plugin isn't
       // installed/activated, or its REST routes aren't registered yet. A
-      // real VietQR QR was already generated above — but showing it without
-      // a pending record behind it would just look like a broken payment
-      // (immediate "expired"), so fail the whole request instead.
+      // real QR was already built above — but showing it without a pending
+      // record behind it would just look like a broken payment (immediate
+      // "expired"), so fail the whole request instead.
       return NextResponse.json(
         {
-          error: `Could not save the pending order — is the epic-vietqr-payment WordPress plugin installed and configured? (${err.message})`,
+          error: `Could not save the pending order — is the epic-payment-store WordPress plugin installed and configured? (${err.message})`,
         },
         { status: 502 },
       );
@@ -195,7 +190,11 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     orderId,
-    qrImage: qr.qrImage,
+    qrImage,
+    bankCode,
+    bankAccount,
+    accountName,
+    transferMessage: orderId,
     subtotal,
     shippingFee,
     total,

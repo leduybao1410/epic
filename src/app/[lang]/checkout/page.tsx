@@ -37,7 +37,7 @@ export default function CheckoutPage() {
   const [wardName, setWardName] = useState("");
 
   const [fee, setFee] = useState<FeeState>({ status: "idle" });
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "vietqr">("cod");
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "sepay">("cod");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -127,7 +127,7 @@ export default function CheckoutPage() {
     setSubmitting(true);
     setSubmitError(null);
 
-    const endpoint = paymentMethod === "vietqr" ? "/api/vietqr/checkout" : "/api/checkout";
+    const endpoint = paymentMethod === "sepay" ? "/api/sepay/checkout" : "/api/checkout";
 
     try {
       const res = await fetch(endpoint, {
@@ -154,15 +154,19 @@ export default function CheckoutPage() {
         return;
       }
 
-      if (paymentMethod === "vietqr") {
+      if (paymentMethod === "sepay") {
         // Nothing has been placed yet — the cart isn't cleared and no order
-        // exists until the VietQR webhook confirms the transfer. Stash the
+        // exists until the SePay webhook confirms the transfer. Stash the
         // QR for the waiting page to render; it's re-fetchable by returning
         // here and restarting checkout if the tab is closed/lost.
         sessionStorage.setItem(
-          `vietqr:${data.orderId}`,
+          `sepay:${data.orderId}`,
           JSON.stringify({
             qrImage: data.qrImage,
+            bankCode: data.bankCode,
+            bankAccount: data.bankAccount,
+            accountName: data.accountName,
+            transferMessage: data.transferMessage,
             subtotal: data.subtotal,
             shippingFee: data.shippingFee,
             total: data.total,
@@ -170,7 +174,7 @@ export default function CheckoutPage() {
             createdAt: Date.now(),
           }),
         );
-        router.push(`${localizedPath("/checkout/vietqr")}?orderId=${encodeURIComponent(data.orderId)}`);
+        router.push(`${localizedPath("/checkout/sepay")}?orderId=${encodeURIComponent(data.orderId)}`);
         return;
       }
 
@@ -351,17 +355,17 @@ export default function CheckoutPage() {
                 <input
                   type="radio"
                   name="paymentMethod"
-                  value="vietqr"
-                  checked={paymentMethod === "vietqr"}
-                  onChange={() => setPaymentMethod("vietqr")}
+                  value="sepay"
+                  checked={paymentMethod === "sepay"}
+                  onChange={() => setPaymentMethod("sepay")}
                   className="mt-[3px]"
                 />
-                <span>{t("checkout.paymentMethod.vietqr")}</span>
+                <span>{t("checkout.paymentMethod.sepay")}</span>
               </label>
             </fieldset>
 
             <p className="mt-4 text-[12px] leading-[1.5] text-body-muted">
-              {paymentMethod === "vietqr" ? t("checkout.vietqrNotice") : t("checkout.codNotice")}
+              {paymentMethod === "sepay" ? t("checkout.sepayNotice") : t("checkout.codNotice")}
             </p>
 
             {submitError && (
@@ -375,7 +379,7 @@ export default function CheckoutPage() {
             >
               {submitting
                 ? t("checkout.placingOrder")
-                : paymentMethod === "vietqr"
+                : paymentMethod === "sepay"
                   ? t("checkout.generateQr")
                   : t("checkout.placeOrder")}
             </button>

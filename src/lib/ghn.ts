@@ -153,17 +153,27 @@ export function calculateFee(input: CalculateFeeInput) {
   });
 }
 
+/** GHN payment_type_id: who pays the shipper. 2 = recipient (COD). 1 = shop/seller (prepaid orders — nothing to collect on delivery). */
+export type GhnPaymentTypeId = 1 | 2;
+
 export type CreateShipmentInput = {
   toName: string;
   toPhone: string;
   toAddress: string;
   toDistrictId: number;
   toWardCode: string;
+  /**
+   * Cash the shipper collects on delivery. For COD this is the full order
+   * total; for orders already paid (e.g. via VietQR) this must be 0 — GHN
+   * would otherwise double-collect money the customer already sent.
+   */
   codAmount: number;
   insuranceValue: number;
   items: FeeItem[];
   /** Free-text note attached to the shipment, e.g. the WooCommerce order number. */
   note?: string;
+  /** Defaults to 2 (COD) to match the site's original flow unchanged. */
+  paymentTypeId?: GhnPaymentTypeId;
 };
 
 export type CreateShipmentResult = {
@@ -181,7 +191,7 @@ export function createShipment(input: CreateShipmentInput) {
   return ghnFetch<CreateShipmentResult>("/v2/shipping-order/create", {
     method: "POST",
     body: {
-      payment_type_id: 2, // COD: recipient pays the shipper
+      payment_type_id: input.paymentTypeId ?? 2,
       service_type_id: STANDARD_SERVICE_TYPE_ID,
       required_note: "KHONGCHOXEMHANG", // customer cannot open the parcel before paying
       to_name: input.toName,

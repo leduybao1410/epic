@@ -37,6 +37,7 @@ export default function CheckoutPage() {
   const [wardName, setWardName] = useState("");
 
   const [fee, setFee] = useState<FeeState>({ status: "idle" });
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "vietqr">("cod");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -126,8 +127,10 @@ export default function CheckoutPage() {
     setSubmitting(true);
     setSubmitError(null);
 
+    const endpoint = paymentMethod === "vietqr" ? "/api/vietqr/checkout" : "/api/checkout";
+
     try {
-      const res = await fetch("/api/checkout", {
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -148,6 +151,26 @@ export default function CheckoutPage() {
       if (!res.ok) {
         setSubmitError(data?.error ?? t("checkout.errorGeneric"));
         setSubmitting(false);
+        return;
+      }
+
+      if (paymentMethod === "vietqr") {
+        // Nothing has been placed yet — the cart isn't cleared and no order
+        // exists until the VietQR webhook confirms the transfer. Stash the
+        // QR for the waiting page to render; it's re-fetchable by returning
+        // here and restarting checkout if the tab is closed/lost.
+        sessionStorage.setItem(
+          `vietqr:${data.orderId}`,
+          JSON.stringify({
+            qrImage: data.qrImage,
+            subtotal: data.subtotal,
+            shippingFee: data.shippingFee,
+            total: data.total,
+            expiresInSeconds: data.expiresInSeconds,
+            createdAt: Date.now(),
+          }),
+        );
+        router.push(`${localizedPath("/checkout/vietqr")}?orderId=${encodeURIComponent(data.orderId)}`);
         return;
       }
 
@@ -309,8 +332,36 @@ export default function CheckoutPage() {
               )}
             </div>
 
+            <fieldset className="mt-6 space-y-2 border-t border-border pt-4">
+              <legend className="mb-2 font-mono text-[12px] tracking-[0.1em] text-orange-dark uppercase">
+                {t("checkout.paymentMethod.label")}
+              </legend>
+              <label className="flex cursor-pointer items-start gap-2 text-[13px]">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="cod"
+                  checked={paymentMethod === "cod"}
+                  onChange={() => setPaymentMethod("cod")}
+                  className="mt-[3px]"
+                />
+                <span>{t("checkout.paymentMethod.cod")}</span>
+              </label>
+              <label className="flex cursor-pointer items-start gap-2 text-[13px]">
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value="vietqr"
+                  checked={paymentMethod === "vietqr"}
+                  onChange={() => setPaymentMethod("vietqr")}
+                  className="mt-[3px]"
+                />
+                <span>{t("checkout.paymentMethod.vietqr")}</span>
+              </label>
+            </fieldset>
+
             <p className="mt-4 text-[12px] leading-[1.5] text-body-muted">
-              {t("checkout.codNotice")}
+              {paymentMethod === "vietqr" ? t("checkout.vietqrNotice") : t("checkout.codNotice")}
             </p>
 
             {submitError && (
@@ -322,7 +373,11 @@ export default function CheckoutPage() {
               disabled={!canSubmit}
               className="mt-6 w-full cursor-pointer border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {submitting ? t("checkout.placingOrder") : t("checkout.placeOrder")}
+              {submitting
+                ? t("checkout.placingOrder")
+                : paymentMethod === "vietqr"
+                  ? t("checkout.generateQr")
+                  : t("checkout.placeOrder")}
             </button>
           </div>
         </div>

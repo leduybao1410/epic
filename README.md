@@ -38,9 +38,9 @@ Ported from the `Barista Collective/website` Remix app's `LanguageSwitcher` patt
 
 To add a new translatable string: add the key to **both** `en.json` and `vi.json`, then reference it via `t("your.key")` (server pages) or `t("your.key")` from `useI18n()` (client components).
 
-## Checkout & shipping (COD via GHN, orders in WooCommerce)
+## Checkout & shipping (COD or VietQR, orders in WooCommerce)
 
-The cart now tracks real line items (qty per bean, persisted to `localStorage`) instead of just a click count. `/cart` → `/checkout` → `/checkout/success` is a full pay-on-delivery flow:
+The cart now tracks real line items (qty per bean, persisted to `localStorage`) instead of just a click count. `/cart` → `/checkout` → `/checkout/success` is a full pay-on-delivery flow (COD is described first below; VietQR bank transfer is a second payment method with its own flow):
 
 - **Address** — `/checkout` uses cascading Province → District → Ward selects sourced live from GHN's own master-data endpoints (`src/app/api/ghn/*`, backed by `src/lib/ghn.ts`), so the codes sent to GHN are always valid.
 - **Live shipping fee** — once a ward is selected, `src/app/api/shipping/fee` calls GHN's fee-calculation API (`service_type_id: 2`, standard nationwide service) and returns it to the page; it recalculates whenever the address or cart changes.
@@ -48,6 +48,20 @@ The cart now tracks real line items (qty per bean, persisted to `localStorage`) 
 - **WooCommerce is order-storage only** — the product catalog stays in `src/lib/data.ts`; nothing here reads or writes WooCommerce products. Copy `.env.example` to `.env.local` and fill in `GHN_TOKEN` / `GHN_SHOP_ID` (from your GHN merchant dashboard) and `WC_URL` / `WC_CONSUMER_KEY` / `WC_CONSUMER_SECRET` (from your WordPress site's WooCommerce → Settings → Advanced → REST API).
 - **Product weight** — `Bean.weightGrams` in `src/lib/data.ts` currently defaults to 250 (a standard retail bag) for every product, since real per-product weights weren't available yet. Update these with actual weights before relying on the fee calculation in production — GHN's fee tiers are weight-sensitive.
 - Before going live, double-check the exact GHN request/response field names against your dashboard's live API docs — `api.ghn.vn/home/docs/detail` is a JS-rendered page that doesn't expose full parameter tables to a plain fetch, so `src/lib/ghn.ts` was written against GHN's publicly documented v2 REST API shape rather than a page-by-page read of that doc.
+
+### VietQR bank transfer — order placed on callback, not on submit
+
+The second payment method at checkout is a VietQR QR code (official NAPAS API, `api.vietqr.vn`/`doc.vietqr.vn` — not the vietqr.io/PayOS hosted-checkout product). This flow is deliberately different from COD's: **no WooCommerce order is created when the customer submits the form.** Instead:
+
+1. `/api/vietqr/checkout` (`src/app/api/vietqr/checkout/route.ts`) recomputes the fee server-side exactly like `/api/checkout` does, generates a short order id, asks VietQR for a dynamic (fixed-amount, single-use) QR via `src/lib/vietqr.ts`, and stashes the cart/address/totals in a pending-order record — nothing is written to WooCommerce yet.
+2. The pending record lives in two small tables on the existing WordPress database, via the companion plugin `wordpress-plugins/epic-vietqr-payment` (REST routes this app calls from `src/lib/pendingOrders.ts`) — no external database service. See that plugin's readme for setup.
+3. The checkout page (`/checkout/vietqr`) shows the QR and polls `/api/vietqr/status` while the customer pays.
+4. `/api/vietqr/webhook` is the **only** place a WooCommerce order gets created for this payment method — VietQR calls it once the transfer clears, the route atomically claims the pending record (so a retried/duplicate webhook delivery can't double-create the order), verifies the amount matches, then creates the order (paid) and a *prepaid* GHN shipment (`payment_type_id: 1`, `cod_amount: 0` — the customer already paid, so GHN must not also collect cash on delivery).
+5. Once the webhook succeeds, the checkout page's poll picks up the result and redirects to the same `/checkout/success` page COD uses.
+
+**Credentials — two separate pairs, don't confuse them:** `VIETQR_TOKEN_USERNAME`/`PASSWORD` is the account VietQR itself issues (pattern `customer-<name>-user<n>`) for step 1 of their sandbox test, used outbound (us calling their `/token_generate`). `VIETQR_WEBHOOK_USERNAME`/`PASSWORD` is the username/password *we* chose and sent VietQR's onboarding team, used inbound to authenticate their call into `/api/vietqr/webhook`. Get Token was confirmed working against the sandbox on 2026-08-20.
+
+**Verified end-to-end against the sandbox on 2026-08-20:** Get Token, Generate QR, a full `/api/vietqr/checkout` call (real GHN address + product), and a simulated Test Callback into `/api/vietqr/webhook` all round-tripped correctly, including the pending-order store (`epic-vietqr-payment` plugin) and downstream WooCommerce order + prepaid GHN shipment creation. One bug found in that pass and fixed: VietQR's `qrCode` field is the raw EMVCo payload *text*, not an image, and `qrLink` is a link to VietQR's own JS app page (`text/html`, not an image either) — `generateQr()` in `src/lib/vietqr.ts` now encodes `qrCode` into a real PNG server-side (via the `qrcode` package) and returns it as `qrImage`, which is what the checkout page renders. VietQR's docs are still inconsistent about field-name casing on the webhook payload (see the comments atop `src/lib/vietqr.ts` and `src/app/api/vietqr/webhook/route.ts`); re-check those two files against a real (non-simulated) callback once VietQR sends one.
 
 ## Known gaps (see design handoff README for full detail)
 

@@ -1,0 +1,195 @@
+import "server-only";
+
+/**
+ * Holds VietQR checkout state that must NOT become a WooCommerce order until
+ * the payment webhook confirms the transfer actually landed. The site is
+ * deployed as Next.js serverless functions (no long-lived process, no local
+ * DB), so this needs somewhere else to live — rather than pull in a third
+ * party store, it's backed by a small custom table on the existing
+ * WordPress/WooCommerce site (see `wordpress-plugins/epic-vietqr-payment`),
+ * reached over a couple of custom REST routes that plugin registers. No new
+ * infrastructure to provision, no new npm dependency — this file is a thin
+ * `fetch` wrapper, same shape as `woocommerce.ts`.
+ *
+ * Setup: install & activate the `epic-vietqr-payment` plugin, set a shared
+ * secret in **WooCommerce → Settings → VietQR Payment**, and put that same
+ * value in `EPIC_VIETQR_SHARED_SECRET` here.
+ *
+ * Two record types, both keyed by the VietQR `orderId`:
+ *  - "pending" — everything needed to create the WooCommerce order once
+ *    paid (cart, address, computed totals). Written at checkout, read
+ *    exactly once via an atomic claim by the webhook — the plugin's claim
+ *    endpoint does `UPDATE ... SET status='claimed' WHERE status='pending'`
+ *    and only returns the payload if that update actually changed a row, so
+ *    a duplicate/retried webhook call naturally gets nothing back and can't
+ *    double-create the order.
+ *  - "completed" — written by the webhook after it successfully creates the
+ *    order, so the checkout page's polling loop has something to read.
+ */
+
+const WC_URL = process.env.WC_URL;
+const EPIC_VIETQR_SHARED_SECRET = process.env.EPIC_VIETQR_SHARED_SECRET;
+
+export class PendingOrderStoreConfigError extends Error {}
+export class PendingOrderStoreApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status?: number,
+  ) {
+    super(message);
+  }
+}
+
+function requireConfig() {
+  const missing = [
+    !WC_URL && "WC_URL",
+    !EPIC_VIETQR_SHARED_SECRET && "EPIC_VIETQR_SHARED_SECRET",
+  ].filter(Boolean);
+  if (missing.length) {
+    throw new PendingOrderStoreConfigError(
+      `${missing.join(" and ")} must be set (see .env.example) — VietQR checkout has nowhere to hold pending orders until payment confirms without the epic-vietqr-payment plugin.`,
+    );
+  }
+  return { url: WC_URL!.replace(/\/$/, ""), secret: EPIC_VIETQR_SHARED_SECRET! };
+}
+
+async function pluginFetch<T>(
+  path: string,
+  options: {
+    method?: "GET" | "POST";
+    body?: unknown;
+    /**
+     * Only true for lookups where "not found" is a legitimate, expected
+     * outcome (expired/unclaimed/unknown order id) — NOT for writes. If a
+     * write 404s, that means the plugin isn't installed/activated or its
+     * REST routes never got registered, and silently swallowing that would
+     * make checkout "succeed" with a QR that has no pending record behind
+     * it, guaranteed to show as expired the moment anyone polls status.
+     */
+    notFoundIsNull?: boolean;
+  } = {},
+): Promise<T | null> {
+  const { url, secret } = requireConfig();
+
+  const res = await fetch(`${url}/wp-json/epic-vietqr/v1${path}`, {
+    method: options.method ?? "GET",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Epic-Secret": secret,
+    },
+    body: options.body ? JSON.stringify(options.body) : undefined,
+    cache: "no-store",
+  });
+
+  if (res.status === 404 && options.notFoundIsNull) return null;
+
+  const json = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    const message =
+      json && typeof json === "object" && "message" in json
+        ? String((json as { message: unknown }).message)
+        : `epic-vietqr-payment request to ${path} failed (HTTP ${res.status})`;
+    throw new PendingOrderStoreApiError(message, res.status);
+  }
+
+  return json as T;
+}
+
+/** How long a generated QR stays valid before the customer must restart checkout. */
+export const PENDING_ORDER_TTL_SECONDS = 15 * 60;
+
+export type PendingOrderLineItem = {
+  product_id: number;
+  name: string;
+  quantity: number;
+  total: string;
+};
+
+export type PendingOrderAddress = {
+  first_name: string;
+  phone: string;
+  address_1: string;
+  address_2?: string;
+  city: string;
+  state: string;
+  country: "VN";
+};
+
+/** Everything the webhook needs to create the WooCommerce order + GHN shipment, captured at checkout time. */
+export type PendingOrder = {
+  orderId: string;
+  amount: number;
+  subtotal: number;
+  shippingFee: number;
+  lineItems: PendingOrderLineItem[];
+  billing: PendingOrderAddress & { email?: string };
+  shipping: PendingOrderAddress;
+  ghn: {
+    toDistrictId: number;
+    toWardCode: string;
+    items: { name: string; quantity: number; weightGrams: number }[];
+  };
+  createdAt: number;
+};
+
+export async function putPendingOrder(order: PendingOrder): Promise<void> {
+  await pluginFetch("/pending", {
+    method: "POST",
+    body: {
+      order_id: order.orderId,
+      amount: order.amount,
+      ttl_seconds: PENDING_ORDER_TTL_SECONDS,
+      payload: order,
+    },
+  });
+}
+
+/** Read-only lookup, does not consume the record. Useful for debugging/admin only. */
+export function peekPendingOrder(orderId: string) {
+  return pluginFetch<PendingOrder>(`/pending/${encodeURIComponent(orderId)}`, {
+    notFoundIsNull: true,
+  });
+}
+
+/**
+ * Atomically claims-and-removes the pending order (server-side `UPDATE ...
+ * WHERE status = 'pending'`, single-row). The FIRST webhook call for a given
+ * orderId gets the payload back; any duplicate/retried delivery gets `null`
+ * — that's the whole idempotency mechanism, no extra flag needed on our end.
+ */
+export function claimPendingOrder(orderId: string) {
+  return pluginFetch<PendingOrder>(`/pending/${encodeURIComponent(orderId)}/claim`, {
+    method: "POST",
+    notFoundIsNull: true,
+  });
+}
+
+export type CompletedOrder =
+  | {
+      status: "paid";
+      orderNumber: string;
+      trackingCode: string | null;
+      eta: string | null;
+      subtotal: number;
+      shippingFee: number;
+      total: number;
+      warning?: string;
+    }
+  | {
+      status: "failed";
+      reason: string;
+    };
+
+export async function putCompletedOrder(orderId: string, result: CompletedOrder): Promise<void> {
+  await pluginFetch(`/completed/${encodeURIComponent(orderId)}`, {
+    method: "POST",
+    body: result,
+  });
+}
+
+export function getCompletedOrder(orderId: string) {
+  return pluginFetch<CompletedOrder>(`/completed/${encodeURIComponent(orderId)}`, {
+    notFoundIsNull: true,
+  });
+}

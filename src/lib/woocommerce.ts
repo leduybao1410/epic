@@ -91,6 +91,28 @@ export type WcAddress = {
   country: "VN";
 };
 
+export type WcMetaEntry = { key: string; value: string };
+
+/**
+ * Which payment method this order was placed with. Defaults to COD (the
+ * site's original/only flow) so existing callers of `createOrder` don't need
+ * to change. A prepaid gateway (e.g. VietQR) passes its own id/title and
+ * `setPaid: true` — WooCommerce records `date_paid` and reports it correctly
+ * in payment-method breakdowns instead of everything looking like COD.
+ */
+export type WcPaymentMethod = {
+  id: string;
+  title: string;
+  /** True once funds have actually been received (never true for COD at creation time). */
+  setPaid: boolean;
+};
+
+const COD_PAYMENT_METHOD: WcPaymentMethod = {
+  id: "cod",
+  title: "Thanh toán khi nhận hàng (COD)",
+  setPaid: false,
+};
+
 export type CreateWcOrderInput = {
   lineItems: WcLineItem[];
   shippingFee: number;
@@ -99,6 +121,12 @@ export type CreateWcOrderInput = {
   /** Private note visible only in wp-admin, e.g. GHN address codes for debugging. */
   customerNote?: string;
   internalNote: string;
+  /** Defaults to COD, unpaid — pass an explicit prepaid method (e.g. VietQR) to override. */
+  paymentMethod?: WcPaymentMethod;
+  /** Order status on creation. Defaults to "processing" (matches the existing COD flow). */
+  status?: string;
+  /** Arbitrary order meta to attach at creation time (e.g. VietQR order/reference codes). */
+  metaData?: WcMetaEntry[];
 };
 
 export type WcOrder = {
@@ -108,13 +136,14 @@ export type WcOrder = {
 };
 
 export function createOrder(input: CreateWcOrderInput) {
+  const paymentMethod = input.paymentMethod ?? COD_PAYMENT_METHOD;
   return wcFetch<WcOrder>("/orders", {
     method: "POST",
     body: {
-      payment_method: "cod",
-      payment_method_title: "Thanh toán khi nhận hàng (COD)",
-      status: "processing",
-      set_paid: false,
+      payment_method: paymentMethod.id,
+      payment_method_title: paymentMethod.title,
+      status: input.status ?? "processing",
+      set_paid: paymentMethod.setPaid,
       billing: input.billing,
       shipping: input.shipping,
       line_items: input.lineItems,
@@ -126,6 +155,7 @@ export function createOrder(input: CreateWcOrderInput) {
         },
       ],
       customer_note: input.customerNote,
+      meta_data: input.metaData,
     },
   }).then(async (order) => {
     // Order note is a separate endpoint; failures here shouldn't block the

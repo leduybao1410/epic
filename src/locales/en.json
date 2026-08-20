@@ -199,10 +199,27 @@
     "shippingFee": "Shipping fee",
     "calculatingFee": "Calculating shipping fee…",
     "selectAddressForFee": "Select your full address to see the shipping fee",
-    "total": "Total (pay on delivery)",
+    "total": "Total",
     "codNotice": "Pay on delivery — you'll pay the courier in cash when your order arrives.",
+    "vietqrNotice": "Bank transfer via VietQR — scan the QR to pay now. Your order is placed automatically the moment the transfer is confirmed.",
     "placeOrder": "Place order (COD) →",
     "placingOrder": "Placing order…",
+    "generateQr": "Show payment QR →",
+    "paymentMethod": {
+      "label": "Payment method",
+      "cod": "Cash on delivery (COD)",
+      "vietqr": "Bank transfer — VietQR"
+    },
+    "vietqr": {
+      "title": "Scan to pay",
+      "instructions": "Scan this QR with any Vietnamese banking app to pay by bank transfer. Your order is placed automatically the moment we confirm the transfer — no need to refresh this page.",
+      "waiting": "Waiting for payment…",
+      "expiresIn": "Expires in",
+      "expired": "This QR has expired without payment. Please start checkout again to get a new one.",
+      "failed": "We couldn't confirm this payment automatically. Please contact us with your transfer receipt, or try again.",
+      "sessionLost": "We couldn't find this payment QR in this browser tab. If you already paid, contact us with your transfer receipt — otherwise, start checkout again.",
+      "tryAgain": "Back to checkout"
+    },
     "emptyCart": "Your bag is empty.",
     "errorGeneric": "Something went wrong. Please try again.",
     "errorAddress": "We couldn't calculate shipping for this address.",

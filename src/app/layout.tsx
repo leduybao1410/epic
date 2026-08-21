@@ -4,6 +4,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { DEFAULT_LOCALE } from "@/i18n/paths";
 import { SITE_URL, SITE_NAME } from "@/lib/seo";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 
 // Minimal Modern direction: one grotesk sans for display + body copy,
 // one mono for numerals/labels — replaces the old Cormorant/Archivo/Space
@@ -108,6 +109,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
         {children}
+        <GoogleAnalytics />
       </body>
     </html>
   );

@@ -6,11 +6,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import type { Bean, GrindType, PackVariation } from "@/lib/data";
 import { DEFAULT_GRIND, isGrindType } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
+import { trackAddToCart, trackRemoveFromCart } from "@/lib/analytics";
 
 const STORAGE_KEY = "epic.cart.v1";
 
@@ -148,6 +150,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [pulse, setPulse] = useState(0);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+  // Latest cart snapshot for the analytics calls in the callbacks below,
+  // which are deliberately stable (`[]` deps) and can't read `items`
+  // directly — the ref stays in sync via the persistence effect.
+  const itemsRef = useRef<CartItem[]>([]);
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
+
   // Cart lives client-side only (no accounts/backend to own it), so it's
   // loaded from localStorage after mount to avoid an SSR/client mismatch.
   // This is a one-time read of an external system (localStorage) on mount,
@@ -177,20 +187,26 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       });
       setPulse((p) => p + 1);
       setIsSidebarOpen(true);
+      trackAddToCart({ bean, quantity, grind, variation: variation ?? null });
     },
     [],
   );
 
   const updateQuantity = useCallback(
     (slug: string, grind: GrindType, variationId: number | null, quantity: number) => {
-      setItems((prev) => {
-        if (quantity < 1) {
-          return prev.filter((i) => !sameLine(i, slug, grind, variationId));
-        }
-        return prev.map((i) =>
+      if (quantity < 1) {
+        // Firing outside the updater so StrictMode's double-invoke can't
+        // push the analytics event twice.
+        const removed = itemsRef.current.find((i) => sameLine(i, slug, grind, variationId));
+        if (removed) trackRemoveFromCart(removed);
+        setItems((prev) => prev.filter((i) => !sameLine(i, slug, grind, variationId)));
+        return;
+      }
+      setItems((prev) =>
+        prev.map((i) =>
           sameLine(i, slug, grind, variationId) ? { ...i, quantity: Math.floor(quantity) } : i,
-        );
-      });
+        ),
+      );
     },
     [],
   );
@@ -217,6 +233,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   const removeItem = useCallback((slug: string, grind: GrindType, variationId: number | null) => {
+    const removed = itemsRef.current.find((i) => sameLine(i, slug, grind, variationId));
+    if (removed) trackRemoveFromCart(removed);
     setItems((prev) => prev.filter((i) => !sameLine(i, slug, grind, variationId)));
   }, []);
 

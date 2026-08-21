@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useI18n } from "@/i18n/use-locale";
 import { Turnstile } from "@/components/Turnstile";
+import { trackLead } from "@/lib/analytics";
 
 const inputClasses =
   "w-full min-w-0 rounded-full border border-border-strong bg-kraft px-4 py-3 text-[14px] text-ink placeholder:text-body-muted focus:outline-2 focus:outline-orange focus:-outline-offset-1";
@@ -40,6 +41,7 @@ export function NewsletterSubscribe() {
         throw new Error(`Newsletter subscribe failed (HTTP ${res.status})`);
       }
       setSubmitted(true);
+      trackLead("newsletter");
     } catch (err) {
       console.error(err);
       // Tokens are single-use — remount the widget so the visitor gets a

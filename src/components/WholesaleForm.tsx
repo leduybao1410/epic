@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useI18n } from "@/i18n/use-locale";
 import { WHOLESALE_TOPIC_OPTIONS, DEFAULT_WHOLESALE_TOPIC } from "@/lib/data";
 import { Turnstile } from "@/components/Turnstile";
+import { trackLead } from "@/lib/analytics";
 
 const inputClasses =
   "bg-panel-alt border border-panel-border text-kraft placeholder:text-body-muted px-[18px] py-[15px] text-[15px] font-sans rounded-lg focus:outline-2 focus:outline-orange focus:-outline-offset-1";
@@ -47,6 +48,7 @@ export function WholesaleForm() {
         throw new Error(`Wholesale inquiry submit failed (HTTP ${res.status})`);
       }
       setSubmitted(true);
+      trackLead("wholesale");
     } catch (err) {
       console.error(err);
       // Tokens are single-use — remount the widget so the visitor gets a

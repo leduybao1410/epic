@@ -6,6 +6,7 @@ import { coffeeFilters, type Bean } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
+import { beanToGaItem, trackSelectItem, trackViewItemList } from "@/lib/analytics";
 
 const ALL = "All";
 
@@ -153,6 +154,18 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
       }),
     [active, variety, country, process, elevation, beans],
   );
+
+  // GA4 — view_item_list for the grid as it currently stands. Refires when
+  // the visible set changes (a filter narrowing the list is a new list view),
+  // deduped by the concatenated slugs so re-renders don't spam the event.
+  const lastListKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (visibleBeans.length === 0) return;
+    const key = visibleBeans.map((b) => b.slug).join(",");
+    if (key === lastListKeyRef.current) return;
+    lastListKeyRef.current = key;
+    trackViewItemList(visibleBeans.map((b) => beanToGaItem(b)), "Shop grid");
+  }, [visibleBeans]);
 
   // Counts only the secondary (dropdown) filters — the primary Single
   // Origin/Signature/Blend row stays visible above the dropdown at all
@@ -382,7 +395,11 @@ function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
   }
 
   return (
-    <Link href={localizedPath(`/coffee/${bean.slug}`)} className="group block">
+    <Link
+      href={localizedPath(`/coffee/${bean.slug}`)}
+      onClick={() => trackSelectItem(beanToGaItem(bean), "Shop grid")}
+      className="group block"
+    >
       <div
         className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
           bean.image ? "" : "bg-alt"

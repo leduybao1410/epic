@@ -8,6 +8,7 @@ import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { NewsCard } from "@/components/NewsCard";
+import { ProductListAnalytics } from "@/components/ProductListAnalytics";
 import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -131,9 +132,10 @@ export default async function HomePage({
           </div>
           <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {bestSellers.map((b) => (
-              <HomeProductCard key={b.slug} bean={b} showBestSellerBadge />
+              <HomeProductCard key={b.slug} bean={b} showBestSellerBadge listName="Best sellers" />
             ))}
           </div>
+          <ProductListAnalytics beans={bestSellers} listName="Best sellers" />
         </div>
       )}
 
@@ -152,9 +154,10 @@ export default async function HomePage({
           </div>
           <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {featuredBeans.map((b) => (
-              <HomeProductCard key={b.slug} bean={b} />
+              <HomeProductCard key={b.slug} bean={b} listName="Featured" />
             ))}
           </div>
+          <ProductListAnalytics beans={featuredBeans} listName="Featured" />
         </div>
       )}
 

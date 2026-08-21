@@ -7,6 +7,7 @@ import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd } from "@/lib/currency";
+import { trackPurchase } from "@/lib/analytics";
 
 export default function CheckoutSuccessPage() {
   return (
@@ -18,7 +19,7 @@ export default function CheckoutSuccessPage() {
 
 function CheckoutSuccessContent() {
   const params = useSearchParams();
-  const { clear } = useCart();
+  const { items, clear } = useCart();
   const { t } = useI18n();
   const localizedPath = useLocalizedPath();
   const clearedRef = useRef(false);
@@ -30,14 +31,23 @@ function CheckoutSuccessContent() {
   const hasWarning = params.get("warning") === "1";
 
   // The order was already placed server-side by the time this page loads —
-  // the bag's job is done, so clear it once.
+  // the bag's job is done, so clear it once. This is also the single place a
+  // purchase event fires for both payment paths (SePay redirects here too
+  // once the transfer is confirmed), so an order is never double-counted.
+  // On a client-side arrival (the normal flow) `items` is already in context;
+  // on a fresh page load it hydrates from localStorage in the parent
+  // CartProvider effect right after this one, so the effect re-runs once
+  // `items` appears. The ref keeps it single-fire either way.
   useEffect(() => {
-    if (!clearedRef.current) {
-      clearedRef.current = true;
-      clear();
+    if (clearedRef.current) return;
+    if (items.length === 0) return;
+    clearedRef.current = true;
+    if (orderNumber) {
+      trackPurchase({ transactionId: orderNumber, value: total, items });
     }
+    clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [items]);
 
   if (!orderNumber) {
     return (

@@ -8,6 +8,7 @@ import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
+import { beanToGaItem, trackSelectItem, trackViewItem } from "@/lib/analytics";
 
 /**
  * Minimal "quick view" purchase modal — opened by hovering a home-page
@@ -34,10 +35,13 @@ export function QuickViewModal({
   bean,
   open,
   onClose,
+  listName = "homepage",
 }: {
   bean: Bean;
   open: boolean;
   onClose: () => void;
+  /** GA4 item_list_name — which homepage section this modal was opened from. */
+  listName?: string;
 }) {
   const { addToBag } = useCart();
   const { t } = useI18n();
@@ -46,12 +50,23 @@ export function QuickViewModal({
   const [packSize, setPackSize] = useState<number>(PACK_OPTIONS[0]?.value ?? 1);
   const [justAdded, setJustAdded] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prevOpenRef = useRef(false);
 
   useEffect(() => {
     return () => {
       if (resetTimer.current) clearTimeout(resetTimer.current);
     };
   }, []);
+
+  // GA4 — selecting an item from a list (open = quick view) and viewing it.
+  // Only fires on the open transition, not on every re-render while open.
+  useEffect(() => {
+    if (open && !prevOpenRef.current) {
+      trackSelectItem(beanToGaItem(bean), listName);
+      trackViewItem(beanToGaItem(bean, packSize, grind));
+    }
+    prevOpenRef.current = open;
+  }, [open, bean, listName, packSize, grind]);
 
   useEffect(() => {
     if (!open) return;

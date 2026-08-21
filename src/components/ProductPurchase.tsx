@@ -6,6 +6,7 @@ import { DEFAULT_GRIND, GRIND_OPTIONS, PACK_OPTIONS } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
+import { beanToGaItem, trackViewItem } from "@/lib/analytics";
 
 /**
  * The interactive half of the product detail page: grind-type selector,
@@ -61,6 +62,16 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
   const [packSize, setPackSize] = useState<number>(PACK_OPTIONS[0]?.value ?? 1);
   const [justAdded, setJustAdded] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // GA4 — view_item, once per product. React can reuse this component across
+  // a client-side navigation to a different product, so the id guard fires
+  // it again exactly when the bean actually changes (initial mount included).
+  const lastViewTrackedId = useRef<number | null>(null);
+  useEffect(() => {
+    if (lastViewTrackedId.current === bean.id) return;
+    lastViewTrackedId.current = bean.id;
+    trackViewItem(beanToGaItem(bean, hasVariations ? 1 : packSize, grind, selectedVariation));
+  }, [bean, hasVariations, packSize, grind, selectedVariation]);
 
   useEffect(() => {
     return () => {

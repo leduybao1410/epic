@@ -7,6 +7,7 @@ import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { QuickViewModal } from "@/components/QuickViewModal";
+import { beanToGaItem, trackSelectItem } from "@/lib/analytics";
 
 /**
  * Product card for the homepage's "Best sellers" and "Featured beans"
@@ -21,9 +22,12 @@ import { QuickViewModal } from "@/components/QuickViewModal";
 export function HomeProductCard({
   bean,
   showBestSellerBadge = false,
+  listName = "homepage",
 }: {
   bean: Bean;
   showBestSellerBadge?: boolean;
+  /** GA4 item_list_name — which homepage section this card belongs to. */
+  listName?: string;
 }) {
   const { addToBag } = useCart();
   const { t } = useI18n();
@@ -57,7 +61,11 @@ export function HomeProductCard({
 
   return (
     <>
-      <Link href={localizedPath(`/coffee/${bean.slug}`)} className="group block">
+      <Link
+        href={localizedPath(`/coffee/${bean.slug}`)}
+        onClick={() => trackSelectItem(beanToGaItem(bean), listName)}
+        className="group block"
+      >
         <div
           className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
             bean.image ? "" : "bg-alt"
@@ -132,7 +140,12 @@ export function HomeProductCard({
           </button>
         </div>
       </Link>
-      <QuickViewModal bean={bean} open={quickViewOpen} onClose={() => setQuickViewOpen(false)} />
+      <QuickViewModal
+        bean={bean}
+        open={quickViewOpen}
+        onClose={() => setQuickViewOpen(false)}
+        listName={listName}
+      />
     </>
   );
 }

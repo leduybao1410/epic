@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
-import { formatVnd } from "@/lib/currency";
+import { formatVnd, parseVndPrice } from "@/lib/currency";
 import { GRIND_OPTIONS } from "@/lib/data";
 
 type GhnProvince = { ProvinceID: number; ProvinceName: string };
@@ -308,16 +308,57 @@ export default function CheckoutPage() {
               {t("checkout.orderSummary")}
             </h2>
 
-            <ul className="mb-4 space-y-1 text-[13px] text-body-muted">
+            <ul className="mb-4 -mt-1 divide-y divide-border">
               {items.map((i) => {
                 const grindOpt = GRIND_OPTIONS.find((g) => g.value === i.grind);
                 const grindLabel = grindOpt ? t(grindOpt.labelKey, grindOpt.fallback) : "";
+                const lineTotal = parseVndPrice(i.bean.price) * i.quantity;
                 return (
-                  <li key={`${i.bean.slug}-${i.grind}`} className="flex justify-between">
-                    <span>
-                      {i.bean.name} × {i.quantity}
-                      {grindLabel ? ` · ${grindLabel}` : ""}
-                    </span>
+                  <li
+                    key={`${i.bean.slug}-${i.grind}`}
+                    className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div
+                      className={`relative h-[64px] w-[52px] shrink-0 overflow-hidden rounded-lg ${
+                        i.bean.image ? "" : "bg-alt"
+                      }`}
+                      style={{ maxWidth: 52, maxHeight: 64 }}
+                    >
+                      {i.bean.image && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={i.bean.image}
+                          alt={i.bean.name}
+                          width={52}
+                          height={64}
+                          className="block h-full w-full object-cover"
+                          loading="lazy"
+                        />
+                      )}
+                      {i.quantity > 1 && (
+                        <span className="absolute -top-1 -right-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-ink px-1 font-mono text-[10px] text-kraft">
+                          {i.quantity}
+                        </span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate font-display text-[15px] leading-tight text-ink">
+                        {i.bean.name}
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono text-[11px] text-body-muted">
+                          × {i.quantity}
+                        </span>
+                        {grindLabel && (
+                          <span className="rounded-full border border-border-strong px-2 py-[1px] text-[10px] tracking-[0.03em] text-body-muted uppercase">
+                            {grindLabel}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <div className="shrink-0 font-mono text-[13px] text-ink">
+                      {formatVnd(lineTotal)}
+                    </div>
                   </li>
                 );
               })}

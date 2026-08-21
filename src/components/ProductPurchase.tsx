@@ -75,29 +75,34 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
         </div>
       </div>
 
-      <div>
-        <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
-          {t("productDetail.packLabel", "Pack size")}
+      {/* Only rendered once there's an actual choice to make — right now
+          PACK_OPTIONS has a single "1 Túi 250g" entry, so this whole block
+          is skipped (packSize is still set from it, just not user-facing). */}
+      {PACK_OPTIONS.length > 1 && (
+        <div>
+          <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
+            {t("productDetail.packLabel", "Pack size")}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {PACK_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setPackSize(opt.value)}
+                disabled={!bean.inStock}
+                aria-pressed={packSize === opt.value}
+                className={`cursor-pointer rounded-full border px-4 py-2 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                  packSize === opt.value
+                    ? "border-ink bg-ink text-kraft"
+                    : "border-border-strong text-ink hover:border-ink"
+                }`}
+              >
+                {t(opt.labelKey, opt.fallback)}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {PACK_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setPackSize(opt.value)}
-              disabled={!bean.inStock}
-              aria-pressed={packSize === opt.value}
-              className={`cursor-pointer rounded-full border px-4 py-2 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                packSize === opt.value
-                  ? "border-ink bg-ink text-kraft"
-                  : "border-border-strong text-ink hover:border-ink"
-              }`}
-            >
-              {t(opt.labelKey, opt.fallback)}
-            </button>
-          ))}
-        </div>
-      </div>
+      )}
 
       <button
         type="button"

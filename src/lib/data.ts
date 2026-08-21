@@ -160,10 +160,14 @@ export const GRIND_LABELS_VI: Record<GrindType, string> = {
  * cart line's quantity to 2, so price (unitPrice × quantity) and shipping
  * weight (weightGrams × quantity) already work correctly with zero backend
  * changes — see resolveCartLines/cartWeightGrams in src/lib/cart.ts.
+ *
+ * Only "1 Túi 250g" for now (kept as a list, not a single constant, so a
+ * "2 Túi 250g" / "4 Túi 250g" combo can be added back later just by
+ * appending entries here — see productDetail.pack.two in locales/{en,vi}.json,
+ * already translated and just unused while this list has one entry).
  */
 export const PACK_OPTIONS: { value: number; labelKey: string; fallback: string }[] = [
   { value: 1, labelKey: "productDetail.pack.one", fallback: "1 Bag · 250g" },
-  { value: 2, labelKey: "productDetail.pack.two", fallback: "2 Bags · 250g" },
 ];
 
 export const roastSteps = [

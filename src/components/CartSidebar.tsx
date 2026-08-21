@@ -141,23 +141,29 @@ export function CartSidebar() {
                       ))}
                     </div>
 
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {PACK_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => updateQuantity(bean.slug, grind, opt.value)}
-                          aria-pressed={quantity === opt.value}
-                          className={`cursor-pointer rounded-full border px-2.5 py-[3px] text-[10px] tracking-[0.02em] uppercase transition-colors ${
-                            quantity === opt.value
-                              ? "border-ink bg-ink text-kraft"
-                              : "border-border-strong text-body-muted hover:border-ink hover:text-ink"
-                          }`}
-                        >
-                          {t(opt.labelKey, opt.fallback)}
-                        </button>
-                      ))}
-                    </div>
+                    {/* Only rendered once there's an actual pack-size choice —
+                        right now PACK_OPTIONS has a single "1 Túi 250g" entry,
+                        so this is skipped and the +/- stepper below is the
+                        only quantity control. */}
+                    {PACK_OPTIONS.length > 1 && (
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {PACK_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => updateQuantity(bean.slug, grind, opt.value)}
+                            aria-pressed={quantity === opt.value}
+                            className={`cursor-pointer rounded-full border px-2.5 py-[3px] text-[10px] tracking-[0.02em] uppercase transition-colors ${
+                              quantity === opt.value
+                                ? "border-ink bg-ink text-kraft"
+                                : "border-border-strong text-body-muted hover:border-ink hover:text-ink"
+                            }`}
+                          >
+                            {t(opt.labelKey, opt.fallback)}
+                          </button>
+                        ))}
+                      </div>
+                    )}
 
                     <div className="mt-3 flex items-center gap-3">
                       <div className="flex items-center rounded-full border border-border-strong">

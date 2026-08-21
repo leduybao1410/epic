@@ -223,6 +223,36 @@ async function fetchWcProducts(queryParams: string): Promise<WcProduct[]> {
 }
 
 /**
+ * Single WooCommerce product by numeric ID (not slug) — used to resolve the
+ * "Linked Coffee" meta box's specific-product field (see
+ * epic-news-product-link's includes/class-meta-box.php,
+ * `epic_linked_product_id`). Scoped to the shop category, same reasoning as
+ * getProductBySlug(): a stale/unrelated WooCommerce product ID (or one
+ * that's since been moved out of the shop category) never leaks onto the
+ * site as a "related" pick. `null` covers both "no such product" and
+ * "product exists but isn't in the shop category" — callers don't need to
+ * tell those apart.
+ */
+async function fetchWcProductById(id: number): Promise<WcProduct | null> {
+  const { url, key, secret } = requireConfig();
+  const auth = Buffer.from(`${key}:${secret}`).toString("base64");
+
+  const res = await fetch(`${url}/wp-json/wc/v3/products/${id}`, {
+    headers: { Authorization: `Basic ${auth}` },
+    cache: "no-store",
+  });
+
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new ProductsUnavailableError(`WooCommerce product request failed (HTTP ${res.status})`);
+  }
+
+  const product = (await res.json()) as WcProduct;
+  const inShopCategory = (product.categories ?? []).some((c) => String(c.id) === PRODUCT_CATEGORY_ID);
+  return inShopCategory ? product : null;
+}
+
+/**
  * Live product list, fetched fresh on every call — this is what powers the
  * shop page, cart pricing, and checkout. Deliberately `cache: "no-store"`
  * so a price or stock change in WooCommerce shows up immediately; if this
@@ -295,4 +325,68 @@ export async function getRelatedProducts(bean: Bean, limit = 4): Promise<Bean[]>
   const sameTag = others.filter((b) => b.tag === bean.tag);
   const picks = sameTag.length > 0 ? sameTag : others;
   return picks.slice(0, limit);
+}
+
+/** The "Linked Coffee" an editor set on a news post — see
+ *  NewsPost["linkedProduct"] in src/lib/news-shared.ts, sourced from the
+ *  epic-news-product-link WordPress plugin's meta box. All three parts are
+ *  optional. */
+type ProductLink = {
+  productId?: number;
+  categoryId?: number;
+  tagSlugs?: string[];
+};
+
+/**
+ * Beans for a news article's related-coffee sidebar, driven entirely by the
+ * editor's explicit "Linked Coffee" choice on that post (see ProductLink
+ * above) rather than guessed from post content. Priority order:
+ *  1. The specific linked product, if set — shown first.
+ *  2. Other products in the linked category and/or carrying any of the
+ *     linked tags, filling in up to `limit`.
+ *  3. If a specific product was linked but categories/tags left the list
+ *     short, padded out with getRelatedProducts() (same BeanTag) so a
+ *     single linked product never renders alone.
+ *  4. If nothing was linked at all, or the linked category/tags matched no
+ *     products, the site's curated featured picks — the section is never
+ *     empty just because a post has no editorial link set yet.
+ */
+export async function getRelatedProductsForPost(link: ProductLink, limit = 4): Promise<Bean[]> {
+  const { productId, categoryId, tagSlugs = [] } = link;
+  const needsCatalog = Boolean(categoryId) || tagSlugs.length > 0;
+
+  const [linkedProduct, catalog] = await Promise.all([
+    productId ? fetchWcProductById(productId) : Promise.resolve(null),
+    needsCatalog
+      ? fetchWcProducts(`category=${PRODUCT_CATEGORY_ID}&per_page=100&status=publish`)
+      : Promise.resolve([] as WcProduct[]),
+  ]);
+
+  const seen = new Set<number>();
+  const picks: Bean[] = [];
+
+  if (linkedProduct) {
+    seen.add(linkedProduct.id);
+    picks.push(toBean(linkedProduct));
+  }
+
+  for (const p of catalog) {
+    if (picks.length >= limit || seen.has(p.id)) continue;
+    const inCategory = categoryId ? (p.categories ?? []).some((c) => c.id === categoryId) : false;
+    const inTags = tagSlugs.length > 0 ? (p.tags ?? []).some((t) => tagSlugs.includes(t.slug)) : false;
+    if (!inCategory && !inTags) continue;
+    seen.add(p.id);
+    picks.push(toBean(p));
+  }
+
+  if (picks.length > 0 && picks.length < limit && linkedProduct) {
+    const more = await getRelatedProducts(toBean(linkedProduct), limit - picks.length);
+    for (const b of more) {
+      if (seen.has(b.id)) continue;
+      seen.add(b.id);
+      picks.push(b);
+    }
+  }
+
+  return picks.length > 0 ? picks.slice(0, limit) : (await getFeaturedProducts()).slice(0, limit);
 }

@@ -6,6 +6,21 @@ import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, SITE_NAME } from "@/lib/seo";
 
+// Single source of truth for the café's postal address — feeds both the
+// JSON-LD block below and the Google Maps embed/directions link, so all
+// three can never drift apart.
+const CAFE_ADDRESS =
+  "49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, Thành phố Hồ Chí Minh";
+
+// Keyless Google Maps embed (maps?q=...&output=embed) — no Maps
+// JavaScript/Embed API key required, unlike the maps/embed/v1 endpoint.
+const MAP_EMBED_SRC = `https://www.google.com/maps?q=${encodeURIComponent(
+  CAFE_ADDRESS
+)}&output=embed`;
+const MAP_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+  CAFE_ADDRESS
+)}`;
+
 export async function generateMetadata({
   params,
 }: {
@@ -134,9 +149,26 @@ export default async function VisitPage({
           </div>
         </div>
         <div>
-          <div className="flex h-[300px] items-center justify-center rounded-2xl border border-border-strong bg-alt font-mono text-[13px] text-muted">
-            {tt("visit.map")}
+          <div className="h-[300px] overflow-hidden rounded-2xl border border-border-strong bg-alt">
+            <iframe
+              src={MAP_EMBED_SRC}
+              title={tt("visit.map.title", "Map to the café")}
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
           </div>
+          <a
+            href={MAP_DIRECTIONS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-block font-mono text-[13px] tracking-[0.06em] text-orange-dark uppercase hover:underline"
+          >
+            {tt("visit.directions", "Get directions →")}
+          </a>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
               <Image

@@ -175,7 +175,11 @@
       "press": "Báo Chí",
       "coffee-origin": "Vùng Trồng Cà Phê"
     },
-    "unavailable": "Không thể tải nhật ký lúc này — vui lòng quay lại sau."
+    "unavailable": "Không thể tải nhật ký lúc này — vui lòng quay lại sau.",
+    "sidebar": {
+      "relatedPosts": "Bài viết liên quan",
+      "relatedProducts": "Cà phê liên quan"
+    }
   },
   "wholesale": {
     "hero": {

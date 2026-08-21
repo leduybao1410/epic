@@ -76,12 +76,27 @@ function firstImageSrc(html: string | undefined): string | undefined {
 }
 
 type WpCategory = { id: number; slug: string };
+type WpTag = { id: number; slug: string };
+
+/** The three "Linked Coffee" fields an editor can set on a post via the
+ *  epic-news-product-link WordPress plugin's meta box — see that plugin's
+ *  includes/class-meta-box.php. Registered there with `show_in_rest`, so
+ *  they land in `meta` on every post the REST API returns; a post where the
+ *  editor hasn't touched the meta box has all three at their zero/empty
+ *  defaults (0, 0, []), not missing keys. */
+type WpPostMeta = {
+  epic_linked_product_id?: number;
+  epic_linked_product_category?: number;
+  epic_linked_product_tags?: string[];
+};
 
 type WpPost = {
   id: number;
   slug: string;
   date: string; // e.g. "2026-08-21T08:32:48" (site local time, no timezone suffix)
   categories: number[];
+  tags: number[];
+  meta?: WpPostMeta;
   title: { rendered: string };
   excerpt: { rendered: string };
   content: { rendered: string };
@@ -103,12 +118,21 @@ type Topic = {
   master: WpPost;
   en?: WpPost;
   vi?: WpPost;
+  /** WordPress post-tag slugs off the master post — see NewsPost.tags. The
+   *  `-en`/`-vi` siblings aren't consulted here; a topic's tags are a
+   *  property of the topic, not the per-locale content. */
+  tagSlugs: string[];
+  /** Resolved from the master post's `meta` (see WpPostMeta above) —
+   *  undefined when the editor set none of the three "Linked Coffee"
+   *  fields, so downstream code can tell "nothing linked" apart from
+   *  "linked with all-empty values". */
+  linkedProduct?: NewsPost["linkedProduct"];
 };
 
 /** Groups raw WP posts into topics, pairing up `{slug}-en`/`{slug}-vi`
  *  language variants with their `{slug}` base post. See the module doc
  *  comment above for the convention. */
-function partitionPosts(raw: WpPost[], categoryById: Map<number, string>): Topic[] {
+function partitionPosts(raw: WpPost[], categoryById: Map<number, string>, tagById: Map<number, string>): Topic[] {
   const bySlug = new Map(raw.map((p) => [p.slug, p] as const));
   const isVariantOf = (slug: string, suffix: "-en" | "-vi") =>
     slug.endsWith(suffix) && bySlug.has(slug.slice(0, -suffix.length));
@@ -126,6 +150,20 @@ function partitionPosts(raw: WpPost[], categoryById: Map<number, string>): Topic
 
     const en = bySlug.get(`${post.slug}-en`);
     const vi = bySlug.get(`${post.slug}-vi`);
+
+    const tagSlugs = (post.tags ?? [])
+      .map((id) => tagById.get(id))
+      .filter((slug): slug is string => Boolean(slug));
+
+    const meta = post.meta ?? {};
+    const linkedProduct = {
+      productId: meta.epic_linked_product_id || undefined,
+      categoryId: meta.epic_linked_product_category || undefined,
+      tagSlugs: meta.epic_linked_product_tags ?? [],
+    };
+    const hasLinkedProduct =
+      Boolean(linkedProduct.productId) || Boolean(linkedProduct.categoryId) || linkedProduct.tagSlugs.length > 0;
+
     topics.push({
       slug: post.slug,
       date: post.date.slice(0, 10),
@@ -133,6 +171,8 @@ function partitionPosts(raw: WpPost[], categoryById: Map<number, string>): Topic
       master: post,
       en: en && variantSlugs.has(en.slug) ? en : undefined,
       vi: vi && variantSlugs.has(vi.slug) ? vi : undefined,
+      tagSlugs,
+      linkedProduct: hasLinkedProduct ? linkedProduct : undefined,
     });
   }
   return topics.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
@@ -150,6 +190,8 @@ function resolveContent(topic: Topic, locale: Locale): NewsPost {
     excerpt: htmlToText(source.excerpt.rendered),
     bodyHtml,
     imageUrl: firstImageSrc(bodyHtml),
+    tags: topic.tagSlugs,
+    linkedProduct: topic.linkedProduct,
   };
 }
 
@@ -162,12 +204,14 @@ let topicsCache: Promise<Topic[]> | null = null;
 function getTopics(): Promise<Topic[]> {
   if (!topicsCache) {
     topicsCache = (async () => {
-      const [posts, categories] = await Promise.all([
+      const [posts, categories, tags] = await Promise.all([
         fetchJson<WpPost[]>("/wp-json/wp/v2/posts?per_page=100&status=publish&orderby=date&order=desc"),
         fetchJson<WpCategory[]>("/wp-json/wp/v2/categories?per_page=100"),
+        fetchJson<WpTag[]>("/wp-json/wp/v2/tags?per_page=100"),
       ]);
       const categoryById = new Map(categories.map((c) => [c.id, c.slug] as const));
-      return partitionPosts(posts, categoryById);
+      const tagById = new Map(tags.map((t) => [t.id, t.slug] as const));
+      return partitionPosts(posts, categoryById, tagById);
     })().catch((err) => {
       topicsCache = null; // don't cache a failed fetch — retry next call
       throw err;
@@ -205,14 +249,30 @@ export async function getPostBySlug(locale: Locale, slug: string): Promise<NewsP
   return topic ? resolveContent(topic, locale) : null;
 }
 
-/** Up to `n` other posts related to `post` — same category first, then most
- *  recent, never including `post` itself. */
+/** Up to `n` other posts related to `post` — ranked by same category (worth
+ *  2 points) plus one point per shared post-tag, ties broken by most
+ *  recent, never including `post` itself. Scoring runs against the cheap
+ *  topic-level fields (category/tagSlugs) so only the final `n` picks pay
+ *  the cost of resolveContent(); with today's post tags mostly unused this
+ *  behaves like the old same-category-then-recency order, but it starts
+ *  rewarding shared tags the moment editors tag posts in wp-admin. */
 export async function getRelatedPosts(locale: Locale, post: NewsPost, n = 3): Promise<NewsPost[]> {
   const topics = await getTopics();
-  const others = topics.filter((t) => t.slug !== post.slug);
-  const sameCategory = others.filter((t) => t.category === post.category);
-  const rest = others.filter((t) => t.category !== post.category);
-  return [...sameCategory, ...rest].slice(0, n).map((t) => resolveContent(t, locale));
+  const currentTags = new Set(post.tags);
+
+  const ranked = topics
+    .filter((t) => t.slug !== post.slug)
+    .map((t) => {
+      const sharedTags = t.tagSlugs.filter((slug) => currentTags.has(slug)).length;
+      const score = (t.category === post.category ? 2 : 0) + sharedTags;
+      return { topic: t, score };
+    })
+    .sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.topic.date < b.topic.date ? 1 : a.topic.date > b.topic.date ? -1 : 0;
+    });
+
+  return ranked.slice(0, n).map(({ topic }) => resolveContent(topic, locale));
 }
 
 /** Every published journal slug — used by the sitemap, one entry per topic

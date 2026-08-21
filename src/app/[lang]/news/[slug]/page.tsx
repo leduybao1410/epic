@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPostBySlug, getRelatedPosts, formatPostDate } from "@/lib/news";
+import { getRelatedProductsForPost } from "@/lib/products";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
-import { NewsCard } from "@/components/NewsCard";
+import { NewsSidebar } from "@/components/NewsSidebar";
 import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -54,6 +55,7 @@ export default async function NewsPostPage({
   const path = (href: string) => localizePath(href, lang);
 
   const related = await getRelatedPosts(lang, post, 3).catch(() => []);
+  const relatedProducts = await getRelatedProductsForPost(post.linkedProduct ?? {}, 4).catch(() => []);
 
   return (
     <div>
@@ -94,27 +96,25 @@ export default async function NewsPostPage({
         </div>
       </div>
 
-      {/* Body — raw HTML from WordPress (our own CMS content, not user
-          input), so this renders headings/links/images the editor added
-          instead of collapsing everything to plain paragraphs. */}
-      <div
-        className="prose-news mx-auto max-w-[720px] px-14 pb-20 text-[16px] leading-[1.8] text-body [&_a]:text-orange [&_a]:underline [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:font-normal [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-display [&_h3]:text-[20px] [&_h3]:font-normal [&_hr]:my-10 [&_hr]:border-border [&_img]:my-6 [&_img]:rounded-2xl [&_p]:mb-[18px]"
-        dangerouslySetInnerHTML={{ __html: post.bodyHtml }}
-      />
+      {/* Body + related rail — a two-column layout below the banner: the
+          article on the left, a floating "Related posts"/"Related coffee"
+          column on the right (sticky once its own content is shorter than
+          the viewport). Below the `lg` breakpoint there's no room beside
+          the text, so the grid collapses to one column and the rail simply
+          drops below the article as a normal, non-sticky section. */}
+      <div className="mx-auto max-w-[1180px] px-14 pb-20">
+        <div className="grid grid-cols-1 gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,720px)_320px] lg:justify-center">
+          {/* Raw HTML from WordPress (our own CMS content, not user input),
+              so this renders headings/links/images the editor added instead
+              of collapsing everything to plain paragraphs. */}
+          <div
+            className="prose-news min-w-0 text-[16px] leading-[1.8] text-body [&_a]:text-orange [&_a]:underline [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:font-normal [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-display [&_h3]:text-[20px] [&_h3]:font-normal [&_hr]:my-10 [&_hr]:border-border [&_img]:my-6 [&_img]:rounded-2xl [&_p]:mb-[18px]"
+            dangerouslySetInnerHTML={{ __html: post.bodyHtml }}
+          />
 
-      {/* Related */}
-      {related.length > 0 && (
-        <div className="border-t border-border px-14 py-16">
-          <h2 className="mb-8 font-display text-[30px] font-normal">
-            {tt("news.moreFrom", "More from the journal")}
-          </h2>
-          <div className="grid grid-cols-1 gap-x-7 gap-y-10 sm:grid-cols-2 md:grid-cols-3">
-            {related.map((p) => (
-              <NewsCard key={p.slug} post={p} />
-            ))}
-          </div>
+          <NewsSidebar relatedPosts={related} relatedProducts={relatedProducts} />
         </div>
-      )}
+      </div>
     </div>
   );
 }

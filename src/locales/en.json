@@ -175,6 +175,10 @@
       "coffee-origin": "Coffee Origins",
       "event": "Event",
       "press": "Press"
+    },
+    "sidebar": {
+      "relatedPosts": "Related posts",
+      "relatedProducts": "Related coffee"
     }
   },
   "wholesale": {

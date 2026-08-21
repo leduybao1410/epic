@@ -42,6 +42,23 @@ export type NewsPost = {
    *  directly in the content instead. `undefined` falls back to the
    *  bracketed placeholder box the components already render. */
   imageUrl?: string;
+  /** WordPress post-tag slugs (the `post_tag` taxonomy, not WooCommerce
+   *  product tags) — used by `getRelatedPosts()` in news.ts to find other
+   *  posts that share a topic, on top of matching category. Not rendered
+   *  anywhere as visible chips today. */
+  tags: string[];
+  /** "Linked Coffee" set by an editor on this post via the WordPress post
+   *  editor's meta box (see the epic-news-product-link plugin) — feeds the
+   *  article page's related-coffee sidebar. Undefined when the editor
+   *  hasn't set any of the three fields; when present, each part is still
+   *  independently optional except `tagSlugs`, which is just `[]` if unset.
+   *  See `getRelatedProductsForPost()` in src/lib/products.ts for how this
+   *  is resolved into actual beans. */
+  linkedProduct?: {
+    productId?: number;
+    categoryId?: number;
+    tagSlugs: string[];
+  };
 };
 
 /** Locale-aware "Aug 15, 2026" / "15 Th8, 2026" date formatting for a post's

@@ -1,5 +1,6 @@
 import "server-only";
-import type { Bean, BeanTag } from "@/lib/data";
+import type { Bean, BeanTag, PackVariation } from "@/lib/data";
+import { PACK_ATTRIBUTE_NAME, parseWeightLabelToGrams } from "@/lib/data";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
 
 /**
@@ -94,11 +95,57 @@ type WcProduct = {
   categories?: WcTerm[];
   tags?: WcTerm[];
   attributes?: WcAttribute[];
+  /** "simple" | "variable" | ... — only "variable" products can have pack-size variations. */
+  type?: string;
+};
+
+/** A single variation attribute value on a WcVariation — note `option` (singular string), unlike a parent product's `options` (string array). */
+type WcVariationAttribute = { id: number; name: string; option: string };
+
+type WcVariation = {
+  id: number;
+  price: string;
+  regular_price: string;
+  weight: string;
+  sku: string;
+  stock_status: string;
+  attributes: WcVariationAttribute[];
 };
 
 /** All option values for a given global attribute slug (e.g. "pa_variety") on this product. Empty array if the attribute isn't set. */
 function attrOptions(attributes: WcAttribute[] | undefined, slug: string): string[] {
   return attributes?.find((a) => a.slug === slug)?.options ?? [];
+}
+
+/**
+ * Resolves one WooCommerce variation to a PackVariation — or null if it
+ * doesn't carry a `PACK_ATTRIBUTE_NAME` attribute value at all (e.g. a
+ * variable product set up for some other reason entirely). Weight is
+ * derived from the size label itself first (see parseWeightLabelToGrams)
+ * rather than trusted purely from the variation's own `weight` field —
+ * a wp-admin editor is far more likely to remember to price a variation
+ * than to also fill in its shipping weight separately.
+ */
+function toPackVariation(v: WcVariation): PackVariation | null {
+  const weightLabel = v.attributes.find(
+    (a) => a.name.trim().toLowerCase() === PACK_ATTRIBUTE_NAME.toLowerCase(),
+  )?.option;
+  if (!weightLabel) return null;
+
+  const priceNumber = parseVndPrice(v.price || v.regular_price || "0");
+  const labelGrams = parseWeightLabelToGrams(weightLabel);
+  const fieldKg = Number.parseFloat(v.weight);
+  const weightGrams =
+    labelGrams ?? (Number.isFinite(fieldKg) ? Math.round(fieldKg * 1000) : Math.round(DEFAULT_WEIGHT_KG * 1000));
+
+  return {
+    variationId: v.id,
+    weightLabel,
+    price: formatVnd(priceNumber),
+    weightGrams,
+    inStock: v.stock_status === "instock",
+    sku: v.sku ?? "",
+  };
 }
 
 /**
@@ -168,7 +215,7 @@ function requireConfig() {
   return { url: WC_URL.replace(/\/$/, ""), key: WC_CONSUMER_KEY, secret: WC_CONSUMER_SECRET };
 }
 
-function toBean(p: WcProduct): Bean {
+function toBean(p: WcProduct, variations: WcVariation[] = []): Bean {
   const priceNumber = parseVndPrice(p.price || p.regular_price || "0");
   const weightKg = Number.parseFloat(p.weight);
 
@@ -201,7 +248,43 @@ function toBean(p: WcProduct): Bean {
     images: (p.images ?? []).map((img) => img.src).filter(Boolean),
     description: htmlToParagraphs(p.description || p.short_description),
     excerpt: htmlToParagraphs(p.short_description || p.description).slice(0, 2),
+    variations: variations.map(toPackVariation).filter((v): v is PackVariation => v !== null),
   };
+}
+
+/**
+ * A variable product's variations — empty array for a simple product (or
+ * any fetch failure), never thrown, so a missing/misconfigured variation
+ * set never breaks the page it's rendered on; it just falls back to
+ * PACK_OPTIONS like an ordinary simple product. Not filtered by `type`
+ * up front — asking WooCommerce directly is simpler than trusting a
+ * `type` field to always be present, and a simple product's variations
+ * endpoint just returns an empty list anyway.
+ */
+async function fetchWcVariations(productId: number): Promise<WcVariation[]> {
+  try {
+    const { url, key, secret } = requireConfig();
+    const auth = Buffer.from(`${key}:${secret}`).toString("base64");
+    const res = await fetch(`${url}/wp-json/wc/v3/products/${productId}/variations?per_page=100`, {
+      headers: { Authorization: `Basic ${auth}` },
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    return (await res.json()) as WcVariation[];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Pack-size variations for a single product, for server-side price/weight
+ * resolution (see resolveCartLines in src/lib/cart.ts) — kept separate from
+ * getProductBySlug so the cart/checkout path can fetch by the numeric id
+ * it already has (from the bulk catalog) without an extra slug round trip.
+ */
+export async function getProductVariations(productId: number): Promise<PackVariation[]> {
+  const raw = await fetchWcVariations(productId);
+  return raw.map(toPackVariation).filter((v): v is PackVariation => v !== null);
 }
 
 async function fetchWcProducts(queryParams: string): Promise<WcProduct[]> {
@@ -263,7 +346,7 @@ export async function getProducts(): Promise<Bean[]> {
   const raw = await fetchWcProducts(
     `category=${PRODUCT_CATEGORY_ID}&per_page=100&status=publish&orderby=menu_order&order=asc`,
   );
-  return raw.map(toBean);
+  return raw.map((p) => toBean(p));
 }
 
 /**
@@ -275,7 +358,7 @@ export async function getBestSellers(limit = 5): Promise<Bean[]> {
   const raw = await fetchWcProducts(
     `category=${PRODUCT_CATEGORY_ID}&per_page=${limit}&status=publish&orderby=popularity&order=desc`,
   );
-  return raw.map(toBean);
+  return raw.map((p) => toBean(p));
 }
 
 const FEATURED_SLUGS = [
@@ -310,7 +393,12 @@ export async function getProductBySlug(slug: string): Promise<Bean | null> {
   const raw = await fetchWcProducts(
     `slug=${encodeURIComponent(slug)}&category=${PRODUCT_CATEGORY_ID}&status=publish`,
   );
-  return raw[0] ? toBean(raw[0]) : null;
+  if (!raw[0]) return null;
+  // Variations are only fetched here (not in the bulk list functions below)
+  // — this is the one place a size picker with real per-size pricing is
+  // actually shown, so it's the only place worth the extra API round trip.
+  const variations = raw[0].type === "variable" ? await fetchWcVariations(raw[0].id) : [];
+  return toBean(raw[0], variations);
 }
 
 /**

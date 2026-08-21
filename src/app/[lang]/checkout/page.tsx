@@ -19,6 +19,21 @@ type FeeState =
   | { status: "ready"; subtotal: number; shippingFee: number; total: number }
   | { status: "error"; message: string };
 
+/**
+ * Line-item pack weight for the order summary, e.g. "250g" or "1kg" — grams
+ * below 1000 render as-is, 1000+ switches to kg (trimmed of a trailing
+ * ".0"). Computed from `bean.weightGrams × quantity`, the same figure GHN
+ * shipping fees are already based on (see `cartWeightGrams` in
+ * src/lib/cart.ts), so it always matches what's actually being shipped
+ * even when quantity doesn't line up with a PACK_OPTIONS value.
+ */
+function formatWeight(grams: number): string {
+  if (!Number.isFinite(grams) || grams <= 0) return "";
+  if (grams < 1000) return `${grams}g`;
+  const kg = grams / 1000;
+  return `${kg % 1 === 0 ? kg : kg.toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}kg`;
+}
+
 export default function CheckoutPage() {
   const { items } = useCart();
   const { t } = useI18n();
@@ -43,7 +58,13 @@ export default function CheckoutPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const cartLines = useMemo(
-    () => items.map((i) => ({ slug: i.bean.slug, quantity: i.quantity, grind: i.grind })),
+    () =>
+      items.map((i) => ({
+        slug: i.bean.slug,
+        quantity: i.quantity,
+        grind: i.grind,
+        variationId: i.variation?.variationId,
+      })),
     [items],
   );
   const cartKey = useMemo(() => JSON.stringify(cartLines), [cartLines]);
@@ -312,10 +333,15 @@ export default function CheckoutPage() {
               {items.map((i) => {
                 const grindOpt = GRIND_OPTIONS.find((g) => g.value === i.grind);
                 const grindLabel = grindOpt ? t(grindOpt.labelKey, grindOpt.fallback) : "";
-                const lineTotal = parseVndPrice(i.bean.price) * i.quantity;
+                const unitPrice = parseVndPrice(i.variation?.price ?? i.bean.price);
+                const lineTotal = unitPrice * i.quantity;
+                // A real variation carries its own size label; a still-simple
+                // product falls back to the quantity-multiplier total weight.
+                const weightLabel =
+                  i.variation?.weightLabel ?? formatWeight(i.bean.weightGrams * i.quantity);
                 return (
                   <li
-                    key={`${i.bean.slug}-${i.grind}`}
+                    key={`${i.bean.slug}-${i.grind}-${i.variation?.variationId ?? "base"}`}
                     className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
                   >
                     <div
@@ -352,6 +378,11 @@ export default function CheckoutPage() {
                         {grindLabel && (
                           <span className="rounded-full border border-border-strong px-2 py-[1px] text-[10px] tracking-[0.03em] text-body-muted uppercase">
                             {grindLabel}
+                          </span>
+                        )}
+                        {weightLabel && (
+                          <span className="rounded-full border border-border-strong px-2 py-[1px] text-[10px] tracking-[0.03em] text-body-muted uppercase">
+                            {weightLabel}
                           </span>
                         )}
                       </div>

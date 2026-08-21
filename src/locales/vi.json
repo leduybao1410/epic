@@ -92,6 +92,7 @@
     "decrement": "Giảm số lượng",
     "grindLabel": "Phân Loại",
     "packLabel": "Trọng Lượng",
+    "packComingSoon": "Sắp có",
     "grind": {
       "phin": "Pha phin",
       "may": "Pha máy",
@@ -99,8 +100,9 @@
       "coldbrew": "Pha Coldbrew"
     },
     "pack": {
-      "one": "1 Túi 250g",
-      "two": "2 Túi 250g"
+      "one": "250g",
+      "two": "500g",
+      "four": "1kg"
     }
   },
   "notFound": {

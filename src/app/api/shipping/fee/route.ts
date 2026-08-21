@@ -49,7 +49,7 @@ export async function POST(request: Request) {
         items: lines.map((l) => ({
           name: l.bean.name,
           quantity: l.quantity,
-          weightGrams: l.bean.weightGrams,
+          weightGrams: l.unitWeightGrams,
         })),
       }),
       getFreeShippingMinSubtotal(),

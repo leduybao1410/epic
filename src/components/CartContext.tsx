@@ -8,11 +8,14 @@ import {
   useMemo,
   useState,
 } from "react";
-import type { Bean, GrindType } from "@/lib/data";
+import type { Bean, GrindType, PackVariation } from "@/lib/data";
 import { DEFAULT_GRIND, isGrindType } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
 
 const STORAGE_KEY = "epic.cart.v1";
+
+/** Cached display copy of the WooCommerce variation this line was added as — never trusted for money; the server re-resolves by `variationId` (see resolveCartLines in src/lib/cart.ts). */
+export type CartItemVariation = Pick<PackVariation, "variationId" | "weightLabel" | "price" | "weightGrams">;
 
 export type CartItem = {
   bean: Bean;
@@ -24,7 +27,29 @@ export type CartItem = {
    * way a size/variant would be on a typical e-commerce cart.
    */
   grind: GrindType;
+  /**
+   * Which real WooCommerce pack-size variation this line is, if the
+   * product has any (see Bean.variations in src/lib/data.ts) — also part
+   * of the line's identity, so 250g and 500g of the same bean+grind are
+   * two separate lines with their own price. `undefined`/`null` for a
+   * product still using the PACK_OPTIONS quantity-multiplier fallback.
+   */
+  variation?: CartItemVariation | null;
 };
+
+/** Two lines are the same cart line iff bean + grind + variation all match — variationId comparison treats undefined and null as equal (both mean "no real variation, quantity-multiplier fallback"). */
+function sameLine(
+  item: { bean: Bean; grind: GrindType; variation?: CartItemVariation | null },
+  slug: string,
+  grind: GrindType,
+  variationId: number | null,
+): boolean {
+  return (
+    item.bean.slug === slug &&
+    item.grind === grind &&
+    (item.variation?.variationId ?? null) === variationId
+  );
+}
 
 /**
  * The full Bean (as fetched live from WooCommerce when it was added to the
@@ -51,17 +76,28 @@ function isStoredCartItem(value: unknown): value is CartItem {
   );
 }
 
+function isStoredVariation(value: unknown): value is CartItemVariation {
+  if (!value || typeof value !== "object") return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.variationId === "number" &&
+    typeof v.weightLabel === "string" &&
+    typeof v.price === "string" &&
+    typeof v.weightGrams === "number"
+  );
+}
+
 type CartContextValue = {
   items: CartItem[];
   count: number;
   subtotal: number;
   totalWeightGrams: number;
-  addToBag: (bean: Bean, quantity?: number, grind?: GrindType) => void;
-  updateQuantity: (slug: string, grind: GrindType, quantity: number) => void;
+  addToBag: (bean: Bean, quantity?: number, grind?: GrindType, variation?: CartItemVariation | null) => void;
+  updateQuantity: (slug: string, grind: GrindType, variationId: number | null, quantity: number) => void;
   /** Moves a line's quantity to a different grind, merging into an existing
-   *  line for that (slug, newGrind) pair if one is already in the bag. */
-  updateGrind: (slug: string, oldGrind: GrindType, newGrind: GrindType) => void;
-  removeItem: (slug: string, grind: GrindType) => void;
+   *  line for that (slug, newGrind, variationId) triple if one is already in the bag. */
+  updateGrind: (slug: string, oldGrind: GrindType, newGrind: GrindType, variationId: number | null) => void;
+  removeItem: (slug: string, grind: GrindType, variationId: number | null) => void;
   clear: () => void;
   /**
    * Increments on every addToBag() call (and only that — not on hydration,
@@ -94,6 +130,12 @@ function loadStoredCart(): CartItem[] {
       grind: isGrindType((item as { grind?: unknown }).grind)
         ? (item as CartItem).grind
         : DEFAULT_GRIND,
+      // Carts saved before variations existed simply have no `variation`
+      // field — falls back to null (quantity-multiplier line) rather than
+      // being dropped.
+      variation: isStoredVariation((item as { variation?: unknown }).variation)
+        ? ((item as CartItem).variation as CartItemVariation)
+        : null,
     }));
   } catch {
     return [];
@@ -121,55 +163,61 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, hydrated]);
 
-  const addToBag = useCallback((bean: Bean, quantity = 1, grind: GrindType = DEFAULT_GRIND) => {
-    setItems((prev) => {
-      const existing = prev.find((i) => i.bean.slug === bean.slug && i.grind === grind);
-      if (existing) {
+  const addToBag = useCallback(
+    (bean: Bean, quantity = 1, grind: GrindType = DEFAULT_GRIND, variation: CartItemVariation | null = null) => {
+      setItems((prev) => {
+        const variationId = variation?.variationId ?? null;
+        const existing = prev.find((i) => sameLine(i, bean.slug, grind, variationId));
+        if (existing) {
+          return prev.map((i) =>
+            i === existing ? { ...i, quantity: i.quantity + quantity } : i,
+          );
+        }
+        return [...prev, { bean, quantity, grind, variation }];
+      });
+      setPulse((p) => p + 1);
+      setIsSidebarOpen(true);
+    },
+    [],
+  );
+
+  const updateQuantity = useCallback(
+    (slug: string, grind: GrindType, variationId: number | null, quantity: number) => {
+      setItems((prev) => {
+        if (quantity < 1) {
+          return prev.filter((i) => !sameLine(i, slug, grind, variationId));
+        }
         return prev.map((i) =>
-          i.bean.slug === bean.slug && i.grind === grind
-            ? { ...i, quantity: i.quantity + quantity }
-            : i,
+          sameLine(i, slug, grind, variationId) ? { ...i, quantity: Math.floor(quantity) } : i,
         );
-      }
-      return [...prev, { bean, quantity, grind }];
-    });
-    setPulse((p) => p + 1);
-    setIsSidebarOpen(true);
-  }, []);
+      });
+    },
+    [],
+  );
 
-  const updateQuantity = useCallback((slug: string, grind: GrindType, quantity: number) => {
-    setItems((prev) => {
-      if (quantity < 1) {
-        return prev.filter((i) => !(i.bean.slug === slug && i.grind === grind));
-      }
-      return prev.map((i) =>
-        i.bean.slug === slug && i.grind === grind
-          ? { ...i, quantity: Math.floor(quantity) }
-          : i,
-      );
-    });
-  }, []);
+  const updateGrind = useCallback(
+    (slug: string, oldGrind: GrindType, newGrind: GrindType, variationId: number | null) => {
+      if (oldGrind === newGrind) return;
+      setItems((prev) => {
+        const source = prev.find((i) => sameLine(i, slug, oldGrind, variationId));
+        if (!source) return prev;
+        const target = prev.find((i) => sameLine(i, slug, newGrind, variationId));
+        if (!target) {
+          return prev.map((i) => (i === source ? { ...i, grind: newGrind } : i));
+        }
+        // A line for (slug, newGrind, variationId) already exists — merge
+        // quantities into it and drop the source line, rather than ending
+        // up with two lines for the same bean+grind+variation triple.
+        return prev
+          .map((i) => (i === target ? { ...i, quantity: i.quantity + source.quantity } : i))
+          .filter((i) => i !== source);
+      });
+    },
+    [],
+  );
 
-  const updateGrind = useCallback((slug: string, oldGrind: GrindType, newGrind: GrindType) => {
-    if (oldGrind === newGrind) return;
-    setItems((prev) => {
-      const source = prev.find((i) => i.bean.slug === slug && i.grind === oldGrind);
-      if (!source) return prev;
-      const target = prev.find((i) => i.bean.slug === slug && i.grind === newGrind);
-      if (!target) {
-        return prev.map((i) => (i === source ? { ...i, grind: newGrind } : i));
-      }
-      // A line for (slug, newGrind) already exists — merge quantities into
-      // it and drop the source line, rather than ending up with two lines
-      // for the same bean+grind pair.
-      return prev
-        .map((i) => (i === target ? { ...i, quantity: i.quantity + source.quantity } : i))
-        .filter((i) => i !== source);
-    });
-  }, []);
-
-  const removeItem = useCallback((slug: string, grind: GrindType) => {
-    setItems((prev) => prev.filter((i) => !(i.bean.slug === slug && i.grind === grind)));
+  const removeItem = useCallback((slug: string, grind: GrindType, variationId: number | null) => {
+    setItems((prev) => prev.filter((i) => !sameLine(i, slug, grind, variationId)));
   }, []);
 
   const clear = useCallback(() => setItems([]), []);
@@ -180,12 +228,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(() => {
     const count = items.reduce((sum, i) => sum + i.quantity, 0);
+    // A line with a real variation prices/weighs off that variation, never
+    // the parent bean's own (often just the cheapest-variation) price —
+    // display only, the server re-resolves authoritatively at checkout.
     const subtotal = items.reduce(
-      (sum, i) => sum + parseVndPrice(i.bean.price) * i.quantity,
+      (sum, i) => sum + parseVndPrice(i.variation?.price ?? i.bean.price) * i.quantity,
       0,
     );
     const totalWeightGrams = items.reduce(
-      (sum, i) => sum + i.bean.weightGrams * i.quantity,
+      (sum, i) => sum + (i.variation?.weightGrams ?? i.bean.weightGrams) * i.quantity,
       0,
     );
     return {

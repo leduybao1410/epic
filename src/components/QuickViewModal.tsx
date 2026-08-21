@@ -18,6 +18,14 @@ import { formatVnd, parseVndPrice } from "@/lib/currency";
  * out to the real product detail page for anyone who wants the complete
  * picture.
  *
+ * Always uses the PACK_OPTIONS quantity-multiplier fallback, never a real
+ * WooCommerce variation picker — `bean` here comes from getBestSellers()/
+ * getFeaturedProducts() (src/lib/products.ts), which deliberately don't
+ * fetch per-product variations (that's an extra API call per product,
+ * only worth it on the product detail page where the picker is actually
+ * shown), so `bean.variations` is always empty at this call site. Someone
+ * who wants a real per-size price sees it via "View full details" instead.
+ *
  * Kept mounted (one per HomeProductCard) rather than conditionally rendered
  * so it can fade/scale in and out, the same pattern CartSidebar.tsx uses for
  * its slide transition.

@@ -81,7 +81,71 @@ export type Bean = {
    * `description` above goes in the "About this coffee" section.
    */
   excerpt: string[];
+  /**
+   * Real WooCommerce variations for this product, one per pack size — only
+   * populated when the product has been converted to a WooCommerce
+   * "Variable product" with a `PACK_ATTRIBUTE_NAME` attribute (see below).
+   * Each entry carries its OWN price and weight, set independently in
+   * wp-admin — this is what lets 500g/1kg actually cost something other
+   * than a flat multiple of the 250g price.
+   *
+   * Empty array for a plain "Simple product" (the common case today) — the
+   * storefront then falls back to the old PACK_OPTIONS quantity-multiplier
+   * behavior (same unit price × quantity) for that product. A product can
+   * be converted at any time with zero code changes on this end; the site
+   * picks up real variation pricing automatically the next time its page
+   * is fetched.
+   */
+  variations: PackVariation[];
 };
+
+/**
+ * One WooCommerce product variation, resolved to what the storefront/cart
+ * actually needs. `weightLabel` is the variation's own value for the
+ * `PACK_ATTRIBUTE_NAME` attribute in wp-admin (e.g. "500g") — it's matched
+ * against PACK_OPTIONS by exact string, so the wp-admin attribute values
+ * must be entered as literally "250g" / "500g" / "1kg" (case-sensitive) for
+ * the site to recognize and label them consistently.
+ */
+export type PackVariation = {
+  /** WooCommerce's variation id — this is what an order line item's `variation_id` must reference. */
+  variationId: number;
+  /** e.g. "500g" — see PACK_ATTRIBUTE_NAME. */
+  weightLabel: string;
+  /** Formatted VND, this variation's own price (never derived from the 250g price). */
+  price: string;
+  /** This one bag's weight in grams — parsed from `weightLabel` first (see parseWeightLabelToGrams), falling back to the variation's own WooCommerce `weight` field, then the site default. Deliberately NOT trusted purely from the wp-admin weight field, since it's easy for someone to set a variation's price but forget its weight — a wrong "500g"/"1kg" label parses safely, an unset weight field does not. */
+  weightGrams: number;
+  inStock: boolean;
+  sku: string;
+};
+
+/**
+ * The WooCommerce product/variation attribute name that carries the pack
+ * size. Must match exactly (Products → Attributes, or a product-local
+ * custom attribute) what's entered in wp-admin when converting a product to
+ * a Variable product — see the `variations` field on Bean above. Chosen to
+ * match the "Trọng lượng" order line-item meta key already used for the
+ * quantity-multiplier fallback (see the checkout API routes), so wp-admin
+ * staff see one consistent label either way.
+ */
+export const PACK_ATTRIBUTE_NAME = "Trọng lượng";
+
+/**
+ * Parses a pack-size label like "250g" / "500g" / "1kg" / "1.5kg" back into
+ * grams. Used to derive a WooCommerce variation's real shipping weight from
+ * its size label rather than trusting a separate wp-admin "weight" field
+ * that's easy to forget to fill in — see the comment on PackVariation.weightGrams.
+ * Returns null for anything that doesn't match (e.g. a custom attribute
+ * value that isn't a plain weight, or a typo) so the caller can fall back.
+ */
+export function parseWeightLabelToGrams(label: string): number | null {
+  const match = /^(\d+(?:\.\d+)?)\s*(g|kg)$/i.exec(label.trim());
+  if (!match) return null;
+  const value = Number.parseFloat(match[1]);
+  if (!Number.isFinite(value)) return null;
+  return match[2].toLowerCase() === "kg" ? Math.round(value * 1000) : Math.round(value);
+}
 
 export const tagColors: Record<BeanTag, string> = {
   EVERYDAY: "#3E7248",
@@ -155,19 +219,31 @@ export const GRIND_LABELS_VI: Record<GrindType, string> = {
 };
 
 /**
- * Pack-size options — how many 250g bags one "add to bag" action adds. Not
- * a separate WooCommerce product or variation: picking "2" simply sets the
- * cart line's quantity to 2, so price (unitPrice × quantity) and shipping
- * weight (weightGrams × quantity) already work correctly with zero backend
- * changes — see resolveCartLines/cartWeightGrams in src/lib/cart.ts.
+ * Pack-size FALLBACK for products that haven't been converted to a real
+ * WooCommerce variable product yet (see `Bean.variations`/`PackVariation`
+ * above) — "how many 250g bags one 'add to bag' action adds," presented as
+ * a weight (250g / 500g / 1kg) rather than a bag count. Not a separate
+ * WooCommerce product or variation: picking "2" simply sets the cart line's
+ * quantity to 2, so price (unitPrice × quantity) and shipping weight
+ * (weightGrams × quantity) work out correctly with zero backend changes —
+ * see resolveCartLines/cartWeightGrams in src/lib/cart.ts.
  *
- * Only "1 Túi 250g" for now (kept as a list, not a single constant, so a
- * "2 Túi 250g" / "4 Túi 250g" combo can be added back later just by
- * appending entries here — see productDetail.pack.two in locales/{en,vi}.json,
- * already translated and just unused while this list has one entry).
+ * Once a product has real `variations` (converted to Variable + priced per
+ * size in wp-admin), the product page and cart sidebar use THOSE instead of
+ * this list — see ProductPurchase.tsx/CartSidebar.tsx. This array only
+ * matters for a product still sitting as a plain Simple product.
+ *
+ * All three sizes are listed (so the pack-size selector row is visible on
+ * both the product page and cart sidebar), but only 250g is `enabled` for
+ * now — 500g/1kg render as disabled/"coming soon" buttons. Flip `enabled`
+ * to true here (no other code changes needed) once those sizes are ready
+ * to sell at a flat multiple of the 250g price; convert the product to a
+ * real Variable product instead if it needs its own non-linear pricing.
  */
-export const PACK_OPTIONS: { value: number; labelKey: string; fallback: string }[] = [
-  { value: 1, labelKey: "productDetail.pack.one", fallback: "1 Bag · 250g" },
+export const PACK_OPTIONS: { value: number; labelKey: string; fallback: string; enabled: boolean }[] = [
+  { value: 1, labelKey: "productDetail.pack.one", fallback: "250g", enabled: true },
+  { value: 2, labelKey: "productDetail.pack.two", fallback: "500g", enabled: false },
+  { value: 4, labelKey: "productDetail.pack.four", fallback: "1kg", enabled: false },
 ];
 
 export const roastSteps = [

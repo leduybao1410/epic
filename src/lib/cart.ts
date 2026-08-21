@@ -1,19 +1,23 @@
 import type { Bean, GrindType } from "@/lib/data";
 import { DEFAULT_GRIND, GRIND_LABELS_VI, isGrindType } from "@/lib/data";
-import { getProducts } from "@/lib/products";
+import { getProductVariations, getProducts } from "@/lib/products";
 import { parseVndPrice } from "@/lib/currency";
 
 /**
  * What the client sends: slug + quantity, never price/weight — plus an
- * optional grind preference. `grind` is validated against the known set
- * below and defaulted if missing/invalid (e.g. an older cached cart from
- * before this field existed, or a tampered value), never trusted as-is;
- * it also never affects price.
+ * optional grind preference and, once a product has real WooCommerce
+ * variations (see PackVariation in src/lib/data.ts), which variation was
+ * picked. `grind` is validated against the known set below and defaulted
+ * if missing/invalid (e.g. an older cached cart from before this field
+ * existed, or a tampered value), never trusted as-is; it also never
+ * affects price. `variationId` is resolved and re-verified against
+ * WooCommerce below — never trusted for price/weight either.
  */
 export type CartLine = {
   slug: string;
   quantity: number;
   grind?: string;
+  variationId?: number;
 };
 
 export type ResolvedCartLine = {
@@ -21,21 +25,39 @@ export type ResolvedCartLine = {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  /** This line's per-bag weight in grams — a variation's own weight if one was resolved, otherwise the bean's default. Multiply by `quantity` for the line's total shipping weight. */
+  unitWeightGrams: number;
   grind: GrindType;
   /** Vietnamese label for the WooCommerce order line-item note — see the checkout API routes. */
   grindLabel: string;
+  /** Pack-size label for the WooCommerce order line-item note, e.g. "500g" — a real variation's own label when one was resolved, otherwise derived from the quantity-multiplier total (see formatWeightLabel). */
+  packLabel: string;
+  /** Set only when this line resolved to a real WooCommerce variation — pass through as `variation_id` on the order line item (see the checkout API routes). */
+  variationId?: number;
 };
 
 export class InvalidCartError extends Error {}
 
 /**
- * Resolves client-supplied {slug, quantity} pairs against the server's own
- * live product catalog (WooCommerce, via getProducts() — never a cached or
- * hardcoded copy). Prices and weights always come from here, never from the
- * client — this is what the fee and checkout endpoints use so a tampered
- * client-side total, or a price that changed in WooCommerce after the
- * customer added the item to their bag, can't affect the COD amount
- * collected by the shipper. Also rejects anything currently out of stock.
+ * Resolves client-supplied cart lines against the server's own live product
+ * catalog (WooCommerce — never a cached or hardcoded copy). Prices and
+ * weights always come from here, never from the client — this is what the
+ * fee and checkout endpoints use so a tampered client-side total, or a
+ * price that changed in WooCommerce after the customer added the item to
+ * their bag, can't affect the COD amount collected by the shipper. Also
+ * rejects anything currently out of stock.
+ *
+ * Variation resolution, per line:
+ *  - `variationId` given → fetched fresh from WooCommerce and matched
+ *    against that exact product; rejected if it doesn't belong to the
+ *    product, or is out of stock, even if the bean itself is in stock.
+ *  - No `variationId`, but the product turns out to have real variations
+ *    (e.g. an old cached cart line from before it was converted, or a
+ *    client bug) → falls back to the cheapest in-stock variation rather
+ *    than silently pricing off the parent product's own (often stale, for
+ *    a Variable product) price field.
+ *  - No `variationId` and the product has no variations at all → old
+ *    quantity-multiplier behavior (bean.price × quantity), unchanged.
  */
 export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartLine[]> {
   if (!Array.isArray(lines) || lines.length === 0) {
@@ -43,6 +65,20 @@ export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartL
   }
 
   const catalog = await getProducts();
+
+  // Variations are fetched once per distinct product referenced in the
+  // cart (not once per line) — a cart with two grinds of the same bean
+  // shouldn't cost two WooCommerce round trips.
+  const productIds = Array.from(new Set(lines.map((line) => {
+    const bean = catalog.find((b) => b.slug === line.slug);
+    return bean?.id;
+  }).filter((id): id is number => id !== undefined)));
+
+  const variationsByProductId = new Map(
+    await Promise.all(
+      productIds.map(async (id) => [id, await getProductVariations(id)] as const),
+    ),
+  );
 
   return lines.map((line) => {
     const bean = catalog.find((b) => b.slug === line.slug);
@@ -56,15 +92,46 @@ export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartL
     if (!Number.isFinite(quantity) || quantity < 1 || quantity > 99) {
       throw new InvalidCartError(`Invalid quantity for ${line.slug}`);
     }
-    const unitPrice = parseVndPrice(bean.price);
     const grind: GrindType = isGrindType(line.grind) ? line.grind : DEFAULT_GRIND;
+
+    const variations = variationsByProductId.get(bean.id) ?? [];
+    let variation = null as (typeof variations)[number] | null;
+    if (variations.length > 0) {
+      if (line.variationId !== undefined) {
+        variation = variations.find((v) => v.variationId === line.variationId) ?? null;
+        if (!variation) {
+          throw new InvalidCartError(`Invalid pack size for ${line.slug}`);
+        }
+      } else {
+        // No variation chosen (stale client, or a cart line saved before
+        // this product had variations) — default to the cheapest in-stock
+        // size rather than trusting the parent product's own price field.
+        const inStockVariations = variations.filter((v) => v.inStock);
+        variation = (inStockVariations.length > 0 ? inStockVariations : variations)
+          .slice()
+          .sort((a, b) => parseVndPrice(a.price) - parseVndPrice(b.price))[0];
+      }
+      if (!variation.inStock) {
+        throw new InvalidCartError(`${bean.name} (${variation.weightLabel}) is currently out of stock.`);
+      }
+    }
+
+    const unitPrice = variation ? parseVndPrice(variation.price) : parseVndPrice(bean.price);
+    const unitWeightGrams = variation ? variation.weightGrams : bean.weightGrams;
+    const packLabel = variation
+      ? variation.weightLabel
+      : formatWeightLabel(bean.weightGrams * quantity);
+
     return {
       bean,
       quantity,
       unitPrice,
       lineTotal: unitPrice * quantity,
+      unitWeightGrams,
       grind,
       grindLabel: GRIND_LABELS_VI[grind],
+      packLabel,
+      variationId: variation?.variationId,
     };
   });
 }
@@ -92,5 +159,21 @@ export function isFreeShippingEligible(
 }
 
 export function cartWeightGrams(lines: ResolvedCartLine[]): number {
-  return lines.reduce((sum, l) => sum + l.bean.weightGrams * l.quantity, 0);
+  return lines.reduce((sum, l) => sum + l.unitWeightGrams * l.quantity, 0);
+}
+
+/**
+ * Pack weight for a single cart line as a human label, e.g. "250g" or
+ * "1kg" — grams under 1000 render as-is, 1000+ switches to kg (trimmed of
+ * a trailing ".0"). Used for the quantity-multiplier fallback's "Trọng
+ * lượng" order line-item meta (see `packLabel` above and the checkout API
+ * routes) — a real WooCommerce variation uses its own `weightLabel`
+ * instead, unchanged from what the shopper actually picked. Also used by
+ * the checkout page's order-summary pill for a still-simple product.
+ */
+export function formatWeightLabel(grams: number): string {
+  if (!Number.isFinite(grams) || grams <= 0) return "";
+  if (grams < 1000) return `${grams}g`;
+  const kg = grams / 1000;
+  return `${kg % 1 === 0 ? kg : kg.toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}kg`;
 }

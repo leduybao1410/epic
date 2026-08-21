@@ -93,7 +93,7 @@ export async function POST(request: Request) {
         items: lines.map((l) => ({
           name: l.bean.name,
           quantity: l.quantity,
-          weightGrams: l.bean.weightGrams,
+          weightGrams: l.unitWeightGrams,
         })),
       }),
       getFreeShippingMinSubtotal(),
@@ -133,10 +133,14 @@ export async function POST(request: Request) {
     order = await createOrder({
       lineItems: lines.map((l) => ({
         product_id: l.bean.id,
+        variation_id: l.variationId,
         name: l.bean.name,
         quantity: l.quantity,
         total: String(l.lineTotal),
-        meta_data: [{ key: "Phân loại", value: l.grindLabel }],
+        meta_data: [
+          { key: "Phân loại", value: l.grindLabel },
+          { key: "Trọng lượng", value: l.packLabel },
+        ],
       })),
       shippingFee,
       billing: {

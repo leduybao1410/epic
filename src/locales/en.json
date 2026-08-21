@@ -92,6 +92,7 @@
     "decrement": "Decrease quantity",
     "grindLabel": "Grind",
     "packLabel": "Pack size",
+    "packComingSoon": "Coming soon",
     "grind": {
       "phin": "Phin filter",
       "may": "Espresso machine",
@@ -99,8 +100,9 @@
       "coldbrew": "Cold brew"
     },
     "pack": {
-      "one": "1 Bag · 250g",
-      "two": "2 Bags · 250g"
+      "one": "250g",
+      "two": "500g",
+      "four": "1kg"
     }
   },
   "notFound": {

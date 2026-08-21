@@ -115,6 +115,8 @@ export const PENDING_ORDER_TTL_SECONDS = 15 * 60;
 
 export type PendingOrderLineItem = {
   product_id: number;
+  /** Set only when this line resolved to a real WooCommerce pack-size variation — see WcLineItem['variation_id'] in src/lib/woocommerce.ts. */
+  variation_id?: number;
   name: string;
   quantity: number;
   total: string;

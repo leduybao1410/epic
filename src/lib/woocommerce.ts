@@ -96,6 +96,8 @@ export type WcLineItem = {
    * silently breaks stock decrement and per-product sales reporting.
    */
   product_id: number;
+  /** Set only when this line is a real WooCommerce pack-size variation (see PackVariation in src/lib/data.ts) — ties the order line to that exact variation's own price/weight/SKU record, same as any variable-product order. Omitted for a plain Simple product line. */
+  variation_id?: number;
   name: string;
   quantity: number;
   /** Line total in VND, as a string (WooCommerce convention). */

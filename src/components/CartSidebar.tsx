@@ -94,8 +94,11 @@ export function CartSidebar() {
         ) : (
           <>
             <div className="flex-1 divide-y divide-border overflow-y-auto px-6">
-              {items.map(({ bean, quantity, grind }) => (
-                <div key={`${bean.slug}-${grind}`} className="flex items-center gap-4 py-5">
+              {items.map(({ bean, quantity, grind, variation }) => {
+                const variationId = variation?.variationId ?? null;
+                const unitPrice = variation?.price ?? bean.price;
+                return (
+                <div key={`${bean.slug}-${grind}-${variationId ?? "base"}`} className="flex items-center gap-4 py-5">
                   <div
                     className={`h-[68px] w-[56px] shrink-0 grow-0 basis-[56px] overflow-hidden rounded-lg ${bean.image ? "" : "bg-alt"
                       }`}
@@ -119,8 +122,17 @@ export function CartSidebar() {
                   </div>
                   <div className="flex-1">
                     <div className="font-display text-[17px] leading-tight">{bean.name}</div>
-                    <div className="mt-1 font-mono text-[12px] text-body-muted">
-                      {bean.price}
+                    <div className="mt-1 flex items-center gap-1.5 font-mono text-[12px] text-body-muted">
+                      <span>{unitPrice}</span>
+                      {/* A real variation's size can't be switched from the
+                          sidebar (that would mean swapping to a different
+                          WooCommerce variation mid-line) — shown as a plain
+                          label; change it back on the product page instead. */}
+                      {variation && (
+                        <span className="rounded-full border border-border-strong px-2 py-[1px] text-[10px] tracking-[0.03em] uppercase">
+                          {variation.weightLabel}
+                        </span>
+                      )}
                     </div>
 
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -128,7 +140,7 @@ export function CartSidebar() {
                         <button
                           key={opt.value}
                           type="button"
-                          onClick={() => updateGrind(bean.slug, grind, opt.value)}
+                          onClick={() => updateGrind(bean.slug, grind, opt.value, variationId)}
                           aria-pressed={grind === opt.value}
                           className={`cursor-pointer rounded-full border px-2.5 py-[3px] text-[10px] tracking-[0.02em] uppercase transition-colors ${
                             grind === opt.value
@@ -141,19 +153,25 @@ export function CartSidebar() {
                       ))}
                     </div>
 
-                    {/* Only rendered once there's an actual pack-size choice —
-                        right now PACK_OPTIONS has a single "1 Túi 250g" entry,
-                        so this is skipped and the +/- stepper below is the
-                        only quantity control. */}
-                    {PACK_OPTIONS.length > 1 && (
+                    {/* Only rendered for a still-simple product with an
+                        actual pack-size choice — a real variation's size is
+                        shown as the label above instead (see the comment
+                        there). PACK_OPTIONS currently lists all three sizes
+                        so this row is visible, but only the `enabled` ones
+                        are clickable — the rest render as disabled "coming
+                        soon" buttons (see PACK_OPTIONS in src/lib/data.ts).
+                        The +/- stepper below still works regardless. */}
+                    {!variation && PACK_OPTIONS.length > 1 && (
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {PACK_OPTIONS.map((opt) => (
                           <button
                             key={opt.value}
                             type="button"
-                            onClick={() => updateQuantity(bean.slug, grind, opt.value)}
+                            onClick={() => updateQuantity(bean.slug, grind, null, opt.value)}
+                            disabled={!opt.enabled}
                             aria-pressed={quantity === opt.value}
-                            className={`cursor-pointer rounded-full border px-2.5 py-[3px] text-[10px] tracking-[0.02em] uppercase transition-colors ${
+                            title={opt.enabled ? undefined : t("productDetail.packComingSoon", "Coming soon")}
+                            className={`cursor-pointer rounded-full border px-2.5 py-[3px] text-[10px] tracking-[0.02em] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                               quantity === opt.value
                                 ? "border-ink bg-ink text-kraft"
                                 : "border-border-strong text-body-muted hover:border-ink hover:text-ink"
@@ -169,7 +187,7 @@ export function CartSidebar() {
                       <div className="flex items-center rounded-full border border-border-strong">
                         <button
                           type="button"
-                          onClick={() => updateQuantity(bean.slug, grind, quantity - 1)}
+                          onClick={() => updateQuantity(bean.slug, grind, variationId, quantity - 1)}
                           aria-label="Decrease quantity"
                           className="w-7 cursor-pointer py-1 text-[14px] leading-none"
                         >
@@ -180,7 +198,7 @@ export function CartSidebar() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => updateQuantity(bean.slug, grind, quantity + 1)}
+                          onClick={() => updateQuantity(bean.slug, grind, variationId, quantity + 1)}
                           aria-label="Increase quantity"
                           className="w-7 cursor-pointer py-1 text-[14px] leading-none"
                         >
@@ -189,7 +207,7 @@ export function CartSidebar() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => removeItem(bean.slug, grind)}
+                        onClick={() => removeItem(bean.slug, grind, variationId)}
                         className="cursor-pointer font-mono text-[11px] tracking-[0.06em] text-body-muted uppercase hover:text-orange"
                       >
                         {t("cart.remove")}
@@ -197,10 +215,11 @@ export function CartSidebar() {
                     </div>
                   </div>
                   <div className="font-mono text-[14px] whitespace-nowrap">
-                    {formatVnd(parseVndPrice(bean.price) * quantity)}
+                    {formatVnd(parseVndPrice(unitPrice) * quantity)}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="border-t border-border px-6 py-6">

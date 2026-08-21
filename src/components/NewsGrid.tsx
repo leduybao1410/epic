@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { newsCategories, type NewsPost } from "@/lib/news";
+import { newsCategories, type NewsPost } from "@/lib/news-shared";
 import { NewsCard } from "@/components/NewsCard";
 import { useI18n } from "@/i18n/use-locale";
 

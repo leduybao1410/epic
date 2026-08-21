@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { SUPPORTED_LOCALES } from "@/i18n/paths";
 import { getProducts } from "@/lib/products";
-import { getOtherPosts, getFeaturedPost } from "@/lib/news";
+import { getAllPostSlugs } from "@/lib/news";
 
 const STATIC_PATHS: Array<{ path: string; priority: number; changeFrequency: "daily" | "weekly" }> = [
   { path: "", priority: 1, changeFrequency: "daily" },
@@ -43,10 +43,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // News/journal posts — static placeholder content for now (see
-  // src/lib/news.ts); each post's own `date` is used as lastModified.
-  const featured = getFeaturedPost();
-  const posts = [featured, ...getOtherPosts(featured.slug)];
+  // Live journal posts — fetched from WordPress (see src/lib/news.ts);
+  // skipped entirely if it's unreachable, same as the product catalog
+  // above. Route slugs are locale-invariant, so each post gets one entry
+  // per locale, same as products.
+  const posts = await getAllPostSlugs().catch(() => []);
   for (const post of posts) {
     for (const locale of SUPPORTED_LOCALES) {
       entries.push({

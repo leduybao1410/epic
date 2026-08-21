@@ -1,181 +1,224 @@
+import "server-only";
 import type { Locale } from "@/i18n/types";
+import {
+  formatPostDate,
+  newsCategories,
+  type NewsCategory,
+  type NewsPost,
+} from "@/lib/news-shared";
 
-export type NewsCategory = "roastery-update" | "bean-release" | "event" | "press";
+export type { NewsCategory, NewsPost };
+export { formatPostDate, newsCategories };
 
-/** Stable filter order — mirrors `coffeeFilters` in data.ts (an "All" chip
- *  first, then every category in a fixed, deliberate order rather than
- *  whatever order posts happen to be declared in). */
-export const newsCategories: ("All" | NewsCategory)[] = [
-  "All",
-  "roastery-update",
-  "bean-release",
-  "event",
-  "press",
-];
+/**
+ * Live journal content — fetched from the same WordPress install that runs
+ * WooCommerce (see src/lib/products.ts for the product-catalog equivalent).
+ * WordPress has no built-in multi-language post support (no WPML/Polylang
+ * installed), so bilingual topics are modeled as up to three sibling posts
+ * sharing one base slug:
+ *   - `{slug}`      — the canonical/default post (any language)
+ *   - `{slug}-en`   — optional English-language override
+ *   - `{slug}-vi`   — optional Vietnamese-language override
+ * `resolveContent()` picks whichever sibling matches the requested locale,
+ * falling back to the canonical post when no override exists for that
+ * locale. A post whose own slug happens to end in "-en"/"-vi" but has no
+ * matching base-slug post is left alone and treated as its own standalone
+ * topic (see `partitionPosts()`).
+ *
+ * Only posts in a category this site recognizes (see CATEGORY_MAP) are
+ * shown — anything left "Uncategorized" in wp-admin (e.g. WordPress's
+ * default "Hello world!" post) is silently excluded from the journal.
+ */
 
-export type NewsPost = {
-  slug: string;
-  category: NewsCategory;
-  /** ISO date (YYYY-MM-DD) — the post's publish date. Posts are always
-   *  read back out sorted newest-first by this field. */
-  date: string;
-  /**
-   * English fallback copy — same pattern as `Bean.name`/`Bean.notes` in
-   * data.ts: this is the text used when no locale override exists. The
-   * real display copy for a bilingual visitor comes from
-   * `news.posts.<slug>.title` / `.excerpt` / `.body` in
-   * src/locales/{en,vi}.json when present (see `postTitle`/`postExcerpt`/
-   * `postBody` below) — swap this whole array for a real CMS response
-   * later, the page/card components don't change since they only ever go
-   * through the helpers below.
-   */
-  title: string;
-  excerpt: string;
-  body: string[];
+const WP_BASE = (process.env.WC_URL ?? "").replace(/\/$/, "");
+
+const CATEGORY_MAP: Record<string, NewsCategory> = {
+  "roastery-update": "roastery-update",
+  "bean-release": "bean-release",
+  event: "event",
+  press: "press",
+  "ca-phe-vung-trong": "coffee-origin",
 };
 
-/* Post content is NOT fetched live — unlike the coffee catalog (WooCommerce)
-   this is placeholder editorial content until a CMS is wired up. See the
-   handoff notes: swapping in a real CMS later only needs a new
-   implementation of the functions below that still returns NewsPost[]. */
-const posts: NewsPost[] = [
-  {
-    slug: "new-roaster-install",
-    category: "roastery-update",
-    date: "2026-08-15",
-    title: "A second drum roaster joins the Sài Gòn roastery",
-    excerpt:
-      "We've added a second drum roaster to keep pace with wholesale demand — same profiles, twice the batches.",
-    body: [
-      "After a decade running a single drum, we've installed a second roaster on the floor this month. Every profile is being re-dialled and cross-checked against the original before it goes into rotation, so nothing changes on the cup — we just get there faster on wholesale and OEM orders.",
-    ],
-  },
-  {
-    slug: "cau-dat-harvest-2026",
-    category: "bean-release",
-    date: "2026-08-02",
-    title: "The 2026 Cầu Đất harvest is in — and it's our best robusta yet",
-    excerpt:
-      "This year's red basalt lots came in cleaner and sweeter than any harvest since we started sourcing at Cầu Đất.",
-    body: [
-      "A dry stretch through the ripening window meant this year's cherries came in more even than usual — less green fruit to sort out, more consistent sugar across the lot. The first roasted bags are on the shop shelf now under Robusta Natural, with a second, smaller honey-processed lot to follow once it finishes resting.",
-    ],
-  },
-  {
-    slug: "cupping-night-district-3",
-    category: "event",
-    date: "2026-07-20",
-    title: "Cupping night returns to the Quận 3 café",
-    excerpt:
-      "Join us on the last Friday of the month to cup four single origins side by side with the roasters who made them.",
-    body: [
-      "We're bringing the monthly cupping table back to the café bar — four single-origin lots, poured and broken together, with whoever roasted them that week walking the table through what they tasted for. No booking needed, just show up by 19:00; seats at the table are first-come.",
-    ],
-  },
-  {
-    slug: "vietnam-coffee-week-feature",
-    category: "press",
-    date: "2026-07-10",
-    title: "Epic featured in Vietnam Coffee Week's roaster spotlight",
-    excerpt:
-      "Vietnam Coffee Week sat down with our head roaster to talk robusta, direct sourcing and a decade in Sài Gòn.",
-    body: [
-      "The feature covers why we still hand-sort green beans before every roast, how the Cầu Đất relationship started, and what a decade of dialling the same drum roaster has taught us about consistency over novelty. The full interview is up on Vietnam Coffee Week's site now.",
-    ],
-  },
-  {
-    slug: "ethiopia-yirgacheffe-restock",
-    category: "bean-release",
-    date: "2026-06-28",
-    title: "Ethiopia Yirgacheffe is back on the pour-over board",
-    excerpt:
-      "A washed lot from the Yirgacheffe co-op returns with jasmine and lychee up front — limited to 40kg.",
-    body: [
-      "It's a small lot — 40kg landed, roasted in three small batches to keep it fresh on the shelf — so it's on the pour-over board at the café first and the shop while it lasts. Expect jasmine and lychee up front, easing into a clean, tea-like finish.",
-    ],
-  },
-  {
-    slug: "barista-training-partners",
-    category: "roastery-update",
-    date: "2026-06-12",
-    title: "Now offering barista training for wholesale partners",
-    excerpt:
-      "Grinder dial-in, brew recipes and hands-on coaching — free with every new wholesale account.",
-    body: [
-      "Every new wholesale account now includes a half-day on-site session: grinder dial-in for the specific beans you're running, brew recipes for your equipment, and hands-on coaching for the bar team. It's part of the standard set-up service — no extra line item.",
-    ],
-  },
-  {
-    slug: "open-day-roastery-tour",
-    category: "event",
-    date: "2026-05-30",
-    title: "Roastery open day: come see where your coffee is roasted",
-    excerpt:
-      "One Saturday a month we open the roastery floor for tours, tastings and a look at the drum in action.",
-    body: [
-      "Green bean sorting, a live roast on the drum, and a guided tasting through what just came off it — open to anyone, no coffee background required. We run it one Saturday a month; the next date is always posted here and on the café counter.",
-    ],
-  },
-  {
-    slug: "robusta-natural-award",
-    category: "press",
-    date: "2026-05-05",
-    title: "Our Robusta Natural took silver at the Vietnam Amazing Cup",
-    excerpt:
-      "Ten years of dialling one profile paid off — Robusta Natural placed second in this year's national cupping competition.",
-    body: [
-      "Robusta Natural has been on our board since day one, and this is the first time it's been judged outside our own bar. Second place, nationally, against entries most people wouldn't expect to see robusta in at all — we'll take it.",
-    ],
-  },
-];
+export class NewsUnavailableError extends Error {}
 
-/** All posts, newest first — the single source every helper below reads
- *  from, so a slug only ever needs to change in one place. */
-function allPostsSorted(): NewsPost[] {
-  return [...posts].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+function requireConfig(): string {
+  if (!WP_BASE) {
+    throw new NewsUnavailableError(
+      "WC_URL must be set (see .env.example) — the journal reads from the same WordPress install as the product catalog.",
+    );
+  }
+  return WP_BASE;
+}
+
+function decodeHtmlEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&#(\d+);/g, (_match, code: string) => String.fromCharCode(Number(code)));
+}
+
+/** Plain-text summary for card excerpts — strips tags, decodes entities,
+ *  collapses whitespace. WordPress auto-generates an excerpt from the body
+ *  when the editor doesn't set one, so this always has *something*. */
+function htmlToText(html: string | undefined): string {
+  if (!html) return "";
+  const stripped = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return decodeHtmlEntities(stripped);
+}
+
+function firstImageSrc(html: string | undefined): string | undefined {
+  const match = html?.match(/<img[^>]+src="([^"]+)"/i);
+  return match?.[1];
+}
+
+type WpCategory = { id: number; slug: string };
+
+type WpPost = {
+  id: number;
+  slug: string;
+  date: string; // e.g. "2026-08-21T08:32:48" (site local time, no timezone suffix)
+  categories: number[];
+  title: { rendered: string };
+  excerpt: { rendered: string };
+  content: { rendered: string };
+};
+
+async function fetchJson<T>(path: string): Promise<T> {
+  const base = requireConfig();
+  const res = await fetch(`${base}${path}`, { cache: "no-store" });
+  if (!res.ok) {
+    throw new NewsUnavailableError(`WordPress request failed (HTTP ${res.status}) for ${path}`);
+  }
+  return (await res.json()) as T;
+}
+
+type Topic = {
+  slug: string;
+  date: string;
+  category: NewsCategory;
+  master: WpPost;
+  en?: WpPost;
+  vi?: WpPost;
+};
+
+/** Groups raw WP posts into topics, pairing up `{slug}-en`/`{slug}-vi`
+ *  language variants with their `{slug}` base post. See the module doc
+ *  comment above for the convention. */
+function partitionPosts(raw: WpPost[], categoryById: Map<number, string>): Topic[] {
+  const bySlug = new Map(raw.map((p) => [p.slug, p] as const));
+  const isVariantOf = (slug: string, suffix: "-en" | "-vi") =>
+    slug.endsWith(suffix) && bySlug.has(slug.slice(0, -suffix.length));
+  const variantSlugs = new Set(
+    raw.filter((p) => isVariantOf(p.slug, "-en") || isVariantOf(p.slug, "-vi")).map((p) => p.slug),
+  );
+
+  const topics: Topic[] = [];
+  for (const post of raw) {
+    if (variantSlugs.has(post.slug)) continue; // handled as a sibling below
+    const primaryCategoryId = post.categories[0];
+    const categorySlug = primaryCategoryId !== undefined ? categoryById.get(primaryCategoryId) : undefined;
+    const category = categorySlug ? CATEGORY_MAP[categorySlug] : undefined;
+    if (!category) continue; // uncategorized / unrecognized category — not part of the journal
+
+    const en = bySlug.get(`${post.slug}-en`);
+    const vi = bySlug.get(`${post.slug}-vi`);
+    topics.push({
+      slug: post.slug,
+      date: post.date.slice(0, 10),
+      category,
+      master: post,
+      en: en && variantSlugs.has(en.slug) ? en : undefined,
+      vi: vi && variantSlugs.has(vi.slug) ? vi : undefined,
+    });
+  }
+  return topics.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+function resolveContent(topic: Topic, locale: Locale): NewsPost {
+  const source =
+    locale === "en" ? (topic.en ?? topic.master) : locale === "vi" ? (topic.vi ?? topic.master) : topic.master;
+  const bodyHtml = source.content.rendered;
+  return {
+    slug: topic.slug,
+    category: topic.category,
+    date: topic.date,
+    title: decodeHtmlEntities(htmlToText(source.title.rendered)),
+    excerpt: htmlToText(source.excerpt.rendered),
+    bodyHtml,
+    imageUrl: firstImageSrc(bodyHtml),
+  };
+}
+
+let topicsCache: Promise<Topic[]> | null = null;
+
+/** Fetches + partitions every journal post once per request cycle (Next.js
+ *  dedupes identical `fetch()` calls within a render pass automatically,
+ *  but the partitioning work itself is also memoized here since several
+ *  page/helpers below all need the full topic list). */
+function getTopics(): Promise<Topic[]> {
+  if (!topicsCache) {
+    topicsCache = (async () => {
+      const [posts, categories] = await Promise.all([
+        fetchJson<WpPost[]>("/wp-json/wp/v2/posts?per_page=100&status=publish&orderby=date&order=desc"),
+        fetchJson<WpCategory[]>("/wp-json/wp/v2/categories?per_page=100"),
+      ]);
+      const categoryById = new Map(categories.map((c) => [c.id, c.slug] as const));
+      return partitionPosts(posts, categoryById);
+    })().catch((err) => {
+      topicsCache = null; // don't cache a failed fetch — retry next call
+      throw err;
+    });
+  }
+  return topicsCache;
 }
 
 /** The single latest post — used for the news page's featured banner. */
-export function getFeaturedPost(): NewsPost {
-  return allPostsSorted()[0];
+export async function getFeaturedPost(locale: Locale): Promise<NewsPost | null> {
+  const topics = await getTopics();
+  return topics[0] ? resolveContent(topics[0], locale) : null;
 }
 
-/**
- * The `n` most recent posts. Pass `excludeSlug` to skip one post (e.g. the
- * featured post, so the grid below the banner doesn't repeat it).
- */
-export function getRecentPosts(n: number, excludeSlug?: string): NewsPost[] {
-  return allPostsSorted()
-    .filter((p) => p.slug !== excludeSlug)
-    .slice(0, n);
+/** The `n` most recent posts. Pass `excludeSlug` to skip one post (e.g. the
+ *  featured post, so the grid below the banner doesn't repeat it). */
+export async function getRecentPosts(locale: Locale, n: number, excludeSlug?: string): Promise<NewsPost[]> {
+  const topics = await getTopics();
+  return topics
+    .filter((t) => t.slug !== excludeSlug)
+    .slice(0, n)
+    .map((t) => resolveContent(t, locale));
 }
 
 /** Every post except one, newest first — powers the news page's filterable
  *  grid (everything other than the featured banner post). */
-export function getOtherPosts(excludeSlug: string): NewsPost[] {
-  return allPostsSorted().filter((p) => p.slug !== excludeSlug);
+export async function getOtherPosts(locale: Locale, excludeSlug: string): Promise<NewsPost[]> {
+  const topics = await getTopics();
+  return topics.filter((t) => t.slug !== excludeSlug).map((t) => resolveContent(t, locale));
 }
 
-export function getPostBySlug(slug: string): NewsPost | null {
-  return posts.find((p) => p.slug === slug) ?? null;
+export async function getPostBySlug(locale: Locale, slug: string): Promise<NewsPost | null> {
+  const topics = await getTopics();
+  const topic = topics.find((t) => t.slug === slug);
+  return topic ? resolveContent(topic, locale) : null;
 }
 
-/** Up to `n` other posts related to `post` — same category first, then
- *  most recent, never including `post` itself. */
-export function getRelatedPosts(post: NewsPost, n = 3): NewsPost[] {
-  const others = allPostsSorted().filter((p) => p.slug !== post.slug);
-  const sameCategory = others.filter((p) => p.category === post.category);
-  const rest = others.filter((p) => p.category !== post.category);
-  return [...sameCategory, ...rest].slice(0, n);
+/** Up to `n` other posts related to `post` — same category first, then most
+ *  recent, never including `post` itself. */
+export async function getRelatedPosts(locale: Locale, post: NewsPost, n = 3): Promise<NewsPost[]> {
+  const topics = await getTopics();
+  const others = topics.filter((t) => t.slug !== post.slug);
+  const sameCategory = others.filter((t) => t.category === post.category);
+  const rest = others.filter((t) => t.category !== post.category);
+  return [...sameCategory, ...rest].slice(0, n).map((t) => resolveContent(t, locale));
 }
 
-/** Locale-aware "Aug 15, 2026" / "15 Th8, 2026" date formatting for a post's
- *  ISO `date` field. */
-export function formatPostDate(dateIso: string, locale: Locale): string {
-  const date = new Date(`${dateIso}T00:00:00`);
-  return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(date);
+/** Every published journal slug — used by the sitemap, one entry per topic
+ *  regardless of locale (route slugs are locale-invariant). */
+export async function getAllPostSlugs(): Promise<{ slug: string; date: string }[]> {
+  const topics = await getTopics();
+  return topics.map((t) => ({ slug: t.slug, date: t.date }));
 }
+

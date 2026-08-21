@@ -166,73 +166,16 @@
     "readMore": "Xem thêm →",
     "backToNews": "Quay lại tin tức",
     "moreFrom": "Thêm từ nhật ký",
-    "stubNotice": "Nội dung đầy đủ sẽ đến từ CMS khi được kết nối — đây là nội dung tạm thời.",
     "empty": "Chưa có bài viết ở mục này.",
     "filters": {
       "All": "Tất cả",
       "roastery-update": "Cập Nhật Xưởng Rang",
       "bean-release": "Cà Phê Mới",
       "event": "Sự Kiện",
-      "press": "Báo Chí"
+      "press": "Báo Chí",
+      "coffee-origin": "Vùng Trồng Cà Phê"
     },
-    "posts": {
-      "new-roaster-install": {
-        "title": "Xưởng rang Sài Gòn có thêm một máy rang trống thứ hai",
-        "excerpt": "Chúng tôi vừa lắp thêm một máy rang trống để đáp ứng nhu cầu bán sỉ — vẫn công thức cũ, chỉ là gấp đôi số mẻ.",
-        "body": [
-          "Sau một thập kỷ chỉ vận hành một máy rang, tháng này chúng tôi đã lắp đặt máy rang thứ hai trên xưởng. Mọi công thức đang được tinh chỉnh lại và đối chiếu với máy gốc trước khi đưa vào vận hành, nên hương vị trong tách không đổi — chúng tôi chỉ xử lý đơn sỉ và OEM nhanh hơn."
-        ]
-      },
-      "cau-dat-harvest-2026": {
-        "title": "Vụ mùa Cầu Đất 2026 đã về — và đây là lô robusta ngon nhất từ trước đến nay",
-        "excerpt": "Những lô đất bazan đỏ năm nay về sạch và ngọt hơn bất kỳ vụ mùa nào kể từ khi chúng tôi bắt đầu thu mua tại Cầu Đất.",
-        "body": [
-          "Một giai đoạn nắng ráo trong lúc trái chín khiến vụ mùa năm nay đồng đều hơn hẳn — ít trái xanh phải loại bỏ, độ ngọt ổn định hơn trên cả lô. Những bao đầu tiên đã rang xong và lên kệ dưới tên Robusta Natural, một lô nhỏ hơn chế biến honey sẽ ra mắt sau khi ủ nghỉ xong."
-        ]
-      },
-      "cupping-night-district-3": {
-        "title": "Đêm cupping trở lại tại quán Quận 3",
-        "excerpt": "Ghé quán vào tối thứ Sáu cuối tháng để cùng cupping bốn lô cà phê đơn vùng với chính những người đã rang chúng.",
-        "body": [
-          "Chúng tôi đưa bàn cupping hàng tháng trở lại quầy bar của quán — bốn lô cà phê đơn vùng, pha và bẻ vỏ cùng nhau, có người đã rang chúng tuần đó đứng cùng bàn chia sẻ hương vị họ cảm nhận được. Không cần đặt chỗ trước, chỉ cần đến trước 19:00; chỗ ngồi tại bàn theo thứ tự đến trước."
-        ]
-      },
-      "vietnam-coffee-week-feature": {
-        "title": "Epic xuất hiện trong chuyên mục giới thiệu xưởng rang của Vietnam Coffee Week",
-        "excerpt": "Vietnam Coffee Week đã trò chuyện cùng thợ rang trưởng của chúng tôi về robusta, thu mua trực tiếp và một thập kỷ ở Sài Gòn.",
-        "body": [
-          "Bài phỏng vấn nói về lý do chúng tôi vẫn phân loại hạt xanh bằng tay trước mỗi mẻ rang, mối quan hệ với Cầu Đất bắt đầu như thế nào, và những gì một thập kỷ tinh chỉnh cùng một máy rang trống đã dạy chúng tôi về sự ổn định thay vì chạy theo cái mới. Bài phỏng vấn đầy đủ hiện đã có trên trang của Vietnam Coffee Week."
-        ]
-      },
-      "ethiopia-yirgacheffe-restock": {
-        "title": "Ethiopia Yirgacheffe trở lại trên bảng pour-over",
-        "excerpt": "Một lô chế biến washed từ hợp tác xã Yirgacheffe trở lại với hương nhài và vải thiều nổi bật — chỉ giới hạn 40kg.",
-        "body": [
-          "Đây là một lô nhỏ — chỉ 40kg về đến nơi, rang thành ba mẻ nhỏ để giữ độ tươi trên kệ — nên sẽ xuất hiện trên bảng pour-over tại quán trước, sau đó mới ra cửa hàng cho đến khi hết. Hương nhài và vải thiều nổi bật ngay từ đầu, dịu dần về hậu vị thanh như trà."
-        ]
-      },
-      "barista-training-partners": {
-        "title": "Nay đã có đào tạo pha chế cho đối tác bán sỉ",
-        "excerpt": "Canh chỉnh máy xay, công thức pha chế và hướng dẫn trực tiếp — miễn phí với mọi tài khoản bán sỉ mới.",
-        "body": [
-          "Mọi tài khoản bán sỉ mới nay đều đi kèm một buổi đào tạo nửa ngày tại chỗ: canh chỉnh máy xay cho đúng loại hạt bạn đang dùng, công thức pha phù hợp với thiết bị của bạn, và hướng dẫn trực tiếp cho đội ngũ pha chế. Đây là một phần trong dịch vụ setup tiêu chuẩn — không phát sinh thêm chi phí."
-        ]
-      },
-      "open-day-roastery-tour": {
-        "title": "Ngày mở cửa xưởng rang: đến xem nơi cà phê của bạn được rang",
-        "excerpt": "Mỗi tháng một ngày thứ Bảy, chúng tôi mở cửa xưởng rang cho tham quan, thử nếm và xem máy rang trống hoạt động.",
-        "body": [
-          "Phân loại hạt xanh, một mẻ rang trực tiếp trên máy trống, và một buổi thử nếm có hướng dẫn ngay sau khi mẻ vừa ra lò — mở cho tất cả mọi người, không cần có kiến thức về cà phê. Chúng tôi tổ chức mỗi tháng một ngày thứ Bảy; ngày cụ thể luôn được đăng tại đây và ở quầy quán."
-        ]
-      },
-      "robusta-natural-award": {
-        "title": "Robusta Natural của chúng tôi giành huy chương bạc tại Vietnam Amazing Cup",
-        "excerpt": "Mười năm tinh chỉnh một công thức đã được đền đáp — Robusta Natural xếp hạng nhì tại cuộc thi cupping quốc gia năm nay.",
-        "body": [
-          "Robusta Natural đã có mặt trên bảng menu của chúng tôi từ ngày đầu, và đây là lần đầu tiên nó được chấm điểm bên ngoài quầy bar của chính mình. Hạng nhì, ở quy mô quốc gia, cạnh tranh với những phần thi mà ít ai nghĩ sẽ có robusta góp mặt — chúng tôi rất tự hào với kết quả này."
-        ]
-      }
-    }
+    "unavailable": "Không thể tải nhật ký lúc này — vui lòng quay lại sau."
   },
   "wholesale": {
     "hero": {

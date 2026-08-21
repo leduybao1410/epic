@@ -15,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang, slug } = await params;
   const pathname = `/news/${slug}`;
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlug(lang, slug).catch(() => null);
   const dict = getTranslations(lang);
 
   if (!post) {
@@ -25,15 +25,18 @@ export async function generateMetadata({
     };
   }
 
-  const title = t(dict, `news.posts.${post.slug}.title`, post.title);
-  const description = t(dict, `news.posts.${post.slug}.excerpt`, post.excerpt);
-
   return {
-    title,
-    description,
+    title: post.title,
+    description: post.excerpt,
     alternates: buildAlternates(pathname, lang),
-    openGraph: buildOpenGraph({ title, description, pathname, lang }),
-    twitter: buildTwitter({ title, description }),
+    openGraph: buildOpenGraph({
+      title: post.title,
+      description: post.excerpt,
+      pathname,
+      lang,
+      image: post.imageUrl,
+    }),
+    twitter: buildTwitter({ title: post.title, description: post.excerpt, image: post.imageUrl }),
   };
 }
 
@@ -43,18 +46,14 @@ export default async function NewsPostPage({
   params: Promise<{ lang: Locale; slug: string }>;
 }) {
   const { lang, slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlug(lang, slug).catch(() => null);
   if (!post) notFound();
 
   const dict = getTranslations(lang);
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
   const path = (href: string) => localizePath(href, lang);
 
-  const title = tt(`news.posts.${post.slug}.title`, post.title);
-  const bodyParagraphs = post.body.map((paragraph, i) =>
-    tt(`news.posts.${post.slug}.body.${i}`, paragraph),
-  );
-  const related = getRelatedPosts(post, 3);
+  const related = await getRelatedPosts(lang, post, 3).catch(() => []);
 
   return (
     <div>
@@ -79,31 +78,29 @@ export default async function NewsPostPage({
           </span>
         </div>
         <h1 className="mt-4 max-w-[820px] font-display text-[46px] leading-[1.1] font-normal">
-          {title}
+          {post.title}
         </h1>
       </div>
 
       {/* Banner */}
       <div className="px-14 pb-14">
         <div className="relative flex aspect-[21/9] items-center justify-center overflow-hidden rounded-2xl bg-alt font-mono text-[12px] text-muted">
-          <span>[ photo — {title} ]</span>
+          {post.imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- external CMS-hosted photo, not part of the local asset pipeline
+            <img src={post.imageUrl} alt={post.title} className="h-full w-full object-cover" />
+          ) : (
+            <span>[ photo — {post.title} ]</span>
+          )}
         </div>
       </div>
 
-      {/* Body */}
-      <div className="mx-auto max-w-[720px] px-14 pb-20 text-[16px] leading-[1.8] text-body">
-        {bodyParagraphs.map((paragraph, i) => (
-          <p key={i} className="mb-[18px]">
-            {paragraph}
-          </p>
-        ))}
-        <p className="text-[14px] leading-[1.6] text-body-muted italic">
-          {tt(
-            "news.stubNotice",
-            "Full article content will come from the CMS once it's wired up — this is placeholder body copy standing in for now.",
-          )}
-        </p>
-      </div>
+      {/* Body — raw HTML from WordPress (our own CMS content, not user
+          input), so this renders headings/links/images the editor added
+          instead of collapsing everything to plain paragraphs. */}
+      <div
+        className="prose-news mx-auto max-w-[720px] px-14 pb-20 text-[16px] leading-[1.8] text-body [&_a]:text-orange [&_a]:underline [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:font-normal [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-display [&_h3]:text-[20px] [&_h3]:font-normal [&_hr]:my-10 [&_hr]:border-border [&_img]:my-6 [&_img]:rounded-2xl [&_p]:mb-[18px]"
+        dangerouslySetInnerHTML={{ __html: post.bodyHtml }}
+      />
 
       {/* Related */}
       {related.length > 0 && (

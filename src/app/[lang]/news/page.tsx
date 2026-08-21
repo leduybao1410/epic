@@ -36,10 +36,12 @@ export default async function NewsPage({
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
   const path = (href: string) => localizePath(href, lang);
 
-  const featured = getFeaturedPost();
-  const otherPosts = getOtherPosts(featured.slug);
-  const featuredTitle = tt(`news.posts.${featured.slug}.title`, featured.title);
-  const featuredExcerpt = tt(`news.posts.${featured.slug}.excerpt`, featured.excerpt);
+  // Live from WordPress — if it's unreachable, show an empty-state message
+  // rather than failing the whole page.
+  const featured = await getFeaturedPost(lang).catch(() => null);
+  const otherPosts = featured ? await getOtherPosts(lang, featured.slug).catch(() => []) : [];
+  const featuredTitle = featured?.title ?? "";
+  const featuredExcerpt = featured?.excerpt ?? "";
 
   return (
     <div>
@@ -54,39 +56,56 @@ export default async function NewsPage({
         <p className="max-w-[620px] text-[17px] leading-[1.6] text-body">{tt("news.body")}</p>
       </div>
 
-      {/* Featured banner — the latest post, full width */}
-      <div className="px-14 pt-14 pb-4">
-        <Link
-          href={path(`/news/${featured.slug}`)}
-          className="group grid grid-cols-1 overflow-hidden rounded-2xl border border-border md:grid-cols-2"
-        >
-          <div className="relative flex aspect-[4/3] items-center justify-center bg-alt font-mono text-[12px] text-muted md:aspect-auto">
-            <span>[ photo — {featuredTitle} ]</span>
+      {!featured ? (
+        <div className="px-14 py-24 text-center text-[15px] text-body-muted">
+          {tt("news.unavailable", "The journal couldn't be loaded right now — please check back shortly.")}
+        </div>
+      ) : (
+        <>
+          {/* Featured banner — the latest post, full width */}
+          <div className="px-14 pt-14 pb-4">
+            <Link
+              href={path(`/news/${featured.slug}`)}
+              className="group grid grid-cols-1 overflow-hidden rounded-2xl border border-border md:grid-cols-2"
+            >
+              <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-alt font-mono text-[12px] text-muted md:aspect-auto">
+                {featured.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- external CMS-hosted photo, not part of the local asset pipeline
+                  <img
+                    src={featured.imageUrl}
+                    alt={featuredTitle}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <span>[ photo — {featuredTitle} ]</span>
+                )}
+              </div>
+              <div className="flex flex-col justify-center gap-3 p-10 md:p-12">
+                <div className="flex items-center gap-3">
+                  <span className="w-fit rounded-full border border-border-strong px-[10px] py-1 font-mono text-[10px] tracking-[0.1em] text-body uppercase">
+                    {tt(`news.filters.${featured.category}`)}
+                  </span>
+                  <span className="font-mono text-[12px] tracking-[0.08em] text-orange-dark">
+                    {formatPostDate(featured.date, lang)}
+                  </span>
+                </div>
+                <h2 className="font-display text-[32px] leading-[1.15] font-normal transition-colors group-hover:text-orange">
+                  {featuredTitle}
+                </h2>
+                <p className="text-[15px] leading-[1.6] text-body-muted">{featuredExcerpt}</p>
+                <div className="mt-2 font-mono text-[12px] tracking-[0.06em] text-orange uppercase">
+                  {tt("news.readMore", "Read more →")}
+                </div>
+              </div>
+            </Link>
           </div>
-          <div className="flex flex-col justify-center gap-3 p-10 md:p-12">
-            <div className="flex items-center gap-3">
-              <span className="w-fit rounded-full border border-border-strong px-[10px] py-1 font-mono text-[10px] tracking-[0.1em] text-body uppercase">
-                {tt(`news.filters.${featured.category}`)}
-              </span>
-              <span className="font-mono text-[12px] tracking-[0.08em] text-orange-dark">
-                {formatPostDate(featured.date, lang)}
-              </span>
-            </div>
-            <h2 className="font-display text-[32px] leading-[1.15] font-normal transition-colors group-hover:text-orange">
-              {featuredTitle}
-            </h2>
-            <p className="text-[15px] leading-[1.6] text-body-muted">{featuredExcerpt}</p>
-            <div className="mt-2 font-mono text-[12px] tracking-[0.06em] text-orange uppercase">
-              {tt("news.readMore", "Read more →")}
-            </div>
-          </div>
-        </Link>
-      </div>
 
-      {/* Category filter + grid */}
-      <div className="px-14 pt-10 pb-24">
-        <NewsGrid posts={otherPosts} />
-      </div>
+          {/* Category filter + grid */}
+          <div className="px-14 pt-10 pb-24">
+            <NewsGrid posts={otherPosts} />
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   isWholesaleTopic,
   WHOLESALE_TOPIC_LABELS_VI,
 } from "@/lib/data";
+import { verifyTurnstileToken, TurnstileConfigError } from "@/lib/turnstile";
 
 type WholesaleRequestBody = {
   businessName: string;
@@ -15,10 +16,16 @@ type WholesaleRequestBody = {
   contact: string;
   topic: string;
   details?: string;
+  turnstileToken?: string;
 };
 
 function isNonEmptyString(v: unknown): v is string {
   return typeof v === "string" && v.trim().length > 0;
+}
+
+function getClientIp(request: Request): string | null {
+  const xff = request.headers.get("x-forwarded-for");
+  return xff ? xff.split(",")[0].trim() : null;
 }
 
 const MAX_FIELD_LENGTH = 2000;
@@ -29,6 +36,28 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  // Block automated submissions first — Turnstile verification happens
+  // before any field validation below so a bot never learns which fields
+  // are rejected.
+  let captchaOk: boolean;
+  try {
+    captchaOk = await verifyTurnstileToken(
+      String(body?.turnstileToken ?? ""),
+      getClientIp(request),
+    );
+  } catch (err) {
+    if (err instanceof TurnstileConfigError) {
+      return NextResponse.json({ error: err.message }, { status: 500 });
+    }
+    throw err;
+  }
+  if (!captchaOk) {
+    return NextResponse.json(
+      { error: "Captcha verification failed. Please try again." },
+      { status: 400 },
+    );
   }
 
   const businessName = String(body?.businessName ?? "").trim();

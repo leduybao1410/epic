@@ -12,7 +12,17 @@
     "cart": "Bag"
   },
   "footer": {
-    "tagline": "Doing better each day."
+    "tagline": "Doing better each day.",
+    "newsletter": {
+      "eyebrow": "Newsletter",
+      "title": "News, first.",
+      "body": "New bean releases, roastery updates and future promotion coupons — straight to your inbox.",
+      "placeholder": "you@email.com",
+      "button": "Subscribe",
+      "submitting": "Signing up…",
+      "error": "Something went wrong — please try again.",
+      "success": "Thanks — you're on the list. Watch your inbox."
+    }
   },
   "home": {
     "hero": {

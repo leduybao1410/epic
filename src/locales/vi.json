@@ -12,7 +12,17 @@
     "cart": "Giỏ Hàng"
   },
   "footer": {
-    "tagline": "Mỗi ngày một điều tốt hơn."
+    "tagline": "Mỗi ngày một điều tốt hơn.",
+    "newsletter": {
+      "eyebrow": "Bản tin",
+      "title": "Tin mới nhất, đến trước tiên.",
+      "body": "Cà phê mới ra mắt, cập nhật từ xưởng rang và mã giảm giá trong tương lai — gửi thẳng đến hộp thư của bạn.",
+      "placeholder": "example@gmail.com",
+      "button": "Đăng ký",
+      "submitting": "Đang đăng ký…",
+      "error": "Có lỗi xảy ra — vui lòng thử lại.",
+      "success": "Cảm ơn — bạn đã vào danh sách. Theo dõi hộp thư nhé."
+    }
   },
   "home": {
     "hero": {

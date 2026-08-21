@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useI18n } from "@/i18n/use-locale";
 import { WHOLESALE_TOPIC_OPTIONS, DEFAULT_WHOLESALE_TOPIC } from "@/lib/data";
+import { Turnstile } from "@/components/Turnstile";
 
 const inputClasses =
   "bg-panel-alt border border-panel-border text-kraft placeholder:text-body-muted px-[18px] py-[15px] text-[15px] font-sans rounded-lg focus:outline-2 focus:outline-orange focus:-outline-offset-1";
@@ -11,11 +12,18 @@ export function WholesaleForm() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [captchaKey, setCaptchaKey] = useState(0);
   const { t } = useI18n();
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting) return;
+
+    if (!turnstileToken) {
+      setError(true);
+      return;
+    }
 
     const form = e.currentTarget;
     const data = new FormData(form);
@@ -32,6 +40,7 @@ export function WholesaleForm() {
           contact: String(data.get("contact") ?? ""),
           topic: String(data.get("topic") ?? ""),
           details: String(data.get("details") ?? ""),
+          turnstileToken,
         }),
       });
       if (!res.ok) {
@@ -40,6 +49,9 @@ export function WholesaleForm() {
       setSubmitted(true);
     } catch (err) {
       console.error(err);
+      // Tokens are single-use — remount the widget so the visitor gets a
+      // fresh challenge on their next attempt.
+      setCaptchaKey((k) => k + 1);
       setError(true);
     } finally {
       setSubmitting(false);
@@ -94,6 +106,7 @@ export function WholesaleForm() {
         rows={3}
         className={`${inputClasses} resize-none`}
       />
+      <Turnstile key={captchaKey} action="wholesale" onVerify={setTurnstileToken} />
       {error && (
         <p role="alert" className="text-[13px] leading-[1.6] text-orange-dark">
           {t("wholesale.contact.error")}
@@ -101,7 +114,7 @@ export function WholesaleForm() {
       )}
       <button
         type="submit"
-        disabled={submitting}
+        disabled={submitting || !turnstileToken}
         className="cursor-pointer rounded-full bg-orange py-4 text-center text-[14px] tracking-[0.06em] text-white uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? t("wholesale.contact.submitting", "Sending…") : t("wholesale.contact.submit")}

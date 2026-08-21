@@ -9,6 +9,12 @@ import {
 } from "@/lib/cart";
 import { getFreeShippingMinSubtotal } from "@/lib/woocommerce";
 import { ProductsUnavailableError } from "@/lib/products";
+import {
+  InvalidAddressError,
+  normalizeCheckoutAddress,
+  UnresolvableAddressError,
+  type CheckoutAddressInput,
+} from "@/lib/ghn-address";
 import { buildQrImageUrl, generateSepayOrderId, requireMerchantConfig, SepayConfigError } from "@/lib/sepay";
 import {
   PENDING_ORDER_TTL_SECONDS,
@@ -28,15 +34,7 @@ import { verifyTurnstileForRequest } from "@/lib/turnstile";
 
 type SepayCheckoutRequestBody = {
   customer: { name: string; phone: string; email?: string };
-  address: {
-    provinceId: number;
-    provinceName: string;
-    districtId: number;
-    districtName: string;
-    wardCode: string;
-    wardName: string;
-    streetAddress: string;
-  };
+  address: CheckoutAddressInput;
   items: CartLine[];
   turnstileToken?: string;
 };
@@ -61,18 +59,25 @@ export async function POST(request: Request) {
     return gate.response;
   }
 
-  const { customer, address } = body ?? {};
+  const { customer } = body ?? {};
   if (!customer || !isNonEmptyString(customer.name) || !isNonEmptyString(customer.phone)) {
     return NextResponse.json({ error: "Customer name and phone are required" }, { status: 400 });
   }
-  if (
-    !address ||
-    !Number.isFinite(Number(address.provinceId)) ||
-    !Number.isFinite(Number(address.districtId)) ||
-    !isNonEmptyString(address.wardCode) ||
-    !isNonEmptyString(address.streetAddress)
-  ) {
-    return NextResponse.json({ error: "Complete delivery address is required" }, { status: 400 });
+
+  // Normalize the customer's address (old 3-tier or new 2-tier structure) to
+  // GHN's old numeric codes, same as the COD route. This is what gets stashed
+  // on the pending order and later becomes the WooCommerce order + shipment.
+  let address;
+  try {
+    address = await normalizeCheckoutAddress(body?.address);
+  } catch (err) {
+    if (err instanceof InvalidAddressError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
+    if (err instanceof UnresolvableAddressError) {
+      return NextResponse.json({ error: err.message }, { status: 422 });
+    }
+    throw err;
   }
 
   let lines;
@@ -101,7 +106,7 @@ export async function POST(request: Request) {
   try {
     const [fee, threshold] = await Promise.all([
       calculateFee({
-        toDistrictId: Number(address.districtId),
+        toDistrictId: address.districtId,
         toWardCode: address.wardCode,
         insuranceValue: subtotal,
         items: lines.map((l) => ({
@@ -194,7 +199,7 @@ export async function POST(request: Request) {
         country: "VN",
       },
       ghn: {
-        toDistrictId: Number(address.districtId),
+        toDistrictId: address.districtId,
         toWardCode: address.wardCode,
         items: lines.map((l) => ({
           name: l.bean.name,

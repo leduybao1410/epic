@@ -13,6 +13,12 @@ import {
   resolveCartLines,
   type CartLine,
 } from "@/lib/cart";
+import {
+  InvalidAddressError,
+  normalizeCheckoutAddress,
+  UnresolvableAddressError,
+  type CheckoutAddressInput,
+} from "@/lib/ghn-address";
 import { ProductsUnavailableError } from "@/lib/products";
 import { formatVnd } from "@/lib/currency";
 import { verifyTurnstileForRequest } from "@/lib/turnstile";
@@ -23,15 +29,7 @@ type CheckoutRequestBody = {
     phone: string;
     email?: string;
   };
-  address: {
-    provinceId: number;
-    provinceName: string;
-    districtId: number;
-    districtName: string;
-    wardCode: string;
-    wardName: string;
-    streetAddress: string;
-  };
+  address: CheckoutAddressInput;
   items: CartLine[];
   turnstileToken?: string;
 };
@@ -57,18 +55,25 @@ export async function POST(request: Request) {
     return gate.response;
   }
 
-  const { customer, address } = body ?? {};
+  const { customer } = body ?? {};
   if (!customer || !isNonEmptyString(customer.name) || !isNonEmptyString(customer.phone)) {
     return NextResponse.json({ error: "Customer name and phone are required" }, { status: 400 });
   }
-  if (
-    !address ||
-    !Number.isFinite(Number(address.provinceId)) ||
-    !Number.isFinite(Number(address.districtId)) ||
-    !isNonEmptyString(address.wardCode) ||
-    !isNonEmptyString(address.streetAddress)
-  ) {
-    return NextResponse.json({ error: "Complete delivery address is required" }, { status: 400 });
+
+  // Normalize the customer's address (old 3-tier or new 2-tier structure) to
+  // GHN's old numeric codes — every step below (fee quote, order fields)
+  // works on the normalized result.
+  let address;
+  try {
+    address = await normalizeCheckoutAddress(body?.address);
+  } catch (err) {
+    if (err instanceof InvalidAddressError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
+    if (err instanceof UnresolvableAddressError) {
+      return NextResponse.json({ error: err.message }, { status: 422 });
+    }
+    throw err;
   }
 
   let lines;
@@ -98,7 +103,7 @@ export async function POST(request: Request) {
   try {
     const [fee, threshold] = await Promise.all([
       calculateFee({
-        toDistrictId: Number(address.districtId),
+        toDistrictId: address.districtId,
         toWardCode: address.wardCode,
         insuranceValue: subtotal,
         items: lines.map((l) => ({
@@ -174,7 +179,11 @@ export async function POST(request: Request) {
         country: "VN",
       },
       internalNote:
-        `GHN address codes — province:${address.provinceId} district:${address.districtId} ward:${address.wardCode}. COD total ${formatVnd(total)}.` +
+        `GHN address codes — province:${address.provinceId} district:${address.districtId} ward:${address.wardCode}.` +
+        (address.structure === "new" && address.newProvinceName && address.newWardName
+          ? ` Address entered in new (post-merger) format — ${address.newProvinceName}, ${address.newWardName}; converted to pre-merger GHN codes.`
+          : "") +
+        ` COD total ${formatVnd(total)}.` +
         (freeShipping
           ? ` Free shipping applied (subtotal ${formatVnd(subtotal)} ≥ ${formatVnd(freeShippingThreshold)}) — real GHN quote was ${formatVnd(realShippingFee)}, waived for the customer.`
           : ""),

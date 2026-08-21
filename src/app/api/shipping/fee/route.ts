@@ -7,14 +7,24 @@ import {
   resolveCartLines,
   type CartLine,
 } from "@/lib/cart";
+import { resolveNewAddress } from "@/lib/ghn-address";
 import { getFreeShippingMinSubtotal } from "@/lib/woocommerce";
 import { ProductsUnavailableError } from "@/lib/products";
 
 type FeeRequestBody = {
-  toDistrictId: number;
-  toWardCode: string;
+  /** Old (pre-merger) structure — GHN's own province/district/ward codes. */
+  toDistrictId?: number;
+  toWardCode?: string;
+  /** New (post-merger) structure — the government's 2-tier province/ward codes. */
+  newProvinceCode?: string;
+  newWardCode?: string;
+  legacyCandidateIndex?: number;
   items: CartLine[];
 };
+
+function isNonEmptyString(v: unknown): v is string {
+  return typeof v === "string" && v.trim().length > 0;
+}
 
 export async function POST(request: Request) {
   let body: FeeRequestBody;
@@ -24,13 +34,40 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const toDistrictId = Number(body.toDistrictId);
-  const toWardCode = String(body.toWardCode ?? "");
-  if (!Number.isFinite(toDistrictId) || toDistrictId <= 0 || !toWardCode) {
-    return NextResponse.json(
-      { error: "toDistrictId and toWardCode are required" },
-      { status: 400 },
-    );
+  // Resolve whichever address structure the customer used to GHN's old
+  // district/ward codes — the fee API only speaks the pre-merger ones.
+  let target: { districtId: number; wardCode: string };
+  if (isNonEmptyString(body.newProvinceCode) || isNonEmptyString(body.newWardCode)) {
+    if (!isNonEmptyString(body.newProvinceCode) || !isNonEmptyString(body.newWardCode)) {
+      return NextResponse.json(
+        { error: "newProvinceCode and newWardCode are required" },
+        { status: 400 },
+      );
+    }
+    const resolved = await resolveNewAddress({
+      newProvinceCode: body.newProvinceCode,
+      newWardCode: body.newWardCode,
+      candidateIndex: body.legacyCandidateIndex ?? null,
+    });
+    if (resolved.status === "ambiguous") {
+      // The new-format ward spans multiple pre-merger districts — the
+      // customer must pick one before a fee can be quoted.
+      return NextResponse.json({ ambiguous: true, choices: resolved.choices });
+    }
+    if (resolved.status === "error") {
+      return NextResponse.json({ error: resolved.message }, { status: 422 });
+    }
+    target = { districtId: resolved.districtId, wardCode: resolved.wardCode };
+  } else {
+    const toDistrictId = Number(body.toDistrictId);
+    const toWardCode = String(body.toWardCode ?? "");
+    if (!Number.isFinite(toDistrictId) || toDistrictId <= 0 || !toWardCode) {
+      return NextResponse.json(
+        { error: "toDistrictId and toWardCode are required" },
+        { status: 400 },
+      );
+    }
+    target = { districtId: toDistrictId, wardCode: toWardCode };
   }
 
   try {
@@ -43,8 +80,8 @@ export async function POST(request: Request) {
     // preview from ever showing a fee the customer won't actually be charged.
     const [fee, freeShippingThreshold] = await Promise.all([
       calculateFee({
-        toDistrictId,
-        toWardCode,
+        toDistrictId: target.districtId,
+        toWardCode: target.wardCode,
         insuranceValue: subtotal,
         items: lines.map((l) => ({
           name: l.bean.name,

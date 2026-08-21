@@ -204,9 +204,16 @@
       "title": "Cùng trao đổi về sản lượng.",
       "body": "Cho chúng tôi biết về quán hoặc thương hiệu của bạn, chúng tôi sẽ gửi bộ mẫu và bảng giá. Số lượng tối thiểu từ 5kg/tháng.",
       "formBusiness": "Tên doanh nghiệp",
+      "formPhone": "Số điện thoại",
       "formContact": "Email hoặc Zalo",
+      "formTopicWholesale": "Cung cấp sỉ",
+      "formTopicOem": "Nhãn hàng riêng (OEM)",
+      "formTopicSetup": "Setup quán & đào tạo",
+      "formTopicOther": "Khác",
       "formMessage": "Bạn cần gì?",
       "submit": "Yêu cầu báo giá",
+      "submitting": "Đang gửi…",
+      "error": "Có lỗi khi gửi thông tin — vui lòng thử lại, hoặc liên hệ trực tiếp với chúng tôi.",
       "success": "Cảm ơn — chúng tôi đã nhận được thông tin và sẽ liên hệ gửi bộ mẫu cùng bảng giá sớm nhất."
     }
   },
@@ -223,7 +230,10 @@
       "weekend": "Thứ Bảy – Chủ Nhật",
       "holiday": "Ngày lễ"
     },
-    "map": "[ bản đồ — 49 Ngô Thời Nhiệm ]"
+    "map": {
+      "title": "Bản đồ đến Epic Coffee Roaster, 49 Ngô Thời Nhiệm"
+    },
+    "directions": "Chỉ đường →"
   },
   "products": {
     "robusta-natural": {

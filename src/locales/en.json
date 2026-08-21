@@ -204,9 +204,16 @@
       "title": "Let's talk volume.",
       "body": "Tell us about your café or brand and we'll send a sample kit and pricing. Minimums start at 5kg / month.",
       "formBusiness": "Business name",
+      "formPhone": "Phone number",
       "formContact": "Email or Zalo",
+      "formTopicWholesale": "Wholesale supply",
+      "formTopicOem": "Private label / OEM",
+      "formTopicSetup": "Café setup & training",
+      "formTopicOther": "Something else",
       "formMessage": "What do you need?",
       "submit": "Request pricing",
+      "submitting": "Sending…",
+      "error": "Something went wrong sending that — please try again, or reach us directly.",
       "success": "Thanks — we've got your details and will follow up with a sample kit and pricing shortly."
     }
   },
@@ -223,7 +230,10 @@
       "weekend": "Saturday – Sunday",
       "holiday": "Public holidays"
     },
-    "map": "[ map — 49 Ngô Thời Nhiệm ]"
+    "map": {
+      "title": "Map to Epic Coffee Roaster, 49 Ngô Thời Nhiệm"
+    },
+    "directions": "Get directions →"
   },
   "products": {
     "robusta-natural": {

@@ -194,6 +194,45 @@ export const espresso = [
   { id: "bac-xiu", name: "Bạc xỉu", notes: "milk-forward", price: "50.000₫" },
 ];
 
+/**
+ * Wholesale contact-form "topic" — lets a lead self-classify what they're
+ * reaching out about (wholesale supply / private-label OEM / café setup &
+ * training / something else) so the notification email the roastery gets
+ * is triaged before anyone opens it. Mirrors the wholesale page's own
+ * `services` list above 1:1 (wholesale/oem/setup), plus a catch-all "other"
+ * for anything that doesn't fit those three.
+ *
+ * Same `value`/`labelKey`/`fallback` shape as GRIND_OPTIONS/PACK_OPTIONS —
+ * looked up via useI18n()/t() in the form component.
+ */
+export type WholesaleTopic = "wholesale" | "oem" | "setup" | "other";
+
+export const WHOLESALE_TOPIC_OPTIONS: { value: WholesaleTopic; labelKey: string; fallback: string }[] = [
+  { value: "wholesale", labelKey: "wholesale.contact.formTopicWholesale", fallback: "Wholesale supply" },
+  { value: "oem", labelKey: "wholesale.contact.formTopicOem", fallback: "Private label / OEM" },
+  { value: "setup", labelKey: "wholesale.contact.formTopicSetup", fallback: "Café setup & training" },
+  { value: "other", labelKey: "wholesale.contact.formTopicOther", fallback: "Something else" },
+];
+
+export const DEFAULT_WHOLESALE_TOPIC: WholesaleTopic = "wholesale";
+
+export function isWholesaleTopic(value: unknown): value is WholesaleTopic {
+  return typeof value === "string" && WHOLESALE_TOPIC_OPTIONS.some((o) => o.value === value);
+}
+
+/**
+ * Vietnamese label for a topic value, used server-side (src/app/api/wholesale/route.ts)
+ * so the admin notification email — read by EPIC staff — always shows a
+ * Vietnamese topic regardless of which storefront locale the lead submitted
+ * from. Same rationale as GRIND_LABELS_VI above.
+ */
+export const WHOLESALE_TOPIC_LABELS_VI: Record<WholesaleTopic, string> = {
+  wholesale: "Cung cấp sỉ",
+  oem: "Nhãn hàng riêng (OEM)",
+  setup: "Setup quán & đào tạo",
+  other: "Khác",
+};
+
 export const services = [
   { id: "wholesale", no: "01" },
   { id: "oem", no: "02" },

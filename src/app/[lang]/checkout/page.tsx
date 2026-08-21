@@ -8,6 +8,7 @@ import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
 import { GRIND_OPTIONS } from "@/lib/data";
+import { Turnstile } from "@/components/Turnstile";
 
 type GhnProvince = { ProvinceID: number; ProvinceName: string };
 type GhnDistrict = { DistrictID: number; ProvinceID: number; DistrictName: string };
@@ -56,6 +57,8 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "sepay">("cod");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   const cartLines = useMemo(
     () =>
@@ -141,6 +144,7 @@ export default function CheckoutPage() {
     districtId !== "" &&
     wardCode &&
     fee.status === "ready" &&
+    !!turnstileToken &&
     !submitting;
 
   async function handleSubmit(e: React.FormEvent) {
@@ -167,10 +171,14 @@ export default function CheckoutPage() {
             streetAddress,
           },
           items: cartLines,
+          turnstileToken,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
+        // Tokens are single-use — remount the widget so the visitor gets a
+        // fresh challenge on their next attempt.
+        setCaptchaKey((k) => k + 1);
         setSubmitError(data?.error ?? t("checkout.errorGeneric"));
         setSubmitting(false);
         return;
@@ -453,10 +461,14 @@ export default function CheckoutPage() {
               <p className="mt-4 text-[13px] text-orange-dark">{submitError}</p>
             )}
 
+            <div className="mt-6">
+              <Turnstile key={captchaKey} action="checkout" onVerify={setTurnstileToken} />
+            </div>
+
             <button
               type="submit"
               disabled={!canSubmit}
-              className="mt-6 w-full cursor-pointer rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              className="mt-4 w-full cursor-pointer rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {submitting
                 ? t("checkout.placingOrder")

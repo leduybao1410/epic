@@ -1,4 +1,5 @@
 import "server-only";
+import { NextResponse } from "next/server";
 import { fetchWithRetry } from "@/lib/httpRetry";
 
 /**
@@ -15,6 +16,12 @@ import { fetchWithRetry } from "@/lib/httpRetry";
 const SECRET = process.env.TURNSTILE_SECRET_KEY;
 
 export class TurnstileConfigError extends Error {}
+
+/** Best-effort end-user IP for siteverify's optional `remoteip` — first entry of X-Forwarded-For. */
+export function getClientIp(request: Request): string | null {
+  const xff = request.headers.get("x-forwarded-for");
+  return xff ? xff.split(",")[0].trim() : null;
+}
 
 /**
  * @param token     The Turnstile token the browser submitted.
@@ -78,4 +85,42 @@ export async function verifyTurnstileToken(
     console.error(`Turnstile siteverify error codes: ${errorCodes.join(", ")}`);
   }
   return data.success === true;
+}
+
+/**
+ * Convenience wrapper for route handlers: verifies the `turnstileToken` the
+ * client submitted in its JSON body and returns a ready-to-send rejection
+ * `NextResponse` on failure. Usage:
+ *
+ *   const gate = await verifyTurnstileForRequest(body?.turnstileToken, request);
+ *   if (!gate.ok) return gate.response;
+ *
+ * Rejection is fail-closed — 400 for a failed/invalid token, 500 when the
+ * secret isn't configured, and any Cloudflare verification outage also
+ * fails closed (see verifyTurnstileToken).
+ */
+export async function verifyTurnstileForRequest(
+  turnstileToken: unknown,
+  request: Request,
+): Promise<{ ok: true } | { ok: false; response: NextResponse }> {
+  let valid: boolean;
+  try {
+    valid = await verifyTurnstileToken(String(turnstileToken ?? ""), getClientIp(request));
+  } catch (err) {
+    if (err instanceof TurnstileConfigError) {
+      return { ok: false, response: NextResponse.json({ error: err.message }, { status: 500 }) };
+    }
+    throw err;
+  }
+
+  if (valid) {
+    return { ok: true };
+  }
+  return {
+    ok: false,
+    response: NextResponse.json(
+      { error: "Captcha verification failed. Please try again." },
+      { status: 400 },
+    ),
+  };
 }

@@ -15,6 +15,7 @@ import {
 } from "@/lib/cart";
 import { ProductsUnavailableError } from "@/lib/products";
 import { formatVnd } from "@/lib/currency";
+import { verifyTurnstileForRequest } from "@/lib/turnstile";
 
 type CheckoutRequestBody = {
   customer: {
@@ -32,6 +33,7 @@ type CheckoutRequestBody = {
     streetAddress: string;
   };
   items: CartLine[];
+  turnstileToken?: string;
 };
 
 function isNonEmptyString(v: unknown): v is string {
@@ -44,6 +46,15 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  // Block automated submissions first — Turnstile verification happens
+  // before any field validation below. This is the endpoint that actually
+  // creates a WooCommerce order, so it's the highest-value spam target on
+  // the site.
+  const gate = await verifyTurnstileForRequest(body?.turnstileToken, request);
+  if (!gate.ok) {
+    return gate.response;
   }
 
   const { customer, address } = body ?? {};

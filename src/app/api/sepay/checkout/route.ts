@@ -16,6 +16,7 @@ import {
   PendingOrderStoreConfigError,
   putPendingOrder,
 } from "@/lib/pendingOrders";
+import { verifyTurnstileForRequest } from "@/lib/turnstile";
 
 /**
  * Starts a SePay-paid checkout. Unlike `/api/checkout` (COD), this route
@@ -37,6 +38,7 @@ type SepayCheckoutRequestBody = {
     streetAddress: string;
   };
   items: CartLine[];
+  turnstileToken?: string;
 };
 
 function isNonEmptyString(v: unknown): v is string {
@@ -49,6 +51,14 @@ export async function POST(request: Request) {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  // Block automated submissions first — Turnstile verification happens
+  // before any field validation below. A bot that reaches this route could
+  // burn pending-order rows / QR codes without paying, so gate it.
+  const gate = await verifyTurnstileForRequest(body?.turnstileToken, request);
+  if (!gate.ok) {
+    return gate.response;
   }
 
   const { customer, address } = body ?? {};

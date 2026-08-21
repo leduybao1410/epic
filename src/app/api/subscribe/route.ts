@@ -4,7 +4,7 @@ import {
   NewsletterApiError,
   NewsletterConfigError,
 } from "@/lib/subscription";
-import { verifyTurnstileToken, TurnstileConfigError } from "@/lib/turnstile";
+import { verifyTurnstileForRequest } from "@/lib/turnstile";
 
 type SubscribeRequestBody = {
   email?: string;
@@ -19,11 +19,6 @@ function isNonEmptyString(v: unknown): v is string {
   return typeof v === "string" && v.trim().length > 0;
 }
 
-function getClientIp(request: Request): string | null {
-  const xff = request.headers.get("x-forwarded-for");
-  return xff ? xff.split(",")[0].trim() : null;
-}
-
 export async function POST(request: Request) {
   let body: SubscribeRequestBody;
   try {
@@ -35,23 +30,9 @@ export async function POST(request: Request) {
   // Block automated submissions first — Turnstile verification happens
   // before any email validation below so a bot never learns which fields
   // are rejected.
-  let captchaOk: boolean;
-  try {
-    captchaOk = await verifyTurnstileToken(
-      String(body?.turnstileToken ?? ""),
-      getClientIp(request),
-    );
-  } catch (err) {
-    if (err instanceof TurnstileConfigError) {
-      return NextResponse.json({ error: err.message }, { status: 500 });
-    }
-    throw err;
-  }
-  if (!captchaOk) {
-    return NextResponse.json(
-      { error: "Captcha verification failed. Please try again." },
-      { status: 400 },
-    );
+  const gate = await verifyTurnstileForRequest(body?.turnstileToken, request);
+  if (!gate.ok) {
+    return gate.response;
   }
 
   const email = String(body?.email ?? "").trim().toLowerCase();

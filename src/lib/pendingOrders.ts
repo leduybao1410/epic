@@ -139,6 +139,13 @@ export type PendingOrder = {
   amount: number;
   subtotal: number;
   shippingFee: number;
+  /**
+   * The real GHN-quoted fee before any free-shipping waiver, kept only so
+   * the webhook's order note has it for staff reference. Optional so a
+   * pending record written just before a deploy (during the TTL window)
+   * that predates this field doesn't break parsing.
+   */
+  realShippingFee?: number;
   lineItems: PendingOrderLineItem[];
   billing: PendingOrderAddress & { email?: string };
   shipping: PendingOrderAddress;

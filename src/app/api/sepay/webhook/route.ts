@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createOrder, WooCommerceApiError, WooCommerceConfigError } from "@/lib/woocommerce";
 import { verifyInboundWebhook } from "@/lib/sepay";
 import { claimPendingOrder, putCompletedOrder, type PendingOrder } from "@/lib/pendingOrders";
+import { formatVnd } from "@/lib/currency";
 
 /**
  * The ONLY place a WooCommerce order gets created for a SePay-paid checkout.
@@ -126,7 +127,11 @@ export async function POST(request: Request) {
         title: "Chuyển khoản ngân hàng (SePay)",
         setPaid: true,
       },
-      internalNote: `Paid via SePay — orderId ${orderId}, reference ${referenceCode || "n/a"}, amount ${amount}.`,
+      internalNote:
+        `Paid via SePay — orderId ${orderId}, reference ${referenceCode || "n/a"}, amount ${amount}.` +
+        (pending.realShippingFee !== undefined && pending.realShippingFee !== pending.shippingFee
+          ? ` Free shipping applied — real GHN quote was ${formatVnd(pending.realShippingFee)}, waived for the customer.`
+          : ""),
       metaData: [
         { key: "_sepay_order_id", value: orderId },
         { key: "_sepay_reference", value: referenceCode },

@@ -1,7 +1,18 @@
 import { NextResponse } from "next/server";
 import { calculateFee, GhnApiError, GhnConfigError } from "@/lib/ghn";
-import { createOrder, WooCommerceApiError, WooCommerceConfigError } from "@/lib/woocommerce";
-import { cartSubtotal, InvalidCartError, resolveCartLines, type CartLine } from "@/lib/cart";
+import {
+  createOrder,
+  getFreeShippingMinSubtotal,
+  WooCommerceApiError,
+  WooCommerceConfigError,
+} from "@/lib/woocommerce";
+import {
+  cartSubtotal,
+  InvalidCartError,
+  isFreeShippingEligible,
+  resolveCartLines,
+  type CartLine,
+} from "@/lib/cart";
 import { ProductsUnavailableError } from "@/lib/products";
 import { formatVnd } from "@/lib/currency";
 
@@ -67,20 +78,28 @@ export async function POST(request: Request) {
   const subtotal = cartSubtotal(lines);
 
   // Never trust a client-computed fee: recompute it here, right before the
-  // amount is baked into the COD total the shipper will collect.
-  let shippingFee: number;
+  // amount is baked into the COD total the shipper will collect. The
+  // free-shipping threshold is fetched in the same Promise.all — it's an
+  // independent WooCommerce settings read (admin-editable, see
+  // getFreeShippingMinSubtotal()), not a GHN call, so no reason to serialize.
+  let realShippingFee: number;
+  let freeShippingThreshold: number;
   try {
-    const fee = await calculateFee({
-      toDistrictId: Number(address.districtId),
-      toWardCode: address.wardCode,
-      insuranceValue: subtotal,
-      items: lines.map((l) => ({
-        name: l.bean.name,
-        quantity: l.quantity,
-        weightGrams: l.bean.weightGrams,
-      })),
-    });
-    shippingFee = fee.total;
+    const [fee, threshold] = await Promise.all([
+      calculateFee({
+        toDistrictId: Number(address.districtId),
+        toWardCode: address.wardCode,
+        insuranceValue: subtotal,
+        items: lines.map((l) => ({
+          name: l.bean.name,
+          quantity: l.quantity,
+          weightGrams: l.bean.weightGrams,
+        })),
+      }),
+      getFreeShippingMinSubtotal(),
+    ]);
+    realShippingFee = fee.total;
+    freeShippingThreshold = threshold;
   } catch (err) {
     if (err instanceof GhnConfigError) {
       return NextResponse.json({ error: err.message }, { status: 500 });
@@ -93,6 +112,12 @@ export async function POST(request: Request) {
     }
     throw err;
   }
+
+  // Free shipping over the threshold: the customer pays 0 shipping, but the
+  // real GHN-quoted fee (what staff will actually book/pay for the shipment)
+  // is still recorded in the order note below so it isn't lost.
+  const freeShipping = isFreeShippingEligible(subtotal, freeShippingThreshold);
+  const shippingFee = freeShipping ? 0 : realShippingFee;
 
   const total = subtotal + shippingFee;
 
@@ -133,7 +158,11 @@ export async function POST(request: Request) {
         state: address.provinceName,
         country: "VN",
       },
-      internalNote: `GHN address codes — province:${address.provinceId} district:${address.districtId} ward:${address.wardCode}. COD total ${formatVnd(total)}.`,
+      internalNote:
+        `GHN address codes — province:${address.provinceId} district:${address.districtId} ward:${address.wardCode}. COD total ${formatVnd(total)}.` +
+        (freeShipping
+          ? ` Free shipping applied (subtotal ${formatVnd(subtotal)} ≥ ${formatVnd(freeShippingThreshold)}) — real GHN quote was ${formatVnd(realShippingFee)}, waived for the customer.`
+          : ""),
     });
   } catch (err) {
     if (err instanceof WooCommerceConfigError) {

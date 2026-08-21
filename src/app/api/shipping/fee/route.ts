@@ -2,10 +2,12 @@ import { NextResponse } from "next/server";
 import { calculateFee, GhnApiError, GhnConfigError } from "@/lib/ghn";
 import {
   cartSubtotal,
+  isFreeShippingEligible,
   InvalidCartError,
   resolveCartLines,
   type CartLine,
 } from "@/lib/cart";
+import { getFreeShippingMinSubtotal } from "@/lib/woocommerce";
 import { ProductsUnavailableError } from "@/lib/products";
 
 type FeeRequestBody = {
@@ -35,21 +37,30 @@ export async function POST(request: Request) {
     const lines = await resolveCartLines(body.items);
     const subtotal = cartSubtotal(lines);
 
-    const fee = await calculateFee({
-      toDistrictId,
-      toWardCode,
-      insuranceValue: subtotal,
-      items: lines.map((l) => ({
-        name: l.bean.name,
-        quantity: l.quantity,
-        weightGrams: l.bean.weightGrams,
-      })),
-    });
+    // Fetched in parallel: the real GHN quote doesn't depend on the
+    // admin-editable free-shipping threshold, and vice versa. Applying the
+    // same free-shipping rule here as the real checkout routes keeps this
+    // preview from ever showing a fee the customer won't actually be charged.
+    const [fee, freeShippingThreshold] = await Promise.all([
+      calculateFee({
+        toDistrictId,
+        toWardCode,
+        insuranceValue: subtotal,
+        items: lines.map((l) => ({
+          name: l.bean.name,
+          quantity: l.quantity,
+          weightGrams: l.bean.weightGrams,
+        })),
+      }),
+      getFreeShippingMinSubtotal(),
+    ]);
+
+    const shippingFee = isFreeShippingEligible(subtotal, freeShippingThreshold) ? 0 : fee.total;
 
     return NextResponse.json({
       subtotal,
-      shippingFee: fee.total,
-      total: subtotal + fee.total,
+      shippingFee,
+      total: subtotal + shippingFee,
     });
   } catch (err) {
     if (err instanceof InvalidCartError) {

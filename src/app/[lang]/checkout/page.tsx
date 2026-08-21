@@ -368,7 +368,10 @@ export default function CheckoutPage() {
               {fee.status === "ready" ? (
                 <>
                   <Row label={t("checkout.subtotal")} value={formatVnd(fee.subtotal)} />
-                  <Row label={t("checkout.shippingFee")} value={formatVnd(fee.shippingFee)} />
+                  <Row
+                    label={t("checkout.shippingFee")}
+                    value={fee.shippingFee === 0 ? t("checkout.freeShipping") : formatVnd(fee.shippingFee)}
+                  />
                   <div className="flex justify-between border-t border-border pt-2 text-[18px]">
                     <span>{t("checkout.total")}</span>
                     <span>{formatVnd(fee.total)}</span>

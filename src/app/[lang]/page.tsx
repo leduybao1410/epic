@@ -4,6 +4,7 @@ import { getBestSellers, getFeaturedProducts } from "@/lib/products";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
+import { HomeProductCard } from "@/components/HomeProductCard";
 
 export default async function HomePage({
   params,
@@ -104,37 +105,7 @@ export default async function HomePage({
           </div>
           <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {bestSellers.map((b) => (
-              <Link key={b.slug} href={path("/coffee")} className="group">
-                <div
-                  className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
-                    b.image ? "" : "bg-alt"
-                  }`}
-                >
-                  <span className="absolute top-3 left-3 z-10 rounded-full bg-orange px-[9px] py-1 text-[10px] tracking-[0.1em] text-white uppercase">
-                    {tt("coffee.bestSeller")}
-                  </span>
-                  {b.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={b.image}
-                      alt={b.name}
-                      className="h-full w-full object-cover transition-transform group-hover:scale-105"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span>[ bag — {b.name} ]</span>
-                  )}
-                </div>
-                <div className="mt-4 font-mono text-[11px] tracking-[0.12em] text-orange-dark">
-                  {b.origin}
-                </div>
-                <div className="mt-1 mb-0.5 font-display text-[27px] group-hover:text-orange">
-                  {b.name}
-                </div>
-                <div className="text-[14px] text-body-muted">
-                  {tt(`products.${b.slug}.notes`, b.notes)}
-                </div>
-              </Link>
+              <HomeProductCard key={b.slug} bean={b} showBestSellerBadge />
             ))}
           </div>
         </div>
@@ -155,39 +126,7 @@ export default async function HomePage({
           </div>
           <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {featuredBeans.map((b) => (
-              <Link key={b.slug} href={path("/coffee")} className="group">
-                <div
-                  className={`flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
-                    b.image ? "" : "bg-alt"
-                  }`}
-                >
-                  {b.image ? (
-                    // Product photos are served from the shop owner's own
-                    // WordPress/WooCommerce site, whose domain isn't known at
-                    // build time (comes from the WC_URL env var), so
-                    // next/image's static remotePatterns allowlist doesn't
-                    // fit here.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={b.image}
-                      alt={b.name}
-                      className="h-full w-full object-cover transition-transform group-hover:scale-105"
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span>[ bag — {b.name} ]</span>
-                  )}
-                </div>
-                <div className="mt-4 font-mono text-[11px] tracking-[0.12em] text-orange-dark">
-                  {b.origin}
-                </div>
-                <div className="mt-1 mb-0.5 font-display text-[27px] group-hover:text-orange">
-                  {b.name}
-                </div>
-                <div className="text-[14px] text-body-muted">
-                  {tt(`products.${b.slug}.notes`, b.notes)}
-                </div>
-              </Link>
+              <HomeProductCard key={b.slug} bean={b} />
             ))}
           </div>
         </div>
@@ -200,6 +139,7 @@ export default async function HomePage({
             src="/assets/interior-tables.jpg"
             alt="Café interior"
             fill
+            sizes="(min-width: 768px) 55vw, 100vw"
             className="object-cover"
           />
         </div>

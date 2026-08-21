@@ -73,6 +73,24 @@ export function cartSubtotal(lines: ResolvedCartLine[]): number {
   return lines.reduce((sum, l) => sum + l.lineTotal, 0);
 }
 
+/**
+ * Fallback only, used when the live, admin-editable threshold can't be read
+ * (see `getFreeShippingMinSubtotal()` in `lib/woocommerce.ts` — backed by
+ * WooCommerce → Settings → GHN Shipping → "Free shipping minimum order
+ * amount", so an admin can change 500,000 to 300,000 without a deploy).
+ * Callers should always pass the live value through to
+ * `isFreeShippingEligible()` below; this constant is only its default.
+ */
+export const DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL = 500_000;
+
+/** Whether a cart subtotal qualifies for free shipping at the given threshold. */
+export function isFreeShippingEligible(
+  subtotal: number,
+  threshold: number = DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL,
+): boolean {
+  return subtotal >= threshold;
+}
+
 export function cartWeightGrams(lines: ResolvedCartLine[]): number {
   return lines.reduce((sum, l) => sum + l.bean.weightGrams * l.quantity, 0);
 }

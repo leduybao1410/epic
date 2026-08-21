@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { calculateFee, GhnApiError, GhnConfigError } from "@/lib/ghn";
-import { cartSubtotal, InvalidCartError, resolveCartLines, type CartLine } from "@/lib/cart";
+import {
+  cartSubtotal,
+  isFreeShippingEligible,
+  InvalidCartError,
+  resolveCartLines,
+  type CartLine,
+} from "@/lib/cart";
+import { getFreeShippingMinSubtotal } from "@/lib/woocommerce";
 import { ProductsUnavailableError } from "@/lib/products";
 import { buildQrImageUrl, generateSepayOrderId, requireMerchantConfig, SepayConfigError } from "@/lib/sepay";
 import {
@@ -76,19 +83,27 @@ export async function POST(request: Request) {
   const subtotal = cartSubtotal(lines);
 
   // Never trust a client-computed fee — same rule as the COD checkout route.
-  let shippingFee: number;
+  // The free-shipping threshold is fetched alongside the GHN fee quote —
+  // an independent, admin-editable WooCommerce settings read, no reason to
+  // serialize the two.
+  let realShippingFee: number;
+  let freeShippingThreshold: number;
   try {
-    const fee = await calculateFee({
-      toDistrictId: Number(address.districtId),
-      toWardCode: address.wardCode,
-      insuranceValue: subtotal,
-      items: lines.map((l) => ({
-        name: l.bean.name,
-        quantity: l.quantity,
-        weightGrams: l.bean.weightGrams,
-      })),
-    });
-    shippingFee = fee.total;
+    const [fee, threshold] = await Promise.all([
+      calculateFee({
+        toDistrictId: Number(address.districtId),
+        toWardCode: address.wardCode,
+        insuranceValue: subtotal,
+        items: lines.map((l) => ({
+          name: l.bean.name,
+          quantity: l.quantity,
+          weightGrams: l.bean.weightGrams,
+        })),
+      }),
+      getFreeShippingMinSubtotal(),
+    ]);
+    realShippingFee = fee.total;
+    freeShippingThreshold = threshold;
   } catch (err) {
     if (err instanceof GhnConfigError) {
       return NextResponse.json({ error: err.message }, { status: 500 });
@@ -101,6 +116,11 @@ export async function POST(request: Request) {
     }
     throw err;
   }
+
+  // Free shipping over the threshold — same rule as the COD checkout route.
+  // The real GHN-quoted fee is still stashed on the pending order so the
+  // webhook's order note has it for staff reference.
+  const shippingFee = isFreeShippingEligible(subtotal, freeShippingThreshold) ? 0 : realShippingFee;
 
   const total = subtotal + shippingFee;
   const orderId = generateSepayOrderId();
@@ -132,6 +152,7 @@ export async function POST(request: Request) {
       amount: total,
       subtotal,
       shippingFee,
+      realShippingFee,
       lineItems: lines.map((l) => ({
         product_id: l.bean.id,
         name: l.bean.name,

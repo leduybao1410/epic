@@ -1,11 +1,28 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { pourovers, espresso } from "@/lib/data";
 import { getTranslations, t } from "@/i18n/locales";
 import type { Locale } from "@/i18n/types";
+import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
 
-export const metadata = {
-  title: "Café & Menu — Epic Coffee Roaster",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: Locale }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  const dict = getTranslations(lang);
+  const title = t(dict, "meta.menu.title");
+  const description = t(dict, "meta.menu.description");
+
+  return {
+    title,
+    description,
+    alternates: buildAlternates("/menu", lang),
+    openGraph: buildOpenGraph({ title, description, pathname: "/menu", lang, image: "/assets/drink.jpg" }),
+    twitter: buildTwitter({ title, description, image: "/assets/drink.jpg" }),
+  };
+}
 
 export default async function MenuPage({
   params,

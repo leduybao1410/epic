@@ -342,5 +342,31 @@
       "manualFollowUp": "Chúng tôi sẽ liên hệ xác nhận thông tin vận chuyển với bạn sớm nhất.",
       "backHome": "Về trang chủ"
     }
+  },
+  "meta": {
+    "home": {
+      "title": "Cà Phê Đặc Sản, Rang Tại Sài Gòn",
+      "description": "Một xưởng rang cà phê đặc sản duy nhất, một nông trại robusta ở Đà Lạt, và một quán cà phê khu phố trên đường Ngô Thời Nhiệm, Sài Gòn — cà phê thật, tự rang và pha từ năm 2014."
+    },
+    "coffee": {
+      "title": "Cà Phê Của Chúng Tôi",
+      "description": "Mười dòng cà phê tự rang tại xưởng — từ Robusta Natural dùng hàng ngày đến cà phê đơn vùng và blend đặc trưng. Rang theo đơn, giao hàng khắp Việt Nam."
+    },
+    "roastery": {
+      "title": "Xưởng Rang",
+      "description": "Bên trong xưởng rang trống đang hoạt động của Epic tại Sài Gòn: nguồn hạt, phân loại và rang tại chỗ từ năm 2014 — cùng dịch vụ rang B2B, đóng gói OEM và set-up quán."
+    },
+    "menu": {
+      "title": "Quán & Menu",
+      "description": "Pour-over đặc sản và các món espresso trên menu hôm nay tại quán Epic, 49 Ngô Thời Nhiệm, Quận 3 — pha theo yêu cầu từ mẻ rang của chính chúng tôi."
+    },
+    "visit": {
+      "title": "Ghé Thăm Quán Tại Quận 3",
+      "description": "Ghé thăm Epic Coffee Roaster tại 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. HCM — mở cửa hàng ngày 7:00–22:30 (8:00–22:00 vào ngày lễ)."
+    },
+    "wholesale": {
+      "title": "Bán Sỉ & Rang OEM",
+      "description": "Dịch vụ rang cà phê sỉ, đóng gói nhãn hàng riêng OEM, set-up quán và đào tạo pha chế cho đối tác khắp Việt Nam."
+    }
   }
 }

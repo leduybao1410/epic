@@ -1,13 +1,30 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { roastSteps } from "@/lib/data";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
+import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
 
-export const metadata = {
-  title: "The Roastery — Epic Coffee Roaster",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: Locale }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  const dict = getTranslations(lang);
+  const title = t(dict, "meta.roastery.title");
+  const description = t(dict, "meta.roastery.description");
+
+  return {
+    title,
+    description,
+    alternates: buildAlternates("/roastery", lang),
+    openGraph: buildOpenGraph({ title, description, pathname: "/roastery", lang, image: "/assets/roaster-finest.jpg" }),
+    twitter: buildTwitter({ title, description, image: "/assets/roaster-finest.jpg" }),
+  };
+}
 
 export default async function RoasteryPage({
   params,

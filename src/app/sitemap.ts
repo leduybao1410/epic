@@ -1,0 +1,45 @@
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/seo";
+import { SUPPORTED_LOCALES } from "@/i18n/paths";
+import { getProducts } from "@/lib/products";
+
+const STATIC_PATHS: Array<{ path: string; priority: number; changeFrequency: "daily" | "weekly" }> = [
+  { path: "", priority: 1, changeFrequency: "daily" },
+  { path: "/coffee", priority: 0.9, changeFrequency: "daily" },
+  { path: "/roastery", priority: 0.6, changeFrequency: "weekly" },
+  { path: "/menu", priority: 0.6, changeFrequency: "weekly" },
+  { path: "/wholesale", priority: 0.5, changeFrequency: "weekly" },
+  { path: "/visit", priority: 0.6, changeFrequency: "weekly" },
+];
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+  const entries: MetadataRoute.Sitemap = [];
+
+  for (const { path, priority, changeFrequency } of STATIC_PATHS) {
+    for (const locale of SUPPORTED_LOCALES) {
+      entries.push({
+        url: `${SITE_URL}/${locale}${path}`,
+        lastModified: now,
+        changeFrequency,
+        priority,
+      });
+    }
+  }
+
+  // Live product pages — skipped entirely (rather than failing the whole
+  // sitemap) if WooCommerce is unreachable when this is generated.
+  const beans = await getProducts().catch(() => []);
+  for (const bean of beans) {
+    for (const locale of SUPPORTED_LOCALES) {
+      entries.push({
+        url: `${SITE_URL}/${locale}/coffee/${bean.slug}`,
+        lastModified: now,
+        changeFrequency: "weekly",
+        priority: 0.8,
+      });
+    }
+  }
+
+  return entries;
+}

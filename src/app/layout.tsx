@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { DEFAULT_LOCALE } from "@/i18n/paths";
+import { SITE_URL, SITE_NAME } from "@/lib/seo";
 
 // Minimal Modern direction: one grotesk sans for display + body copy,
 // one mono for numerals/labels — replaces the old Cormorant/Archivo/Space
@@ -25,10 +26,35 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500", "700"],
 });
 
+const DEFAULT_DESCRIPTION =
+  "A single specialty roastery, a robusta farm in Đà Lạt, and a neighbourhood café on Ngô Thời Nhiệm — all three, real.";
+
+// Site-wide fallback metadata — every route under [lang] overrides title +
+// description (and adds canonical/hreflang/OG) via its own generateMetadata,
+// so this only surfaces for a route that has none (e.g. a raw 404 outside
+// [lang]/not-found.tsx). `template` is what turns each page's short title
+// ("Our Coffee") into the full "Our Coffee — Epic Coffee Roaster".
 export const metadata: Metadata = {
-  title: "Epic Coffee Roaster",
-  description:
-    "A single specialty roastery, a robusta farm in Đà Lạt, and a neighbourhood café on Ngô Thời Nhiệm — all three, real.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${SITE_NAME} — Specialty Coffee, Roasted in Sài Gòn`,
+    template: `%s — ${SITE_NAME}`,
+  },
+  description: DEFAULT_DESCRIPTION,
+  openGraph: {
+    siteName: SITE_NAME,
+    type: "website",
+    locale: "en_US",
+    images: [{ url: "/assets/hero-latte.jpg", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true },
+  },
   icons: {
     icon: [
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
@@ -40,6 +66,24 @@ export const metadata: Metadata = {
     ],
   },
   manifest: "/site.webmanifest",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#121212",
+};
+
+// Site-wide Organization entity — gives search engines a canonical brand
+// name/logo/social-profile record (Knowledge Panel eligible), independent
+// of the per-page Product/LocalBusiness structured data added elsewhere.
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: `${SITE_URL}/assets/logo.png`,
+  sameAs: ["https://www.instagram.com/epiccoffeeroaster/"],
 };
 
 export default async function RootLayout({
@@ -59,6 +103,10 @@ export default async function RootLayout({
       className={`${inter.variable} ${interSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-kraft font-sans text-ink antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
         {children}
       </body>
     </html>

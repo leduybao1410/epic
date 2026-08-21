@@ -6,6 +6,8 @@ import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import type { Bean } from "@/lib/data";
+import { parseVndPrice } from "@/lib/currency";
+import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, SITE_NAME } from "@/lib/seo";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductPurchase } from "@/components/ProductPurchase";
 
@@ -34,12 +36,54 @@ export async function generateMetadata({
 }: {
   params: Promise<{ lang: Locale; slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const { lang, slug } = await params;
+  const pathname = `/coffee/${slug}`;
   const { bean } = await loadBean(slug);
-  if (!bean) return { title: "Coffee — Epic Coffee Roaster" };
+
+  if (!bean) {
+    const dict = getTranslations(lang);
+    return {
+      title: t(dict, "meta.coffee.title"),
+      alternates: buildAlternates(pathname, lang),
+    };
+  }
+
+  const title = bean.name;
+  const description = bean.excerpt[0] ?? bean.description[0] ?? bean.notes;
+  const image = bean.image ?? bean.images[0] ?? undefined;
+
   return {
-    title: `${bean.name} — Epic Coffee Roaster`,
+    title,
+    description,
+    alternates: buildAlternates(pathname, lang),
+    openGraph: buildOpenGraph({ title, description, pathname, lang, image }),
+    twitter: buildTwitter({ title, description, image }),
+  };
+}
+
+/** schema.org Product+Offer for the product detail page — price/currency
+ *  and availability are read straight off the live WooCommerce-sourced
+ *  `bean`, so they can't drift from what's actually shown/sellable on the
+ *  page. */
+function buildProductJsonLd(bean: Bean, lang: Locale) {
+  const images = bean.images.length > 0 ? bean.images : bean.image ? [bean.image] : [];
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: bean.name,
     description: bean.excerpt[0] ?? bean.description[0] ?? bean.notes,
+    image: images.map((src) => absoluteUrl(src)),
+    brand: { "@type": "Brand", name: SITE_NAME },
+    sku: String(bean.id),
+    offers: {
+      "@type": "Offer",
+      url: absoluteUrl(localizePath(`/coffee/${bean.slug}`, lang)),
+      priceCurrency: "VND",
+      price: parseVndPrice(bean.price),
+      availability: bean.inStock
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+    },
   };
 }
 
@@ -63,6 +107,12 @@ export default async function ProductDetailPage({
 
   return (
     <div>
+      {bean && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductJsonLd(bean, lang)) }}
+        />
+      )}
       {/* Breadcrumb */}
       <div className="px-14 pt-8">
         <nav

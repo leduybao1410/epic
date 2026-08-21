@@ -1,12 +1,29 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { services } from "@/lib/data";
 import { WholesaleForm } from "@/components/WholesaleForm";
 import { getTranslations, t } from "@/i18n/locales";
 import type { Locale } from "@/i18n/types";
+import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
 
-export const metadata = {
-  title: "Wholesale — Epic Coffee Roaster",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: Locale }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  const dict = getTranslations(lang);
+  const title = t(dict, "meta.wholesale.title");
+  const description = t(dict, "meta.wholesale.description");
+
+  return {
+    title,
+    description,
+    alternates: buildAlternates("/wholesale", lang),
+    openGraph: buildOpenGraph({ title, description, pathname: "/wholesale", lang, image: "/assets/roaster-passion.jpg" }),
+    twitter: buildTwitter({ title, description, image: "/assets/roaster-passion.jpg" }),
+  };
+}
 
 export default async function WholesalePage({
   params,

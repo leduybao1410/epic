@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getBestSellers, getFeaturedProducts } from "@/lib/products";
@@ -5,6 +6,26 @@ import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import { HomeProductCard } from "@/components/HomeProductCard";
+import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: Locale }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  const dict = getTranslations(lang);
+  const title = t(dict, "meta.home.title");
+  const description = t(dict, "meta.home.description");
+
+  return {
+    title,
+    description,
+    alternates: buildAlternates("/", lang),
+    openGraph: buildOpenGraph({ title, description, pathname: "/", lang, image: "/assets/hero-latte.jpg" }),
+    twitter: buildTwitter({ title, description, image: "/assets/hero-latte.jpg" }),
+  };
+}
 
 export default async function HomePage({
   params,

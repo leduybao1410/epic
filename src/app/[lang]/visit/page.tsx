@@ -1,11 +1,69 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { hours } from "@/lib/data";
 import { getTranslations, t } from "@/i18n/locales";
+import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
+import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, SITE_NAME } from "@/lib/seo";
 
-export const metadata = {
-  title: "Visit — Epic Coffee Roaster",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: Locale }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  const dict = getTranslations(lang);
+  const title = t(dict, "meta.visit.title");
+  const description = t(dict, "meta.visit.description");
+
+  return {
+    title,
+    description,
+    alternates: buildAlternates("/visit", lang),
+    openGraph: buildOpenGraph({ title, description, pathname: "/visit", lang, image: "/assets/patio.jpg" }),
+    twitter: buildTwitter({ title, description, image: "/assets/patio.jpg" }),
+  };
+}
+
+// CafeOrCoffeeShop entity for the physical café — the NAP block below (name,
+// address, hours) mirrors what's printed on the page itself, so the two
+// never drift apart. Every day of the week is given the standard 7:00–22:30
+// hours[] carries for weekday/weekend alike; the shorter public-holiday
+// hours (8:00–22:00) aren't date-specific enough to encode here without a
+// separate specialOpeningHoursSpecification per holiday date.
+function buildLocalBusinessJsonLd(lang: Locale) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CafeOrCoffeeShop",
+    name: SITE_NAME,
+    image: absoluteUrl("/assets/patio.jpg"),
+    url: absoluteUrl(localizePath("/visit", lang)),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "49 Ngô Thời Nhiệm",
+      addressLocality: "Phường Võ Thị Sáu, Quận 3",
+      addressRegion: "Thành phố Hồ Chí Minh",
+      addressCountry: "VN",
+    },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday",
+        ],
+        opens: "07:00",
+        closes: "22:30",
+      },
+    ],
+    sameAs: ["https://www.instagram.com/epiccoffeeroaster/"],
+  };
+}
 
 export default async function VisitPage({
   params,
@@ -18,6 +76,10 @@ export default async function VisitPage({
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildLocalBusinessJsonLd(lang)) }}
+      />
       {/* Hero */}
       <div className="relative h-[520px]">
         <Image

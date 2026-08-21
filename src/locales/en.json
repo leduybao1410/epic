@@ -288,5 +288,31 @@
       "manualFollowUp": "We'll confirm shipping details with you shortly.",
       "backHome": "Back to home"
     }
+  },
+  "meta": {
+    "home": {
+      "title": "Specialty Coffee, Roasted in Sài Gòn",
+      "description": "A single specialty roastery, a robusta farm in Đà Lạt, and a neighbourhood café on Ngô Thời Nhiệm, Sài Gòn — real coffee, roasted and brewed in-house since 2014."
+    },
+    "coffee": {
+      "title": "Our Coffee",
+      "description": "Shop ten in-house roasted coffees — from the everyday Robusta Natural to washed single origins and house blends. Roasted to order, shipped across Việt Nam."
+    },
+    "roastery": {
+      "title": "The Roastery",
+      "description": "Inside Epic's working drum roastery in Sài Gòn: sourcing, sorting and roasting green beans in-house since 2014 — plus B2B roasting, OEM packaging and café set-up."
+    },
+    "menu": {
+      "title": "Café & Menu",
+      "description": "Specialty pour-overs and espresso drinks on the board today at Epic's café, 49 Ngô Thời Nhiệm, Quận 3 — brewed to order from our own roast."
+    },
+    "visit": {
+      "title": "Visit Our Café in Quận 3",
+      "description": "Visit Epic Coffee Roaster at 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. HCM — open daily 7:00–22:30 (8:00–22:00 on public holidays)."
+    },
+    "wholesale": {
+      "title": "Wholesale & OEM Coffee Roasting",
+      "description": "Wholesale roasting, private-label OEM packaging, café set-up and barista training for partners across Việt Nam."
+    }
   }
 }

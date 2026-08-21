@@ -210,6 +210,7 @@ export const navItems = [
   { href: "/coffee", key: "coffee" },
   { href: "/roastery", key: "roastery" },
   { href: "/menu", key: "menu" },
+  { href: "/news", key: "news" },
   { href: "/wholesale", key: "wholesale" },
   { href: "/visit", key: "visit" },
 ];

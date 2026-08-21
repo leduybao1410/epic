@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getBestSellers, getFeaturedProducts } from "@/lib/products";
+import { getRecentPosts } from "@/lib/news";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import { HomeProductCard } from "@/components/HomeProductCard";
+import { NewsCard } from "@/components/NewsCard";
 import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -42,6 +44,8 @@ export default async function HomePage({
   // Live from WooCommerce, ranked by actual sales — if it's unreachable,
   // just skip the section rather than failing the whole homepage.
   const bestSellers = await getBestSellers().catch(() => []);
+  // Static placeholder content until a CMS is wired up — see src/lib/news.ts.
+  const recentPosts = getRecentPosts(3);
 
   return (
     <div>
@@ -152,6 +156,24 @@ export default async function HomePage({
           </div>
         </div>
       )}
+
+      {/* Latest from the journal — 3 most recent posts */}
+      <div className="px-14 pb-[90px]">
+        <div className="mb-9 flex items-baseline justify-between border-t border-border pt-[30px]">
+          <h2 className="font-display text-[40px] font-normal">{tt("home.news.title")}</h2>
+          <Link
+            href={path("/news")}
+            className="text-[14px] tracking-[0.06em] text-orange-dark uppercase hover:text-ink"
+          >
+            {tt("home.news.viewAll")}
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3">
+          {recentPosts.map((p) => (
+            <NewsCard key={p.slug} post={p} />
+          ))}
+        </div>
+      </div>
 
       {/* Café strip */}
       <div className="grid grid-cols-1 items-stretch md:grid-cols-[1.1fr_0.9fr]">

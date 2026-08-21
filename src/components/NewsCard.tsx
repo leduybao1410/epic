@@ -1,0 +1,43 @@
+"use client";
+
+import Link from "next/link";
+import type { NewsPost } from "@/lib/news";
+import { formatPostDate } from "@/lib/news";
+import { useI18n } from "@/i18n/use-locale";
+import { useLocalizedPath } from "@/hooks/useLocalizedPath";
+
+/**
+ * Shared post card — used on the homepage's "Latest from the journal" row,
+ * the /news grid, and the post detail page's "More from the journal" row.
+ * Mirrors BeanCard/HomeProductCard's visual pattern (rounded-2xl image
+ * area, flat `bg-alt` + bracketed placeholder in place of real photography,
+ * a neutral pill badge, mono eyebrow, display-font title) so the journal
+ * reads as the same card family as the shop, just without price/add-to-bag.
+ */
+export function NewsCard({ post }: { post: NewsPost }) {
+  const { t, locale } = useI18n();
+  const localizedPath = useLocalizedPath();
+
+  return (
+    <Link href={localizedPath(`/news/${post.slug}`)} className="group block">
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-alt font-mono text-[12px] text-muted">
+        <span>[ photo — {t(`news.posts.${post.slug}.title`, post.title)} ]</span>
+        <span className="absolute top-3 left-3 rounded-full border border-kraft/60 bg-kraft/90 px-[9px] py-1 text-[10px] tracking-[0.1em] text-ink uppercase backdrop-blur-sm">
+          {t(`news.filters.${post.category}`)}
+        </span>
+      </div>
+      <div className="mt-4 font-mono text-[11px] tracking-[0.12em] text-orange-dark">
+        {formatPostDate(post.date, locale)}
+      </div>
+      <div className="mt-1 mb-1.5 font-display text-[24px] leading-[1.15] transition-colors group-hover:text-orange">
+        {t(`news.posts.${post.slug}.title`, post.title)}
+      </div>
+      <div className="mb-3 min-h-[42px] text-[14px] leading-[1.5] text-body-muted">
+        {t(`news.posts.${post.slug}.excerpt`, post.excerpt)}
+      </div>
+      <div className="border-t border-border pt-3 font-mono text-[12px] tracking-[0.06em] text-orange uppercase">
+        {t("news.readMore", "Read more →")}
+      </div>
+    </Link>
+  );
+}

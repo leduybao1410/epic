@@ -2,12 +2,14 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { SUPPORTED_LOCALES } from "@/i18n/paths";
 import { getProducts } from "@/lib/products";
+import { getOtherPosts, getFeaturedPost } from "@/lib/news";
 
 const STATIC_PATHS: Array<{ path: string; priority: number; changeFrequency: "daily" | "weekly" }> = [
   { path: "", priority: 1, changeFrequency: "daily" },
   { path: "/coffee", priority: 0.9, changeFrequency: "daily" },
   { path: "/roastery", priority: 0.6, changeFrequency: "weekly" },
   { path: "/menu", priority: 0.6, changeFrequency: "weekly" },
+  { path: "/news", priority: 0.6, changeFrequency: "weekly" },
   { path: "/wholesale", priority: 0.5, changeFrequency: "weekly" },
   { path: "/visit", priority: 0.6, changeFrequency: "weekly" },
 ];
@@ -37,6 +39,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: now,
         changeFrequency: "weekly",
         priority: 0.8,
+      });
+    }
+  }
+
+  // News/journal posts — static placeholder content for now (see
+  // src/lib/news.ts); each post's own `date` is used as lastModified.
+  const featured = getFeaturedPost();
+  const posts = [featured, ...getOtherPosts(featured.slug)];
+  for (const post of posts) {
+    for (const locale of SUPPORTED_LOCALES) {
+      entries.push({
+        url: `${SITE_URL}/${locale}/news/${post.slug}`,
+        lastModified: new Date(`${post.date}T00:00:00`),
+        changeFrequency: "monthly",
+        priority: 0.5,
       });
     }
   }

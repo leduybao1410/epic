@@ -127,10 +127,20 @@ export async function POST(request: Request) {
         title: "Chuyển khoản ngân hàng (SePay)",
         setPaid: true,
       },
+      // Frozen at checkout time (see /api/sepay/checkout) — NOT re-validated
+      // against live coupon state here. The QR amount the customer already
+      // paid has this discount baked in, so re-checking now and finding the
+      // coupon no longer valid would leave no good option (refund? charge
+      // more?) — same tradeoff already accepted for subtotal/shippingFee.
+      couponLines: pending.coupon?.couponLines,
+      feeLines: pending.coupon?.feeLines,
       internalNote:
         `Paid via SePay — orderId ${orderId}, reference ${referenceCode || "n/a"}, amount ${amount}.` +
         (pending.realShippingFee !== undefined && pending.realShippingFee !== pending.shippingFee
           ? ` Free shipping applied — real GHN quote was ${formatVnd(pending.realShippingFee)}, waived for the customer.`
+          : "") +
+        (pending.coupon
+          ? ` Coupon(s) applied: ${pending.coupon.codes.join(", ")} — ${formatVnd(pending.coupon.discountAmount)} off.`
           : ""),
       metaData: [
         { key: "_sepay_order_id", value: orderId },
@@ -162,6 +172,7 @@ export async function POST(request: Request) {
     eta: null,
     subtotal: pending.subtotal,
     shippingFee: pending.shippingFee,
+    discountAmount: pending.coupon?.discountAmount,
     total: pending.amount,
   });
 

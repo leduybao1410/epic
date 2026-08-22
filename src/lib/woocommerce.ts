@@ -145,6 +145,30 @@ const COD_PAYMENT_METHOD: WcPaymentMethod = {
   setPaid: false,
 };
 
+/**
+ * A real WooCommerce coupon applied by code — sent as `coupon_lines` on
+ * order creation, which WooCommerce validates and prices itself (via
+ * WC_Discounts, same native math/restrictions used everywhere else in
+ * WooCommerce) rather than trusting a client-supplied amount. This is what
+ * makes native discount types (percent/fixed_cart/fixed_product) and the
+ * epic-advanced-coupons restrictions (first-order-only, allowlist,
+ * schedule) actually apply for real, not just get quoted — see
+ * `src/lib/coupon.ts` and PLAN_HEADLESS_INTEGRATION.md in the plugin's own
+ * folder. Only send a code here once `quoteCoupon()` has confirmed it's
+ * valid — a bad code here fails the whole order-creation request.
+ */
+export type WcCouponLine = { code: string };
+
+/**
+ * A Buy-X-Get-Y (or any other non-native) coupon discount, sent as a
+ * negative `fee_lines` entry — WooCommerce's `coupon_lines` mechanism only
+ * understands its own native discount types, so a partial-quantity bundle
+ * discount has no coupon_lines representation. This mirrors exactly what
+ * the plugin's own (WC_Cart-only, inert on this headless site)
+ * `Epic_Adv_Coupons_Bxgy::apply_fees()` would have done via `$cart->add_fee()`.
+ */
+export type WcFeeLine = { name: string; total: string };
+
 export type CreateWcOrderInput = {
   lineItems: WcLineItem[];
   shippingFee: number;
@@ -159,6 +183,10 @@ export type CreateWcOrderInput = {
   status?: string;
   /** Arbitrary order meta to attach at creation time (e.g. SePay order/reference codes). */
   metaData?: WcMetaEntry[];
+  /** Native-discount-type coupon(s) to apply — see WcCouponLine above. */
+  couponLines?: WcCouponLine[];
+  /** Non-native discounts (currently just Buy X Get Y) — see WcFeeLine above. */
+  feeLines?: WcFeeLine[];
 };
 
 export type WcOrder = {
@@ -186,6 +214,8 @@ export function createOrder(input: CreateWcOrderInput) {
           total: String(Math.round(input.shippingFee)),
         },
       ],
+      coupon_lines: input.couponLines,
+      fee_lines: input.feeLines,
       customer_note: input.customerNote,
       meta_data: input.metaData,
     },

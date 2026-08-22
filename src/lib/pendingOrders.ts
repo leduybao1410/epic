@@ -135,6 +135,24 @@ export type PendingOrderAddress = {
   country: "VN";
 };
 
+/**
+ * A coupon quote frozen into the pending order at QR-generation time (see
+ * `couponLinesFromQuote()`/`feeLinesFromQuote()` in `lib/coupon.ts`). The
+ * webhook passes `couponLines`/`feeLines` straight through to `createOrder()`
+ * unchanged — it does NOT re-quote against live state (a coupon's usage
+ * limit could be hit by someone else between QR generation and payment).
+ * This is the same tradeoff already accepted for `subtotal`/`shippingFee`
+ * being frozen too, and it's why `amount` (the QR total, checked against the
+ * real bank transfer in the webhook's amount-mismatch guard) already has
+ * the discount baked in — nothing about that guard needed to change.
+ */
+export type PendingOrderCoupon = {
+  couponLines: { code: string }[];
+  feeLines: { name: string; total: string }[];
+  discountAmount: number;
+  codes: string[];
+};
+
 /** Everything the webhook needs to create the WooCommerce order + GHN shipment, captured at checkout time. */
 export type PendingOrder = {
   orderId: string;
@@ -148,6 +166,8 @@ export type PendingOrder = {
    * that predates this field doesn't break parsing.
    */
   realShippingFee?: number;
+  /** Optional so a pending record written before this field existed still parses. */
+  coupon?: PendingOrderCoupon;
   lineItems: PendingOrderLineItem[];
   billing: PendingOrderAddress & { email?: string };
   shipping: PendingOrderAddress;
@@ -199,6 +219,7 @@ export type CompletedOrder =
       eta: string | null;
       subtotal: number;
       shippingFee: number;
+      discountAmount?: number;
       total: number;
       warning?: string;
     }

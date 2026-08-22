@@ -23,6 +23,7 @@ import {
   putPendingOrder,
 } from "@/lib/pendingOrders";
 import { verifyTurnstileForRequest } from "@/lib/turnstile";
+import { CouponQuoteApiError, CouponQuoteConfigError, couponLinesFromQuote, feeLinesFromQuote, quoteCoupon } from "@/lib/coupon";
 
 /**
  * Starts a SePay-paid checkout. Unlike `/api/checkout` (COD), this route
@@ -36,6 +37,8 @@ type SepayCheckoutRequestBody = {
   customer: { name: string; phone: string; email?: string };
   address: CheckoutAddressInput;
   items: CartLine[];
+  /** Optional customer-typed coupon code — validated/priced here and FROZEN into the pending order; see the coupon-quoting block below and PendingOrderCoupon in lib/pendingOrders.ts. */
+  couponCode?: string;
   turnstileToken?: string;
 };
 
@@ -137,7 +140,44 @@ export async function POST(request: Request) {
   // webhook's order note has it for staff reference.
   const shippingFee = isFreeShippingEligible(subtotal, freeShippingThreshold) ? 0 : realShippingFee;
 
-  const total = subtotal + shippingFee;
+  // Coupon quoting — same fail-open-when-no-code / fail-closed-when-typed
+  // policy as the COD route (see its comment for the full rationale). This
+  // is the ONLY point in the SePay flow where the coupon is evaluated
+  // against live state: the result is FROZEN into the pending order below
+  // and the webhook applies it unchanged, whenever the transfer actually
+  // lands — it does not re-check the coupon at that point. The QR amount
+  // shown to the customer must exactly match `pending.amount`, so this has
+  // to happen before the QR is built, not after.
+  let couponResult: Awaited<ReturnType<typeof quoteCoupon>>;
+  try {
+    couponResult = await quoteCoupon({
+      code: body.couponCode,
+      email: customer.email,
+      phone: customer.phone,
+      items: lines.map((l) => ({
+        product_id: l.bean.id,
+        variation_id: l.variationId,
+        quantity: l.quantity,
+        unit_price: l.unitPrice,
+      })),
+    });
+  } catch (err) {
+    if (body.couponCode && (err instanceof CouponQuoteConfigError || err instanceof CouponQuoteApiError)) {
+      return NextResponse.json({ error: `Could not apply the coupon: ${err.message}` }, { status: 502 });
+    }
+    if (err instanceof CouponQuoteConfigError || err instanceof CouponQuoteApiError) {
+      console.error("[sepay checkout] coupon quote failed with no code typed — proceeding without a discount", err);
+      couponResult = { valid: true, message: null, items: [], discountAmount: 0, freeShipping: false };
+    } else {
+      throw err;
+    }
+  }
+  if (body.couponCode && !couponResult.valid) {
+    return NextResponse.json({ error: couponResult.message ?? "This coupon code is not valid." }, { status: 400 });
+  }
+  const discountAmount = couponResult.discountAmount;
+
+  const total = subtotal + shippingFee - discountAmount;
   const orderId = generateSepayOrderId();
 
   // 1) Build the SePay/VietQR QR image URL. This is a pure string builder —
@@ -168,6 +208,15 @@ export async function POST(request: Request) {
       subtotal,
       shippingFee,
       realShippingFee,
+      coupon:
+        discountAmount > 0
+          ? {
+              couponLines: couponLinesFromQuote(couponResult),
+              feeLines: feeLinesFromQuote(couponResult),
+              discountAmount,
+              codes: couponResult.items.map((i) => i.code),
+            }
+          : undefined,
       lineItems: lines.map((l) => ({
         product_id: l.bean.id,
         variation_id: l.variationId,
@@ -238,6 +287,8 @@ export async function POST(request: Request) {
     transferMessage: orderId,
     subtotal,
     shippingFee,
+    discountAmount,
+    couponCodes: couponResult.items.map((i) => i.code),
     total,
     expiresInSeconds: PENDING_ORDER_TTL_SECONDS,
   });

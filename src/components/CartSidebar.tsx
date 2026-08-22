@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
@@ -16,10 +16,37 @@ import { GRIND_OPTIONS, PACK_OPTIONS } from "@/lib/data";
  * slide/fade transition can play in both directions.
  */
 export function CartSidebar() {
-  const { items, subtotal, updateQuantity, updateGrind, removeItem, isSidebarOpen, closeSidebar } =
-    useCart();
+  const {
+    items,
+    subtotal,
+    updateQuantity,
+    updateGrind,
+    removeItem,
+    isSidebarOpen,
+    closeSidebar,
+    appliedCouponCode,
+    coupon,
+    applyCoupon,
+    removeCoupon,
+  } = useCart();
   const { t } = useI18n();
   const localizedPath = useLocalizedPath();
+
+  // Draft text for the code input — only committed to the shared
+  // appliedCouponCode (and re-quoted) once Apply is clicked, same split as
+  // the checkout page's own couponInput/appliedCode.
+  const [couponInput, setCouponInput] = useState("");
+
+  // Whether the customer's typed-and-applied code actually landed as a
+  // discount — matched by code rather than the `autoApplied` flag, so a
+  // typed code that also independently qualifies as auto-apply still shows
+  // as applied rather than as an error.
+  const typedCodeApplied =
+    !appliedCouponCode ||
+    (coupon.status === "ready" &&
+      coupon.items.some((i) => i.code.toUpperCase() === appliedCouponCode.toUpperCase()));
+  const autoAppliedCoupons =
+    coupon.status === "ready" ? coupon.items.filter((i) => i.autoApplied) : [];
 
   useEffect(() => {
     if (!isSidebarOpen) return;
@@ -223,11 +250,81 @@ export function CartSidebar() {
             </div>
 
             <div className="border-t border-border px-6 py-6">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="font-mono text-[13px] tracking-[0.08em] text-body-muted uppercase">
-                  {t("cart.subtotal")}
-                </span>
-                <span className="font-mono text-[20px]">{formatVnd(subtotal)}</span>
+              <div className="mb-4">
+                <label className="mb-1.5 block font-mono text-[12px] tracking-[0.05em] text-body-muted uppercase">
+                  {t("checkout.couponLabel")}
+                </label>
+                {appliedCouponCode ? (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[13px] text-ink">{appliedCouponCode}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        removeCoupon();
+                        setCouponInput("");
+                      }}
+                      className="cursor-pointer text-[12px] tracking-[0.05em] text-orange uppercase hover:text-ink"
+                    >
+                      {t("checkout.couponRemove")}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) => setCouponInput(e.target.value)}
+                      placeholder={t("checkout.couponPlaceholder")}
+                      className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[8px] text-[13px] uppercase"
+                    />
+                    <button
+                      type="button"
+                      disabled={!couponInput.trim() || coupon.status === "loading"}
+                      onClick={() => applyCoupon(couponInput)}
+                      className="shrink-0 cursor-pointer rounded-lg border border-border-strong px-3 py-[8px] text-[12px] tracking-[0.05em] uppercase disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      {coupon.status === "loading" ? t("checkout.couponApplying") : t("checkout.couponApply")}
+                    </button>
+                  </div>
+                )}
+                {appliedCouponCode && coupon.status === "ready" && !typedCodeApplied && (
+                  <p className="mt-1.5 text-[12px] text-orange-dark">
+                    {coupon.message ?? t("checkout.errorGeneric")}
+                  </p>
+                )}
+                {coupon.status === "error" && (
+                  <p className="mt-1.5 text-[12px] text-orange-dark">
+                    {coupon.message ?? t("checkout.errorGeneric")}
+                  </p>
+                )}
+                {autoAppliedCoupons.length > 0 && (
+                  <p className="mt-1.5 text-[12px] text-orange-dark">{t("checkout.couponAutoApplied")}</p>
+                )}
+              </div>
+
+              <div className="mb-4 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[13px] tracking-[0.08em] text-body-muted uppercase">
+                    {t("cart.subtotal")}
+                  </span>
+                  <span className="font-mono text-[20px]">{formatVnd(subtotal)}</span>
+                </div>
+                {coupon.status === "ready" && coupon.discountAmount > 0 && (
+                  <>
+                    <div className="flex items-center justify-between font-mono text-[13px]">
+                      <span className="text-body-muted">{t("checkout.discount")}</span>
+                      <span>−{formatVnd(coupon.discountAmount)}</span>
+                    </div>
+                    <div className="flex items-center justify-between border-t border-border pt-1.5">
+                      <span className="font-mono text-[13px] tracking-[0.05em] text-body-muted uppercase">
+                        {t("checkout.total")}
+                      </span>
+                      <span className="font-mono text-[18px]">
+                        {formatVnd(subtotal - coupon.discountAmount)}
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
               <Link
                 href={localizedPath("/checkout")}

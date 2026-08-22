@@ -15,6 +15,8 @@ import { parseVndPrice } from "@/lib/currency";
 import { trackAddToCart, trackRemoveFromCart } from "@/lib/analytics";
 
 const STORAGE_KEY = "epic.cart.v1";
+/** Just the applied code, not the quote result — the quote is re-fetched fresh on load (see the debounced effect below), same as it's re-fetched on every cart/contact change. */
+const COUPON_STORAGE_KEY = "epic.coupon.v1";
 
 /** Cached display copy of the WooCommerce variation this line was added as — never trusted for money; the server re-resolves by `variationId` (see resolveCartLines in src/lib/cart.ts). */
 export type CartItemVariation = Pick<PackVariation, "variationId" | "weightLabel" | "price" | "weightGrams">;
@@ -89,6 +91,29 @@ function isStoredVariation(value: unknown): value is CartItemVariation {
   );
 }
 
+/** One coupon actually reflected in the current quote — either the code the
+ *  customer typed, or one that qualified automatically. */
+export type AppliedCoupon = {
+  code: string;
+  discountAmount: number;
+  autoApplied: boolean;
+};
+
+/**
+ * Shared coupon-quote state, driven by a debounced effect below that calls
+ * `/api/coupon/quote` whenever the cart, applied code, or contact info
+ * changes — this is a PREVIEW only, never trusted for money. The checkout
+ * routes re-quote server-side (`quoteCoupon()`) right before creating the
+ * real order. `message` on the "error" branch is only set for a server-
+ * reported failure (e.g. a bad code); a network/parse failure leaves it
+ * `null` so each consumer can supply its own localized fallback text.
+ */
+export type CouponState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "ready"; items: AppliedCoupon[]; discountAmount: number; message: string | null }
+  | { status: "error"; message: string | null };
+
 type CartContextValue = {
   items: CartItem[];
   count: number;
@@ -113,6 +138,28 @@ type CartContextValue = {
   openSidebar: () => void;
   closeSidebar: () => void;
   toggleSidebar: () => void;
+
+  /** The customer-typed coupon code currently applied ("" if none) — shared
+   *  so the checkout page and the cart sidebar's own code input stay in
+   *  sync no matter which one applied it. Persisted to localStorage
+   *  (separately from the cart items) so it survives a reload; the quote
+   *  itself is not persisted and is always re-fetched fresh. */
+  appliedCouponCode: string;
+  /** Live quote for the current cart — `items` includes both the typed
+   *  code (if any) and any coupon that qualified automatically. */
+  coupon: CouponState;
+  /** Sets the customer-typed code and triggers a re-quote. Pass "" (or use
+   *  removeCoupon) to clear it — auto-apply coupons still show up in
+   *  `coupon.items` on their own regardless of this. */
+  applyCoupon: (code: string) => void;
+  removeCoupon: () => void;
+  /**
+   * Feeds the checkout form's email/phone into the restriction checks
+   * (first-order-only, allowlist) that the quote endpoint runs — the
+   * sidebar has no contact fields, so it quotes with whatever the
+   * checkout page (if visited this session) last supplied.
+   */
+  setCouponContact: (contact: { email?: string; phone?: string }) => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -150,6 +197,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [pulse, setPulse] = useState(0);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+  const [appliedCouponCode, setAppliedCouponCode] = useState("");
+  const [coupon, setCoupon] = useState<CouponState>({ status: "idle" });
+  // Not persisted — only ever set by the checkout page's contact fields
+  // while it's mounted, purely to feed the quote's restriction checks.
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+
   // Latest cart snapshot for the analytics calls in the callbacks below,
   // which are deliberately stable (`[]` deps) and can't read `items`
   // directly — the ref stays in sync via the persistence effect.
@@ -165,6 +219,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setItems(loadStoredCart());
+    setAppliedCouponCode(window.localStorage.getItem(COUPON_STORAGE_KEY) ?? "");
     setHydrated(true);
   }, []);
 
@@ -172,6 +227,84 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (!hydrated || typeof window === "undefined") return;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated || typeof window === "undefined") return;
+    if (appliedCouponCode) {
+      window.localStorage.setItem(COUPON_STORAGE_KEY, appliedCouponCode);
+    } else {
+      window.localStorage.removeItem(COUPON_STORAGE_KEY);
+    }
+  }, [appliedCouponCode, hydrated]);
+
+  // Cart lines in the shape /api/coupon/quote expects — same fields the
+  // checkout page already sends to /api/shipping/fee and /api/checkout.
+  const cartLines = useMemo(
+    () =>
+      items.map((i) => ({
+        slug: i.bean.slug,
+        quantity: i.quantity,
+        grind: i.grind,
+        variationId: i.variation?.variationId,
+      })),
+    [items],
+  );
+  const cartKey = useMemo(() => JSON.stringify(cartLines), [cartLines]);
+
+  // Coupon preview — re-quotes whenever the cart, applied code, or contact
+  // info changes, even with no code applied, purely to surface an
+  // auto-apply coupon the moment the cart qualifies (e.g. crosses a minimum
+  // spend). This is a PREVIEW only — the checkout routes never trust it,
+  // they call /api/coupon/quote's server-side twin (`quoteCoupon()`) again
+  // themselves right before creating the real order. Debounced since
+  // contact info is typed character-by-character. Gated on `hydrated` so
+  // it doesn't fire once with the pre-load empty code before immediately
+  // re-firing with the real persisted one.
+  useEffect(() => {
+    if (!hydrated) return;
+    if (cartLines.length === 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCoupon({ status: "idle" });
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      setCoupon({ status: "loading" });
+      fetch("/api/coupon/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: appliedCouponCode || undefined,
+          customer: { email: contactEmail || undefined, phone: contactPhone || undefined },
+          items: cartLines,
+        }),
+      })
+        .then(async (r) => {
+          const data = await r.json();
+          if (cancelled) return;
+          if (!r.ok) {
+            setCoupon({ status: "error", message: data?.error ?? null });
+            return;
+          }
+          setCoupon({
+            status: "ready",
+            items: (data.items ?? []) as AppliedCoupon[],
+            discountAmount: data.discountAmount ?? 0,
+            message: data.message ?? null,
+          });
+        })
+        .catch(() => {
+          if (!cancelled) setCoupon({ status: "error", message: null });
+        });
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, cartKey, appliedCouponCode, contactEmail, contactPhone]);
 
   const addToBag = useCallback(
     (bean: Bean, quantity = 1, grind: GrindType = DEFAULT_GRIND, variation: CartItemVariation | null = null) => {
@@ -244,6 +377,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
   const toggleSidebar = useCallback(() => setIsSidebarOpen((v) => !v), []);
 
+  const applyCoupon = useCallback((code: string) => setAppliedCouponCode(code.trim()), []);
+  const removeCoupon = useCallback(() => setAppliedCouponCode(""), []);
+  const setCouponContact = useCallback((contact: { email?: string; phone?: string }) => {
+    setContactEmail(contact.email ?? "");
+    setContactPhone(contact.phone ?? "");
+  }, []);
+
   const value = useMemo(() => {
     const count = items.reduce((sum, i) => sum + i.quantity, 0);
     // A line with a real variation prices/weighs off that variation, never
@@ -272,6 +412,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       openSidebar,
       closeSidebar,
       toggleSidebar,
+      appliedCouponCode,
+      coupon,
+      applyCoupon,
+      removeCoupon,
+      setCouponContact,
     };
   }, [
     items,
@@ -285,6 +430,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     openSidebar,
     closeSidebar,
     toggleSidebar,
+    appliedCouponCode,
+    coupon,
+    applyCoupon,
+    removeCoupon,
+    setCouponContact,
   ]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

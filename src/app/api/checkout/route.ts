@@ -22,6 +22,7 @@ import {
 import { ProductsUnavailableError } from "@/lib/products";
 import { formatVnd } from "@/lib/currency";
 import { verifyTurnstileForRequest } from "@/lib/turnstile";
+import { CouponQuoteApiError, CouponQuoteConfigError, couponLinesFromQuote, feeLinesFromQuote, quoteCoupon } from "@/lib/coupon";
 
 type CheckoutRequestBody = {
   customer: {
@@ -31,6 +32,8 @@ type CheckoutRequestBody = {
   };
   address: CheckoutAddressInput;
   items: CartLine[];
+  /** Optional customer-typed coupon code — re-validated and re-priced here, never trusted from an earlier /api/coupon/quote call. */
+  couponCode?: string;
   turnstileToken?: string;
 };
 
@@ -93,11 +96,11 @@ export async function POST(request: Request) {
   }
   const subtotal = cartSubtotal(lines);
 
-  // Never trust a client-computed fee: recompute it here, right before the
-  // amount is baked into the COD total the shipper will collect. The
-  // free-shipping threshold is fetched in the same Promise.all — it's an
-  // independent WooCommerce settings read (admin-editable, see
-  // getFreeShippingMinSubtotal()), not a GHN call, so no reason to serialize.
+  // Never trust a client-computed fee or discount: recompute both here,
+  // right before the amount is baked into the COD total the shipper will
+  // collect. Free shipping is deliberately checked against the PRE-discount
+  // subtotal (see PLAN_HEADLESS_INTEGRATION.md §5) — a coupon discount never
+  // pushes an order across the free-shipping line either way.
   let realShippingFee: number;
   let freeShippingThreshold: number;
   try {
@@ -129,13 +132,54 @@ export async function POST(request: Request) {
     throw err;
   }
 
+  // Coupon quoting is handled separately from the GHN/threshold block above
+  // so a coupon-infra failure never blocks a checkout that isn't even using
+  // one — the overwhelming majority of orders. Only a customer-typed code
+  // that we then can't verify fails the request; if no code was typed, an
+  // unreachable/misconfigured quote endpoint just means "no discount",
+  // logged for follow-up rather than surfaced to the customer.
+  let couponResult: Awaited<ReturnType<typeof quoteCoupon>>;
+  try {
+    couponResult = await quoteCoupon({
+      code: body.couponCode,
+      email: customer.email,
+      phone: customer.phone,
+      items: lines.map((l) => ({
+        product_id: l.bean.id,
+        variation_id: l.variationId,
+        quantity: l.quantity,
+        unit_price: l.unitPrice,
+      })),
+    });
+  } catch (err) {
+    if (body.couponCode && (err instanceof CouponQuoteConfigError || err instanceof CouponQuoteApiError)) {
+      return NextResponse.json({ error: `Could not apply the coupon: ${err.message}` }, { status: 502 });
+    }
+    if (err instanceof CouponQuoteConfigError || err instanceof CouponQuoteApiError) {
+      console.error("[checkout] coupon quote failed with no code typed — proceeding without a discount", err);
+      couponResult = { valid: true, message: null, items: [], discountAmount: 0, freeShipping: false };
+    } else {
+      throw err;
+    }
+  }
+
+  // A typed code that didn't apply to anything is a customer-facing error —
+  // fail the order rather than silently dropping the discount they expected.
+  // An empty couponCode (no code typed) always comes back `valid: true` with
+  // an empty `items` array, so this only fires for a real bad code.
+  if (body.couponCode && !couponResult.valid) {
+    return NextResponse.json({ error: couponResult.message ?? "This coupon code is not valid." }, { status: 400 });
+  }
+
+  const discountAmount = couponResult.discountAmount;
+
   // Free shipping over the threshold: the customer pays 0 shipping, but the
   // real GHN-quoted fee (what staff will actually book/pay for the shipment)
   // is still recorded in the order note below so it isn't lost.
   const freeShipping = isFreeShippingEligible(subtotal, freeShippingThreshold);
   const shippingFee = freeShipping ? 0 : realShippingFee;
 
-  const total = subtotal + shippingFee;
+  const total = subtotal + shippingFee - discountAmount;
 
   // Create the WooCommerce order — this is the order-of-record. GHN
   // shipment booking is deliberately NOT done here: it used to fire
@@ -178,6 +222,8 @@ export async function POST(request: Request) {
         state: address.provinceName,
         country: "VN",
       },
+      couponLines: couponLinesFromQuote(couponResult),
+      feeLines: feeLinesFromQuote(couponResult),
       internalNote:
         `GHN address codes — province:${address.provinceId} district:${address.districtId} ward:${address.wardCode}.` +
         (address.structure === "new" && address.newProvinceName && address.newWardName
@@ -186,6 +232,9 @@ export async function POST(request: Request) {
         ` COD total ${formatVnd(total)}.` +
         (freeShipping
           ? ` Free shipping applied (subtotal ${formatVnd(subtotal)} ≥ ${formatVnd(freeShippingThreshold)}) — real GHN quote was ${formatVnd(realShippingFee)}, waived for the customer.`
+          : "") +
+        (discountAmount > 0
+          ? ` Coupon(s) applied: ${couponResult.items.map((i) => i.code).join(", ")} — ${formatVnd(discountAmount)} off.`
           : ""),
     });
   } catch (err) {
@@ -211,6 +260,8 @@ export async function POST(request: Request) {
     eta: null,
     subtotal,
     shippingFee,
+    discountAmount,
+    couponCodes: couponResult.items.map((i) => i.code),
     total,
   });
 }

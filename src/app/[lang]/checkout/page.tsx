@@ -37,7 +37,14 @@ function formatWeight(grams: number): string {
 }
 
 export default function CheckoutPage() {
-  const { items } = useCart();
+  const {
+    items,
+    appliedCouponCode,
+    coupon,
+    applyCoupon,
+    removeCoupon,
+    setCouponContact,
+  } = useCart();
   const { t } = useI18n();
   const localizedPath = useLocalizedPath();
   const router = useRouter();
@@ -68,6 +75,13 @@ export default function CheckoutPage() {
   const [legacyCandidateIndex, setLegacyCandidateIndex] = useState<number | "">("");
 
   const [fee, setFee] = useState<FeeState>({ status: "idle" });
+
+  // Coupon code/quote itself lives in CartContext (shared with the cart
+  // sidebar's own code input — applying or removing it in either place
+  // updates both). `couponInput` here is just this page's own draft text
+  // for the field, only committed via applyCoupon() on click.
+  const [couponInput, setCouponInput] = useState("");
+
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "sepay">("cod");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -240,6 +254,26 @@ export default function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [addressStructure, districtId, wardCode, newProvinceId, newWardId, legacyCandidateIndex, cartKey]);
 
+  // Coupon quoting itself (fetch, debounce, auto-apply/typed-code state)
+  // lives in CartContext, shared with the cart sidebar. This page only
+  // feeds its contact fields into it — restriction checks (first-order-
+  // only, allowlist) need email/phone, which only this page collects.
+  // CartContext's own effect re-quotes (debounced) whenever this changes.
+  useEffect(() => {
+    setCouponContact({ email: email || undefined, phone: phone || undefined });
+  }, [email, phone, setCouponContact]);
+
+  // Whether the customer's typed-and-applied code actually landed as a
+  // discount. Matched by code rather than by the `autoApplied` flag — a
+  // typed code that also happens to already qualify as an auto-apply
+  // coupon still shows as applied, not as an error.
+  const typedCodeApplied =
+    !appliedCouponCode ||
+    (coupon.status === "ready" &&
+      coupon.items.some((i) => i.code.toUpperCase() === appliedCouponCode.toUpperCase()));
+  const autoAppliedCoupons =
+    coupon.status === "ready" ? coupon.items.filter((i) => i.autoApplied) : [];
+
   const addressComplete =
     addressStructure === "old"
       ? provinceId !== "" && districtId !== "" && !!wardCode
@@ -296,6 +330,7 @@ export default function CheckoutPage() {
             streetAddress,
           },
           items: cartLines,
+          couponCode: appliedCouponCode || undefined,
           turnstileToken,
         }),
       });
@@ -324,6 +359,8 @@ export default function CheckoutPage() {
             transferMessage: data.transferMessage,
             subtotal: data.subtotal,
             shippingFee: data.shippingFee,
+            discountAmount: data.discountAmount,
+            couponCodes: data.couponCodes,
             total: data.total,
             expiresInSeconds: data.expiresInSeconds,
             createdAt: Date.now(),
@@ -614,6 +651,58 @@ export default function CheckoutPage() {
               })}
             </ul>
 
+            <div className="border-t border-border pt-4">
+              <label className="mb-1.5 block font-mono text-[12px] tracking-[0.05em] text-body-muted uppercase">
+                {t("checkout.couponLabel")}
+              </label>
+              {appliedCouponCode ? (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[13px] text-ink">{appliedCouponCode}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      removeCoupon();
+                      setCouponInput("");
+                    }}
+                    className="text-[12px] tracking-[0.05em] text-orange uppercase hover:text-ink"
+                  >
+                    {t("checkout.couponRemove")}
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                    placeholder={t("checkout.couponPlaceholder")}
+                    className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[8px] text-[13px] uppercase"
+                  />
+                  <button
+                    type="button"
+                    disabled={!couponInput.trim() || coupon.status === "loading"}
+                    onClick={() => applyCoupon(couponInput)}
+                    className="shrink-0 rounded-lg border border-border-strong px-3 py-[8px] text-[12px] tracking-[0.05em] uppercase disabled:opacity-40"
+                  >
+                    {coupon.status === "loading" ? t("checkout.couponApplying") : t("checkout.couponApply")}
+                  </button>
+                </div>
+              )}
+              {appliedCouponCode && coupon.status === "ready" && !typedCodeApplied && (
+                <p className="mt-1.5 text-[12px] text-orange-dark">
+                  {coupon.message ?? t("checkout.errorGeneric")}
+                </p>
+              )}
+              {coupon.status === "error" && (
+                <p className="mt-1.5 text-[12px] text-orange-dark">
+                  {coupon.message ?? t("checkout.errorGeneric")}
+                </p>
+              )}
+              {autoAppliedCoupons.length > 0 && (
+                <p className="mt-1.5 text-[12px] text-orange-dark">{t("checkout.couponAutoApplied")}</p>
+              )}
+            </div>
+
             <div className="space-y-2 border-t border-border pt-4 font-mono text-[14px]">
               {fee.status === "ready" ? (
                 <>
@@ -622,9 +711,16 @@ export default function CheckoutPage() {
                     label={t("checkout.shippingFee")}
                     value={fee.shippingFee === 0 ? t("checkout.freeShipping") : formatVnd(fee.shippingFee)}
                   />
+                  {coupon.status === "ready" && coupon.discountAmount > 0 && (
+                    <Row label={t("checkout.discount")} value={`−${formatVnd(coupon.discountAmount)}`} />
+                  )}
                   <div className="flex justify-between border-t border-border pt-2 text-[18px]">
                     <span>{t("checkout.total")}</span>
-                    <span>{formatVnd(fee.total)}</span>
+                    <span>
+                      {formatVnd(
+                        fee.total - (coupon.status === "ready" ? coupon.discountAmount : 0),
+                      )}
+                    </span>
                   </div>
                 </>
               ) : fee.status === "loading" ? (

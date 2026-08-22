@@ -37,6 +37,21 @@ export function CartSidebar() {
   // the checkout page's own couponInput/appliedCode.
   const [couponInput, setCouponInput] = useState("");
 
+  // Per-line pack-size choice for still-simple products (see PACK_OPTIONS in
+  // src/lib/data.ts), kept deliberately separate from the `quantity` field.
+  // The pack buttons below are quantity shortcuts, but which one shows as
+  // "selected" is frozen — from the line's first render (an enabled option
+  // its starting quantity matches, e.g. 250g at quantity 1) or the first
+  // explicit click — and never re-derived. The +/- stepper writes only to
+  // `quantity`, so changing the bag count can't silently "auto-select" a
+  // different pack size just because it happens to share a bag-count
+  // multiple (e.g. quantity 2 must not light up "500g"). In the future,
+  // once each size carries its own price tag, "2 × 500g" and "1 × 1kg"
+  // will be distinct purchasable lines; this keeps the fallback row from
+  // blurring them together today. A disabled "coming soon" option can never
+  // show as selected (see the `opt.enabled` gate below).
+  const [pickedPackByLine, setPickedPackByLine] = useState<Record<string, number>>({});
+
   // Whether the customer's typed-and-applied code actually landed as a
   // discount — matched by code rather than the `autoApplied` flag, so a
   // typed code that also independently qualifies as auto-apply still shows
@@ -64,6 +79,28 @@ export function CartSidebar() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isSidebarOpen, closeSidebar]);
+
+  // Drop pack-choice bookkeeping for lines that left the cart, so a
+  // re-added line with a different starting quantity re-freezes fresh
+  // instead of inheriting a stale pack highlight.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPickedPackByLine((prev) => {
+      const liveKeys = new Set(
+        items.map((i) => `${i.bean.slug}-${i.grind}-${i.variation?.variationId ?? "base"}`),
+      );
+      let changed = false;
+      const next: Record<string, number> = {};
+      for (const [key, value] of Object.entries(prev)) {
+        if (liveKeys.has(key)) {
+          next[key] = value;
+        } else {
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [items]);
 
   return (
     <div
@@ -124,8 +161,22 @@ export function CartSidebar() {
               {items.map(({ bean, quantity, grind, variation }) => {
                 const variationId = variation?.variationId ?? null;
                 const unitPrice = variation?.price ?? bean.price;
+                const lineKey = `${bean.slug}-${grind}-${variationId ?? "base"}`;
+
+                // Freeze this line's initial pack-size match the first time
+                // it renders — see the pickedPackByLine comment above. Same
+                // "adjust state during render" pattern ProductPurchase.tsx
+                // uses to reset its variation selection on a product change.
+                if (!variation && pickedPackByLine[lineKey] === undefined) {
+                  const match = PACK_OPTIONS.find((o) => o.enabled && o.value === quantity);
+                  setPickedPackByLine((prev) =>
+                    prev[lineKey] !== undefined
+                      ? prev
+                      : { ...prev, [lineKey]: match ? match.value : -1 },
+                  );
+                }
                 return (
-                <div key={`${bean.slug}-${grind}-${variationId ?? "base"}`} className="flex items-center gap-4 py-5">
+                <div key={lineKey} className="flex items-center gap-4 py-5">
                   <div
                     className={`h-[68px] w-[56px] shrink-0 grow-0 basis-[56px] overflow-hidden rounded-lg ${bean.image ? "" : "bg-alt"
                       }`}
@@ -191,24 +242,32 @@ export function CartSidebar() {
                     {!variation && PACK_OPTIONS.length > 1 && (
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {PACK_OPTIONS.map((opt) => {
-                          // Only an `enabled` pack option can ever show as
-                          // selected. These buttons are just a quick-set
-                          // shortcut for `quantity` (see PACK_OPTIONS in
-                          // src/lib/data.ts) — the +/- stepper below writes
-                          // to that same `quantity` field for a plain bag
-                          // count, unrelated to pack size. Without this
-                          // `opt.enabled` gate, incrementing the stepper
-                          // (e.g. 1 -> 2) would coincidentally match a
-                          // *disabled* "coming soon" option's value (2 ->
-                          // 500g) and light it up as if it had been
-                          // auto-selected, which is misleading since that
-                          // size isn't actually purchasable yet.
-                          const isActive = opt.enabled && quantity === opt.value;
+                          // Decoupled from `quantity`: which pack option
+                          // shows as selected is frozen once — from the
+                          // line's first render (see the freeze above, an
+                          // enabled option its starting quantity matches,
+                          // e.g. 250g at quantity 1) or the first explicit
+                          // click — and never re-derived. The +/- stepper
+                          // below writes only to `quantity`, so changing the
+                          // bag count can't "auto-select" a different pack
+                          // size just because it happens to share a bag-count
+                          // multiple (e.g. quantity 2 must not light up
+                          // "500g"). In the future, once each size carries
+                          // its own price tag, "2 × 500g" and "1 × 1kg" will
+                          // be distinct purchasable lines; this keeps the
+                          // fallback row from blurring them together today.
+                          // Only an `enabled` option can ever show as
+                          // selected, so a disabled "coming soon" size never
+                          // lights up.
+                          const isActive = opt.enabled && pickedPackByLine[lineKey] === opt.value;
                           return (
                             <button
                               key={opt.value}
                               type="button"
-                              onClick={() => updateQuantity(bean.slug, grind, null, opt.value)}
+                              onClick={() => {
+                                setPickedPackByLine((prev) => ({ ...prev, [lineKey]: opt.value }));
+                                updateQuantity(bean.slug, grind, null, opt.value);
+                              }}
                               disabled={!opt.enabled}
                               aria-pressed={isActive}
                               title={opt.enabled ? undefined : t("productDetail.packComingSoon", "Coming soon")}

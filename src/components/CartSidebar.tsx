@@ -190,23 +190,38 @@ export function CartSidebar() {
                         The +/- stepper below still works regardless. */}
                     {!variation && PACK_OPTIONS.length > 1 && (
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        {PACK_OPTIONS.map((opt) => (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => updateQuantity(bean.slug, grind, null, opt.value)}
-                            disabled={!opt.enabled}
-                            aria-pressed={quantity === opt.value}
-                            title={opt.enabled ? undefined : t("productDetail.packComingSoon", "Coming soon")}
-                            className={`cursor-pointer rounded-full border px-2.5 py-[3px] text-[10px] tracking-[0.02em] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                              quantity === opt.value
-                                ? "border-ink bg-ink text-kraft"
-                                : "border-border-strong text-body-muted hover:border-ink hover:text-ink"
-                            }`}
-                          >
-                            {t(opt.labelKey, opt.fallback)}
-                          </button>
-                        ))}
+                        {PACK_OPTIONS.map((opt) => {
+                          // Only an `enabled` pack option can ever show as
+                          // selected. These buttons are just a quick-set
+                          // shortcut for `quantity` (see PACK_OPTIONS in
+                          // src/lib/data.ts) — the +/- stepper below writes
+                          // to that same `quantity` field for a plain bag
+                          // count, unrelated to pack size. Without this
+                          // `opt.enabled` gate, incrementing the stepper
+                          // (e.g. 1 -> 2) would coincidentally match a
+                          // *disabled* "coming soon" option's value (2 ->
+                          // 500g) and light it up as if it had been
+                          // auto-selected, which is misleading since that
+                          // size isn't actually purchasable yet.
+                          const isActive = opt.enabled && quantity === opt.value;
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onClick={() => updateQuantity(bean.slug, grind, null, opt.value)}
+                              disabled={!opt.enabled}
+                              aria-pressed={isActive}
+                              title={opt.enabled ? undefined : t("productDetail.packComingSoon", "Coming soon")}
+                              className={`cursor-pointer rounded-full border px-2.5 py-[3px] text-[10px] tracking-[0.02em] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                                isActive
+                                  ? "border-ink bg-ink text-kraft"
+                                  : "border-border-strong text-body-muted hover:border-ink hover:text-ink"
+                              }`}
+                            >
+                              {t(opt.labelKey, opt.fallback)}
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/use-locale";
 import { Turnstile } from "@/components/Turnstile";
@@ -22,11 +22,21 @@ function formatDate(value: string, locale: string): string {
   });
 }
 
-function Star({ filled }: { filled: boolean }) {
+/** First letters of the reviewer's name, for the avatar chip. */
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  const first = parts[0].charAt(0).toUpperCase();
+  const last = parts.length > 1 ? parts[parts.length - 1].charAt(0).toUpperCase() : "";
+  return first + last;
+}
+
+function Star({ filled, size = 18 }: { filled: boolean; size?: number }) {
   return (
     <svg
       viewBox="0 0 20 20"
       className="h-[18px] w-[18px]"
+      style={{ width: size, height: size }}
       aria-hidden="true"
       fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
@@ -42,11 +52,13 @@ function Star({ filled }: { filled: boolean }) {
 function Stars({
   rating,
   onSelect,
+  size = 18,
   filledColor = "text-orange",
   emptyColor = "text-border-strong",
 }: {
   rating: number;
   onSelect?: (r: number) => void;
+  size?: number;
   filledColor?: string;
   emptyColor?: string;
 }) {
@@ -65,11 +77,11 @@ function Stars({
             onClick={() => onSelect(n)}
             className={`cursor-pointer transition-colors hover:opacity-80 ${rating >= n ? filledColor : emptyColor}`}
           >
-            <Star filled={rating >= n} />
+            <Star filled={rating >= n} size={size} />
           </button>
         ) : (
           <span key={n} className={`${rating >= n ? filledColor : emptyColor}`}>
-            <Star filled={rating >= n} />
+            <Star filled={rating >= n} size={size} />
           </span>
         ),
       )}
@@ -79,23 +91,106 @@ function Stars({
 
 function ReviewCard({ review, locale }: { review: ProductReview; locale: string }) {
   return (
-    <li className="border-b border-border py-6 first:pt-0 last:border-b-0 last:pb-0">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <Stars rating={review.rating} />
+    <li className="rounded-2xl bg-alt px-6 py-6">
+      <div className="flex items-start gap-4">
+        <span
+          aria-hidden="true"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange-light font-mono text-[13px] tracking-[0.02em] text-orange-dark"
+        >
+          {initials(review.author)}
+        </span>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Stars rating={review.rating} />
+            <span className="font-mono text-[11px] tracking-[0.06em] text-body-muted uppercase">
+              {formatDate(review.createdAt, locale)}
+            </span>
+          </div>
+
+          <div className="mt-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
+            {review.author}
+          </div>
+
+          {review.title && (
+            <h3 className="mt-2 font-display text-[17px] font-normal text-ink">
+              {review.title}
+            </h3>
+          )}
+
+          <p className="mt-1.5 text-[14px] leading-[1.7] whitespace-pre-line text-body">
+            {review.content}
+          </p>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+/** Big average + star summary + per-rating distribution bars. */
+function RatingSummary({
+  reviews,
+  aggregate,
+  countText,
+  basedOn,
+}: {
+  reviews: ProductReview[];
+  aggregate: ReviewAggregate | null;
+  countText: string;
+  basedOn: string;
+}) {
+  const total = aggregate?.reviewCount ?? reviews.length;
+  const average = aggregate?.ratingValue ?? (total > 0 ? reviews.reduce((s, r) => s + r.rating, 0) / total : 0);
+
+  const distribution = useMemo(() => {
+    const counts: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    for (const r of reviews) {
+      const rating = Math.min(5, Math.max(1, Math.round(r.rating)));
+      counts[rating] += 1;
+    }
+    return counts;
+  }, [reviews]);
+
+  if (total === 0) return null;
+
+  return (
+    <div className="grid grid-cols-1 gap-8 rounded-2xl border border-border-strong bg-alt p-7 sm:grid-cols-[auto_1fr] sm:items-center">
+      <div className="flex flex-col items-start gap-2">
+        <div className="flex items-end gap-3">
+          <span className="font-display text-[56px] leading-none font-semibold text-ink">
+            {average.toFixed(1)}
+          </span>
+          <span className="font-mono text-[15px] text-muted">/5</span>
+        </div>
+        <Stars rating={Math.round(average)} size={22} />
         <span className="text-[13px] text-body-muted">
-          {formatDate(review.createdAt, locale)}
+          {basedOn} {countText}
         </span>
       </div>
-      {review.title && (
-        <h3 className="mt-2 font-display text-[17px] font-normal">{review.title}</h3>
-      )}
-      <div className="mt-1 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
-        {review.author}
+
+      <div className="space-y-2">
+        {[5, 4, 3, 2, 1].map((star) => {
+          const count = distribution[star] ?? 0;
+          const pct = total > 0 ? (count / total) * 100 : 0;
+          return (
+            <div key={star} className="flex items-center gap-3">
+              <span className="w-10 shrink-0 font-mono text-[12px] text-body-muted tabular-nums">
+                {star}★
+              </span>
+              <div className="h-[6px] flex-1 overflow-hidden rounded-full bg-border">
+                <div
+                  className="h-full rounded-full bg-orange transition-[width] duration-500"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+              <span className="w-6 shrink-0 text-right font-mono text-[12px] text-muted tabular-nums">
+                {count}
+              </span>
+            </div>
+          );
+        })}
       </div>
-      <p className="mt-2 text-[14px] leading-[1.7] whitespace-pre-line text-body">
-        {review.content}
-      </p>
-    </li>
+    </div>
   );
 }
 
@@ -189,32 +284,38 @@ export function ProductReviews({
   const inputClasses =
     "w-full min-w-0 rounded-xl border border-border-strong bg-kraft px-4 py-3 text-[14px] text-ink placeholder:text-body-muted focus:outline-2 focus:outline-orange focus:-outline-offset-1";
 
+  const labelClasses =
+    "mb-1.5 block text-[13px] font-medium text-ink";
+
   return (
     <section
       aria-labelledby="reviews-title"
-      className="border-t border-border px-14 py-16"
+      className="border-t border-border px-6 py-16 sm:px-14"
     >
-      <h2 id="reviews-title" className="mb-8 font-display text-[30px] font-normal">
-        {t("productDetail.reviews.title", "Customer reviews")}
-      </h2>
+      <div className="mb-10">
+        <div className="font-mono text-[12px] tracking-[0.16em] text-orange-dark uppercase">
+          {t("productDetail.reviews.eyebrow", "Reviews")}
+        </div>
+        <h2
+          id="reviews-title"
+          className="mt-2 font-display text-[30px] font-normal text-ink"
+        >
+          {t("productDetail.reviews.title", "Customer reviews")}
+        </h2>
+      </div>
 
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_380px]">
         {/* Published reviews */}
-        <div>
-          {aggregate && aggregate.reviewCount > 0 ? (
-            <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <Stars rating={Math.round(aggregate.ratingValue)} />
-              <span className="font-mono text-[14px] text-body">
-                {aggregate.ratingValue.toFixed(1)}/5
-              </span>
-              <span className="text-[13px] text-body-muted">
-                {t("productDetail.reviews.basedOn", "Based on")} {countText(aggregate.reviewCount)}
-              </span>
-            </div>
-          ) : null}
+        <div className="space-y-6">
+          <RatingSummary
+            reviews={reviews}
+            aggregate={aggregate}
+            countText={countText(aggregate?.reviewCount ?? reviews.length)}
+            basedOn={t("productDetail.reviews.basedOn", "Based on")}
+          />
 
           {reviews.length > 0 ? (
-            <ul>
+            <ul className="space-y-4">
               {reviews.map((review) => (
                 <ReviewCard key={review.id} review={review} locale={locale} />
               ))}
@@ -230,11 +331,11 @@ export function ProductReviews({
         </div>
 
         {/* Write a review */}
-        <div className="self-start">
+        <div className="self-start rounded-2xl border border-border-strong bg-alt p-6">
           {submitted ? (
             <p
               role="status"
-              className="rounded-2xl bg-alt px-6 py-5 text-[14px] leading-[1.7] text-body"
+              className="text-[14px] leading-[1.7] text-body"
             >
               {t(
                 "productDetail.reviews.success",
@@ -243,19 +344,22 @@ export function ProductReviews({
             </p>
           ) : (
             <>
-              <h3 className="mb-4 font-display text-[20px] font-normal">
+              <h3 className="mb-1 font-display text-[20px] font-normal text-ink">
                 {t("productDetail.reviews.writeTitle", "Write a review")}
               </h3>
+              <div className="mb-5 font-mono text-[11px] tracking-[0.1em] text-body-muted uppercase">
+                {t("productDetail.reviews.writeLabel", "Share your experience")}
+              </div>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
                     {t("productDetail.reviews.ratingLabel", "Your rating")}
                   </div>
-                  <Stars rating={rating} onSelect={setRating} />
+                  <Stars rating={rating} onSelect={setRating} size={24} />
                 </div>
 
                 <div>
-                  <label htmlFor="review-author" className="mb-1.5 block text-[13px] text-body">
+                  <label htmlFor="review-author" className={labelClasses}>
                     {t("productDetail.reviews.nameLabel", "Your name")}
                   </label>
                   <input
@@ -273,7 +377,7 @@ export function ProductReviews({
                 </div>
 
                 <div>
-                  <label htmlFor="review-title" className="mb-1.5 block text-[13px] text-body">
+                  <label htmlFor="review-title" className={labelClasses}>
                     {t("productDetail.reviews.titleLabel", "Review title (optional)")}
                   </label>
                   <input
@@ -289,7 +393,7 @@ export function ProductReviews({
                 </div>
 
                 <div>
-                  <label htmlFor="review-content" className="mb-1.5 block text-[13px] text-body">
+                  <label htmlFor="review-content" className={labelClasses}>
                     {t("productDetail.reviews.contentLabel", "Your review")}
                   </label>
                   <textarea
@@ -313,7 +417,7 @@ export function ProductReviews({
                 <button
                   type="submit"
                   disabled={submitting || !turnstileToken}
-                  className="inline-flex w-full cursor-pointer items-center justify-center rounded-full bg-orange px-8 py-[14px] text-[13px] tracking-[0.08em] text-white uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-alt disabled:text-body-muted"
+                  className="inline-flex w-full cursor-pointer items-center justify-center rounded-full bg-orange px-8 py-[14px] text-[13px] tracking-[0.08em] text-white uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-border disabled:text-body-muted"
                 >
                   {submitting
                     ? t("productDetail.reviews.submitting", "Submitting…")

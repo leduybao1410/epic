@@ -125,11 +125,13 @@
     },
     "reviews": {
       "title": "Customer reviews",
+      "eyebrow": "Reviews",
       "empty": "No reviews yet — be the first to share your thoughts on this coffee.",
       "basedOn": "Based on",
       "countOne": "{} review",
       "countOther": "{} reviews",
       "writeTitle": "Write a review",
+      "writeLabel": "Share your experience",
       "ratingLabel": "Your rating",
       "nameLabel": "Your name",
       "namePlaceholder": "e.g. Minh",

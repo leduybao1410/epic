@@ -125,11 +125,13 @@
     },
     "reviews": {
       "title": "Đánh giá khách hàng",
+      "eyebrow": "Đánh giá",
       "empty": "Chưa có đánh giá nào — hãy là người đầu tiên chia sẻ cảm nhận về loại cà phê này.",
       "basedOn": "Dựa trên",
       "countOne": "{} đánh giá",
       "countOther": "{} đánh giá",
       "writeTitle": "Viết đánh giá",
+      "writeLabel": "Chia sẻ trải nghiệm của bạn",
       "ratingLabel": "Đánh giá của bạn",
       "nameLabel": "Tên của bạn",
       "namePlaceholder": "VD: Minh",

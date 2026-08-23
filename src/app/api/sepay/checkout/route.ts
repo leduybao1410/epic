@@ -15,7 +15,7 @@ import {
   UnresolvableAddressError,
   type CheckoutAddressInput,
 } from "@/lib/ghn-address";
-import { buildQrImageUrl, generateSepayOrderId, requireMerchantConfig, SepayConfigError } from "@/lib/sepay";
+import { buildCheckoutForm, generateSepayOrderId, getCallbackBaseUrl, SepayConfigError } from "@/lib/sepay";
 import {
   PENDING_ORDER_TTL_SECONDS,
   PendingOrderStoreApiError,
@@ -24,13 +24,15 @@ import {
 } from "@/lib/pendingOrders";
 import { verifyTurnstileForRequest } from "@/lib/turnstile";
 import { CouponQuoteApiError, CouponQuoteConfigError, couponLinesFromQuote, feeLinesFromQuote, quoteCoupon } from "@/lib/coupon";
+import { DEFAULT_LOCALE, isSupportedLocale } from "@/i18n/paths";
 
 /**
  * Starts a SePay-paid checkout. Unlike `/api/checkout` (COD), this route
- * NEVER creates a WooCommerce order — it only computes the total, builds a
- * QR image URL, and stashes the checkout payload in the pending-order store.
- * The WooCommerce order is created exactly once, from `/api/sepay/webhook`,
- * only after SePay confirms the transfer actually happened.
+ * NEVER creates a WooCommerce order — it only computes the total, builds the
+ * signed SePay gateway checkout form, and stashes the checkout payload in the
+ * pending-order store. The WooCommerce order is created exactly once, from
+ * `/api/sepay/webhook`, only after SePay's IPN confirms the payment actually
+ * happened.
  */
 
 type SepayCheckoutRequestBody = {
@@ -40,6 +42,8 @@ type SepayCheckoutRequestBody = {
   /** Optional customer-typed coupon code — validated/priced here and FROZEN into the pending order; see the coupon-quoting block below and PendingOrderCoupon in lib/pendingOrders.ts. */
   couponCode?: string;
   turnstileToken?: string;
+  /** Locale the customer is checking out in — used to build the gateway's return URLs so SePay sends the browser back to the right language. */
+  locale?: string;
 };
 
 function isNonEmptyString(v: unknown): v is string {
@@ -180,17 +184,28 @@ export async function POST(request: Request) {
   const total = subtotal + shippingFee - discountAmount;
   const orderId = generateSepayOrderId();
 
-  // 1) Build the SePay/VietQR QR image URL. This is a pure string builder —
-  //    no network call, so unlike the old VietQR flow there's no "could not
-  //    reach the QR provider" failure mode to handle here at all.
-  let qrImage: string;
-  let bankCode: string, bankAccount: string, accountName: string;
+  // 1) Build the signed SePay gateway checkout form. The customer's browser
+  //    POSTs this to SePay, which redirects to its hosted payment page (bank
+  //    transfer / NAPAS / card — all methods the merchant account has
+  //    enabled). No payment_method is locked in here on purpose: let the
+  //    customer choose on SePay's page. The return URLs all come back to the
+  //    same waiting page (`/checkout/sepay`) which polls status and shows the
+  //    outcome; never trust the redirect itself — the IPN is the only
+  //    confirmation that counts (see /api/sepay/webhook).
+  const locale = isSupportedLocale(body.locale) ? body.locale : DEFAULT_LOCALE;
+  const callbackBase = getCallbackBaseUrl();
+  const returnPath = `/${locale}/checkout/sepay?orderId=${encodeURIComponent(orderId)}`;
+  let form: ReturnType<typeof buildCheckoutForm>;
   try {
-    const merchant = requireMerchantConfig();
-    bankCode = merchant.bankCode;
-    bankAccount = merchant.bankAccount;
-    accountName = merchant.accountName;
-    qrImage = buildQrImageUrl({ orderId, amount: total });
+    form = buildCheckoutForm({
+      orderInvoiceNumber: orderId,
+      amount: total,
+      orderDescription: `EPIC order ${orderId}`,
+      successUrl: `${callbackBase}${returnPath}&status=success`,
+      errorUrl: `${callbackBase}${returnPath}&status=error`,
+      cancelUrl: `${callbackBase}${returnPath}&status=cancel`,
+      customerId: customer.phone,
+    });
   } catch (err) {
     if (err instanceof SepayConfigError) {
       return NextResponse.json({ error: err.message }, { status: 500 });
@@ -264,10 +279,11 @@ export async function POST(request: Request) {
     }
     if (err instanceof PendingOrderStoreApiError) {
       // Most likely cause: the epic-payment-store WordPress plugin isn't
-      // installed/activated, or its REST routes aren't registered yet. A
-      // real QR was already built above — but showing it without a pending
-      // record behind it would just look like a broken payment (immediate
-      // "expired"), so fail the whole request instead.
+      // installed/activated, or its REST routes aren't registered yet. The
+      // signed checkout form was already built above — but sending the
+      // customer to SePay without a pending record behind it would just look
+      // like a broken payment (nothing to confirm), so fail the whole request
+      // instead.
       return NextResponse.json(
         {
           error: `Could not save the pending order — is the epic-payment-store WordPress plugin installed and configured? (${err.message})`,
@@ -280,11 +296,7 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     orderId,
-    qrImage,
-    bankCode,
-    bankAccount,
-    accountName,
-    transferMessage: orderId,
+    form: { action: form.action, fields: form.fields },
     subtotal,
     shippingFee,
     discountAmount,

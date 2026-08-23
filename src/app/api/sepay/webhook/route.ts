@@ -6,37 +6,25 @@ import { formatVnd } from "@/lib/currency";
 
 /**
  * The ONLY place a WooCommerce order gets created for a SePay-paid checkout.
- * SePay calls this once a transfer matching our linked bank account lands.
- * Nothing here is reachable from the checkout flow itself —
- * `/api/sepay/checkout` only ever builds a QR and stashes a pending record;
- * this route is what turns that into a real order.
+ * SePay's gateway calls this (the IPN) once a payment completes on its hosted
+ * page. Nothing here is reachable from the checkout flow itself —
+ * `/api/sepay/checkout` only ever builds the signed checkout form and stashes
+ * a pending record; this route is what turns that into a real order.
  *
- * Payload shape follows developer.sepay.vn's webhook docs:
- *   { id, gateway, transactionDate, accountNumber, subAccount, code,
- *     content, transferType: "in"|"out", description, transferAmount,
- *     accumulated, referenceCode }
- * `code` is the payment code SePay auto-extracts from `content` using the
- * prefix rule configured at Company → General settings — it should equal
- * the orderId we embedded as the transfer content in
- * `generateSepayOrderId()`/`buildQrImageUrl()`. Fall back to scanning
- * `content` directly in case the prefix rule isn't configured (or doesn't
- * match) yet, e.g. while first wiring up the sandbox.
+ * Payload shape follows developer.sepay.vn's gateway IPN docs:
+ *   { timestamp, notification_type: "ORDER_PAID" | "TRANSACTION_VOID",
+ *     order: { id, order_id, order_status, order_currency, order_amount,
+ *              order_invoice_number, custom_data, user_agent, ip_address,
+ *              order_description },
+ *     transaction: { id, payment_method, transaction_id, ... },
+ *     customer: {...} | null }
+ * `order.order_invoice_number` is the orderId we generated at checkout
+ * (`generateSepayOrderId()`); `order.order_amount` is the paid amount
+ * (string, e.g. "100000.00").
+ *
+ * Auth: SePay sends the merchant secret key as `X-Secret-Key` when the IPN's
+ * auth type is SECRET_KEY (see `verifyInboundWebhook` in src/lib/sepay.ts).
  */
-
-const ORDER_CODE_PREFIX = process.env.SEPAY_ORDER_CODE_PREFIX ?? "EPIC";
-const ORDER_ID_PATTERN = new RegExp(`${ORDER_CODE_PREFIX}[A-Z0-9]+`);
-
-function extractOrderId(body: Record<string, unknown>): string {
-  const code = body.code;
-  if (typeof code === "string" && code.trim()) return code.trim();
-
-  const content = body.content;
-  if (typeof content === "string") {
-    const match = content.toUpperCase().match(ORDER_ID_PATTERN);
-    if (match) return match[0];
-  }
-  return "";
-}
 
 function successResponse() {
   return NextResponse.json({ success: true }, { status: 200 });
@@ -50,7 +38,7 @@ function failureResponse(reason: string, status = 400) {
 }
 
 export async function POST(request: Request) {
-  if (!verifyInboundWebhook(request.headers.get("authorization"))) {
+  if (!verifyInboundWebhook(request.headers.get("x-secret-key"))) {
     return failureResponse("UNAUTHORIZED", 401);
   }
 
@@ -61,27 +49,34 @@ export async function POST(request: Request) {
     return failureResponse("INVALID_JSON");
   }
 
-  const transferType = String(body.transferType ?? "in");
-  if (transferType !== "in") {
-    // Outgoing transfer on the linked account — not a payment received. Ack
-    // so SePay doesn't retry a call that will never need action.
+  if (body.notification_type !== "ORDER_PAID") {
+    // Anything else (e.g. TRANSACTION_VOID for a card chargeback/refund) is
+    // not a payment we placed an order on — ack so SePay doesn't retry a call
+    // that will never need action.
     return successResponse();
   }
 
-  const orderId = extractOrderId(body);
-  const amountRaw = body.transferAmount;
-  const referenceCode = String(body.referenceCode ?? body.id ?? "");
+  const order = (body.order ?? {}) as Record<string, unknown>;
+  if (order.order_status !== "CAPTURED") {
+    // Authorized-but-not-captured (or any other in-flight state) is not a
+    // completed payment — ack and do nothing.
+    return successResponse();
+  }
+
+  const orderId = typeof order.order_invoice_number === "string" ? order.order_invoice_number.trim() : "";
+  const amountRaw = order.order_amount;
 
   if (!orderId || amountRaw === undefined) {
     // Can't correlate this call to anything — ack anyway so SePay doesn't
-    // retry forever on an unrelated transaction on the same bank account
-    // (e.g. a manual transfer with no order code in the memo); nothing
-    // gets created.
+    // retry forever; nothing gets created.
     return successResponse();
   }
 
+  const transaction = (body.transaction ?? {}) as Record<string, unknown>;
+  const referenceCode = String(transaction.transaction_id ?? order.id ?? "");
+
   // Atomically take ownership of this pending order. A duplicate delivery of
-  // the *same* webhook (SePay retries on non-2xx/non-success-body, or
+  // the *same* IPN (SePay retries on non-2xx/non-success-body, or
   // double-fires) finds nothing here and is a safe, silent no-op — this IS
   // the idempotency guard, not an extra flag on the record.
   const pending: PendingOrder | null = await claimPendingOrder(orderId);
@@ -92,14 +87,14 @@ export async function POST(request: Request) {
     return successResponse();
   }
 
-  const amount = Number(amountRaw);
+  const amount = Math.round(Number(amountRaw));
   if (!Number.isFinite(amount) || Math.round(amount) !== Math.round(pending.amount)) {
     // Amount mismatch — do NOT create the order. Nothing was ever written to
     // WooCommerce, so the customer's cart is unaffected; this needs a human
-    // to look at (SePay's own transaction dashboard + `referenceCode` is the
-    // audit trail since we have no order to attach a note to). Returning a
-    // non-success body lets SePay's auto-retry + failure-alert settings
-    // (Company → Webhooks → Alerts) do their job.
+    // to look at (SePay's own order/transaction dashboard + `referenceCode`
+    // is the audit trail since we have no order to attach a note to).
+    // Returning a non-success body lets SePay's auto-retry + failure-alert
+    // settings do their job.
     await putCompletedOrder(orderId, {
       status: "failed",
       reason: `Amount mismatch: expected ${pending.amount}, got ${amount}`,
@@ -115,23 +110,24 @@ export async function POST(request: Request) {
   // shipment(s)" actions) — including this route's own prepaid ones, since
   // "already paid" isn't the same guarantee as "address/weight/recipient
   // checked out".
-  let order;
+  let orderResponse;
   try {
-    order = await createOrder({
+    orderResponse = await createOrder({
       lineItems: pending.lineItems,
       shippingFee: pending.shippingFee,
       billing: pending.billing,
       shipping: pending.shipping,
       paymentMethod: {
         id: "sepay",
-        title: "Chuyển khoản ngân hàng (SePay)",
+        title: "Thanh toán qua SePay",
         setPaid: true,
       },
       // Frozen at checkout time (see /api/sepay/checkout) — NOT re-validated
-      // against live coupon state here. The QR amount the customer already
-      // paid has this discount baked in, so re-checking now and finding the
-      // coupon no longer valid would leave no good option (refund? charge
-      // more?) — same tradeoff already accepted for subtotal/shippingFee.
+      // against live coupon state here. The amount the customer already
+      // paid on SePay's page has this discount baked in, so re-checking now
+      // and finding the coupon no longer valid would leave no good option
+      // (refund? charge more?) — same tradeoff already accepted for
+      // subtotal/shippingFee.
       couponLines: pending.coupon?.couponLines,
       feeLines: pending.coupon?.feeLines,
       internalNote:
@@ -167,7 +163,7 @@ export async function POST(request: Request) {
   // above. trackingCode/eta stay null until staff book it from wp-admin.
   await putCompletedOrder(orderId, {
     status: "paid",
-    orderNumber: order.number,
+    orderNumber: orderResponse.number,
     trackingCode: null,
     eta: null,
     subtotal: pending.subtotal,

@@ -13,12 +13,8 @@ import {
   saveOrderReceipt,
 } from "@/lib/orderReceipt";
 
-type StashedQr = {
-  qrImage: string;
-  bankCode: string;
-  bankAccount: string;
-  accountName: string;
-  transferMessage: string;
+type StashedCheckout = {
+  form: { action: string; fields: Record<string, string> };
   subtotal: number;
   shippingFee: number;
   discountAmount?: number;
@@ -56,27 +52,52 @@ function SepayCheckoutContent() {
   const { t } = useI18n();
   const localizedPath = useLocalizedPath();
   const clearedRef = useRef(false);
+  const submittedRef = useRef(false);
 
   const orderId = params.get("orderId") ?? "";
-  const [stashed, setStashed] = useState<StashedQr | null>(null);
+  // Where SePay sent the browser back: "success" | "error" | "cancel", or
+  // null on a fresh page that hasn't left for the gateway yet. Never trusted
+  // for order confirmation — only decides what to show while we poll the IPN.
+  const returnStatus = params.get("status");
+
+  const [stashed, setStashed] = useState<StashedCheckout | null>(null);
   const [status, setStatus] = useState<StatusResponse>({ status: "pending" });
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const [testPaymentState, setTestPaymentState] = useState<
     { kind: "idle" } | { kind: "sending" } | { kind: "error"; message: string }
   >({ kind: "idle" });
 
+  /** POSTs the signed gateway form to SePay's hosted checkout page. */
+  function submitToGateway() {
+    if (!stashed || submittedRef.current) return;
+    submittedRef.current = true;
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = stashed.form.action;
+    form.style.display = "none";
+    for (const [name, value] of Object.entries(stashed.form.fields)) {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = name;
+      input.value = value;
+      form.appendChild(input);
+    }
+    document.body.appendChild(form);
+    form.submit();
+  }
+
   async function triggerTestPayment() {
-    if (!stashed) return;
+    if (!orderId) return;
     setTestPaymentState({ kind: "sending" });
     try {
       const res = await fetch("/api/sepay/test-payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId, amount: stashed.total }),
+        body: JSON.stringify({ orderId, amount: stashed?.total }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setTestPaymentState({ kind: "error", message: data?.error ?? "Test webhook call failed" });
+        setTestPaymentState({ kind: "error", message: data?.error ?? "Test IPN call failed" });
         return;
       }
       setTestPaymentState({ kind: "idle" });
@@ -90,6 +111,11 @@ function SepayCheckoutContent() {
     const raw = sessionStorage.getItem(`sepay:${orderId}`);
     if (raw) {
       try {
+        // Reading the checkout stash back out of sessionStorage on mount is
+        // "syncing with an external system" (the browser storage), which is
+        // exactly what effects are for — the same pattern the main checkout
+        // page uses for its turnstile/fee state.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setStashed(JSON.parse(raw));
       } catch {
         setStashed(null);
@@ -98,7 +124,7 @@ function SepayCheckoutContent() {
   }, [orderId]);
 
   // Countdown, purely client-side display — the server's TTL on the pending
-  // record is the real source of truth for whether the QR still works.
+  // record is the real source of truth for whether the payment still works.
   useEffect(() => {
     if (!stashed) return;
     const deadline = stashed.createdAt + stashed.expiresInSeconds * 1000;
@@ -108,7 +134,10 @@ function SepayCheckoutContent() {
     return () => clearInterval(interval);
   }, [stashed]);
 
-  // Poll for the webhook having done its job. Stops once we leave "pending".
+  // Poll for the webhook (IPN) having done its job. Stops once we leave
+  // "pending". Runs whether the customer is on the "pay" screen, mid-payment
+  // on SePay's page, or back with a return_status — the IPN is the only
+  // truth, so a payment confirmed in any of those states wins.
   useEffect(() => {
     if (!orderId || status.status !== "pending") return;
     let cancelled = false;
@@ -131,11 +160,10 @@ function SepayCheckoutContent() {
       cancelled = true;
       clearInterval(interval);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderId, status.status]);
 
   // Only clear the cart once payment is actually confirmed — unlike COD,
-  // nothing was placed yet while this page was just showing a QR. This is
+  // nothing was placed yet while the customer was on SePay's page. This is
   // also where the order receipt is stashed for the success page: the order
   // number only exists now (the webhook created the WooCommerce order), so
   // this merges the checkout-time snapshot (customer, address, items) with
@@ -219,9 +247,21 @@ function SepayCheckoutContent() {
             {t("checkout.sepay.tryAgain")}
           </Link>
         </div>
-      ) : !stashed ? (
+      ) : returnStatus === "cancel" ? (
         <div className="max-w-[420px] space-y-4">
-          <p className="text-[15px] text-body-muted">{t("checkout.sepay.sessionLost")}</p>
+          <p className="text-[15px] text-body-muted">{t("checkout.sepay.cancelled")}</p>
+          <p className="text-[13px] text-body-muted">{t("checkout.sepay.cancelledBody")}</p>
+          <Link
+            href={localizedPath("/checkout")}
+            className="inline-block rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90"
+          >
+            {t("checkout.sepay.tryAgain")}
+          </Link>
+        </div>
+      ) : returnStatus === "error" ? (
+        <div className="max-w-[420px] space-y-4">
+          <p className="text-[15px] text-orange-dark">{t("checkout.sepay.failed")}</p>
+          <p className="text-[13px] text-body-muted">{t("checkout.sepay.confirmingNote")}</p>
           <Link
             href={localizedPath("/checkout")}
             className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
@@ -229,20 +269,38 @@ function SepayCheckoutContent() {
             {t("checkout.sepay.tryAgain")}
           </Link>
         </div>
+      ) : returnStatus === "success" || !stashed ? (
+        // Back from SePay (success) — show "confirming" while the poll waits
+        // for the IPN. Also covers a paid-but-stash-lost return, where the
+        // poll is the only thing that can still surface the result.
+        <div className="max-w-[420px] space-y-6">
+          {returnStatus === "success" ? (
+            <p className="flex items-center justify-center gap-2 text-[15px] text-body-muted">
+              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-orange" />
+              {t("checkout.sepay.confirming")}
+            </p>
+          ) : (
+            <div className="max-w-[420px] space-y-4">
+              <p className="text-[15px] text-body-muted">{t("checkout.sepay.sessionLost")}</p>
+              <Link
+                href={localizedPath("/checkout")}
+                className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
+              >
+                {t("checkout.sepay.tryAgain")}
+              </Link>
+            </div>
+          )}
+          {secondsLeft !== null && (
+            <p className="text-[12px] text-body-muted">
+              {t("checkout.sepay.expiresIn")} {Math.floor(secondsLeft / 60)}:
+              {String(secondsLeft % 60).padStart(2, "0")}
+            </p>
+          )}
+        </div>
       ) : (
         <div className="max-w-[420px] space-y-6">
-          <p className="text-[15px] text-body-muted">{t("checkout.sepay.instructions")}</p>
-
           <div className="rounded-2xl border border-border p-6 text-center">
-            {stashed.qrImage && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={stashed.qrImage}
-                alt={t("checkout.sepay.title")}
-                className="mx-auto h-[260px] w-[260px] object-contain"
-              />
-            )}
-            <p className="mt-4 font-mono text-[20px]">{formatVnd(stashed.total)}</p>
+            <p className="font-mono text-[20px]">{formatVnd(stashed.total)}</p>
             {secondsLeft !== null && (
               <p className="mt-2 text-[12px] text-body-muted">
                 {t("checkout.sepay.expiresIn")} {Math.floor(secondsLeft / 60)}:
@@ -251,41 +309,39 @@ function SepayCheckoutContent() {
             )}
           </div>
 
-          {stashed.bankAccount && (
-            <div className="space-y-2 text-[13px]">
-              <p className="tracking-[0.08em] text-body-muted uppercase">
-                {t("checkout.sepay.manualTitle")}
-              </p>
-              <dl className="space-y-1">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-body-muted">{t("checkout.sepay.bank")}</dt>
-                  <dd>{stashed.bankCode}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-body-muted">{t("checkout.sepay.accountNumber")}</dt>
-                  <dd className="font-mono">{stashed.bankAccount}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-body-muted">{t("checkout.sepay.accountName")}</dt>
-                  <dd>{stashed.accountName}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-body-muted">{t("checkout.sepay.transferMessage")}</dt>
-                  <dd className="font-mono">{stashed.transferMessage}</dd>
-                </div>
-              </dl>
+          <div className="space-y-2 text-[13px]">
+            <div className="flex justify-between gap-4">
+              <span className="text-body-muted">{t("checkout.subtotal")}</span>
+              <span>{formatVnd(stashed.subtotal)}</span>
             </div>
-          )}
+            <div className="flex justify-between gap-4">
+              <span className="text-body-muted">{t("checkout.shippingFee")}</span>
+              <span>
+                {stashed.shippingFee === 0 ? t("checkout.freeShipping") : formatVnd(stashed.shippingFee)}
+              </span>
+            </div>
+            {stashed.discountAmount ? (
+              <div className="flex justify-between gap-4">
+                <span className="text-body-muted">{t("checkout.discount")}</span>
+                <span>{`−${formatVnd(stashed.discountAmount)}`}</span>
+              </div>
+            ) : null}
+          </div>
 
-          <p className="flex items-center justify-center gap-2 text-[13px] text-body-muted">
-            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-orange" />
-            {t("checkout.sepay.waiting")}
-          </p>
+          <p className="text-[15px] text-body-muted">{t("checkout.sepay.payInstructions")}</p>
 
-          {Boolean(process.env.IS_PRODUCTION) && (
+          <button
+            type="button"
+            onClick={submitToGateway}
+            className="inline-block w-full cursor-pointer rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90"
+          >
+            {t("checkout.sepay.continueToPayment")}
+          </button>
+
+          {!Boolean(process.env.IS_PRODUCTION) && (
             <div className="space-y-2 rounded-2xl border border-dashed border-border p-4 text-center">
               <p className="text-[11px] tracking-[0.08em] text-body-muted uppercase">
-                Dev only — local SePay webhook simulation
+                Dev only — local SePay IPN simulation
               </p>
               <button
                 type="button"

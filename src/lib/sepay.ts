@@ -1,154 +1,185 @@
 import "server-only";
-import { timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { SITE_URL } from "@/lib/seo";
 
 /**
- * Server-side helpers for SePay's bank-sync "Webhooks" product (developer.sepay.vn
- * — the product that watches a linked bank account and POSTs a webhook when a
- * matching transfer lands), NOT SePay's separate hosted "Payment Gateway"
- * checkout product (pay.sepay.vn, Merchant ID/Secret, redirect flow) — this
- * site keeps its own on-page QR + polling UI, so the bank-sync product is the
- * one that matches the existing architecture (same shape as the VietQR flow
- * it replaces).
+ * Server-side helpers for SePay's hosted "Payment Gateway" product
+ * (developer.sepay.vn/vi/cong-thanh-toan — the redirect flow where the
+ * customer pays on SePay's hosted page, supporting VietQR / NAPAS QR /
+ * Visa-Mastercard-JCB) — NOT SePay's separate bank-sync "Webhooks" product
+ * (the one that watches a linked bank account and POSTs when a matching
+ * transfer lands). This site switched to the gateway so it can offer cards
+ * and NAPAS alongside bank transfer without owning a checkout page for each.
  *
- * Unlike VietQR's official NAPAS API, generating the QR itself needs no
- * token, no merchant approval, and no network call at all: qr.sepay.vn (the
- * same free VietQR-compatible image generator SePay's own "Tạo QR Code
- * Online" tool uses) renders a scannable PNG directly from a GET URL built
- * from your bank account + amount + transfer content. `buildQrImageUrl()`
- * below is a pure string builder — no fetch, no caching, nothing that can
- * fail at request time the way VietQR's `token_generate` could.
- *
- * The only thing that DOES need verifying is the inbound webhook SePay calls
- * once a transfer clears — see `verifyInboundWebhook()`.
+ * Integration model (matches SePay's docs + official Node/PHP SDKs):
+ *  1. The server builds a hidden-field HTML form signed with HMAC-SHA256 and
+ *     the merchant secret key (see `buildCheckoutForm` below). The signature
+ *     is what authenticates the request — no API call, no token, nothing that
+ *     can be "down" before the customer even reaches SePay.
+ *  2. The browser submits that form to `pay.sepay.vn/v1/checkout/init`
+ *     (sandbox: `pay-sandbox.sepay.vn`), SePay validates the signature and
+ *     redirects to its hosted payment page.
+ *  3. When payment completes SePay POSTs an IPN to our configured endpoint —
+ *     verified with the merchant secret key via the `X-Secret-Key` header
+ *     (`verifyInboundWebhook` below). This IPN is the ONLY thing that ever
+ *     confirms payment; the browser redirect back to `success_url` is never
+ *     trusted (customer can close the tab first).
  *
  * IMPORTANT — verify against your own dashboard before going live: SePay's
- * docs are split across several pages (developer.sepay.vn/en/tien-ich-khac,
- * /sepay-webhooks/*, /bankhub/*) and the QR-image endpoint in particular is
- * lightly documented — double-check the `bank` param accepts your bank's
- * SePay/VietQR short name (see https://qr.sepay.vn/ for the current list)
- * once you have a real sandbox bank account linked.
+ * docs are split across several pages (developer.sepay.vn/vi/cong-thanh-toan/*)
+ * and the exact signed-field order in `buildCheckoutForm` matters absolutely —
+ * reorder it and SePay rejects every checkout with a signature error.
  */
 
-const SEPAY_BANK_CODE = process.env.SEPAY_BANK_CODE;
-const SEPAY_BANK_ACCOUNT = process.env.SEPAY_BANK_ACCOUNT;
-const SEPAY_ACCOUNT_NAME = process.env.SEPAY_ACCOUNT_NAME;
-// The prefix SePay's "payment code" extraction is configured to recognize
-// (Company → General settings in my.sepay.vn) — must match
-// SEPAY_ORDER_CODE_PREFIX below so SePay's `code` field on the webhook
-// payload actually picks our orderId back out of the transfer content.
-const SEPAY_ORDER_CODE_PREFIX = process.env.SEPAY_ORDER_CODE_PREFIX ?? "EPIC";
-// The secret configured on the webhook's "Security" step in my.sepay.vn
-// (Auth method: API Key) — sent back to us as `Authorization: Apikey <key>`
-// on every inbound call. See src/app/api/sepay/webhook/route.ts.
-const SEPAY_WEBHOOK_API_KEY = process.env.SEPAY_WEBHOOK_API_KEY;
+const SEPAY_MERCHANT_ID = process.env.SEPAY_MERCHANT_ID;
+const SEPAY_SECRET_KEY = process.env.SEPAY_SECRET_KEY;
+// Defaults to SITE_URL when unset — set it to your tunnel/local URL when
+// testing the sandbox flow against a local dev server.
+const SEPAY_CALLBACK_BASE_URL = process.env.SEPAY_CALLBACK_BASE_URL;
 
 export class SepayConfigError extends Error {}
 
-export function requireMerchantConfig() {
-  if (!SEPAY_BANK_CODE || !SEPAY_BANK_ACCOUNT || !SEPAY_ACCOUNT_NAME) {
+export function requireGatewayConfig() {
+  if (!SEPAY_MERCHANT_ID || !SEPAY_SECRET_KEY) {
     throw new SepayConfigError(
-      "SEPAY_BANK_CODE, SEPAY_BANK_ACCOUNT and SEPAY_ACCOUNT_NAME must be set — the bank account you linked to your SePay account (my.sepay.vn → Bank accounts, or Test mode → Bank accounts for the sandbox).",
+      "SEPAY_MERCHANT_ID and SEPAY_SECRET_KEY must be set (see .env.example) — copy them from my.sepay.vn → Cổng thanh toán → Thông tin tích hợp (Sandbox tab for the sandbox credentials).",
     );
   }
-  return {
-    bankCode: SEPAY_BANK_CODE,
-    bankAccount: SEPAY_BANK_ACCOUNT,
-    accountName: SEPAY_ACCOUNT_NAME,
-  };
-}
-
-function requireWebhookConfig() {
-  if (!SEPAY_WEBHOOK_API_KEY) {
-    throw new SepayConfigError(
-      "SEPAY_WEBHOOK_API_KEY must be set (see .env.example) — this is the API Key you chose on the webhook's Security step in my.sepay.vn, not anything SePay generates for you.",
-    );
-  }
-  return SEPAY_WEBHOOK_API_KEY;
+  return { merchantId: SEPAY_MERCHANT_ID, secretKey: SEPAY_SECRET_KEY };
 }
 
 /**
- * Generates a short correlation id used both as the SePay "payment code"
- * (embedded in the transfer content so SePay's content-matching extracts it
- * back into the webhook payload's `code` field) and as the key for our own
- * pending-order store, so the webhook can look the order straight back up.
- *
- * Prefixed with SEPAY_ORDER_CODE_PREFIX — keep that env var in sync with
- * whatever prefix rule you configure at Company → General settings in
- * my.sepay.vn, or SePay won't extract `code` from the transfer content and
- * the webhook will fall back to matching on amount alone (configurable, but
- * less reliable with several unpaid QRs open at once).
+ * The form action for the hosted checkout — the browser POSTs the signed
+ * form here and SePay redirects to its payment page. Selected by
+ * `IS_PRODUCTION` (the same flag that picks GHN's dev/prod credentials), so
+ * a sandbox checkout never touches the live SePay gateway.
+ */
+export function getCheckoutInitUrl(): string {
+  return Boolean(process.env.IS_PRODUCTION)
+    ? "https://pay.sepay.vn/v1/checkout/init"
+    : "https://pay-sandbox.sepay.vn/v1/checkout/init";
+}
+
+/**
+ * Public base URL for the success/error/cancel callback URLs baked into the
+ * checkout form. Defaults to the production domain (SITE_URL); override with
+ * SEPAY_CALLBACK_BASE_URL when testing locally (e.g. an ngrok tunnel) so the
+ * browser is sent back to a URL that actually resolves.
+ */
+export function getCallbackBaseUrl(): string {
+  return (SEPAY_CALLBACK_BASE_URL || SITE_URL).replace(/\/$/, "");
+}
+
+/**
+ * Generates a short correlation id used as the gateway's
+ * `order_invoice_number` (SePay requires it unique — it's what the IPN sends
+ * back so the webhook can look the pending order straight up) and as the key
+ * for our own pending-order store.
  */
 export function generateSepayOrderId(): string {
-  // SePay's payment-code template (Test mode/Company → Cấu hình) is, by
-  // default, numeric-only for the suffix (6-8 digits, e.g. EPIC11111111) —
-  // confirmed live against a real sandbox account. A base36/alphanumeric
-  // suffix silently fails SePay's content-matching, so this must stay
-  // digits-only. Date.now() mod 1e8 gives 8 digits, zero-padded so the
-  // length is always exactly 8; collisions only matter within the ~15 min
-  // pending-order TTL, and two orders would need to land in the exact same
-  // millisecond modulo 1e8 to collide.
+  // Date.now() mod 1e8 gives 8 digits, zero-padded so the length is always
+  // exactly 8; collisions only matter within the ~15 min pending-order TTL,
+  // and two orders would need to land in the exact same millisecond modulo
+  // 1e8 to collide.
   const digits = (Date.now() % 100_000_000).toString().padStart(8, "0");
-  return `${SEPAY_ORDER_CODE_PREFIX}${digits}`;
+  return `EPIC${digits}`;
 }
 
-/** Strips Vietnamese diacritics — qr.sepay.vn's `holder`/`store` params must be plain ASCII. */
-function toAsciiUpper(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/\u0111/gi, "d")
-    .toUpperCase();
+/**
+ * The fields SePay's signature is computed over, in exactly this order —
+ * from the "Xác thực chữ ký" section of their docs. Only PRESENT fields are
+ * signed (so omitting `payment_method` to let the customer choose on SePay's
+ * page is fine); the joined string is `field1=value1,field2=value2,...` and
+ * the signature is `base64(hmac_sha256(joined, secretKey, raw))`. Keep this
+ * list in sync with SePay's docs if they ever change it.
+ */
+const SIGNED_FIELDS = [
+  "order_amount",
+  "merchant",
+  "currency",
+  "operation",
+  "order_description",
+  "order_invoice_number",
+  "customer_id",
+  "payment_method",
+  "success_url",
+  "error_url",
+  "cancel_url",
+] as const;
+
+function buildSignature(fields: Record<string, string>, secretKey: string): string {
+  const signed: string[] = [];
+  for (const field of SIGNED_FIELDS) {
+    const value = fields[field];
+    if (value === undefined) continue;
+    signed.push(`${field}=${value}`);
+  }
+  return createHmac("sha256", secretKey).update(signed.join(",")).digest("base64");
 }
 
-export type BuildQrImageUrlInput = {
-  /** From `generateSepayOrderId()` — sent as the transfer content. */
-  orderId: string;
+export type BuildCheckoutFormInput = {
+  /** From `generateSepayOrderId()` — echoed back on the IPN as `order.order_invoice_number`. */
+  orderInvoiceNumber: string;
   /** VND, integer. */
   amount: number;
+  /** Human-readable order description shown on SePay's payment page. */
+  orderDescription: string;
+  successUrl: string;
+  errorUrl: string;
+  cancelUrl: string;
+  /**
+   * Lock the checkout to one payment method. Omit it to let the customer
+   * pick on SePay's hosted page (bank transfer / NAPAS / card — whatever
+   * the merchant account has enabled).
+   */
+  paymentMethod?: "CARD" | "BANK_TRANSFER" | "NAPAS_BANK_TRANSFER";
+  customerId?: string;
 };
 
 /**
- * Builds a qr.sepay.vn image URL for a dynamic (fixed-amount) VietQR code —
- * no API call, no auth, nothing that can be "down". The account/bank details
- * are already shown separately below the QR on the checkout page, so this
- * uses `template=qronly` (QR code only, no baked-in text) rather than
- * duplicating that info inside the image itself.
+ * Builds the hidden-field form to POST to SePay's hosted checkout: all the
+ * order/redirect params plus the HMAC-SHA256 `signature`. The checkout page
+ * renders these as `<input type="hidden">` inside a `<form action={action}>`
+ * and submits — SePay validates the signature, then redirects to its payment
+ * page. No server-to-server call involved.
  */
-export function buildQrImageUrl(input: BuildQrImageUrlInput): string {
-  const { bankCode, bankAccount, accountName } = requireMerchantConfig();
+export function buildCheckoutForm(input: BuildCheckoutFormInput): {
+  action: string;
+  fields: Record<string, string>;
+} {
+  const { merchantId, secretKey } = requireGatewayConfig();
 
-  const params = new URLSearchParams({
-    acc: bankAccount,
-    bank: bankCode,
-    amount: String(Math.round(input.amount)),
-    des: input.orderId,
-    template: "qronly",
-    holder: toAsciiUpper(accountName),
-  });
+  const fields: Record<string, string> = {
+    merchant: merchantId,
+    currency: "VND",
+    operation: "PURCHASE",
+    order_amount: String(Math.round(input.amount)),
+    order_description: input.orderDescription,
+    order_invoice_number: input.orderInvoiceNumber,
+  };
+  if (input.paymentMethod) fields.payment_method = input.paymentMethod;
+  if (input.customerId) fields.customer_id = input.customerId;
+  fields.success_url = input.successUrl;
+  fields.error_url = input.errorUrl;
+  fields.cancel_url = input.cancelUrl;
 
-  return `https://qr.sepay.vn/img?${params.toString()}`;
+  fields.signature = buildSignature(fields, secretKey);
+  return { action: getCheckoutInitUrl(), fields };
 }
 
 /**
- * Verifies the inbound webhook call is actually from SePay. Matches the "API
- * Key" auth method configured on the webhook's Security step in
- * my.sepay.vn — SePay sends the key back as `Authorization: Apikey <key>`.
- *
- * API Key is the simplest of SePay's four auth options (None / API Key /
- * HMAC-SHA256 / OAuth 2.0) and enough for a single-webhook setup like this
- * one. If you want stronger protection later (recommended before scaling up
- * real volume), switch the webhook to HMAC-SHA256 in the dashboard and swap
- * this function for one that verifies `X-SePay-Signature` /
- * `X-SePay-Timestamp` against the raw request body instead — see
- * developer.sepay.vn/en/sepay-webhooks/xac-thuc.
+ * Verifies the inbound IPN is actually from SePay. Matches the "Xác thực chữ
+ * ký" / IPN auth described in the gateway docs: when the merchant's IPN auth
+ * type is SECRET_KEY, SePay sends the merchant secret key back as the
+ * `X-Secret-Key` header — compare it constant-time against our own key, the
+ * same way the old bank-sync webhook verified its `Apikey` header.
  */
-export function verifyInboundWebhook(authorizationHeader: string | null): boolean {
-  const apiKey = requireWebhookConfig();
-  if (!authorizationHeader?.startsWith("Apikey ")) return false;
+export function verifyInboundWebhook(xSecretKeyHeader: string | null): boolean {
+  const { secretKey } = requireGatewayConfig();
+  if (!xSecretKeyHeader) return false;
 
-  const provided = authorizationHeader.slice("Apikey ".length);
-  const expected = Buffer.from(apiKey);
-  const actual = Buffer.from(provided);
+  const expected = Buffer.from(secretKey);
+  const actual = Buffer.from(xSecretKeyHeader);
 
   // timingSafeEqual throws on length mismatch rather than returning false —
   // guard that explicitly so a wrong-length key can't short-circuit into an
@@ -157,7 +188,7 @@ export function verifyInboundWebhook(authorizationHeader: string | null): boolea
   return timingSafeEqual(expected, actual);
 }
 
-/** The `Authorization` header value SePay itself would send — used by the dev-only local test-payment route to exercise the real verification path. */
-export function buildWebhookAuthHeaderForTesting(): string {
-  return `Apikey ${requireWebhookConfig()}`;
+/** The `X-Secret-Key` header value SePay itself would send — used by the dev-only local test-payment route to exercise the real verification path. */
+export function buildIpnAuthHeaderForTesting(): string {
+  return requireGatewayConfig().secretKey;
 }

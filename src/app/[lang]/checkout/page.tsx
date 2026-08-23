@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
+import { useLocale } from "@/context/LocaleContext";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
 import { GRIND_OPTIONS } from "@/lib/data";
@@ -51,6 +52,7 @@ export default function CheckoutPage() {
     setCouponContact,
   } = useCart();
   const { t } = useI18n();
+  const { locale } = useLocale();
   const localizedPath = useLocalizedPath();
   const router = useRouter();
 
@@ -337,6 +339,7 @@ export default function CheckoutPage() {
           items: cartLines,
           couponCode: appliedCouponCode || undefined,
           turnstileToken,
+          locale,
         }),
       });
       const data = await res.json();
@@ -351,17 +354,15 @@ export default function CheckoutPage() {
 
       if (paymentMethod === "sepay") {
         // Nothing has been placed yet — the cart isn't cleared and no order
-        // exists until the SePay webhook confirms the transfer. Stash the
-        // QR for the waiting page to render; it's re-fetchable by returning
-        // here and restarting checkout if the tab is closed/lost.
+        // exists until the SePay IPN webhook confirms payment. Stash the
+        // signed gateway form for the waiting page to submit (the page
+        // POSTs it to SePay's hosted checkout and redirects); it's
+        // re-fetchable by returning here and restarting checkout if the tab
+        // is closed/lost.
         sessionStorage.setItem(
           `sepay:${data.orderId}`,
           JSON.stringify({
-            qrImage: data.qrImage,
-            bankCode: data.bankCode,
-            bankAccount: data.bankAccount,
-            accountName: data.accountName,
-            transferMessage: data.transferMessage,
+            form: { action: data.form.action, fields: data.form.fields },
             subtotal: data.subtotal,
             shippingFee: data.shippingFee,
             discountAmount: data.discountAmount,
@@ -822,7 +823,7 @@ export default function CheckoutPage() {
               {submitting
                 ? t("checkout.placingOrder")
                 : paymentMethod === "sepay"
-                  ? t("checkout.generateQr")
+                  ? t("checkout.continueToPayment")
                   : t("checkout.placeOrder")}
             </button>
           </div>

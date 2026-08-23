@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/types";
 /** Single source of truth for the live production domain — used to build
  *  absolute URLs for canonical/hreflang tags, Open Graph, and the sitemap.
  *  Update here if the site ever moves domains. */
-export const SITE_URL = "https://epicroastery.coffee";
+export const SITE_URL = "https://www.epicroastery.coffee";
 export const SITE_NAME = "Epic Coffee Roaster";
 
 export function absoluteUrl(pathname: string): string {

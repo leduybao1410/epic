@@ -169,9 +169,8 @@ function CheckoutSuccessContent() {
                         className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
                       >
                         <div
-                          className={`h-[64px] w-[52px] shrink-0 overflow-hidden rounded-lg ${
-                            item.image ? "" : "bg-alt"
-                          }`}
+                          className={`h-[64px] w-[52px] shrink-0 overflow-hidden rounded-lg ${item.image ? "" : "bg-alt"
+                            }`}
                           style={{ maxWidth: 52, maxHeight: 64 }}
                         >
                           {item.image && (
@@ -317,7 +316,7 @@ function CheckoutSuccessContent() {
         <div className="mt-10 flex flex-wrap items-center gap-6">
           <Link
             href={localizedPath("/")}
-            className="inline-block rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90"
+            className="inline-block rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] !text-white uppercase transition-opacity hover:opacity-90"
           >
             {t("checkout.success.backHome")}
           </Link>

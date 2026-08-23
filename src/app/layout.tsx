@@ -78,14 +78,29 @@ export const viewport: Viewport = {
 // Site-wide Organization entity — gives search engines a canonical brand
 // name/logo/social-profile record (Knowledge Panel eligible), independent
 // of the per-page Product/LocalBusiness structured data added elsewhere.
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: SITE_NAME,
-  url: SITE_URL,
-  logo: `${SITE_URL}/assets/logo.png`,
-  sameAs: ["https://www.instagram.com/epiccoffeeroaster/"],
-};
+// Also carries the business-wide merchant return policy (Google recommends
+// nesting it under Organization in addition to each product Offer), pointing
+// at the localized /returns policy page. The JSON-LD is built per-request so
+// the return link matches the locale the visitor is actually reading.
+function buildOrganizationJsonLd(locale: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/assets/logo.png`,
+    sameAs: ["https://www.instagram.com/epiccoffeeroaster/"],
+    hasMerchantReturnPolicy: {
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "VN",
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+      merchantReturnDays: 7,
+      returnMethod: "https://schema.org/ReturnByMail",
+      returnFees: "https://schema.org/FreeReturn",
+      merchantReturnLink: `${SITE_URL}/${locale}/returns`,
+    },
+  };
+}
 
 export default async function RootLayout({
   children,
@@ -106,7 +121,7 @@ export default async function RootLayout({
       <body className="min-h-screen bg-kraft font-sans text-ink antialiased">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildOrganizationJsonLd(locale)) }}
         />
         {children}
         <GoogleAnalytics />

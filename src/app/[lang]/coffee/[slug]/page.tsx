@@ -7,6 +7,7 @@ import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import type { Bean } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
+import { DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL } from "@/lib/cart";
 import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, SITE_NAME } from "@/lib/seo";
 import { getProductReviews } from "@/lib/reviews";
 import type { ProductReview, ReviewAggregate } from "@/lib/reviews";
@@ -96,6 +97,53 @@ function buildProductJsonLd(
       availability: bean.inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
+      // Merchant listings (Google) requires shipping + return-policy markup
+      // on the offer. Values mirror the actual policies: GHN standard
+      // nationwide shipping with a free-shipping threshold (admin-editable
+      // in WooCommerce, see lib/cart.ts), and a 7-day finite return window
+      // (see the /returns policy page). merchantReturnLink points at the
+      // localized policy page so humans and robots see the same rules.
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: {
+          "@type": "MonetaryAmount",
+          value: "30000",
+          currency: "VND",
+        },
+        freeShippingThreshold: {
+          "@type": "MonetaryAmount",
+          value: String(DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL),
+          currency: "VND",
+        },
+        shippingDestination: {
+          "@type": "DefinedRegion",
+          addressCountry: "VN",
+        },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: {
+            "@type": "QuantitativeValue",
+            minValue: 1,
+            maxValue: 2,
+            unitCode: "DAY",
+          },
+          transitTime: {
+            "@type": "QuantitativeValue",
+            minValue: 1,
+            maxValue: 5,
+            unitCode: "DAY",
+          },
+        },
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "VN",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 7,
+        returnMethod: "https://schema.org/ReturnByMail",
+        returnFees: "https://schema.org/FreeReturn",
+        merchantReturnLink: absoluteUrl(localizePath("/returns", lang)),
+      },
     },
   };
 

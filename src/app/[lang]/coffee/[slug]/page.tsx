@@ -8,8 +8,11 @@ import type { Locale } from "@/i18n/types";
 import type { Bean } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
 import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, SITE_NAME } from "@/lib/seo";
+import { getProductReviews } from "@/lib/reviews";
+import type { ProductReview, ReviewAggregate } from "@/lib/reviews";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductPurchase } from "@/components/ProductPurchase";
+import { ProductReviews } from "@/components/ProductReviews";
 
 async function loadBean(slug: string): Promise<{ bean: Bean | null; loadError: boolean }> {
   try {
@@ -64,10 +67,20 @@ export async function generateMetadata({
 /** schema.org Product+Offer for the product detail page — price/currency
  *  and availability are read straight off the live WooCommerce-sourced
  *  `bean`, so they can't drift from what's actually shown/sellable on the
- *  page. */
-function buildProductJsonLd(bean: Bean, lang: Locale) {
+ *  page. aggregateRating/review are only emitted when the product has
+ *  approved reviews (see src/lib/reviews.ts / the epic-product-reviews
+ *  plugin) — and because they're built from the exact same approved list
+ *  the review section renders below, the structured data always matches
+ *  what Google can see on the page (Google's requirement for review
+ *  markup). */
+function buildProductJsonLd(
+  bean: Bean,
+  lang: Locale,
+  reviews: ProductReview[],
+  aggregate: ReviewAggregate | null,
+) {
   const images = bean.images.length > 0 ? bean.images : bean.image ? [bean.image] : [];
-  return {
+  const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: bean.name,
@@ -85,6 +98,29 @@ function buildProductJsonLd(bean: Bean, lang: Locale) {
         : "https://schema.org/OutOfStock",
     },
   };
+
+  if (aggregate && reviews.length > 0) {
+    ld.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: aggregate.ratingValue,
+      reviewCount: aggregate.reviewCount,
+      bestRating: 5,
+    };
+    ld.review = reviews.map((r) => ({
+      "@type": "Review",
+      reviewRating: {
+        "@type": "Rating",
+        ratingValue: r.rating,
+        bestRating: 5,
+      },
+      author: { "@type": "Person", name: r.author },
+      datePublished: r.createdAt.replace(" ", "T"),
+      ...(r.title ? { name: r.title } : {}),
+      reviewBody: r.content,
+    }));
+  }
+
+  return ld;
 }
 
 export default async function ProductDetailPage({
@@ -101,6 +137,7 @@ export default async function ProductDetailPage({
   if (!bean && !loadError) notFound();
 
   const related = bean ? await getRelatedProducts(bean) : [];
+  const reviewsData = bean ? await getProductReviews(bean.id) : { reviews: [], aggregate: null };
   const notes = bean ? t(dict, `products.${bean.slug}.notes`, bean.notes) : "";
   const notePills = notesToPills(notes);
   const galleryImages = bean ? (bean.images.length > 0 ? bean.images : bean.image ? [bean.image] : []) : [];
@@ -110,7 +147,13 @@ export default async function ProductDetailPage({
       {bean && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildProductJsonLd(bean, lang)) }}
+          dangerouslySetInnerHTML={{
+            // Escape "<" so a product/review field can never break out of
+            // the script tag (see the Next.js JSON-LD guide).
+            __html: JSON.stringify(
+              buildProductJsonLd(bean, lang, reviewsData.reviews, reviewsData.aggregate),
+            ).replace(/</g, "\\u003c"),
+          }}
         />
       )}
       {/* Breadcrumb */}
@@ -239,6 +282,13 @@ export default async function ProductDetailPage({
               )}
             </div>
           </div>
+
+          {/* Reviews */}
+          <ProductReviews
+            productId={bean.id}
+            reviews={reviewsData.reviews}
+            aggregate={reviewsData.aggregate}
+          />
 
           {/* Related */}
           {related.length > 0 && (

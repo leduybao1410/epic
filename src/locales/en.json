@@ -23,7 +23,15 @@
       "error": "Something went wrong — please try again.",
       "success": "Thanks — you're on the list. Watch your inbox."
     },
-    "track": "Track order"
+    "track": "Track order",
+    "policies": {
+      "title": "Policies",
+      "shipping": "Shipping",
+      "returns": "Returns",
+      "warranty": "Warranty",
+      "terms": "Terms of Service",
+      "payment": "Payment"
+    }
   },
   "home": {
     "hero": {
@@ -114,6 +122,26 @@
       "one": "250g",
       "two": "500g",
       "four": "1kg"
+    },
+    "reviews": {
+      "title": "Customer reviews",
+      "empty": "No reviews yet — be the first to share your thoughts on this coffee.",
+      "basedOn": "Based on",
+      "countOne": "{} review",
+      "countOther": "{} reviews",
+      "writeTitle": "Write a review",
+      "ratingLabel": "Your rating",
+      "nameLabel": "Your name",
+      "namePlaceholder": "e.g. Minh",
+      "titleLabel": "Review title (optional)",
+      "titlePlaceholder": "e.g. Rich and smooth",
+      "contentLabel": "Your review",
+      "contentPlaceholder": "What did you like about this coffee?",
+      "submit": "Submit review",
+      "submitting": "Submitting…",
+      "success": "Thank you — your review has been submitted and will appear once approved.",
+      "error": "Something went wrong. Please try again.",
+      "errorRating": "Please choose a rating."
     }
   },
   "notFound": {
@@ -476,6 +504,26 @@
     "track": {
       "title": "Track Your Order",
       "description": "Check the status and shipping info for your EPIC Coffee order by entering your order code."
+    },
+    "shipping": {
+      "title": "Shipping Policy",
+      "description": "Epic coffee is roasted to order in Sài Gòn and shipped across Việt Nam via GHN — delivery windows, shipping fees and how to receive your order."
+    },
+    "returns": {
+      "title": "Return & Exchange Policy",
+      "description": "Epic Coffee Roaster's return and exchange policy for defective, incorrect or transit-damaged products — conditions and the 7-day window."
+    },
+    "warranty": {
+      "title": "Warranty Policy",
+      "description": "Warranty policy for brewing equipment and tools bought at Epic Coffee Roaster — coverage, conditions and how to make a claim."
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "description": "Epic Coffee Roaster's terms of service — website information, our supply obligations and your responsibilities as a customer."
+    },
+    "payment": {
+      "title": "Payment Policy",
+      "description": "Payment methods at Epic Coffee Roaster — cash on delivery nationwide, bank transfer via SePay and buying in person at the café."
     }
   },
   "track": {
@@ -507,5 +555,222 @@
     "refunded": "Refunded",
     "failed": "Failed",
     "backHome": "Back to home"
+  },
+  "legal": {
+    "help": {
+      "eyebrow": "Need a hand?",
+      "title": "We're always here to help.",
+      "body": "The Epic team is here for you — drop by 49 Ngô Thời Nhiệm, District 3 (open 7:00–22:30) or reach us on Zalo, Facebook or Instagram.",
+      "cta": "See contact details →",
+      "ctaHref": "/visit"
+    },
+    "shipping": {
+      "eyebrow": "Policies · Shipping",
+      "title": "Shipping Policy",
+      "intro": "Every order is roasted fresh to order at the roastery in Sài Gòn, carefully packed, then shipped across Việt Nam with our delivery partner GHN.",
+      "updated": "Last updated: 01/08/2026",
+      "sections": [
+        {
+          "title": "1. How we ship",
+          "body": [
+            "Once an order is confirmed, the coffee is roasted to order, rested and packed at the roastery, then handed to GHN — our standard nationwide service — for delivery to the address you provided.",
+            "We'll call to confirm your order during opening hours (7:00–22:30) before it ships."
+          ]
+        },
+        {
+          "title": "2. Delivery time",
+          "body": [
+            "HCMC inner districts: you'll receive your order within 24 hours of dispatch.",
+            "All other provinces and cities: delivery takes from 24 to 120 hours.",
+            "Please add 24 hours if your order is placed between 18:00 on Saturday and 12:00 noon on Sunday."
+          ],
+          "bullets": [
+            "If your order hasn't arrived within the committed window, please let our customer care team know and we'll sort it out."
+          ]
+        },
+        {
+          "title": "3. Shipping fees",
+          "body": [
+            "Shipping fees follow GHN's published rate card, based on the destination region and order weight, and are shown at checkout before you place your order.",
+            "Any free-shipping promotions (when available) are applied automatically via coupon at checkout."
+          ]
+        },
+        {
+          "title": "4. Receiving & checking your order",
+          "body": [
+            "Please check the quantity and condition of your order as soon as it arrives — with cash on delivery (COD) you're welcome to inspect the goods before paying.",
+            "Any issues caused during transit should be reported within 48 hours of receiving your order."
+          ]
+        }
+      ]
+    },
+    "returns": {
+      "eyebrow": "Policies · Returns & Exchanges",
+      "title": "Return & Exchange Policy",
+      "intro": "We support returns and exchanges for defective, incorrect or transit-damaged products, and for unopened brewing equipment when you simply change your mind. Roasted coffee is a food product made to order, so it can't be returned once the bag is opened.",
+      "updated": "Last updated: 01/08/2026",
+      "sections": [
+        {
+          "title": "1. Defective or incorrect products",
+          "body": [
+            "We'll exchange or return items that arrive faulty: packaging that differs from the website description, the wrong product versus what you ordered, or a torn, damaged or manufacturer-defective product.",
+            "Please contact us within 48 hours of receiving your order. After 48 hours, we can no longer accept claims under this section.",
+            "In this case you may exchange for the same product, or a different one of equal or greater value. If you choose a more expensive item, you pay the difference."
+          ]
+        },
+        {
+          "title": "2. Changing your mind",
+          "body": [
+            "Because roasted coffee is produced to order, we can't accept returns when you simply change your mind about buying it.",
+            "Brewing equipment that is still sealed and unused can be exchanged for a product of equal or greater value within 7 days of receipt."
+          ]
+        },
+        {
+          "title": "3. Damage caused in transit",
+          "body": [
+            "With COD you can inspect the goods before paying, so we encourage you to check carefully when your order arrives.",
+            "Please contact us within 48 hours to arrange an exchange. If a joint inspection record was already signed with the carrier, we're unable to exchange the item under any circumstances."
+          ]
+        },
+        {
+          "title": "4. Condition of returned items",
+          "bullets": [
+            "The product shows no sign of use and still has its original seals, tags or manufacturer packaging intact.",
+            "The product comes with all accessories, tags, warranty cards and any gifts included (if applicable).",
+            "Return or exchange requests are made within 7 days of successful delivery."
+          ]
+        },
+        {
+          "title": "5. Refunds",
+          "body": [
+            "After we receive and inspect the returned item, refunds are issued within 3–7 working days via the same payment method you used (bank transfer, or cash on return pick-up).",
+            "Coffee with an opened bag is not eligible for a refund, as it's a food product roasted to order."
+          ]
+        }
+      ]
+    },
+    "warranty": {
+      "eyebrow": "Policies · Warranty",
+      "title": "Warranty Policy",
+      "intro": "The warranty below applies to brewing equipment and tools sold at Epic Coffee Roaster. Roasted coffee is a food product and is not covered by warranty.",
+      "updated": "Last updated: 01/08/2026",
+      "sections": [
+        {
+          "title": "1. What's covered",
+          "body": [
+            "Brewing equipment and tools bought at Epic Coffee Roaster — in-store or online — that are still within the warranty period set for each product line.",
+            "The warranty period starts from the purchase date and depends on the product line you're using."
+          ]
+        },
+        {
+          "title": "2. How to make a claim",
+          "body": [
+            "Warranty requests are accepted from 8:00 to 21:00 every day.",
+            "For online orders, send us photos of the faulty product along with your order details (phone number and customer name) so we can help as quickly as possible.",
+            "We can only confirm a fault when you provide photos, the purchase date and your order information."
+          ]
+        },
+        {
+          "title": "3. Warranty conditions",
+          "bullets": [
+            "The product still has its warranty seal, receipt or order code.",
+            "The fault is a manufacturing defect within the warranty period.",
+            "The product has been used according to the instructions and specifications."
+          ]
+        },
+        {
+          "title": "4. When warranty is refused",
+          "bullets": [
+            "The warranty period has expired.",
+            "Damage from natural disasters, accidents, fire or lightning.",
+            "Damage caused by the user — drops, breakage, use that doesn't follow instructions, or water/liquid damage."
+          ]
+        },
+        {
+          "title": "5. After your warranty claim is handled",
+          "body": [
+            "If the damage was caused by a fault on Epic Coffee Roaster's side, you'll be supported with an exchange for a new product.",
+            "Exchanges are handled within 7 days of receiving the item; ongoing warranty follows the period set for each product line."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "eyebrow": "Policies · Terms of Service",
+      "title": "Terms of Service",
+      "intro": "Please read and agree to the website terms below before browsing, requesting a quote, asking for advice or ordering products. By using the services on this website, you're deemed to have accepted these terms.",
+      "updated": "Last updated: 01/08/2026",
+      "sections": [
+        {
+          "title": "1. Information published on the website",
+          "body": [
+            "We publish content and information on this website from reliable, accurate sources.",
+            "Product photos on the website are illustrative. We're committed to showing clear, easy-to-read, accurate images whenever possible.",
+            "Prices listed on the website are the retail prices used for ordering, already include VAT, apply nationwide and are updated daily. In rare cases a price or product status can change very quickly before we can update it; in that situation we'll contact you directly or by email to confirm before placing the order."
+          ]
+        },
+        {
+          "title": "2. Our obligation to supply goods",
+          "body": [
+            "The website is responsible for supplying goods of the right quality and quantity, on time and in line with the other agreements in the order or the sales contract signed between us and the customer."
+          ]
+        },
+        {
+          "title": "3. Your responsibilities",
+          "bullets": [
+            "Provide complete, accurate information as requested by the website when making transactions.",
+            "Pay for your order on time as agreed in the order or the signed sales contract."
+          ]
+        },
+        {
+          "title": "4. Governing law",
+          "body": [
+            "Any disputes or complaints arising from the use of the materials, data or information on this website are governed by the laws of Việt Nam."
+          ]
+        },
+        {
+          "title": "5. Changes & contact",
+          "body": [
+            "We may update these terms from time to time and will publish the latest version on this website.",
+            "If you have any questions, please reach us via Zalo, Facebook or Instagram, or drop by 49 Ngô Thời Nhiệm, District 3 (open 7:00–22:30)."
+          ]
+        }
+      ]
+    },
+    "payment": {
+      "eyebrow": "Policies · Payment",
+      "title": "Payment Policy",
+      "intro": "Epic Coffee Roaster offers three payment methods: cash on delivery (COD), bank transfer via SePay, and paying in person at the café.",
+      "updated": "Last updated: 01/08/2026",
+      "sections": [
+        {
+          "title": "1. Cash on delivery (COD) — nationwide",
+          "body": [
+            "Place your order and provide complete details to Epic Coffee Roaster. Once the order is confirmed, we deliver to your door and you pay the courier directly, signing to confirm payment."
+          ]
+        },
+        {
+          "title": "2. Bank transfer — SePay",
+          "body": [
+            "At checkout, choose bank transfer and scan the QR code with any banking app to pay right away. Your order is placed automatically the moment the transfer is confirmed.",
+            "You can also transfer manually using the account details shown at checkout, using the exact transfer message provided so your order can be matched automatically."
+          ]
+        },
+        {
+          "title": "3. Buy in person at the café",
+          "body": [
+            "You can pay directly at Epic Coffee Roaster, 49 Ngô Thời Nhiệm, District 3, HCMC (open 7:00–22:30 every day)."
+          ]
+        },
+        {
+          "title": "4. General notes",
+          "bullets": [
+            "Bank-transfer orders are confirmed during opening hours (7:00–22:30).",
+            "Please use the exact transfer message provided so the system can match your payment automatically.",
+            "For any payment questions, reach us via Zalo, Facebook or Instagram, or drop by the café."
+          ]
+        }
+      ]
+    }
   }
 }

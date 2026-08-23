@@ -23,7 +23,15 @@
       "error": "Có lỗi xảy ra — vui lòng thử lại.",
       "success": "Cảm ơn — bạn đã vào danh sách. Theo dõi hộp thư nhé."
     },
-    "track": "Tra cứu đơn hàng"
+    "track": "Tra cứu đơn hàng",
+    "policies": {
+      "title": "Chính sách",
+      "shipping": "Vận chuyển",
+      "returns": "Đổi trả",
+      "warranty": "Bảo hành",
+      "terms": "Điều khoản giao dịch",
+      "payment": "Thanh toán"
+    }
   },
   "home": {
     "hero": {
@@ -114,6 +122,26 @@
       "one": "250g",
       "two": "500g",
       "four": "1kg"
+    },
+    "reviews": {
+      "title": "Đánh giá khách hàng",
+      "empty": "Chưa có đánh giá nào — hãy là người đầu tiên chia sẻ cảm nhận về loại cà phê này.",
+      "basedOn": "Dựa trên",
+      "countOne": "{} đánh giá",
+      "countOther": "{} đánh giá",
+      "writeTitle": "Viết đánh giá",
+      "ratingLabel": "Đánh giá của bạn",
+      "nameLabel": "Tên của bạn",
+      "namePlaceholder": "VD: Minh",
+      "titleLabel": "Tiêu đề đánh giá (không bắt buộc)",
+      "titlePlaceholder": "VD: Đậm đà và mượt mà",
+      "contentLabel": "Nội dung đánh giá",
+      "contentPlaceholder": "Bạn thích điều gì ở loại cà phê này?",
+      "submit": "Gửi đánh giá",
+      "submitting": "Đang gửi…",
+      "success": "Cảm ơn bạn — đánh giá đã được gửi và sẽ hiển thị sau khi được duyệt.",
+      "error": "Đã xảy ra lỗi. Vui lòng thử lại.",
+      "errorRating": "Vui lòng chọn số sao."
     }
   },
   "notFound": {
@@ -476,6 +504,26 @@
     "track": {
       "title": "Tra Cứu Đơn Hàng",
       "description": "Xem trạng thái và thông tin giao hàng của đơn hàng EPIC Coffee bằng cách nhập mã đơn hàng của bạn."
+    },
+    "shipping": {
+      "title": "Chính Sách Vận Chuyển",
+      "description": "Cà phê Epic được rang theo đơn tại Sài Gòn và giao đi khắp Việt Nam qua GHN — thời gian giao, phí vận chuyển và cách nhận hàng."
+    },
+    "returns": {
+      "title": "Chính Sách Đổi Trả",
+      "description": "Chính sách đổi trả của Epic Coffee Roaster cho sản phẩm lỗi, sai quy cách hoặc hư hại trong vận chuyển — điều kiện và thời hạn 7 ngày."
+    },
+    "warranty": {
+      "title": "Chính Sách Bảo Hành",
+      "description": "Chính sách bảo hành dụng cụ pha chế và thiết bị mua tại Epic Coffee Roaster — điều kiện, thời gian và quy trình tiếp nhận."
+    },
+    "terms": {
+      "title": "Điều Khoản Giao Dịch",
+      "description": "Điều khoản giao dịch của Epic Coffee Roaster — thông tin đăng tải, trách nhiệm cung cấp hàng hoá và nghĩa vụ của khách hàng."
+    },
+    "payment": {
+      "title": "Chính Sách Thanh Toán",
+      "description": "Các phương thức thanh toán của Epic Coffee Roaster — COD trên toàn quốc, chuyển khoản ngân hàng qua SePay và mua trực tiếp tại quán."
     }
   },
   "track": {
@@ -507,5 +555,222 @@
     "refunded": "Đã hoàn tiền",
     "failed": "Thất bại",
     "backHome": "Về trang chủ"
+  },
+  "legal": {
+    "help": {
+      "eyebrow": "Cần hỗ trợ?",
+      "title": "Chúng tôi luôn sẵn sàng giúp bạn.",
+      "body": "Đội ngũ Epic luôn sẵn sàng hỗ trợ — ghé quầy tại 49 Ngô Thời Nhiệm, Quận 3 (mở cửa 7:00–22:30) hoặc nhắn chúng tôi qua Zalo, Facebook hoặc Instagram.",
+      "cta": "Xem thông tin liên hệ →",
+      "ctaHref": "/visit"
+    },
+    "shipping": {
+      "eyebrow": "Chính sách · Vận chuyển",
+      "title": "Chính sách vận chuyển",
+      "intro": "Mỗi đơn cà phê được rang mới theo yêu cầu tại xưởng rang Sài Gòn, sau đó đóng gói cẩn thận và giao đi khắp Việt Nam qua đối tác vận chuyển GHN.",
+      "updated": "Cập nhật lần cuối: 01/08/2026",
+      "sections": [
+        {
+          "title": "1. Phương thức vận chuyển",
+          "body": [
+            "Sau khi đơn hàng được xác nhận, cà phê được rang mới, ủ nghỉ và đóng gói ngay tại xưởng, sau đó bàn giao cho GHN — dịch vụ tiêu chuẩn trên toàn quốc — để giao đến địa chỉ Quý khách đã đăng ký.",
+            "Chúng tôi sẽ gọi điện xác nhận đơn hàng trong giờ mở cửa (7:00–22:30) trước khi gửi hàng."
+          ]
+        },
+        {
+          "title": "2. Thời gian giao hàng",
+          "body": [
+            "Nội thành TP. HCM: Quý khách nhận được sản phẩm trong vòng 24 giờ kể từ khi gửi hàng.",
+            "Các tỉnh, thành khác: thời gian giao hàng từ 24 giờ đến 120 giờ.",
+            "Quý khách vui lòng cộng thêm 24 giờ nếu thời gian đặt hàng nằm trong khoảng 18h Thứ bảy đến 12h trưa Chủ nhật."
+          ],
+          "bullets": [
+            "Nếu quá thời hạn cam kết mà Quý khách vẫn chưa nhận được sản phẩm, vui lòng thông báo cho bộ phận Chăm sóc khách hàng để được hỗ trợ."
+          ]
+        },
+        {
+          "title": "3. Phí vận chuyển",
+          "body": [
+            "Phí vận chuyển được tính theo biểu phí công khai của GHN, phụ thuộc vào từng vùng địa lý và trọng lượng đơn hàng, và được hiển thị trực tiếp tại bước thanh toán trước khi Quý khách đặt hàng.",
+            "Các chương trình miễn phí vận chuyển (nếu có) sẽ được áp dụng tự động qua mã giảm giá tại bước thanh toán."
+          ]
+        },
+        {
+          "title": "4. Nhận & kiểm tra hàng",
+          "body": [
+            "Quý khách nên kiểm tra số lượng và tình trạng sản phẩm ngay khi nhận hàng — đặc biệt với hình thức thanh toán COD, Quý khách được kiểm tra hàng trước khi thanh toán.",
+            "Mọi vấn đề về sản phẩm phát sinh trong quá trình vận chuyển cần được phản hồi trong vòng 48 giờ kể từ khi nhận hàng."
+          ]
+        }
+      ]
+    },
+    "returns": {
+      "eyebrow": "Chính sách · Đổi trả",
+      "title": "Chính sách đổi trả",
+      "intro": "Chúng tôi hỗ trợ đổi trả cho sản phẩm lỗi, sai quy cách hoặc hư hại trong quá trình vận chuyển, và cho dụng cụ pha chế còn nguyên tem khi Quý khách thay đổi nhu cầu. Cà phê rang là sản phẩm thực phẩm được sản xuất theo đơn nên không áp dụng trả hàng sau khi đã mở bao bì.",
+      "updated": "Cập nhật lần cuối: 01/08/2026",
+      "sections": [
+        {
+          "title": "1. Đổi/trả khi sản phẩm lỗi, sai quy cách",
+          "body": [
+            "Chúng tôi hỗ trợ đổi/trả khi sản phẩm nhận được bị lỗi: bao bì khác so với mô tả trên website, sai sản phẩm so với đơn đã đặt, sản phẩm bị rách, hư hại hoặc lỗi do nhà sản xuất.",
+            "Quý khách vui lòng liên hệ trong vòng 48 giờ kể từ khi nhận hàng. Sau 48 giờ kể từ ngày nhận hàng, chúng tôi từ chối hỗ trợ các khiếu nại theo nội dung trên.",
+            "Trong trường hợp này, Quý khách được đổi sang sản phẩm cùng loại hoặc sản phẩm khác có giá trị tương đương hoặc lớn hơn. Khi đổi sang sản phẩm có giá trị lớn hơn, Quý khách thanh toán thêm phần chênh lệch."
+          ]
+        },
+        {
+          "title": "2. Đổi hàng do thay đổi nhu cầu",
+          "body": [
+            "Cà phê rang được sản xuất theo đơn nên chúng tôi không áp dụng trả hàng khi Quý khách thay đổi nhu cầu sử dụng.",
+            "Với dụng cụ pha chế còn nguyên tem, chưa qua sử dụng, Quý khách được đổi sang sản phẩm có giá trị tương đương hoặc lớn hơn trong vòng 7 ngày kể từ khi nhận hàng."
+          ]
+        },
+        {
+          "title": "3. Đổi hàng hư hại do quá trình vận chuyển",
+          "body": [
+            "Với hình thức COD, Quý khách được kiểm tra hàng trước khi nhận, vì vậy chúng tôi khuyến khích Quý khách kiểm tra kỹ khi nhận hàng.",
+            "Trong vòng 48 giờ, Quý khách vui lòng liên hệ để được hỗ trợ đổi hàng. Trường hợp đã có biên bản đồng kiểm giữa nhà vận chuyển và người mua, chúng tôi sẽ không hỗ trợ đổi hàng trong mọi điều kiện."
+          ]
+        },
+        {
+          "title": "4. Điều kiện sản phẩm khi đổi trả",
+          "bullets": [
+            "Sản phẩm không có dấu hiệu đã qua sử dụng, còn nguyên tem, mác hay niêm phong của nhà sản xuất.",
+            "Sản phẩm còn đầy đủ phụ kiện, tem, phiếu bảo hành và quà tặng kèm theo (nếu có).",
+            "Yêu cầu đổi trả được thực hiện trong vòng 7 ngày kể từ thời điểm giao hàng thành công."
+          ]
+        },
+        {
+          "title": "5. Hoàn tiền",
+          "body": [
+            "Sau khi nhận và kiểm tra sản phẩm trả lại, chúng tôi hoàn tiền trong vòng 3–7 ngày làm việc theo đúng phương thức thanh toán Quý khách đã sử dụng (chuyển khoản hoặc hoàn tiền khi nhận hàng trả lại).",
+            "Cà phê đã mở bao bì không được hoàn tiền vì là sản phẩm thực phẩm rang theo đơn."
+          ]
+        }
+      ]
+    },
+    "warranty": {
+      "eyebrow": "Chính sách · Bảo hành",
+      "title": "Chính sách bảo hành",
+      "intro": "Chính sách bảo hành dưới đây áp dụng cho dụng cụ pha chế và thiết bị bán tại Epic Coffee Roaster. Cà phê rang là sản phẩm thực phẩm nên không thuộc diện bảo hành.",
+      "updated": "Cập nhật lần cuối: 01/08/2026",
+      "sections": [
+        {
+          "title": "1. Đối tượng bảo hành",
+          "body": [
+            "Dụng cụ pha chế và thiết bị mua tại Epic Coffee Roaster (mua tại quán hoặc đặt online), còn thời gian bảo hành theo quy định của từng dòng sản phẩm.",
+            "Thời gian bảo hành được tính từ ngày mua hàng và căn cứ theo dòng sản phẩm Quý khách sử dụng."
+          ]
+        },
+        {
+          "title": "2. Quy trình tiếp nhận bảo hành",
+          "body": [
+            "Tiếp nhận bảo hành từ 8h đến 21h hàng ngày.",
+            "Với đơn hàng online, Quý khách gửi hình ảnh sản phẩm lỗi cùng thông tin đặt hàng (số điện thoại, tên khách hàng) để được hỗ trợ sớm nhất.",
+            "Chúng tôi chỉ xác nhận lỗi khi Quý khách cung cấp đủ hình ảnh, thời gian mua hàng và thông tin đặt hàng."
+          ]
+        },
+        {
+          "title": "3. Điều kiện bảo hành",
+          "bullets": [
+            "Sản phẩm còn nguyên tem bảo hành, hóa đơn hoặc mã đơn hàng.",
+            "Sản phẩm lỗi kỹ thuật do nhà sản xuất trong thời gian bảo hành.",
+            "Sản phẩm được sử dụng đúng hướng dẫn và quy cách."
+          ]
+        },
+        {
+          "title": "4. Trường hợp từ chối bảo hành",
+          "bullets": [
+            "Hết thời hạn bảo hành.",
+            "Thiệt hại do thiên tai, tai nạn, cháy nổ, sét đánh.",
+            "Hư hỏng do người sử dụng: làm rơi, làm vỡ, sử dụng sai hướng dẫn và quy cách, hư hỏng do nước hoặc chất lỏng."
+          ]
+        },
+        {
+          "title": "5. Sản phẩm sau khi xử lý bảo hành",
+          "body": [
+            "Nếu sản phẩm hư hỏng do lỗi từ Epic Coffee Roaster, Quý khách sẽ được hỗ trợ đổi trả và nhận lại sản phẩm mới.",
+            "Sản phẩm được đổi trả trong vòng 7 ngày kể từ khi nhận hàng; thời gian bảo hành theo quy định của từng dòng sản phẩm."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "eyebrow": "Chính sách · Điều khoản giao dịch",
+      "title": "Điều khoản giao dịch",
+      "intro": "Vui lòng đọc kỹ và đồng ý với các điều khoản sử dụng website dưới đây trước khi xem, tham khảo, yêu cầu báo giá, tư vấn hoặc đặt mua sản phẩm. Bằng việc sử dụng các dịch vụ trên website, Quý khách được coi như đã chấp nhận các điều khoản này.",
+      "updated": "Cập nhật lần cuối: 01/08/2026",
+      "sections": [
+        {
+          "title": "1. Thông tin đăng tải trên website",
+          "body": [
+            "Chúng tôi cung cấp lên website này các nội dung, thông tin từ các nguồn đáng tin cậy và chính xác.",
+            "Hình ảnh sản phẩm đăng tải trên website chỉ mang tính chất minh hoạ. Chúng tôi cam kết đăng tải hình ảnh sản phẩm rõ ràng, dễ nhìn và chính xác nhất có thể.",
+            "Giá niêm yết trên website là giá bán lẻ dùng để đặt hàng, đã bao gồm VAT, áp dụng trên toàn quốc và được cập nhật hàng ngày. Trong một số ít trường hợp, giá hoặc tình trạng sản phẩm có thể thay đổi rất nhanh và chưa kịp cập nhật; khi đó chúng tôi sẽ liên hệ trực tiếp hoặc thông báo qua email để Quý khách xác nhận trước khi đặt hàng."
+          ]
+        },
+        {
+          "title": "2. Trách nhiệm cung cấp hàng hoá",
+          "body": [
+            "Website có nghĩa vụ cung cấp hàng đủ chất lượng, số lượng, đúng thời gian và theo các thoả thuận trong đơn đặt hàng hoặc hợp đồng mua bán hàng hoá đã ký kết giữa chúng tôi và khách hàng."
+          ]
+        },
+        {
+          "title": "3. Nghĩa vụ của khách hàng",
+          "bullets": [
+            "Cung cấp đầy đủ, chính xác thông tin mà website yêu cầu khi thực hiện các giao dịch.",
+            "Thanh toán đơn hàng đúng thời gian đã thoả thuận trong đơn đặt hàng hoặc hợp đồng mua bán hàng hoá đã ký kết."
+          ]
+        },
+        {
+          "title": "4. Luật điều chỉnh",
+          "body": [
+            "Mọi phát sinh, tranh chấp, khiếu nại bao gồm việc khai thác, sử dụng các tư liệu, dữ liệu, thông tin có trong website đều nằm dưới sự chi phối của pháp luật Việt Nam."
+          ]
+        },
+        {
+          "title": "5. Thay đổi điều khoản & liên hệ",
+          "body": [
+            "Chúng tôi có thể cập nhật các điều khoản này và sẽ đăng tải phiên bản mới nhất trên website.",
+            "Mọi thắc mắc, Quý khách vui lòng liên hệ qua Zalo, Facebook, Instagram hoặc ghé quầy tại 49 Ngô Thời Nhiệm, Quận 3 (mở cửa 7:00–22:30)."
+          ]
+        }
+      ]
+    },
+    "payment": {
+      "eyebrow": "Chính sách · Thanh toán",
+      "title": "Chính sách thanh toán",
+      "intro": "Epic Coffee Roaster cung cấp ba phương thức thanh toán: thanh toán khi nhận hàng (COD), chuyển khoản ngân hàng qua SePay và mua trực tiếp tại quán.",
+      "updated": "Cập nhật lần cuối: 01/08/2026",
+      "sections": [
+        {
+          "title": "1. Thanh toán khi nhận hàng (COD) — trên toàn quốc",
+          "body": [
+            "Quý khách đặt hàng và cung cấp đầy đủ thông tin cho Epic Coffee Roaster. Sau khi xác nhận đơn hàng, chúng tôi chuyển hàng đến tận nơi, Quý khách thanh toán trực tiếp cho nhân viên giao hàng và ký xác nhận đã thanh toán."
+          ]
+        },
+        {
+          "title": "2. Chuyển khoản ngân hàng — SePay",
+          "body": [
+            "Tại bước thanh toán, Quý khách chọn chuyển khoản và quét mã QR bằng ứng dụng ngân hàng bất kỳ để thanh toán ngay. Đơn hàng được đặt tự động ngay khi giao dịch chuyển khoản được xác nhận.",
+            "Quý khách cũng có thể chuyển khoản thủ công theo thông tin tài khoản hiển thị tại bước thanh toán, với nội dung chuyển khoản chính xác như hướng dẫn để đơn hàng được đối soát tự động."
+          ]
+        },
+        {
+          "title": "3. Mua trực tiếp tại quán",
+          "body": [
+            "Quý khách thanh toán trực tiếp tại quán Epic Coffee Roaster, 49 Ngô Thời Nhiệm, Quận 3, TP. HCM (mở cửa 7:00–22:30 mỗi ngày)."
+          ]
+        },
+        {
+          "title": "4. Lưu ý chung",
+          "bullets": [
+            "Đơn hàng chuyển khoản sẽ được xác nhận trong giờ mở cửa (7:00–22:30).",
+            "Vui lòng sử dụng đúng nội dung chuyển khoản theo hướng dẫn để hệ thống đối soát tự động.",
+            "Mọi thắc mắc về thanh toán, Quý khách vui lòng liên hệ qua Zalo, Facebook, Instagram hoặc ghé quầy tại quán."
+          ]
+        }
+      ]
+    }
   }
 }

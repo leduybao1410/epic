@@ -22,7 +22,8 @@
       "submitting": "Đang đăng ký…",
       "error": "Có lỗi xảy ra — vui lòng thử lại.",
       "success": "Cảm ơn — bạn đã vào danh sách. Theo dõi hộp thư nhé."
-    }
+    },
+    "track": "Tra cứu đơn hàng"
   },
   "home": {
     "hero": {
@@ -471,6 +472,40 @@
     "wholesale": {
       "title": "Bán Sỉ & Rang OEM",
       "description": "Dịch vụ rang cà phê sỉ, đóng gói nhãn hàng riêng OEM, set-up quán và đào tạo pha chế cho đối tác khắp Việt Nam."
+    },
+    "track": {
+      "title": "Tra Cứu Đơn Hàng",
+      "description": "Xem trạng thái và thông tin giao hàng của đơn hàng EPIC Coffee bằng cách nhập mã đơn hàng của bạn."
     }
+  },
+  "track": {
+    "eyebrow": "Tra cứu đơn hàng",
+    "title": "Đơn hàng của tôi đâu rồi?",
+    "body": "Nhập mã đơn hàng từ email xác nhận để xem trạng thái và thông tin giao hàng mới nhất.",
+    "placeholder": "EPIC-ZPXE57",
+    "button": "Tra cứu",
+    "searching": "Đang tra cứu…",
+    "errorGeneric": "Có lỗi xảy ra — vui lòng thử lại.",
+    "errorCode": "Nhập mã đơn hàng của bạn, ví dụ EPIC-ZPXE57.",
+    "notFoundTitle": "Không tìm thấy đơn hàng",
+    "notFoundBody": "Kiểm tra lại mã và thử lần nữa — mã không phân biệt hoa thường. Vẫn không được? Ghé quầy hoặc nhắn chúng tôi qua Zalo, Facebook hoặc Instagram.",
+    "status": "Trạng thái",
+    "orderNumber": "Mã đơn hàng",
+    "date": "Đặt lúc",
+    "payment": "Thanh toán",
+    "cod": "Thanh toán khi nhận hàng (COD)",
+    "paid": "Đã thanh toán",
+    "tracking": "Mã vận đơn GHN",
+    "eta": "Dự kiến giao hàng",
+    "codDue": "Số tiền thu hộ",
+    "notShipped": "Chúng tôi sẽ thông báo mã vận đơn và thời gian giao dự kiến ngay khi hàng được gửi đi.",
+    "pending": "Chờ thanh toán",
+    "processing": "Đang xử lý",
+    "on-hold": "Đang chờ xác nhận",
+    "completed": "Hoàn thành",
+    "cancelled": "Đã hủy",
+    "refunded": "Đã hoàn tiền",
+    "failed": "Thất bại",
+    "backHome": "Về trang chủ"
   }
 }

@@ -22,7 +22,8 @@
       "submitting": "Signing up…",
       "error": "Something went wrong — please try again.",
       "success": "Thanks — you're on the list. Watch your inbox."
-    }
+    },
+    "track": "Track order"
   },
   "home": {
     "hero": {
@@ -471,6 +472,40 @@
     "wholesale": {
       "title": "Wholesale & OEM Coffee Roasting",
       "description": "Wholesale roasting, private-label OEM packaging, café set-up and barista training for partners across Việt Nam."
+    },
+    "track": {
+      "title": "Track Your Order",
+      "description": "Check the status and shipping info for your EPIC Coffee order by entering your order code."
     }
+  },
+  "track": {
+    "eyebrow": "Track your order",
+    "title": "Where is my order?",
+    "body": "Enter the order code from your confirmation email to see the latest status and shipping info.",
+    "placeholder": "EPIC-ZPXE57",
+    "button": "Track",
+    "searching": "Looking up…",
+    "errorGeneric": "Something went wrong — please try again.",
+    "errorCode": "Enter your order code, e.g. EPIC-ZPXE57.",
+    "notFoundTitle": "We couldn't find that order",
+    "notFoundBody": "Double-check the code and try again — codes are case-insensitive. Still stuck? Drop by the café or message us on Zalo, Facebook or Instagram.",
+    "status": "Status",
+    "orderNumber": "Order code",
+    "date": "Placed",
+    "payment": "Payment",
+    "cod": "Cash on delivery (COD)",
+    "paid": "Paid",
+    "tracking": "GHN tracking",
+    "eta": "Estimated delivery",
+    "codDue": "Due on delivery",
+    "notShipped": "We'll share your tracking code and estimated delivery time as soon as your order ships.",
+    "pending": "Pending payment",
+    "processing": "Processing",
+    "on-hold": "On hold",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "refunded": "Refunded",
+    "failed": "Failed",
+    "backHome": "Back to home"
   }
 }

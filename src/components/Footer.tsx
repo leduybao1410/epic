@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useI18n } from "@/i18n/use-locale";
+import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { NewsletterSubscribe } from "@/components/NewsletterSubscribe";
 
 export function Footer() {
   const { t } = useI18n();
+  const localizedPath = useLocalizedPath();
 
   return (
     <footer className="flex flex-wrap items-end justify-between gap-10 border-t border-border bg-alt px-14 py-14">
@@ -20,10 +23,18 @@ export function Footer() {
           </p>
           <NewsletterSubscribe />
         </div>
-        <div className="text-right font-mono text-[13px] leading-[1.8] text-body-muted">
-          49 Ngô Thời Nhiệm, Quận 3
-          <br />
-          @epiccoffeeroaster · epiccoffee.com.vn · 7:00–22:30
+        <div className="flex flex-col items-end gap-3">
+          <Link
+            href={localizedPath("/track")}
+            className="font-mono text-[12px] tracking-[0.08em] text-orange uppercase transition-colors hover:text-ink"
+          >
+            {t("footer.track")}
+          </Link>
+          <div className="text-right font-mono text-[13px] leading-[1.8] text-body-muted">
+            49 Ngô Thời Nhiệm, Quận 3
+            <br />
+            @epiccoffeeroaster · epiccoffee.com.vn · 7:00–22:30
+          </div>
         </div>
       </div>
     </footer>

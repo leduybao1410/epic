@@ -7,6 +7,11 @@ import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd } from "@/lib/currency";
+import {
+  buildReceiptItems,
+  loadOrderSnapshot,
+  saveOrderReceipt,
+} from "@/lib/orderReceipt";
 
 type StashedQr = {
   qrImage: string;
@@ -16,6 +21,8 @@ type StashedQr = {
   transferMessage: string;
   subtotal: number;
   shippingFee: number;
+  discountAmount?: number;
+  couponCodes?: string[];
   total: number;
   expiresInSeconds: number;
   createdAt: number;
@@ -45,7 +52,7 @@ export default function SepayCheckoutPage() {
 function SepayCheckoutContent() {
   const params = useSearchParams();
   const router = useRouter();
-  const { clear } = useCart();
+  const { items, clear } = useCart();
   const { t } = useI18n();
   const localizedPath = useLocalizedPath();
   const clearedRef = useRef(false);
@@ -128,10 +135,31 @@ function SepayCheckoutContent() {
   }, [orderId, status.status]);
 
   // Only clear the cart once payment is actually confirmed — unlike COD,
-  // nothing was placed yet while this page was just showing a QR.
+  // nothing was placed yet while this page was just showing a QR. This is
+  // also where the order receipt is stashed for the success page: the order
+  // number only exists now (the webhook created the WooCommerce order), so
+  // this merges the checkout-time snapshot (customer, address, items) with
+  // the server-confirmed totals.
   useEffect(() => {
     if (status.status === "paid" && !clearedRef.current) {
       clearedRef.current = true;
+      const snapshot = loadOrderSnapshot(orderId);
+      saveOrderReceipt({
+        orderNumber: status.orderNumber,
+        trackingCode: status.trackingCode,
+        eta: status.eta,
+        subtotal: stashed?.subtotal ?? 0,
+        shippingFee: stashed?.shippingFee ?? 0,
+        discountAmount: stashed?.discountAmount ?? 0,
+        total: status.total ?? stashed?.total ?? 0,
+        couponCodes: stashed?.couponCodes ?? [],
+        paymentMethod: "sepay",
+        customer: snapshot?.customer ?? { name: "", phone: "" },
+        address: snapshot?.address ?? { street: "", ward: "", district: "", province: "" },
+        items:
+          snapshot && snapshot.items.length > 0 ? snapshot.items : buildReceiptItems(items),
+        warning: status.warning ? true : undefined,
+      });
       clear();
       const p = new URLSearchParams({
         order: status.orderNumber,

@@ -10,6 +10,11 @@ import { formatVnd, parseVndPrice } from "@/lib/currency";
 import { GRIND_OPTIONS } from "@/lib/data";
 import { Turnstile } from "@/components/Turnstile";
 import { cartValue, trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout } from "@/lib/analytics";
+import {
+  buildReceiptItems,
+  saveOrderReceipt,
+  saveOrderSnapshot,
+} from "@/lib/orderReceipt";
 
 type GhnProvince = { ProvinceID: number; ProvinceName: string };
 type GhnDistrict = { DistrictID: number; ProvinceID: number; DistrictName: string };
@@ -366,9 +371,46 @@ export default function CheckoutPage() {
             createdAt: Date.now(),
           }),
         );
+        // The order number doesn't exist yet, so stash the customer/address/
+        // items keyed by orderId — the waiting page merges this into the
+        // receipt once the webhook confirms payment and the order is real.
+        saveOrderSnapshot(data.orderId, {
+          customer: { name, phone, email: email || undefined },
+          address: {
+            street: streetAddress,
+            ward: addressStructure === "old" ? wardName : newWardName,
+            district: addressStructure === "old" ? districtName : "",
+            province: addressStructure === "old" ? provinceName : newProvinceName,
+          },
+          items: buildReceiptItems(items),
+        });
         router.push(`${localizedPath("/checkout/sepay")}?orderId=${encodeURIComponent(data.orderId)}`);
         return;
       }
+
+      // COD — the order is already placed, so stash the full receipt keyed by
+      // order number right now (the success page reads it to render a rich
+      // confirmation; totals come from the server response, not the client).
+      saveOrderReceipt({
+        orderNumber: data.orderNumber ?? "",
+        trackingCode: data.trackingCode ?? null,
+        eta: data.eta ?? null,
+        subtotal: data.subtotal,
+        shippingFee: data.shippingFee,
+        discountAmount: data.discountAmount ?? 0,
+        total: data.total ?? 0,
+        couponCodes: data.couponCodes ?? [],
+        paymentMethod: "cod",
+        customer: { name, phone, email: email || undefined },
+        address: {
+          street: streetAddress,
+          ward: addressStructure === "old" ? wardName : newWardName,
+          district: addressStructure === "old" ? districtName : "",
+          province: addressStructure === "old" ? provinceName : newProvinceName,
+        },
+        items: buildReceiptItems(items),
+        warning: data.warning ? true : undefined,
+      });
 
       const params = new URLSearchParams({
         order: data.orderNumber ?? "",

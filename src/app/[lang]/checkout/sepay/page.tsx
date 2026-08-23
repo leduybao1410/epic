@@ -63,9 +63,6 @@ function SepayCheckoutContent() {
   const [stashed, setStashed] = useState<StashedCheckout | null>(null);
   const [status, setStatus] = useState<StatusResponse>({ status: "pending" });
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
-  const [testPaymentState, setTestPaymentState] = useState<
-    { kind: "idle" } | { kind: "sending" } | { kind: "error"; message: string }
-  >({ kind: "idle" });
 
   /** POSTs the signed gateway form to SePay's hosted checkout page. */
   function submitToGateway() {
@@ -84,26 +81,6 @@ function SepayCheckoutContent() {
     }
     document.body.appendChild(form);
     form.submit();
-  }
-
-  async function triggerTestPayment() {
-    if (!orderId) return;
-    setTestPaymentState({ kind: "sending" });
-    try {
-      const res = await fetch("/api/sepay/test-payment", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId, amount: stashed?.total }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setTestPaymentState({ kind: "error", message: data?.error ?? "Test IPN call failed" });
-        return;
-      }
-      setTestPaymentState({ kind: "idle" });
-    } catch {
-      setTestPaymentState({ kind: "error", message: "Could not reach the test-payment endpoint" });
-    }
   }
 
   useEffect(() => {
@@ -337,25 +314,6 @@ function SepayCheckoutContent() {
           >
             {t("checkout.sepay.continueToPayment")}
           </button>
-
-          {!Boolean(process.env.IS_PRODUCTION) && (
-            <div className="space-y-2 rounded-2xl border border-dashed border-border p-4 text-center">
-              <p className="text-[11px] tracking-[0.08em] text-body-muted uppercase">
-                Dev only — local SePay IPN simulation
-              </p>
-              <button
-                type="button"
-                onClick={triggerTestPayment}
-                disabled={testPaymentState.kind === "sending"}
-                className="inline-block rounded-full border-[1.5px] border-ink bg-ink px-[20px] py-[10px] text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90 disabled:opacity-50"
-              >
-                {testPaymentState.kind === "sending" ? "Sending…" : "Test payment →"}
-              </button>
-              {testPaymentState.kind === "error" && (
-                <p className="text-[12px] text-orange-dark">{testPaymentState.message}</p>
-              )}
-            </div>
-          )}
         </div>
       )}
     </div>

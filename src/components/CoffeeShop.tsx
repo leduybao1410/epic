@@ -398,7 +398,7 @@ function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
     <Link
       href={localizedPath(`/coffee/${bean.slug}`)}
       onClick={() => trackSelectItem(beanToGaItem(bean), "Shop grid")}
-      className="group block"
+      className="group flex h-full flex-col"
     >
       <div
         className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
@@ -436,10 +436,10 @@ function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
       <div className="mt-1 mb-0.5 font-display text-[26px] transition-colors group-hover:text-orange">
         {bean.name}
       </div>
-      <div className="min-h-[38px] text-[13px] leading-[1.5] text-body-muted">
+      <div className="mb-3 min-h-[38px] text-[13px] leading-[1.5] text-body-muted">
         {t(`products.${bean.slug}.notes`, bean.notes)}
       </div>
-      <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+      <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
         <span className="font-mono text-[15px]">{bean.price}</span>
         <button
           type="button"

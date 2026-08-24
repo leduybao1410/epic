@@ -64,7 +64,7 @@ export function HomeProductCard({
       <Link
         href={localizedPath(`/coffee/${bean.slug}`)}
         onClick={() => trackSelectItem(beanToGaItem(bean), listName)}
-        className="group block"
+        className="group flex h-full flex-col"
       >
         <div
           className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
@@ -116,10 +116,10 @@ export function HomeProductCard({
         <div className="mt-1 mb-0.5 font-display text-[27px] group-hover:text-orange">
           {bean.name}
         </div>
-        <div className="text-[14px] text-body-muted">
+        <div className="mb-3 text-[14px] text-body-muted">
           {t(`products.${bean.slug}.notes`, bean.notes)}
         </div>
-        <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+        <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
           <span className="font-mono text-[15px]">{bean.price}</span>
           <button
             type="button"

@@ -2,6 +2,7 @@ import { permanentRedirect } from "next/navigation";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, isSupportedLocale } from "@/i18n/paths";
 import { getTranslations } from "@/i18n/locales";
 import { LocaleProvider } from "@/context/LocaleContext";
+import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/components/CartContext";
 import { NavBar } from "@/components/NavBar";
 import { CartSidebar } from "@/components/CartSidebar";
@@ -30,12 +31,14 @@ export default async function LangLayout({
 
   return (
     <LocaleProvider locale={lang} translations={translations}>
-      <CartProvider>
-        <NavBar />
-        {children}
-        <Footer />
-        <CartSidebar />
-      </CartProvider>
+      <AuthProvider>
+        <CartProvider>
+          <NavBar />
+          {children}
+          <Footer />
+          <CartSidebar />
+        </CartProvider>
+      </AuthProvider>
     </LocaleProvider>
   );
 }

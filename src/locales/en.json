@@ -1,15 +1,17 @@
 {
   "nav": {
-    "coffee": "Our Coffee",
-    "roastery": "The Roastery",
-    "menu": "Café & Menu",
-    "news": "News",
-    "wholesale": "Wholesale",
-    "visit": "Visit",
+    "coffee": "Cà Phê",
+    "roastery": "Xưởng Rang",
+    "menu": "Quán & Menu",
+    "news": "Tin Tức",
+    "wholesale": "Bán Sỉ",
+    "visit": "Ghé Thăm",
     "shopBtn": "Shop Beans",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "cart": "Bag"
+    "cart": "Bag",
+    "account": "Account",
+    "signIn": "Sign in"
   },
   "footer": {
     "tagline": "Doing better each day.",
@@ -506,10 +508,18 @@
       "title": "Wholesale & OEM Coffee Roasting",
       "description": "Wholesale roasting, private-label OEM packaging, café set-up and barista training for partners across Việt Nam."
     },
-    "track": {
-      "title": "Track Your Order",
-      "description": "Check the status and shipping info for your EPIC Coffee order by entering your order code."
-    },
+  "track": {
+    "title": "Track Your Order",
+    "description": "Check the status and shipping info for your EPIC Coffee order by entering your order code."
+  },
+  "account": {
+    "title": "My Account & Orders",
+    "description": "Sign in with Google to see your EPIC Coffee order history, tracking and delivery status."
+  },
+  "signin": {
+    "title": "Sign in",
+    "description": "Sign in with your Google account to see your EPIC Coffee order history."
+  },
     "shipping": {
       "title": "Shipping Policy",
       "description": "Epic coffee is roasted to order in Sài Gòn and shipped across Việt Nam via GHN — delivery windows, shipping fees and how to receive your order."
@@ -560,6 +570,71 @@
     "refunded": "Refunded",
     "failed": "Failed",
     "backHome": "Back to home"
+  },
+  "account": {
+    "eyebrow": "Your account",
+    "title": "My orders",
+    "body": "Sign in with Google to see every order linked to your email — including older ones placed before accounts existed.",
+    "signInTitle": "Sign in with Google",
+    "signInBody": "Sign in with your Google account to see your EPIC Coffee order history. Orders placed with the same email are linked automatically.",
+    "signIn": "Continue with Google",
+    "signingIn": "Redirecting to Google…",
+    "signOut": "Sign out",
+    "profile": "Signed in as",
+    "ordersTitle": "Order history",
+    "noOrders": "No orders yet",
+    "noOrdersBody": "Orders you place with this email will appear here. Have an older order? Link it below.",
+    "loadError": "Couldn't load your orders — please try again.",
+    "claim": "Link an older order",
+    "claimTitle": "Link an older order",
+    "claimBody": "If you ordered with a different email (or before you had an account), enter your order code plus the email or phone you used at checkout.",
+    "claimCodeLabel": "Order code",
+    "claimCodePlaceholder": "EPIC-ZPXE57",
+    "claimEmailLabel": "Email used at checkout",
+    "claimEmailPlaceholder": "you@example.com",
+    "claimPhoneLabel": "Or phone number used at checkout",
+    "claimPhonePlaceholder": "0901 234 567",
+    "claimSubmit": "Link order",
+    "claimLinking": "Linking…",
+    "claimSuccess": "Order linked!",
+    "claimAlready": "That order is already in your account.",
+    "claimNotFound": "No order was found for that code.",
+    "claimNoMatch": "That email or phone doesn't match the order.",
+    "claimError": "Couldn't link that order — please try again.",
+    "viewOrder": "View order",
+    "backDashboard": "Back to my orders",
+    "orderDetail": "Order details",
+    "items": "Items",
+    "subtotal": "Subtotal",
+    "shipping": "Shipping",
+    "discount": "Discount",
+    "total": "Total",
+    "paymentMethod": "Payment",
+    "billingAddress": "Billing address",
+    "shippingAddress": "Shipping address",
+    "customerNote": "Your note",
+    "status": "Status",
+    "placed": "Placed",
+    "codDue": "Due on delivery",
+    "trackingCode": "Tracking code",
+    "eta": "Estimated delivery",
+    "notShipped": "We'll share your tracking code once your order ships.",
+    "noDetail": "We couldn't find that order in your account.",
+    "error": {
+      "cancelled": "Sign-in was cancelled or interrupted. Please try again.",
+      "token": "We couldn't complete the Google sign-in. Please try again.",
+      "invalid": "The Google account could not be verified. Please try again.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "statusLabel": {
+      "pending": "Pending payment",
+      "processing": "Processing",
+      "on-hold": "On hold",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded",
+      "failed": "Failed"
+    }
   },
   "legal": {
     "help": {

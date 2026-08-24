@@ -73,6 +73,15 @@ SePay's payment gateway has a **Sandbox** environment fully isolated from Live d
 
 **Local-only shortcut:** the dev-only "Test payment →" button on `/checkout/sepay` (also callable directly as `POST /api/sepay/test-payment`) builds a synthetic SePay gateway IPN payload and calls `/api/sepay/webhook`'s own handler in-process — no tunnel, no SePay sandbox call, no internet required. It exercises the real auth + claim + order-creation code path, so it's the fastest way to iterate locally; complete a real sandbox payment on SePay's hosted page once you want to verify the actual SePay → your-server delivery path before going live. Disabled automatically outside `NODE_ENV=development`.
 
+## Account area — Google sign-in + order history
+
+The site has a headless account area (`/account` under any locale) for order history, backed by a companion WordPress plugin (`wordpress-plugins/epic-account-linking`):
+
+- **Google Sign-In** — hand-rolled OAuth 2.0 authorization-code + PKCE (`src/lib/auth.ts`): `/api/auth/google` starts the flow, `/api/auth/google/callback` exchanges the code, verifies Google's ID token server-side (iss/aud/exp + `email_verified` against `GOOGLE_CLIENT_ID`), and mints a JWT session cookie (`epic_session`, httpOnly + SameSite=Lax, signed with `SESSION_SECRET`). `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` come from a Google Cloud "Web application" OAuth client whose redirect URI is `https://<site>/api/auth/google/callback`.
+- **Order linking** — the callback upserts the account in the plugin (`POST /accounts`), which auto-links every order whose billing email matches the Google email. Orders placed under a different email can be claimed manually on `/account/claim` by entering the unguessable order code (from epic-order-codes) plus the email/phone used at checkout.
+- **Reading history** — `/api/account/orders` + `/api/account/orders/[orderId]` (session-gated proxies to the plugin's shared-secret REST routes) feed the dashboard and order-detail pages with status, payment, COD due, and GHN tracking info. Orders placed while signed in also carry a real WooCommerce `customer_id`.
+- **Env**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` (optional), `SESSION_SECRET`, `EPIC_ACCOUNT_SHARED_SECRET` — see `.env.example`.
+
 ## Known gaps (see design handoff README for full detail)
 
 - **Wholesale form** — submits client-side only (no request is sent anywhere). Needs a real endpoint.

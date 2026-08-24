@@ -9,6 +9,7 @@ import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { stripLocaleSegment } from "@/i18n/paths";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { AccountButton } from "@/components/AccountButton";
 
 export function NavBar() {
   const pathname = usePathname();
@@ -78,6 +79,7 @@ export function NavBar() {
 
         <div className="hidden items-center gap-5 md:flex">
           <LanguageSwitcher />
+          <AccountButton />
           <button
             type="button"
             onClick={toggleSidebar}
@@ -232,7 +234,10 @@ export function NavBar() {
           </div>
 
           <div className="mt-auto flex flex-col gap-5">
-            <LanguageSwitcher />
+            <div className="flex items-center justify-between">
+              <AccountButton />
+              <LanguageSwitcher />
+            </div>
             <button
               type="button"
               onClick={() => {

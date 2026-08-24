@@ -23,6 +23,7 @@ import { ProductsUnavailableError } from "@/lib/products";
 import { formatVnd } from "@/lib/currency";
 import { verifyTurnstileForRequest } from "@/lib/turnstile";
 import { CouponQuoteApiError, CouponQuoteConfigError, couponLinesFromQuote, feeLinesFromQuote, quoteCoupon } from "@/lib/coupon";
+import { readSessionCookie } from "@/lib/auth";
 
 type CheckoutRequestBody = {
   customer: {
@@ -188,6 +189,7 @@ export async function POST(request: Request) {
   // "Create GHN shipment(s)" bulk action and the per-order "Ship via GHN"
   // button in the epic-ghn-shipping wp-admin plugin. This route's whole job
   // ends at placing the order.
+  const session = await readSessionCookie();
   let order;
   try {
     order = await createOrder({
@@ -203,6 +205,10 @@ export async function POST(request: Request) {
         ],
       })),
       shippingFee,
+      // Signed-in customer → attach the WooCommerce customer the account's
+      // plugin upsert created at sign-in, so the order is natively theirs on
+      // top of the email-based order link.
+      customerId: session?.wcCustomerId ?? undefined,
       billing: {
         first_name: customer.name,
         phone: customer.phone,

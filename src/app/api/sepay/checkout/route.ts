@@ -25,6 +25,7 @@ import {
 import { verifyTurnstileForRequest } from "@/lib/turnstile";
 import { CouponQuoteApiError, CouponQuoteConfigError, couponLinesFromQuote, feeLinesFromQuote, quoteCoupon } from "@/lib/coupon";
 import { DEFAULT_LOCALE, isSupportedLocale } from "@/i18n/paths";
+import { readSessionCookie } from "@/lib/auth";
 
 /**
  * Starts a SePay-paid checkout. Unlike `/api/checkout` (COD), this route
@@ -216,6 +217,7 @@ export async function POST(request: Request) {
   // 2) Stash everything the webhook will need to actually place the order.
   //    This is the ONLY place checkout data is persisted for a SePay
   //    payment — the WooCommerce order itself is created later, on webhook.
+  const session = await readSessionCookie();
   try {
     await putPendingOrder({
       orderId,
@@ -262,6 +264,7 @@ export async function POST(request: Request) {
         state: address.provinceName,
         country: "VN",
       },
+      customerId: session?.wcCustomerId ?? undefined,
       ghn: {
         toDistrictId: address.districtId,
         toWardCode: address.wardCode,

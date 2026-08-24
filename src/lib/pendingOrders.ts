@@ -171,6 +171,10 @@ export type PendingOrder = {
   lineItems: PendingOrderLineItem[];
   billing: PendingOrderAddress & { email?: string };
   shipping: PendingOrderAddress;
+  /** WooCommerce customer id to attach when the webhook creates the order —
+   *  set when the customer was signed in at checkout. Optional for legacy
+   *  pending records written before accounts existed. */
+  customerId?: number;
   ghn: {
     toDistrictId: number;
     toWardCode: string;

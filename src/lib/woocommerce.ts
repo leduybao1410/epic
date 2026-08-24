@@ -174,6 +174,13 @@ export type CreateWcOrderInput = {
   shippingFee: number;
   billing: WcAddress & { email?: string };
   shipping: WcAddress;
+  /**
+   * WooCommerce customer id (WP user id) to attach the order to — set when
+   * the customer is signed in, so the order is both in the epic-order-links
+   * table (via email auto-link) AND carries a native WooCommerce customer.
+   * Omitted (guest) for anonymous checkouts.
+   */
+  customerId?: number;
   /** Private note visible only in wp-admin, e.g. GHN address codes for debugging. */
   customerNote?: string;
   internalNote: string;
@@ -204,6 +211,7 @@ export function createOrder(input: CreateWcOrderInput) {
       payment_method_title: paymentMethod.title,
       status: input.status ?? "processing",
       set_paid: paymentMethod.setPaid,
+      ...(input.customerId ? { customer_id: input.customerId } : {}),
       billing: input.billing,
       shipping: input.shipping,
       line_items: input.lineItems,

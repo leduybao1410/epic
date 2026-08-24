@@ -117,6 +117,7 @@ export async function POST(request: Request) {
       shippingFee: pending.shippingFee,
       billing: pending.billing,
       shipping: pending.shipping,
+      customerId: pending.customerId,
       paymentMethod: {
         id: "sepay",
         title: "Thanh toán qua SePay",

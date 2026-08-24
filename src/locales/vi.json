@@ -9,7 +9,9 @@
     "shopBtn": "Mua Cà Phê",
     "openMenu": "Mở menu",
     "closeMenu": "Đóng menu",
-    "cart": "Giỏ Hàng"
+    "cart": "Giỏ Hàng",
+    "account": "Tài Khoản",
+    "signIn": "Đăng Nhập"
   },
   "footer": {
     "tagline": "Mỗi ngày một điều tốt hơn.",
@@ -506,10 +508,18 @@
       "title": "Bán Sỉ & Rang OEM",
       "description": "Dịch vụ rang cà phê sỉ, đóng gói nhãn hàng riêng OEM, set-up quán và đào tạo pha chế cho đối tác khắp Việt Nam."
     },
-    "track": {
-      "title": "Tra Cứu Đơn Hàng",
-      "description": "Xem trạng thái và thông tin giao hàng của đơn hàng EPIC Coffee bằng cách nhập mã đơn hàng của bạn."
-    },
+  "track": {
+    "title": "Tra Cứu Đơn Hàng",
+    "description": "Xem trạng thái và thông tin giao hàng của đơn hàng EPIC Coffee bằng cách nhập mã đơn hàng của bạn."
+  },
+  "account": {
+    "title": "Tài Khoản & Đơn Hàng",
+    "description": "Đăng nhập bằng Google để xem lịch sử đơn hàng, mã vận đơn và trạng thái giao hàng EPIC Coffee."
+  },
+  "signin": {
+    "title": "Đăng Nhập",
+    "description": "Đăng nhập bằng tài khoản Google để xem lịch sử đơn hàng EPIC Coffee của bạn."
+  },
     "shipping": {
       "title": "Chính Sách Vận Chuyển",
       "description": "Cà phê Epic được rang theo đơn tại Sài Gòn và giao đi khắp Việt Nam qua GHN — thời gian giao, phí vận chuyển và cách nhận hàng."
@@ -560,6 +570,71 @@
     "refunded": "Đã hoàn tiền",
     "failed": "Thất bại",
     "backHome": "Về trang chủ"
+  },
+  "account": {
+    "eyebrow": "Tài khoản của bạn",
+    "title": "Đơn hàng của tôi",
+    "body": "Đăng nhập bằng Google để xem mọi đơn hàng được liên kết với email của bạn — kể cả những đơn đặt trước khi có tài khoản.",
+    "signInTitle": "Đăng nhập bằng Google",
+    "signInBody": "Đăng nhập bằng tài khoản Google để xem lịch sử đơn hàng EPIC Coffee. Các đơn đặt bằng cùng email sẽ được liên kết tự động.",
+    "signIn": "Tiếp tục với Google",
+    "signingIn": "Đang chuyển đến Google…",
+    "signOut": "Đăng xuất",
+    "profile": "Đã đăng nhập với",
+    "ordersTitle": "Lịch sử đơn hàng",
+    "noOrders": "Chưa có đơn hàng nào",
+    "noOrdersBody": "Các đơn bạn đặt bằng email này sẽ hiện tại đây. Có đơn cũ hơn? Liên kết ngay bên dưới.",
+    "loadError": "Không tải được đơn hàng — vui lòng thử lại.",
+    "claim": "Liên kết đơn hàng cũ",
+    "claimTitle": "Liên kết đơn hàng cũ",
+    "claimBody": "Nếu bạn đặt hàng bằng email khác (hoặc trước khi có tài khoản), hãy nhập mã đơn hàng cùng email hoặc số điện thoại bạn đã dùng khi thanh toán.",
+    "claimCodeLabel": "Mã đơn hàng",
+    "claimCodePlaceholder": "EPIC-ZPXE57",
+    "claimEmailLabel": "Email dùng khi đặt hàng",
+    "claimEmailPlaceholder": "you@example.com",
+    "claimPhoneLabel": "Hoặc số điện thoại dùng khi đặt hàng",
+    "claimPhonePlaceholder": "0901 234 567",
+    "claimSubmit": "Liên kết đơn",
+    "claimLinking": "Đang liên kết…",
+    "claimSuccess": "Đã liên kết đơn hàng!",
+    "claimAlready": "Đơn hàng này đã nằm trong tài khoản của bạn.",
+    "claimNotFound": "Không tìm thấy đơn hàng với mã này.",
+    "claimNoMatch": "Email hoặc số điện thoại này không khớp với đơn hàng.",
+    "claimError": "Không thể liên kết đơn hàng — vui lòng thử lại.",
+    "viewOrder": "Xem đơn hàng",
+    "backDashboard": "Về danh sách đơn hàng",
+    "orderDetail": "Chi tiết đơn hàng",
+    "items": "Sản phẩm",
+    "subtotal": "Tạm tính",
+    "shipping": "Vận chuyển",
+    "discount": "Giảm giá",
+    "total": "Tổng cộng",
+    "paymentMethod": "Thanh toán",
+    "billingAddress": "Địa chỉ thanh toán",
+    "shippingAddress": "Địa chỉ giao hàng",
+    "customerNote": "Ghi chú của bạn",
+    "status": "Trạng thái",
+    "placed": "Đặt lúc",
+    "codDue": "Số tiền thu hộ",
+    "trackingCode": "Mã vận đơn",
+    "eta": "Dự kiến giao hàng",
+    "notShipped": "Chúng tôi sẽ thông báo mã vận đơn ngay khi hàng được gửi đi.",
+    "noDetail": "Không tìm thấy đơn hàng này trong tài khoản của bạn.",
+    "error": {
+      "cancelled": "Đăng nhập bị huỷ hoặc gián đoạn. Vui lòng thử lại.",
+      "token": "Không thể hoàn tất đăng nhập Google. Vui lòng thử lại.",
+      "invalid": "Không thể xác minh tài khoản Google. Vui lòng thử lại.",
+      "generic": "Có lỗi xảy ra. Vui lòng thử lại."
+    },
+    "statusLabel": {
+      "pending": "Chờ thanh toán",
+      "processing": "Đang xử lý",
+      "on-hold": "Đang chờ xác nhận",
+      "completed": "Hoàn thành",
+      "cancelled": "Đã hủy",
+      "refunded": "Đã hoàn tiền",
+      "failed": "Thất bại"
+    }
   },
   "legal": {
     "help": {

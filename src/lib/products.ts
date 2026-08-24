@@ -97,6 +97,8 @@ type WcProduct = {
   attributes?: WcAttribute[];
   /** "simple" | "variable" | ... — only "variable" products can have pack-size variations. */
   type?: string;
+  /** WooCommerce product meta — the wholesale tier rates live here (see parseWholesaleTiers). */
+  meta_data?: { key: string; value: string }[];
 };
 
 /** A single variation attribute value on a WcVariation — note `option` (singular string), unlike a parent product's `options` (string array). */
@@ -115,6 +117,26 @@ type WcVariation = {
 /** All option values for a given global attribute slug (e.g. "pa_variety") on this product. Empty array if the attribute isn't set. */
 function attrOptions(attributes: WcAttribute[] | undefined, slug: string): string[] {
   return attributes?.find((a) => a.slug === slug)?.options ?? [];
+}
+
+const WHOLESALE_TIER_META = [
+  { key: "_epic_wholesale_5kg", minKg: 5 },
+  { key: "_epic_wholesale_10kg", minKg: 10 },
+] as const;
+
+/**
+ * Reads the 1kg wholesale tier prices from WooCommerce product meta
+ * (`_epic_wholesale_5kg` / `_epic_wholesale_10kg`, each a per-kg VND rate the
+ * shop owner edits in wp-admin). Returns tiers sorted ascending by `minKg`,
+ * dropping any that don't parse to a positive integer. Empty array when no
+ * tiers are configured — the 1kg variation then keeps its own base price.
+ */
+function parseWholesaleTiers(meta: WcProduct["meta_data"]): { minKg: number; pricePerKg: number }[] {
+  return WHOLESALE_TIER_META.flatMap(({ key, minKg }) => {
+    const match = meta?.find((m) => m.key === key);
+    const pricePerKg = match ? Number.parseInt(match.value, 10) : NaN;
+    return Number.isInteger(pricePerKg) && pricePerKg > 0 ? [{ minKg, pricePerKg }] : [];
+  });
 }
 
 /**
@@ -244,6 +266,7 @@ function toBean(p: WcProduct, variations: WcVariation[] = []): Bean {
     price: formatVnd(priceNumber),
     weightGrams: Math.round((Number.isFinite(weightKg) ? weightKg : DEFAULT_WEIGHT_KG) * 1000),
     inStock: p.stock_status === "instock",
+    wholesaleTiers: parseWholesaleTiers(p.meta_data),
     image: p.images?.[0]?.src ?? null,
     images: (p.images ?? []).map((img) => img.src).filter(Boolean),
     description: htmlToParagraphs(p.description || p.short_description),

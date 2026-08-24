@@ -68,6 +68,17 @@ export type Bean = {
    */
   images: string[];
   /**
+   * Wholesale quantity tiers for the 1kg pack, each a per-kg VND price that
+   * applies once a cart line's total weight (1kg-pack quantity) reaches
+   * `minKg`. Sorted ascending by `minKg`. Sourced from WooCommerce product
+   * meta `_epic_wholesale_5kg` / `_epic_wholesale_10kg` (admin-editable,
+   * no deploy to change). Empty array if no tiers are configured — the
+   * variation then keeps its own base price regardless of quantity. Applied
+   * in `resolveCartLines()` in cart.ts, which swaps in the tier's
+   * `pricePerKg` for the 1kg variation's unit price when the threshold is met.
+   */
+  wholesaleTiers: { minKg: number; pricePerKg: number }[];
+  /**
    * Long-form product description, as paragraphs — WooCommerce's own
    * description (falling back to short_description) for this product, HTML
    * stripped down to plain paragraphs. Only used on the product detail page;

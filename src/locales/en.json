@@ -578,7 +578,7 @@
     "body": "Sign in with Google to see every order linked to your email — including older ones placed before accounts existed.",
     "signInTitle": "Sign in with Google",
     "signInBody": "Sign in with your Google account to see your EPIC Coffee order history. Orders placed with the same email are linked automatically.",
-    "signIn": "Continue with Google",
+    "signIn": "Sign in with Google",
     "signingIn": "Redirecting to Google…",
     "signOut": "Sign out",
     "profile": "Signed in as",
@@ -640,7 +640,9 @@
     "reordering": "Adding…",
     "reorderError": "Couldn't reorder this order — please try again.",
     "reorderUnresolved": "Some items couldn't be re-added (out of stock or no longer sold).",
-    "reorderNothing": "None of the items in this order can be re-added right now."
+    "reorderNothing": "None of the items in this order can be re-added right now.",
+    "viewItems": "View items",
+    "hideItems": "Hide items"
   },
   "legal": {
     "help": {

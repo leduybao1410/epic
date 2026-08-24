@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd } from "@/lib/currency";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
-import { useCart } from "@/components/CartContext";
+import { ReorderButton } from "@/components/ReorderButton";
 
 type OrderSummary = {
   order_id: number;
@@ -22,6 +21,10 @@ type OrderSummary = {
   expected_delivery: string | null;
   total: number;
   currency: string;
+};
+
+type OrderDetail = OrderSummary & {
+  line_items: { name: string; quantity: number; total: string; meta: { key: string; value: string }[] }[];
 };
 
 type ListState =
@@ -97,54 +100,31 @@ export function OrderList() {
 function OrderCard({ order }: { order: OrderSummary }) {
   const { t } = useI18n();
   const localizedPath = useLocalizedPath();
-  const router = useRouter();
-  const { addToBag, closeSidebar } = useCart();
+  const [expanded, setExpanded] = useState(false);
+  const [items, setItems] = useState<OrderDetail["line_items"] | null>(null);
+  const [itemsState, setItemsState] = useState<"idle" | "loading" | "ready" | "error">("idle");
 
-  const [reordering, setReordering] = useState(false);
-  const [reorderMessage, setReorderMessage] = useState<{
-    kind: "error" | "warning";
-    text: string;
-  } | null>(null);
-
-  async function handleReorder() {
-    if (reordering) return;
-    setReordering(true);
-    setReorderMessage(null);
+  // "Quick look" of the order's line items, fetched on first expand and
+  // cached for the card's lifetime.
+  async function toggleItems() {
+    if (expanded) {
+      setExpanded(false);
+      return;
+    }
+    setExpanded(true);
+    if (itemsState !== "idle") return;
+    setItemsState("loading");
     try {
-      const res = await fetch(`/api/account/reorder/${order.order_id}`, { method: "POST" });
-      const data = (await res.json().catch(() => null)) as {
-        lines?: { bean: Parameters<typeof addToBag>[0]; quantity: number; grind: Parameters<typeof addToBag>[2]; variation: Parameters<typeof addToBag>[3] }[];
-        unresolved?: string[];
-        error?: string;
-      } | null;
-      if (!res.ok) {
-        setReorderMessage({ kind: "error", text: data?.error ?? t("account.reorderError") });
-        setReordering(false);
+      const res = await fetch(`/api/account/orders/${order.order_id}`, { cache: "no-store" });
+      const data = (await res.json().catch(() => null)) as OrderDetail | null;
+      if (!res.ok || !data) {
+        setItemsState("error");
         return;
       }
-
-      if (!data?.lines || data.lines.length === 0) {
-        setReorderMessage({ kind: "error", text: t("account.reorderNothing") });
-        setReordering(false);
-        return;
-      }
-
-      // Drop every resolved line back into the bag, then go check out.
-      for (const line of data.lines) {
-        addToBag(line.bean, line.quantity, line.grind, line.variation);
-      }
-      closeSidebar();
-
-      if (data.unresolved && data.unresolved.length > 0) {
-        setReorderMessage({ kind: "warning", text: t("account.reorderUnresolved") });
-        setReordering(false);
-        return;
-      }
-
-      router.push(localizedPath("/checkout"));
+      setItems(data.line_items);
+      setItemsState("ready");
     } catch {
-      setReorderMessage({ kind: "error", text: t("account.reorderError") });
-      setReordering(false);
+      setItemsState("error");
     }
   }
 
@@ -179,9 +159,20 @@ function OrderCard({ order }: { order: OrderSummary }) {
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-        <p className="font-mono text-[12px] text-body-muted">
-          {t("account.total")}: <span className="text-ink">{formatVnd(order.total)}</span>
-        </p>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={toggleItems}
+            aria-expanded={expanded}
+            className="flex items-center gap-2 text-[12px] tracking-[0.06em] text-body uppercase transition-colors hover:text-orange"
+          >
+            <Chevron expanded={expanded} />
+            {expanded ? t("account.hideItems") : t("account.viewItems")}
+          </button>
+          <p className="font-mono text-[12px] text-body-muted">
+            {t("account.total")}: <span className="text-ink">{formatVnd(order.total)}</span>
+          </p>
+        </div>
         <div className="flex items-center gap-4">
           {order.tracking_code ? (
             <span className="font-mono text-[12px] text-body-muted">
@@ -194,27 +185,58 @@ function OrderCard({ order }: { order: OrderSummary }) {
           >
             {t("account.viewOrder")} →
           </Link>
-          <button
-            type="button"
-            onClick={handleReorder}
-            disabled={reordering}
-            className="rounded-full border-[1.5px] border-ink px-[18px] py-[8px] text-[12px] tracking-[0.06em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {reordering ? t("account.reordering") : t("account.reorder")}
-          </button>
+          <ReorderButton orderId={order.order_id} />
         </div>
       </div>
 
-      {reorderMessage && (
-        <p
-          className={`mt-4 text-[12px] leading-[1.6] ${
-            reorderMessage.kind === "error" ? "text-orange-dark" : "text-body-muted"
-          }`}
-        >
-          {reorderMessage.text}
-        </p>
+      {expanded && (
+        <div className="mt-4 rounded-xl border border-border bg-alt/50 p-4">
+          {itemsState === "loading" && (
+            <p className="text-[12px] text-body-muted">{t("track.searching")}</p>
+          )}
+          {itemsState === "error" && (
+            <p className="text-[12px] text-orange-dark">{t("account.loadError")}</p>
+          )}
+          {itemsState === "ready" && items && (
+            <ul className="divide-y divide-border">
+              {items.map((item, i) => (
+                <li key={i} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
+                  <div>
+                    <p className="text-[13px] text-ink">{item.name}</p>
+                    <p className="mt-0.5 font-mono text-[11px] text-body-muted">
+                      × {item.quantity}
+                      {item.meta.map((m) => (
+                        <span key={m.key} className="ml-2">
+                          · {m.key}: {m.value}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                  <p className="font-mono text-[13px] text-ink">{formatVnd(Number(item.total))}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
     </div>
+  );
+}
+
+function Chevron({ expanded }: { expanded: boolean }) {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+      className={`transition-transform ${expanded ? "rotate-180" : ""}`}
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
   );
 }
 

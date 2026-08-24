@@ -578,7 +578,7 @@
     "body": "Đăng nhập bằng Google để xem mọi đơn hàng được liên kết với email của bạn — kể cả những đơn đặt trước khi có tài khoản.",
     "signInTitle": "Đăng nhập bằng Google",
     "signInBody": "Đăng nhập bằng tài khoản Google để xem lịch sử đơn hàng EPIC Coffee. Các đơn đặt bằng cùng email sẽ được liên kết tự động.",
-    "signIn": "Tiếp tục với Google",
+    "signIn": "Đăng nhập bằng Google",
     "signingIn": "Đang chuyển đến Google…",
     "signOut": "Đăng xuất",
     "profile": "Đã đăng nhập với",
@@ -640,7 +640,9 @@
     "reordering": "Đang thêm…",
     "reorderError": "Không thể đặt lại đơn này — vui lòng thử lại.",
     "reorderUnresolved": "Một số sản phẩm không thể thêm lại (hết hàng hoặc không còn bán).",
-    "reorderNothing": "Hiện không sản phẩm nào trong đơn này có thể đặt lại."
+    "reorderNothing": "Hiện không sản phẩm nào trong đơn này có thể đặt lại.",
+    "viewItems": "Xem sản phẩm",
+    "hideItems": "Ẩn sản phẩm"
   },
   "legal": {
     "help": {

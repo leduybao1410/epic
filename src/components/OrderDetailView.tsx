@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd } from "@/lib/currency";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
+import { ReorderButton } from "@/components/ReorderButton";
 import { formatDate } from "@/components/OrderList";
 
 type OrderDetail = {
@@ -103,6 +104,13 @@ function DetailCard({ detail }: { detail: OrderDetail }) {
 
   return (
     <div className="space-y-6">
+      <Link
+        href={localizedPath("/account")}
+        className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
+      >
+        ← {t("account.backDashboard")}
+      </Link>
+
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="font-mono text-[12px] tracking-[0.1em] text-orange-dark uppercase">
@@ -115,16 +123,19 @@ function DetailCard({ detail }: { detail: OrderDetail }) {
             </p>
           )}
         </div>
-        <div className="flex items-center gap-3">
-          {!detail.is_paid && detail.cod_amount > 0 && (
-            <div className="rounded-full border border-orange px-4 py-2 text-right">
-              <p className="font-mono text-[10px] tracking-[0.08em] text-body-muted uppercase">
-                {t("account.codDue")}
-              </p>
-              <p className="font-mono text-[14px] text-ink">{formatVnd(detail.cod_amount)}</p>
-            </div>
-          )}
-          <OrderStatusBadge status={detail.status} />
+        <div className="flex flex-col items-end gap-3">
+          <div className="flex items-center gap-3">
+            {!detail.is_paid && detail.cod_amount > 0 && (
+              <div className="rounded-full border border-orange px-4 py-2 text-right">
+                <p className="font-mono text-[10px] tracking-[0.08em] text-body-muted uppercase">
+                  {t("account.codDue")}
+                </p>
+                <p className="font-mono text-[14px] text-ink">{formatVnd(detail.cod_amount)}</p>
+              </div>
+            )}
+            <OrderStatusBadge status={detail.status} />
+          </div>
+          <ReorderButton orderId={detail.order_id} />
         </div>
       </div>
 
@@ -223,13 +234,6 @@ function DetailCard({ detail }: { detail: OrderDetail }) {
           <p className="mt-2 text-[14px] leading-[1.7] text-ink">{detail.customer_note}</p>
         </div>
       )}
-
-      <Link
-        href={localizedPath("/account")}
-        className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
-      >
-        {t("account.backDashboard")}
-      </Link>
     </div>
   );
 }

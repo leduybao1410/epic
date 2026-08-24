@@ -477,7 +477,8 @@
       "visitUs": "See contact details →",
       "backHome": "Back to home",
       "browseMore": "Browse more coffee →"
-    }
+    },
+    "signedInAs": "Signed in as"
   },
   "meta": {
     "home": {
@@ -508,18 +509,18 @@
       "title": "Wholesale & OEM Coffee Roasting",
       "description": "Wholesale roasting, private-label OEM packaging, café set-up and barista training for partners across Việt Nam."
     },
-  "track": {
-    "title": "Track Your Order",
-    "description": "Check the status and shipping info for your EPIC Coffee order by entering your order code."
-  },
-  "account": {
-    "title": "My Account & Orders",
-    "description": "Sign in with Google to see your EPIC Coffee order history, tracking and delivery status."
-  },
-  "signin": {
-    "title": "Sign in",
-    "description": "Sign in with your Google account to see your EPIC Coffee order history."
-  },
+    "track": {
+      "title": "Track Your Order",
+      "description": "Check the status and shipping info for your EPIC Coffee order by entering your order code."
+    },
+    "account": {
+      "title": "My Account & Orders",
+      "description": "Sign in with Google to see your EPIC Coffee order history, tracking and delivery status."
+    },
+    "signin": {
+      "title": "Sign in",
+      "description": "Sign in with your Google account to see your EPIC Coffee order history."
+    },
     "shipping": {
       "title": "Shipping Policy",
       "description": "Epic coffee is roasted to order in Sài Gòn and shipped across Việt Nam via GHN — delivery windows, shipping fees and how to receive your order."
@@ -634,7 +635,12 @@
       "cancelled": "Cancelled",
       "refunded": "Refunded",
       "failed": "Failed"
-    }
+    },
+    "reorder": "Reorder",
+    "reordering": "Adding…",
+    "reorderError": "Couldn't reorder this order — please try again.",
+    "reorderUnresolved": "Some items couldn't be re-added (out of stock or no longer sold).",
+    "reorderNothing": "None of the items in this order can be re-added right now."
   },
   "legal": {
     "help": {

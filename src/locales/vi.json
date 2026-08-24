@@ -477,7 +477,8 @@
       "visitUs": "Xem thông tin liên hệ →",
       "backHome": "Về trang chủ",
       "browseMore": "Xem thêm cà phê →"
-    }
+    },
+    "signedInAs": "Đã đăng nhập với"
   },
   "meta": {
     "home": {
@@ -508,18 +509,18 @@
       "title": "Bán Sỉ & Rang OEM",
       "description": "Dịch vụ rang cà phê sỉ, đóng gói nhãn hàng riêng OEM, set-up quán và đào tạo pha chế cho đối tác khắp Việt Nam."
     },
-  "track": {
-    "title": "Tra Cứu Đơn Hàng",
-    "description": "Xem trạng thái và thông tin giao hàng của đơn hàng EPIC Coffee bằng cách nhập mã đơn hàng của bạn."
-  },
-  "account": {
-    "title": "Tài Khoản & Đơn Hàng",
-    "description": "Đăng nhập bằng Google để xem lịch sử đơn hàng, mã vận đơn và trạng thái giao hàng EPIC Coffee."
-  },
-  "signin": {
-    "title": "Đăng Nhập",
-    "description": "Đăng nhập bằng tài khoản Google để xem lịch sử đơn hàng EPIC Coffee của bạn."
-  },
+    "track": {
+      "title": "Tra Cứu Đơn Hàng",
+      "description": "Xem trạng thái và thông tin giao hàng của đơn hàng EPIC Coffee bằng cách nhập mã đơn hàng của bạn."
+    },
+    "account": {
+      "title": "Tài Khoản & Đơn Hàng",
+      "description": "Đăng nhập bằng Google để xem lịch sử đơn hàng, mã vận đơn và trạng thái giao hàng EPIC Coffee."
+    },
+    "signin": {
+      "title": "Đăng Nhập",
+      "description": "Đăng nhập bằng tài khoản Google để xem lịch sử đơn hàng EPIC Coffee của bạn."
+    },
     "shipping": {
       "title": "Chính Sách Vận Chuyển",
       "description": "Cà phê Epic được rang theo đơn tại Sài Gòn và giao đi khắp Việt Nam qua GHN — thời gian giao, phí vận chuyển và cách nhận hàng."
@@ -634,7 +635,12 @@
       "cancelled": "Đã hủy",
       "refunded": "Đã hoàn tiền",
       "failed": "Thất bại"
-    }
+    },
+    "reorder": "Đặt lại",
+    "reordering": "Đang thêm…",
+    "reorderError": "Không thể đặt lại đơn này — vui lòng thử lại.",
+    "reorderUnresolved": "Một số sản phẩm không thể thêm lại (hết hàng hoặc không còn bán).",
+    "reorderNothing": "Hiện không sản phẩm nào trong đơn này có thể đặt lại."
   },
   "legal": {
     "help": {

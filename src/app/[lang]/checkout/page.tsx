@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/components/CartContext";
+import { useAuth } from "@/context/AuthContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocale } from "@/context/LocaleContext";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
@@ -55,11 +56,26 @@ export default function CheckoutPage() {
   const { locale } = useLocale();
   const localizedPath = useLocalizedPath();
   const router = useRouter();
+  const { session, loading: sessionLoading } = useAuth();
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [streetAddress, setStreetAddress] = useState("");
+
+  // Signed-in customer → prefill the contact fields from their Google
+  // profile. Only fills empty fields (name + email; Google's identity has no
+  // phone number) so something the customer already typed is never
+  // overwritten — the fields stay editable in case they want a different
+  // delivery name/address.
+  useEffect(() => {
+    if (sessionLoading || !session) return;
+    // Prefill once on sign-in state change only — not on every keystroke.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!name.trim() && session.name) setName(session.name);
+    if (!email.trim() && session.email) setEmail(session.email);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionLoading, session]);
 
   const [provinceId, setProvinceId] = useState<number | "">("");
   const [provinceName, setProvinceName] = useState("");
@@ -456,6 +472,11 @@ export default function CheckoutPage() {
             <legend className="mb-1 font-mono text-[12px] tracking-[0.1em] text-orange-dark uppercase">
               {t("checkout.contact")}
             </legend>
+            {session && (
+              <p className="text-[12px] text-body-muted">
+                {t("checkout.signedInAs")} {session.email}
+              </p>
+            )}
             <Field label={t("checkout.name")}>
               <input
                 required

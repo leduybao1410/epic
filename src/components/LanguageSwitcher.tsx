@@ -21,14 +21,18 @@ export function LanguageSwitcher() {
   };
 
   const base =
-    "px-2 py-1 font-mono text-[12px] tracking-[0.06em] uppercase transition-colors";
+    "border-b-2 px-2 py-1 font-mono text-[12px] tracking-[0.06em] uppercase transition-colors";
 
   return (
     <div className="flex items-center gap-1" aria-label="Language">
       <Link
         href={hrefFor("vi")}
         onClick={() => setCookie("vi")}
-        className={`${base} ${locale === "vi" ? "text-orange" : "text-muted hover:text-ink"}`}
+        className={`${base} ${
+          locale === "vi"
+            ? "border-orange text-orange"
+            : "border-transparent text-muted hover:border-orange/40 hover:text-ink"
+        }`}
         aria-current={locale === "vi" ? "page" : undefined}
         aria-label="Tiếng Việt"
       >
@@ -40,7 +44,11 @@ export function LanguageSwitcher() {
       <Link
         href={hrefFor("en")}
         onClick={() => setCookie("en")}
-        className={`${base} ${locale === "en" ? "text-orange" : "text-muted hover:text-ink"}`}
+        className={`${base} ${
+          locale === "en"
+            ? "border-orange text-orange"
+            : "border-transparent text-muted hover:border-orange/40 hover:text-ink"
+        }`}
         aria-current={locale === "en" ? "page" : undefined}
         aria-label="English"
       >

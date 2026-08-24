@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LuShoppingBag } from "react-icons/lu";
 import { navItems } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
@@ -65,11 +66,10 @@ export function NavBar() {
               <Link
                 key={item.href}
                 href={localizedPath(item.href)}
-                className={`border-b-2 pb-[3px] transition-colors ${
-                  active
-                    ? "border-orange text-orange"
-                    : "border-transparent text-body hover:text-orange"
-                }`}
+                className={`border-b-2 pb-[3px] transition-colors ${active
+                  ? "border-orange text-orange"
+                  : "border-transparent text-body hover:text-orange"
+                  }`}
               >
                 {t(`nav.${item.key}`)}
               </Link>
@@ -79,29 +79,30 @@ export function NavBar() {
 
         <div className="hidden items-center gap-5 md:flex">
           <LanguageSwitcher />
-          <AccountButton />
-          <button
-            type="button"
-            onClick={toggleSidebar}
-            className="relative cursor-pointer border-[1.5px] border-transparent px-[10px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:text-orange"
-          >
-            {t("nav.cart")}
-            {count > 0 && (
-              <span
-                className={`absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white ${
-                  cartBump ? "animate-cart-bump" : ""
-                }`}
-              >
-                {count}
-              </span>
-            )}
-          </button>
           <Link
             href={localizedPath("/coffee")}
             className="relative rounded-full border-[1.5px] border-ink px-[22px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft"
           >
             {t("nav.shopBtn")}
           </Link>
+          <AccountButton />
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            aria-label={t("nav.cart")}
+            title={t("nav.cart")}
+            className="relative flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-ink text-ink transition-colors hover:border-orange hover:text-orange"
+          >
+            <LuShoppingBag size={18} strokeWidth={1.5} />
+            {count > 0 && (
+              <span
+                className={`absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-orange font-mono text-[12px] text-white ${cartBump ? "animate-cart-bump" : ""
+                  }`}
+              >
+                {count}
+              </span>
+            )}
+          </button>
         </div>
 
         <button
@@ -125,9 +126,8 @@ export function NavBar() {
           </svg>
           {count > 0 && (
             <span
-              className={`absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white ${
-                cartBump ? "animate-cart-bump" : ""
-              }`}
+              className={`absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white ${cartBump ? "animate-cart-bump" : ""
+                }`}
             >
               {count}
             </span>
@@ -158,9 +158,8 @@ export function NavBar() {
           </svg>
           {count > 0 && (
             <span
-              className={`absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white ${
-                cartBump ? "animate-cart-bump" : ""
-              }`}
+              className={`absolute top-0 right-0 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white ${cartBump ? "animate-cart-bump" : ""
+                }`}
             >
               {count}
             </span>
@@ -176,18 +175,16 @@ export function NavBar() {
         <div
           onClick={() => setIsMenuOpen(false)}
           aria-hidden="true"
-          className={`absolute inset-0 bg-ink/40 transition-opacity duration-300 ${
-            isMenuOpen ? "opacity-100" : "opacity-0"
-          }`}
+          className={`absolute inset-0 bg-ink/40 transition-opacity duration-300 ${isMenuOpen ? "opacity-100" : "opacity-0"
+            }`}
         />
         <div
           id="mobile-menu"
           role="dialog"
           aria-modal="true"
           aria-hidden={!isMenuOpen}
-          className={`absolute top-0 right-0 flex h-full w-[82%] max-w-[340px] flex-col gap-8 border-l border-border bg-kraft px-7 py-6 shadow-xl transition-transform duration-300 ${
-            isMenuOpen ? "translate-x-0" : "translate-x-full"
-          }`}
+          className={`absolute top-0 right-0 flex h-full w-[82%] max-w-[340px] flex-col gap-8 border-l border-border bg-kraft px-7 py-6 shadow-xl transition-transform duration-300 ${isMenuOpen ? "translate-x-0" : "translate-x-full"
+            }`}
         >
           <div className="flex items-center justify-between">
             <span className="font-display text-xl font-semibold tracking-[0.02em] text-ink">
@@ -223,9 +220,8 @@ export function NavBar() {
                   key={item.href}
                   href={localizedPath(item.href)}
                   onClick={closeMenu}
-                  className={`border-b border-border py-3 transition-colors ${
-                    active ? "text-orange" : "text-body hover:text-orange"
-                  }`}
+                  className={`border-b border-border py-3 transition-colors ${active ? "text-orange" : "text-body hover:text-orange"
+                    }`}
                 >
                   {t(`nav.${item.key}`)}
                 </Link>
@@ -244,12 +240,15 @@ export function NavBar() {
                 closeMenu();
                 toggleSidebar();
               }}
-              className="relative flex cursor-pointer items-center justify-center border-[1.5px] border-transparent px-[22px] py-[12px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:text-orange"
+              aria-label={t("nav.cart")}
+              title={t("nav.cart")}
+              className="relative flex cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-ink px-[22px] py-[12px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:border-orange hover:text-orange"
             >
+              <LuShoppingBag size={20} strokeWidth={1.5} />
               {t("nav.cart")}
               {count > 0 && (
                 <span
-                  className={`absolute top-1 right-6 flex h-4 w-4 items-center justify-center rounded-full bg-orange font-mono text-[10px] text-white ${
+                  className={`absolute top-0 right-5 flex h-5 w-5 items-center justify-center rounded-full bg-orange font-mono text-[11px] text-white ${
                     cartBump ? "animate-cart-bump" : ""
                   }`}
                 >

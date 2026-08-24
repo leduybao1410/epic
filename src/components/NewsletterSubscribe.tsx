@@ -6,7 +6,7 @@ import { Turnstile } from "@/components/Turnstile";
 import { trackLead } from "@/lib/analytics";
 
 const inputClasses =
-  "w-full min-w-0 rounded-full border border-border-strong bg-kraft px-4 py-3 text-[14px] text-ink placeholder:text-body-muted focus:outline-2 focus:outline-orange focus:-outline-offset-1";
+  "flex-1 min-w-0 rounded-full border border-border-strong bg-kraft px-4 py-3 text-[14px] text-ink placeholder:text-body-muted focus:outline-2 focus:outline-orange focus:-outline-offset-1";
 
 export function NewsletterSubscribe() {
   const [submitted, setSubmitted] = useState(false);
@@ -59,7 +59,7 @@ export function NewsletterSubscribe() {
         <p className="text-[13px] leading-[1.6] text-body">{t("footer.newsletter.success")}</p>
       ) : (
         <>
-          <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-2">
+          <form onSubmit={handleSubmit} className="flex items-center gap-2 mb-2">
             <label htmlFor="newsletter-email" className="sr-only">
               {t("footer.newsletter.placeholder")}
             </label>

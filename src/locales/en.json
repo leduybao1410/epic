@@ -26,6 +26,8 @@
       "success": "Thanks — you're on the list. Watch your inbox."
     },
     "track": "Track order",
+    "roasteryLabel": "Roastery",
+    "cafeLabel": "Café",
     "policies": {
       "title": "Policies",
       "shipping": "Shipping",

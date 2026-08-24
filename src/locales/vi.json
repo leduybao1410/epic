@@ -26,6 +26,8 @@
       "success": "Cảm ơn — bạn đã vào danh sách. Theo dõi hộp thư nhé."
     },
     "track": "Tra cứu đơn hàng",
+    "roasteryLabel": "Xưởng rang",
+    "cafeLabel": "Quán cà phê",
     "policies": {
       "title": "Chính sách",
       "shipping": "Vận chuyển",

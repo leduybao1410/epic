@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LuUser } from "react-icons/lu";
 import { useAuth } from "@/context/AuthContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
@@ -48,9 +49,11 @@ export function AccountButton() {
   return (
     <Link
       href={localizedPath("/account/signin")}
-      className="border-b-2 border-transparent pb-[3px] text-[13px] tracking-[0.05em] text-body uppercase transition-colors hover:border-orange hover:text-orange"
+      aria-label={t("nav.signIn")}
+      title={t("nav.signIn")}
+      className="relative flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink text-ink transition-colors hover:border-orange hover:text-orange"
     >
-      {t("nav.signIn")}
+      <LuUser size={18} strokeWidth={1.5} />
     </Link>
   );
 }

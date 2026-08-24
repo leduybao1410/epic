@@ -144,7 +144,11 @@
       "success": "Thank you — your review has been submitted and will appear once approved.",
       "error": "Something went wrong. Please try again.",
       "errorRating": "Please choose a rating."
-    }
+    },
+    "quantityLabel": "Quantity",
+    "wholesaleLabel": "Wholesale price per kg",
+    "wholesaleStandard": "Standard",
+    "wholesalePerKg": "/kg"
   },
   "notFound": {
     "eyebrow": "404",

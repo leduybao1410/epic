@@ -1,5 +1,5 @@
 import type { Bean, GrindType } from "@/lib/data";
-import { DEFAULT_GRIND, GRIND_LABELS_VI, isGrindType } from "@/lib/data";
+import { DEFAULT_GRIND, GRIND_LABELS_VI, isGrindType, wholesaleTierUnitPrice } from "@/lib/data";
 import { getProductVariations, getProducts } from "@/lib/products";
 import { parseVndPrice } from "@/lib/currency";
 
@@ -122,23 +122,16 @@ export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartL
       ? variation.weightLabel
       : formatWeightLabel(bean.weightGrams * quantity);
 
-    // Wholesale tier for the 1kg pack (see Bean.wholesaleTiers in data.ts):
-    // when a cart line resolves to the 1kg variation and its per-bag weight
-    // is 1000g, the per-kg rates that the shop owner set as product meta
-    // (`_epic_wholesale_5kg` / `_epic_wholesale_10kg`) take over once the
-    // line's total weight reaches a tier's minKg. "Total weight" here is the
-    // bag count of a 1kg line, so a customer ordering 5 or 10 kg buys at the
-    // corresponding per-kg rate — and `unitPrice` (per-kg = per-bag, since a
-    // bag is exactly 1kg) drives `lineTotal` below. No target tier matched
-    // keeps the 1kg variation's own base price.
-    let effectiveUnitPrice = unitPrice;
-    if (unitWeightGrams === 1000 && bean.wholesaleTiers.length > 0) {
-      const tier = [...bean.wholesaleTiers]
-        .sort((a, b) => a.minKg - b.minKg)
-        .filter((t) => quantity >= t.minKg)
-        .at(-1);
-      if (tier) effectiveUnitPrice = tier.pricePerKg;
-    }
+    // Wholesale tier for the 1kg pack (see wholesaleTierUnitPrice in
+    // data.ts): when a cart line resolves to the 1kg variation and its
+    // per-bag weight is 1000g, the per-kg rates that the shop owner set as
+    // product meta (`_epic_wholesale_5kg` / `_epic_wholesale_10kg`) take
+    // over once the line's total weight reaches a tier's minKg. "Total
+    // weight" here is the bag count of a 1kg line, so a customer ordering 5
+    // or 10 kg buys at the corresponding per-kg rate — and `unitPrice`
+    // (per-kg = per-bag, since a bag is exactly 1kg) drives `lineTotal`
+    // below. No target tier matched keeps the 1kg variation's own base price.
+    const effectiveUnitPrice = wholesaleTierUnitPrice(bean, unitWeightGrams, quantity) ?? unitPrice;
 
     return {
       bean,

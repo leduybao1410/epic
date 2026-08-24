@@ -8,7 +8,7 @@ import { useI18n } from "@/i18n/use-locale";
 import { useLocale } from "@/context/LocaleContext";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
-import { GRIND_OPTIONS } from "@/lib/data";
+import { GRIND_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
 import { Turnstile } from "@/components/Turnstile";
 import { cartValue, trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout } from "@/lib/analytics";
 import {
@@ -633,7 +633,16 @@ export default function CheckoutPage() {
                 const grindOpt = GRIND_OPTIONS.find((g) => g.value === i.grind);
                 const grindLabel = grindOpt ? t(grindOpt.labelKey, grindOpt.fallback) : "";
                 const unitPrice = parseVndPrice(i.variation?.price ?? i.bean.price);
-                const lineTotal = unitPrice * i.quantity;
+                // Same wholesale tier math the server applies at checkout
+                // (wholesaleTierUnitPrice) — a 1kg line past the ≥5kg/≥10kg
+                // threshold displays its discounted per-kg rate here too.
+                const unitPriceNumber =
+                  wholesaleTierUnitPrice(
+                    i.bean,
+                    i.variation?.weightGrams ?? i.bean.weightGrams,
+                    i.quantity,
+                  ) ?? unitPrice;
+                const lineTotal = unitPriceNumber * i.quantity;
                 // A real variation carries its own size label; a still-simple
                 // product falls back to the quantity-multiplier total weight.
                 const weightLabel =

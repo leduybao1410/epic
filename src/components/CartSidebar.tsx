@@ -6,7 +6,7 @@ import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
-import { GRIND_OPTIONS, PACK_OPTIONS } from "@/lib/data";
+import { GRIND_OPTIONS, PACK_OPTIONS, wholesaleTierUnitPrice, type PackVariation } from "@/lib/data";
 
 /**
  * Slide-out cart panel, shared across every page via CartProvider's
@@ -21,6 +21,7 @@ export function CartSidebar() {
     subtotal,
     updateQuantity,
     updateGrind,
+    updateVariation,
     removeItem,
     isSidebarOpen,
     closeSidebar,
@@ -51,6 +52,51 @@ export function CartSidebar() {
   // blurring them together today. A disabled "coming soon" option can never
   // show as selected (see the `opt.enabled` gate below).
   const [pickedPackByLine, setPickedPackByLine] = useState<Record<string, number>>({});
+
+  // Live pack-size variations for the products in the cart, keyed by product
+  // id — fetched on open so the size-switch buttons work even for lines whose
+  // bean came from the shop grid (bulk-listed beans carry an empty
+  // `variations` array; see /api/products/variations). Missing product ids
+  // simply have no entry here, in which case the line falls back to the
+  // PACK_OPTIONS row (a genuinely simple product) or the plain label.
+  const [variationsByProduct, setVariationsByProduct] = useState<Record<number, PackVariation[]>>({});
+
+  useEffect(() => {
+    if (!isSidebarOpen || items.length === 0) return;
+    // Only fetch the products we don't have variations for yet — refetching
+    // everything on every open would be wasteful and could flicker the row
+    // back to the fallback while it loads.
+    const missingIds = Array.from(new Set(items.map((i) => i.bean.id))).filter(
+      (id) => variationsByProduct[id] === undefined,
+    );
+    if (missingIds.length === 0) return;
+    let cancelled = false;
+    fetch("/api/products/variations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ productIds: missingIds }),
+    })
+      .then(async (r) => {
+        if (cancelled) return;
+        const data = await r.json();
+        if (!r.ok) return;
+        const incoming = (data.variations ?? {}) as Record<number, PackVariation[]>;
+        setVariationsByProduct((prev) => {
+          const next = { ...prev };
+          for (const [id, variations] of Object.entries(incoming)) {
+            next[Number(id)] = variations;
+          }
+          return next;
+        });
+      })
+      .catch(() => {
+        // Network/parse failure — leave the id(s) unfetched so the fallback
+        // PACK_OPTIONS/label rendering stays put rather than a broken row.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isSidebarOpen, items, variationsByProduct]);
 
   // Whether the customer's typed-and-applied code actually landed as a
   // discount — matched by code rather than the `autoApplied` flag, so a
@@ -160,14 +206,46 @@ export function CartSidebar() {
             <div className="flex-1 divide-y divide-border overflow-y-auto px-6">
               {items.map(({ bean, quantity, grind, variation }) => {
                 const variationId = variation?.variationId ?? null;
-                const unitPrice = variation?.price ?? bean.price;
                 const lineKey = `${bean.slug}-${grind}-${variationId ?? "base"}`;
+
+                // Live pack-size variations for this product — from the
+                // on-open fetch first (so grid-added lines get real buttons
+                // too), falling back to the bean's own variations (product-
+                // detail adds already carry them). Empty for a genuinely
+                // simple product, which keeps using the PACK_OPTIONS row.
+                const variations = (variationsByProduct[bean.id] ?? bean.variations ?? [])
+                  .slice()
+                  .sort((a, b) => a.weightGrams - b.weightGrams);
+                const hasVariations = variations.length > 0;
+
+                // The size this line is currently charged at: its own
+                // variation when set, otherwise what the checkout resolver
+                // will pick for a variation-less line on a variable product
+                // (cheapest in-stock) — matching resolveCartLines' fallback.
+                const effectiveVariation = variation
+                  ? variations.find((v) => v.variationId === variationId) ?? null
+                  : (variations.filter((v) => v.inStock).sort((a, b) => parseVndPrice(a.price) - parseVndPrice(b.price))[0] ??
+                    variations[0] ??
+                    null);
+
+                const weightGrams = effectiveVariation?.weightGrams ?? bean.weightGrams;
+                const baseUnitPrice = effectiveVariation
+                  ? parseVndPrice(effectiveVariation.price)
+                  : parseVndPrice(bean.price);
+                // Show the wholesale tier price when this 1kg line qualifies
+                // — the same math the checkout resolver applies
+                // (wholesaleTierUnitPrice), so the sidebar matches what the
+                // customer is actually charged.
+                const unitPriceNumber =
+                  wholesaleTierUnitPrice(bean, weightGrams, quantity) ?? baseUnitPrice;
+                const unitPrice = formatVnd(unitPriceNumber);
+                const lineTotal = formatVnd(unitPriceNumber * quantity);
 
                 // Freeze this line's initial pack-size match the first time
                 // it renders — see the pickedPackByLine comment above. Same
                 // "adjust state during render" pattern ProductPurchase.tsx
                 // uses to reset its variation selection on a product change.
-                if (!variation && pickedPackByLine[lineKey] === undefined) {
+                if (!hasVariations && pickedPackByLine[lineKey] === undefined) {
                   const match = PACK_OPTIONS.find((o) => o.enabled && o.value === quantity);
                   setPickedPackByLine((prev) =>
                     prev[lineKey] !== undefined
@@ -198,17 +276,16 @@ export function CartSidebar() {
                       />
                     )}
                   </div>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <div className="font-display text-[17px] leading-tight">{bean.name}</div>
                     <div className="mt-1 flex items-center gap-1.5 font-mono text-[12px] text-body-muted">
                       <span>{unitPrice}</span>
-                      {/* A real variation's size can't be switched from the
-                          sidebar (that would mean swapping to a different
-                          WooCommerce variation mid-line) — shown as a plain
-                          label; change it back on the product page instead. */}
-                      {variation && (
+                      {/* A real variation's size — shown as a plain chip here;
+                          the size-switch row below (when the product has real
+                          variations) is where it can be changed. */}
+                      {effectiveVariation && (
                         <span className="rounded-full border border-border-strong px-2 py-[1px] text-[10px] tracking-[0.03em] uppercase">
-                          {variation.weightLabel}
+                          {effectiveVariation.weightLabel}
                         </span>
                       )}
                     </div>
@@ -231,15 +308,47 @@ export function CartSidebar() {
                       ))}
                     </div>
 
-                    {/* Only rendered for a still-simple product with an
-                        actual pack-size choice — a real variation's size is
-                        shown as the label above instead (see the comment
-                        there). PACK_OPTIONS currently lists all three sizes
-                        so this row is visible, but only the `enabled` ones
-                        are clickable — the rest render as disabled "coming
-                        soon" buttons (see PACK_OPTIONS in src/lib/data.ts).
-                        The +/- stepper below still works regardless. */}
-                    {!variation && PACK_OPTIONS.length > 1 && (
+                    {/* Pack-size row. For a product with real variations:
+                        buttons that switch THIS line to a different size
+                        variation (updateVariation merges into an existing
+                        line for the new size if one is already in the bag).
+                        The +/- stepper below still only changes quantity, so
+                        switching sizes is a deliberate, separate action. For
+                        a still-simple product, falls back to the PACK_OPTIONS
+                        quantity-multiplier buttons (see PACK_OPTIONS in
+                        src/lib/data.ts). */}
+                    {hasVariations ? (
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {variations.map((v) => {
+                          const isActive = (variation?.variationId ?? effectiveVariation?.variationId) === v.variationId;
+                          return (
+                            <button
+                              key={v.variationId}
+                              type="button"
+                              onClick={() =>
+                                updateVariation(bean.slug, grind, variationId, {
+                                  variationId: v.variationId,
+                                  weightLabel: v.weightLabel,
+                                  price: v.price,
+                                  weightGrams: v.weightGrams,
+                                })
+                              }
+                              disabled={!bean.inStock || !v.inStock}
+                              aria-pressed={isActive}
+                              title={v.inStock ? undefined : t("coffee.outOfStock")}
+                              className={`cursor-pointer rounded-full border px-2.5 py-[3px] text-[10px] tracking-[0.02em] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                                isActive
+                                  ? "border-ink bg-ink text-kraft"
+                                  : "border-border-strong text-body-muted hover:border-ink hover:text-ink"
+                              }`}
+                            >
+                              {v.weightLabel}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      PACK_OPTIONS.length > 1 && (
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         {PACK_OPTIONS.map((opt) => {
                           // Decoupled from `quantity`: which pack option
@@ -282,6 +391,7 @@ export function CartSidebar() {
                           );
                         })}
                       </div>
+                    )
                     )}
 
                     <div className="mt-3 flex items-center gap-3">
@@ -306,6 +416,28 @@ export function CartSidebar() {
                           +
                         </button>
                       </div>
+                      <Link
+                        href={localizedPath(`/coffee/${bean.slug}`)}
+                        onClick={closeSidebar}
+                        aria-label={t("cart.viewProduct", "View product")}
+                        title={t("cart.viewProduct", "View product")}
+                        className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border-strong text-body-muted transition-colors hover:border-ink hover:text-ink"
+                      >
+                        <svg
+                          width="13"
+                          height="13"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M7 17 17 7" />
+                          <path d="M7 7h10v10" />
+                        </svg>
+                      </Link>
                       <button
                         type="button"
                         onClick={() => removeItem(bean.slug, grind, variationId)}
@@ -316,7 +448,7 @@ export function CartSidebar() {
                     </div>
                   </div>
                   <div className="font-mono text-[14px] whitespace-nowrap">
-                    {formatVnd(parseVndPrice(unitPrice) * quantity)}
+                    {lineTotal}
                   </div>
                 </div>
                 );

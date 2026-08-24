@@ -150,6 +150,31 @@ export const PACK_ATTRIBUTE_NAME = "Trọng lượng";
  * Returns null for anything that doesn't match (e.g. a custom attribute
  * value that isn't a plain weight, or a typo) so the caller can fall back.
  */
+/**
+ * The wholesale unit price for one cart line, or `null` when no tier
+ * applies. Only the 1kg pack (weightGrams === 1000) can hit a tier, once the
+ * line's total weight reaches a tier's `minKg`; a 1kg bag is exactly one
+ * unit, so the per-kg rate IS the per-bag unit price. Kept here (pure, no
+ * WooCommerce I/O) so BOTH the authoritative server resolver
+ * (resolveCartLines in src/lib/cart.ts) and the client-side display (cart
+ * sidebar/subtotal) apply exactly the same math — the shopper sees the same
+ * discounted line total the server will actually charge. Defensive against a
+ * stale cached cart whose `bean` predates the `wholesaleTiers` field.
+ */
+export function wholesaleTierUnitPrice(
+  bean: { wholesaleTiers?: Bean["wholesaleTiers"] },
+  weightGrams: number,
+  quantity: number,
+): number | null {
+  const tiers = bean.wholesaleTiers ?? [];
+  if (weightGrams !== 1000 || tiers.length === 0) return null;
+  const tier = [...tiers]
+    .sort((a, b) => a.minKg - b.minKg)
+    .filter((t) => quantity >= t.minKg)
+    .at(-1);
+  return tier?.pricePerKg ?? null;
+}
+
 export function parseWeightLabelToGrams(label: string): number | null {
   const match = /^(\d+(?:\.\d+)?)\s*(g|kg)$/i.exec(label.trim());
   if (!match) return null;

@@ -144,7 +144,11 @@
       "success": "Cảm ơn bạn — đánh giá đã được gửi và sẽ hiển thị sau khi được duyệt.",
       "error": "Đã xảy ra lỗi. Vui lòng thử lại.",
       "errorRating": "Vui lòng chọn số sao."
-    }
+    },
+    "quantityLabel": "Số lượng",
+    "wholesaleLabel": "Giá sỉ theo kg",
+    "wholesaleStandard": "Giá lẻ",
+    "wholesalePerKg": "/kg"
   },
   "notFound": {
     "eyebrow": "404",

@@ -10,7 +10,7 @@ import {
   useState,
 } from "react";
 import type { Bean, GrindType, PackVariation } from "@/lib/data";
-import { DEFAULT_GRIND, isGrindType } from "@/lib/data";
+import { DEFAULT_GRIND, isGrindType, wholesaleTierUnitPrice } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
 import { trackAddToCart, trackRemoveFromCart } from "@/lib/analytics";
 
@@ -124,6 +124,15 @@ type CartContextValue = {
   /** Moves a line's quantity to a different grind, merging into an existing
    *  line for that (slug, newGrind, variationId) triple if one is already in the bag. */
   updateGrind: (slug: string, oldGrind: GrindType, newGrind: GrindType, variationId: number | null) => void;
+  /** Swaps a line's pack-size variation for another one of the same product,
+   *  merging into an existing line for that (slug, grind, newVariationId)
+   *  triple if one is already in the bag — the sidebar's size switcher. */
+  updateVariation: (
+    slug: string,
+    grind: GrindType,
+    oldVariationId: number | null,
+    newVariation: CartItemVariation | null,
+  ) => void;
   removeItem: (slug: string, grind: GrindType, variationId: number | null) => void;
   clear: () => void;
   /**
@@ -371,6 +380,29 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems((prev) => prev.filter((i) => !sameLine(i, slug, grind, variationId)));
   }, []);
 
+  const updateVariation = useCallback(
+    (slug: string, grind: GrindType, oldVariationId: number | null, newVariation: CartItemVariation | null) => {
+      const newVariationId = newVariation?.variationId ?? null;
+      if (oldVariationId === newVariationId) return;
+      setItems((prev) => {
+        const source = prev.find((i) => sameLine(i, slug, grind, oldVariationId));
+        if (!source) return prev;
+        const target = prev.find((i) => sameLine(i, slug, grind, newVariationId));
+        if (!target) {
+          // No line for the new size yet — swap this line's variation in
+          // place, keeping its quantity and grind.
+          return prev.map((i) => (i === source ? { ...i, variation: newVariation } : i));
+        }
+        // A line for (slug, grind, newVariationId) already exists — merge
+        // quantities into it and drop the source line, same as updateGrind.
+        return prev
+          .map((i) => (i === target ? { ...i, quantity: i.quantity + source.quantity } : i))
+          .filter((i) => i !== source);
+      });
+    },
+    [],
+  );
+
   const clear = useCallback(() => setItems([]), []);
 
   const openSidebar = useCallback(() => setIsSidebarOpen(true), []);
@@ -390,7 +422,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     // the parent bean's own (often just the cheapest-variation) price —
     // display only, the server re-resolves authoritatively at checkout.
     const subtotal = items.reduce(
-      (sum, i) => sum + parseVndPrice(i.variation?.price ?? i.bean.price) * i.quantity,
+      (sum, i) => sum + (wholesaleTierUnitPrice(i.bean, i.variation?.weightGrams ?? i.bean.weightGrams, i.quantity) ?? parseVndPrice(i.variation?.price ?? i.bean.price)) * i.quantity,
       0,
     );
     const totalWeightGrams = items.reduce(
@@ -405,6 +437,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       addToBag,
       updateQuantity,
       updateGrind,
+      updateVariation,
       removeItem,
       clear,
       pulse,
@@ -423,6 +456,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     addToBag,
     updateQuantity,
     updateGrind,
+    updateVariation,
     removeItem,
     clear,
     pulse,

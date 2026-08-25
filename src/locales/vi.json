@@ -674,7 +674,9 @@
       "totalLabel": "Tổng",
       "statusLabel": {
         "pending": "Đang chờ",
+        "approved": "Đã duyệt",
         "done": "Hoàn thành",
+        "unapproved": "Không duyệt",
         "cancelled": "Đã hủy"
       },
       "paymentLabel": {
@@ -686,7 +688,8 @@
       "back": "Về trang tài khoản",
       "cardTitle": "Đặt hàng sỉ",
       "cardBody": "Đặt hàng với giá sỉ — không thanh toán, không giao hàng.",
-      "levelLabel": "Mức giá"
+      "levelLabel": "Mức giá",
+      "viewInvoice": "Xem hóa đơn"
     }
   },
   "legal": {

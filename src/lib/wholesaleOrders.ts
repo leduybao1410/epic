@@ -115,9 +115,10 @@ export type WholesaleOrder = {
   id: number;
   order_number: string;
   date_created: string | null;
-  order_status: "pending" | "done" | "cancelled" | string;
+  order_status: "pending" | "approved" | "done" | "unapproved" | string;
   payment_status: string;
   level_name: string | null;
+  has_invoice: boolean;
   items: WholesaleLineItem[];
   note: string;
   total: number;
@@ -156,4 +157,20 @@ export async function listWholesaleOrders({ sub, email }: Identity): Promise<Who
     params: { google_sub: sub, email },
   });
   return orders;
+}
+
+/**
+ * The order's invoice (uploaded by the seller), returned base64-encoded. The
+ * plugin serves it only to the order's owner — the plugin resolves the
+ * identity itself, so a leaked URL or another account can't fetch it. Throws
+ * WholesaleOrdersApiError (404) when there is no invoice.
+ */
+export async function getWholesaleInvoice(
+  { sub, email }: Identity,
+  orderId: number,
+): Promise<{ filename: string; mime: string; data_base64: string }> {
+  return pluginFetch<{ filename: string; mime: string; data_base64: string }>(
+    `/orders/${orderId}/invoice`,
+    { params: { google_sub: sub, email } },
+  );
 }

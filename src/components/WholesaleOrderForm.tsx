@@ -292,6 +292,16 @@ function WholesaleOrderCard({ order }: { order: WholesaleOrder }) {
               {order.note}
             </p>
           )}
+          {order.has_invoice && (
+            <a
+              href={`/api/account/wholesale/invoices/${order.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-block text-[12px] tracking-[0.06em] text-orange uppercase hover:text-ink"
+            >
+              {t("account.wholesale.viewInvoice")} →
+            </a>
+          )}
         </div>
         <p className="font-mono text-[14px] font-semibold text-ink">
           {t("account.wholesale.totalLabel")}: {formatVnd(order.total)}
@@ -304,7 +314,9 @@ function WholesaleOrderCard({ order }: { order: WholesaleOrder }) {
 function Badge({ tone, children }: { tone: string; children: React.ReactNode }) {
   const palette: Record<string, string> = {
     pending: "border-orange text-orange-dark",
+    approved: "border-orange-dark text-orange-dark",
     done: "border-orange-dark text-orange-dark",
+    unapproved: "border-border text-body-muted",
     cancelled: "border-border text-body-muted",
   };
   return (

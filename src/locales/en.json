@@ -674,7 +674,9 @@
       "totalLabel": "Total",
       "statusLabel": {
         "pending": "Pending",
+        "approved": "Approved",
         "done": "Done",
+        "unapproved": "Unapproved",
         "cancelled": "Cancelled"
       },
       "paymentLabel": {
@@ -686,7 +688,8 @@
       "back": "Back to my account",
       "cardTitle": "Wholesale orders",
       "cardBody": "Order at wholesale prices — no payment, no shipping.",
-      "levelLabel": "Pricing level"
+      "levelLabel": "Pricing level",
+      "viewInvoice": "View invoice"
     }
   },
   "legal": {

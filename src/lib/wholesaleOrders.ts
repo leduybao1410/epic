@@ -1,0 +1,149 @@
+import "server-only";
+import { fetchWithRetry } from "@/lib/httpRetry";
+
+/**
+ * Server-only client for the `epic-wholesale-orders` WordPress plugin's REST
+ * routes (wordpress-plugins/epic-wholesale-orders) — the wholesale ordering
+ * backend for the account area's /account/wholesale page. NOT the WooCommerce
+ * REST API: wholesale orders live in the plugin's own CPT, never as shop
+ * orders, and never reduce stock.
+ *
+ * Auth follows the same pattern as `epic-account-linking`: a shared secret in
+ * the `X-Epic-Secret` header, checked with `hash_equals()` on the WordPress
+ * side. The customer identity is the verified session's `sub` (Google) plus
+ * email fallback — the plugin resolves it to a WooCommerce customer itself and
+ * never trusts a client-supplied identity or price.
+ */
+
+const WC_URL = process.env.WC_URL;
+const EPIC_WHOLESALE_ORDERS_SHARED_SECRET = process.env.EPIC_WHOLESALE_ORDERS_SHARED_SECRET;
+
+export class WholesaleOrdersConfigError extends Error {}
+export class WholesaleOrdersApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status?: number,
+  ) {
+    super(message);
+  }
+}
+
+function requireConfig() {
+  const missing = [
+    !WC_URL && "WC_URL",
+    !EPIC_WHOLESALE_ORDERS_SHARED_SECRET && "EPIC_WHOLESALE_ORDERS_SHARED_SECRET",
+  ].filter(Boolean);
+  if (missing.length) {
+    throw new WholesaleOrdersConfigError(
+      `${missing.join(" and ")} must be set (see .env.example) — the wholesale page has nowhere to read products or store orders without the epic-wholesale-orders plugin.`,
+    );
+  }
+  return { url: WC_URL!.replace(/\/$/, ""), secret: EPIC_WHOLESALE_ORDERS_SHARED_SECRET! };
+}
+
+async function pluginFetch<T>(
+  path: string,
+  options: { method?: "GET" | "POST"; body?: unknown; params?: Record<string, string> } = {},
+): Promise<T> {
+  const { url, secret } = requireConfig();
+
+  const qs = new URLSearchParams(options.params ?? {});
+  const query = qs.toString();
+
+  let res: Response;
+  try {
+    res = await fetchWithRetry(`${url}/wp-json/epic-wholesale-orders/v1${path}${query ? `?${query}` : ""}`, {
+      method: options.method ?? "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Epic-Secret": secret,
+      },
+      body: options.body ? JSON.stringify(options.body) : undefined,
+      cache: "no-store",
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown network error";
+    throw new WholesaleOrdersApiError(
+      `Could not reach the epic-wholesale-orders WordPress plugin (${path}): ${message}`,
+    );
+  }
+
+  const json = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    const message =
+      json && typeof json === "object" && "message" in json
+        ? String((json as { message: unknown }).message)
+        : `epic-wholesale-orders request to ${path} failed (HTTP ${res.status})`;
+    throw new WholesaleOrdersApiError(message, res.status);
+  }
+
+  return json as T;
+}
+
+export type WholesaleProduct = {
+  id: number;
+  parent_id: number;
+  name: string;
+  sku: string;
+  wholesale_price: number;
+  wholesale_price_html: string;
+  regular_price: number | null;
+  image_url: string;
+  is_variation: boolean;
+  stock_status: string;
+  stock_quantity: number | null;
+};
+
+export type WholesaleLineItem = {
+  product_id: number;
+  name: string;
+  sku: string;
+  quantity: number;
+  unit_price: number;
+  line_total: number;
+};
+
+export type WholesaleOrder = {
+  id: number;
+  order_number: string;
+  date_created: string | null;
+  order_status: "pending" | "done" | "cancelled" | string;
+  payment_status: string;
+  items: WholesaleLineItem[];
+  note: string;
+  total: number;
+};
+
+type Identity = { sub: string; email: string };
+
+/**
+ * Eligible products with wholesale prices for this customer. The plugin returns
+ * HTTP 403 when the account isn't whitelisted — callers surface that as the
+ * "not available" state rather than an error.
+ */
+export async function listWholesaleProducts({ sub, email }: Identity): Promise<WholesaleProduct[]> {
+  const { products } = await pluginFetch<{ products: WholesaleProduct[] }>("/products", {
+    params: { google_sub: sub, email },
+  });
+  return products;
+}
+
+/** Place a wholesale order. All prices are recomputed server-side by the plugin. */
+export async function submitWholesaleOrder(
+  { sub, email }: Identity,
+  input: { items: { product_id: number; quantity: number }[]; note: string },
+): Promise<WholesaleOrder> {
+  return pluginFetch<WholesaleOrder>("/orders", {
+    method: "POST",
+    body: { google_sub: sub, email, items: input.items, note: input.note },
+  });
+}
+
+/** The customer's own wholesale order history. */
+export async function listWholesaleOrders({ sub, email }: Identity): Promise<WholesaleOrder[]> {
+  const { orders } = await pluginFetch<{ orders: WholesaleOrder[] }>("/orders", {
+    params: { google_sub: sub, email },
+  });
+  return orders;
+}

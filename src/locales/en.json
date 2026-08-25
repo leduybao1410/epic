@@ -644,7 +644,49 @@
     "reorderUnresolved": "Some items couldn't be re-added (out of stock or no longer sold).",
     "reorderNothing": "None of the items in this order can be re-added right now.",
     "viewItems": "View items",
-    "hideItems": "Hide items"
+    "hideItems": "Hide items",
+    "wholesale": {
+      "eyebrow": "Wholesale",
+      "title": "Wholesale ordering",
+      "body": "Order products at wholesale prices. This is a custom agreement with our team — there's no online payment and no shipping; we'll confirm your order and agree on the next steps with you.",
+      "notAvailable": "Wholesale ordering isn't available for this account",
+      "notAvailableBody": "Wholesale access is granted individually by our team. If you think this is a mistake, contact us.",
+      "productsTitle": "Products",
+      "noteLabel": "Note for the seller",
+      "notePlaceholder": "Anything we should know about this order (optional)",
+      "total": "Total",
+      "submit": "Submit order",
+      "submitting": "Submitting…",
+      "successTitle": "Order received",
+      "successBody": "Thank you! Our team will confirm your wholesale order and contact you shortly.",
+      "error": "Couldn't submit your order — please try again.",
+      "emptyOrder": "Add at least one item to submit an order.",
+      "loadError": "Couldn't load the wholesale catalog — please try again.",
+      "ordersTitle": "My wholesale orders",
+      "noOrders": "No wholesale orders yet",
+      "qty": "Qty",
+      "unitPrice": "Unit price",
+      "lineTotal": "Total",
+      "orderNumber": "Order",
+      "placed": "Placed",
+      "note": "Note",
+      "items": "Items",
+      "totalLabel": "Total",
+      "statusLabel": {
+        "pending": "Pending",
+        "done": "Done",
+        "cancelled": "Cancelled"
+      },
+      "paymentLabel": {
+        "WAITING_FOR_PAYMENT": "Waiting for payment",
+        "PAID": "Paid",
+        "PENDING": "Pending",
+        "CANCELED": "Canceled"
+      },
+      "back": "Back to my account",
+      "cardTitle": "Wholesale orders",
+      "cardBody": "Order at wholesale prices — no payment, no shipping."
+    }
   },
   "legal": {
     "help": {

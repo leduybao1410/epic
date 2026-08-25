@@ -644,7 +644,49 @@
     "reorderUnresolved": "Một số sản phẩm không thể thêm lại (hết hàng hoặc không còn bán).",
     "reorderNothing": "Hiện không sản phẩm nào trong đơn này có thể đặt lại.",
     "viewItems": "Xem sản phẩm",
-    "hideItems": "Ẩn sản phẩm"
+    "hideItems": "Ẩn sản phẩm",
+    "wholesale": {
+      "eyebrow": "Bán sỉ",
+      "title": "Đặt hàng sỉ",
+      "body": "Đặt hàng với giá sỉ. Đây là thỏa thuận riêng với đội ngũ của chúng tôi — không thanh toán và không giao hàng qua website; chúng tôi sẽ xác nhận đơn và trao đổi với bạn các bước tiếp theo.",
+      "notAvailable": "Tài khoản này chưa được cấp quyền đặt hàng sỉ",
+      "notAvailableBody": "Quyền đặt hàng sỉ được cấp riêng bởi đội ngũ của chúng tôi. Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ với chúng tôi.",
+      "productsTitle": "Sản phẩm",
+      "noteLabel": "Ghi chú cho người bán",
+      "notePlaceholder": "Điều gì đó chúng tôi nên biết về đơn này (không bắt buộc)",
+      "total": "Tổng",
+      "submit": "Gửi đơn hàng",
+      "submitting": "Đang gửi…",
+      "successTitle": "Đã nhận đơn hàng",
+      "successBody": "Cảm ơn bạn! Đội ngũ của chúng tôi sẽ xác nhận đơn hàng sỉ và liên hệ với bạn sớm.",
+      "error": "Không thể gửi đơn hàng — vui lòng thử lại.",
+      "emptyOrder": "Thêm ít nhất một sản phẩm để gửi đơn.",
+      "loadError": "Không tải được danh mục sỉ — vui lòng thử lại.",
+      "ordersTitle": "Đơn hàng sỉ của tôi",
+      "noOrders": "Chưa có đơn hàng sỉ nào",
+      "qty": "SL",
+      "unitPrice": "Đơn giá",
+      "lineTotal": "Thành tiền",
+      "orderNumber": "Đơn hàng",
+      "placed": "Đặt lúc",
+      "note": "Ghi chú",
+      "items": "Sản phẩm",
+      "totalLabel": "Tổng",
+      "statusLabel": {
+        "pending": "Đang chờ",
+        "done": "Hoàn thành",
+        "cancelled": "Đã hủy"
+      },
+      "paymentLabel": {
+        "WAITING_FOR_PAYMENT": "Chờ thanh toán",
+        "PAID": "Đã thanh toán",
+        "PENDING": "Đang chờ",
+        "CANCELED": "Đã hủy"
+      },
+      "back": "Về trang tài khoản",
+      "cardTitle": "Đặt hàng sỉ",
+      "cardBody": "Đặt hàng với giá sỉ — không thanh toán, không giao hàng."
+    }
   },
   "legal": {
     "help": {

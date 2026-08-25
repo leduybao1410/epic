@@ -8,6 +8,7 @@ import { localizePath } from "@/i18n/paths";
 import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
 import { OrderList } from "@/components/OrderList";
 import { SignOutButton } from "@/components/SignOutButton";
+import { WholesaleAccountCard } from "@/components/WholesaleAccountCard";
 
 export async function generateMetadata({
   params,
@@ -80,6 +81,9 @@ export default async function AccountPage({ params }: { params: Promise<{ lang: 
           </div>
           <SignOutButton />
         </section>
+
+        {/* Shown only for whitelisted wholesale customers (server-side check). */}
+        <WholesaleAccountCard lang={lang} />
 
         <section className="mt-12">
           <div className="flex flex-wrap items-center justify-between gap-4">

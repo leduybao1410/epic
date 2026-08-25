@@ -685,7 +685,8 @@
       },
       "back": "Về trang tài khoản",
       "cardTitle": "Đặt hàng sỉ",
-      "cardBody": "Đặt hàng với giá sỉ — không thanh toán, không giao hàng."
+      "cardBody": "Đặt hàng với giá sỉ — không thanh toán, không giao hàng.",
+      "levelLabel": "Mức giá"
     }
   },
   "legal": {

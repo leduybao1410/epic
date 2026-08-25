@@ -17,17 +17,20 @@ import Link from "next/link";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd } from "@/lib/currency";
-import type { WholesaleOrder, WholesaleProduct } from "@/lib/wholesaleOrders";
+import type { WholesaleLevel, WholesaleOrder, WholesaleProduct } from "@/lib/wholesaleOrders";
 
 type SubmitState = "idle" | "submitting" | "success" | "error";
 
 export function WholesaleOrderForm({
   products,
   initialOrders,
+  level,
   catalogBlocked = false,
 }: {
   products: WholesaleProduct[];
   initialOrders: WholesaleOrder[];
+  /** The pricing level these prices were computed for (undefined when the catalog is blocked). */
+  level?: WholesaleLevel;
   /** True when this render is only meant to show order history (e.g. access was revoked). */
   catalogBlocked?: boolean;
 }) {
@@ -108,9 +111,12 @@ export function WholesaleOrderForm({
         <section className="rounded-2xl border border-border p-6 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-[26px] font-normal">{t("account.wholesale.productsTitle")}</h2>
-          <p className="font-mono text-[12px] text-body-muted">
-            {products.length} · {t("account.wholesale.qty")}
-          </p>
+          {level && (
+            <span className="rounded-full border border-orange px-3 py-1 font-mono text-[11px] text-orange-dark">
+              {t("account.wholesale.levelLabel")}: {level.name}
+              {level.discount > 0 ? ` (${level.discount}%)` : ""}
+            </span>
+          )}
         </div>
 
         {products.length === 0 ? (
@@ -250,6 +256,7 @@ function WholesaleOrderCard({ order }: { order: WholesaleOrder }) {
           {order.date_created && (
             <p className="mt-1 font-mono text-[12px] text-body-muted">
               {t("account.wholesale.placed")} · {formatDate(order.date_created)}
+              {order.level_name ? ` · ${order.level_name}` : ""}
             </p>
           )}
         </div>

@@ -48,6 +48,7 @@ export default async function WholesaleOrdersPage({
   const identity = { sub: session.sub, email: session.email };
 
   let products;
+  let level;
   let orders;
   let denied = false;
   let loadError = false;
@@ -55,7 +56,9 @@ export default async function WholesaleOrdersPage({
   // Products 403 = not (currently) whitelisted → the order form is hidden, but
   // history still loads (a removed customer keeps seeing past orders).
   try {
-    products = await listWholesaleProducts(identity);
+    const result = await listWholesaleProducts(identity);
+    products = result.products;
+    level = result.level;
   } catch (err) {
     if (err instanceof WholesaleOrdersApiError && err.status === 403) {
       denied = true;
@@ -105,7 +108,7 @@ export default async function WholesaleOrdersPage({
                   </p>
                 </div>
               ) : (
-                <WholesaleOrderForm products={products ?? []} initialOrders={orders ?? []} />
+                <WholesaleOrderForm products={products ?? []} initialOrders={orders ?? []} level={level} />
               )}
               {denied && orders && orders.length > 0 && (
                 <div className="mt-12">

@@ -685,7 +685,8 @@
       },
       "back": "Back to my account",
       "cardTitle": "Wholesale orders",
-      "cardBody": "Order at wholesale prices — no payment, no shipping."
+      "cardBody": "Order at wholesale prices — no payment, no shipping.",
+      "levelLabel": "Pricing level"
     }
   },
   "legal": {

@@ -81,12 +81,19 @@ async function pluginFetch<T>(
   return json as T;
 }
 
+export type WholesaleLevel = {
+  key: string;
+  name: string;
+  discount: number;
+};
+
 export type WholesaleProduct = {
   id: number;
   parent_id: number;
   name: string;
   sku: string;
   wholesale_price: number;
+  base_wholesale_price: number;
   wholesale_price_html: string;
   regular_price: number | null;
   image_url: string;
@@ -110,6 +117,7 @@ export type WholesaleOrder = {
   date_created: string | null;
   order_status: "pending" | "done" | "cancelled" | string;
   payment_status: string;
+  level_name: string | null;
   items: WholesaleLineItem[];
   note: string;
   total: number;
@@ -118,15 +126,17 @@ export type WholesaleOrder = {
 type Identity = { sub: string; email: string };
 
 /**
- * Eligible products with wholesale prices for this customer. The plugin returns
- * HTTP 403 when the account isn't whitelisted — callers surface that as the
- * "not available" state rather than an error.
+ * Eligible products with wholesale prices for this customer, plus the level
+ * those prices were computed for. The plugin returns HTTP 403 when the account
+ * isn't whitelisted — callers surface that as the "not available" state rather
+ * than an error.
  */
-export async function listWholesaleProducts({ sub, email }: Identity): Promise<WholesaleProduct[]> {
-  const { products } = await pluginFetch<{ products: WholesaleProduct[] }>("/products", {
+export async function listWholesaleProducts(
+  { sub, email }: Identity,
+): Promise<{ products: WholesaleProduct[]; level: WholesaleLevel }> {
+  return pluginFetch<{ products: WholesaleProduct[]; level: WholesaleLevel }>("/products", {
     params: { google_sub: sub, email },
   });
-  return products;
 }
 
 /** Place a wholesale order. All prices are recomputed server-side by the plugin. */

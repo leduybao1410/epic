@@ -19,10 +19,30 @@ import { useI18n } from "@/i18n/use-locale";
  * cut down to the top 40% of the viewport) means a heading is only counted
  * "active" once it's crossed near the top of the screen, not merely visible
  * somewhere in a tall viewport.
+ *
+ * Clicking an entry smooth-scrolls to its heading (respecting
+ * `prefers-reduced-motion`) instead of the browser's default instant jump,
+ * and marks that item active immediately rather than waiting for the
+ * IntersectionObserver to catch up mid-scroll. `scrollIntoView` honors each
+ * heading's `scroll-mt-28` (set in news/[slug]/page.tsx) automatically, so
+ * it lands clear of the sticky NavBar without any manual offset math here.
  */
 export function ArticleTableOfContents({ items }: { items: TocItem[] }) {
   const { t } = useI18n();
   const [activeId, setActiveId] = useState<string | null>(null);
+
+  function handleClick(event: React.MouseEvent<HTMLAnchorElement>, id: string) {
+    const target = document.getElementById(id);
+    if (!target) return; // no matching heading — let the browser's default hash jump handle it
+
+    event.preventDefault();
+    setActiveId(id);
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
+    // replaceState (not pushState/a real navigation) so clicking around the
+    // TOC doesn't fill up browser history with one entry per heading.
+    history.replaceState(null, "", `#${id}`);
+  }
   // `items` come from server-rendered post data — one array per article
   // page load, not something that changes while mounted — so it's safe to
   // depend on directly rather than stashing it in a ref.
@@ -58,6 +78,7 @@ export function ArticleTableOfContents({ items }: { items: TocItem[] }) {
           <li key={item.id} className={item.level === 3 ? "pl-7" : "pl-4"}>
             <a
               href={`#${item.id}`}
+              onClick={(event) => handleClick(event, item.id)}
               className={`-ml-px block border-l-[1.5px] pl-4 text-[13px] leading-[1.4] transition-colors ${
                 activeId === item.id
                   ? "border-orange text-orange"

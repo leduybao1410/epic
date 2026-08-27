@@ -9,7 +9,35 @@ import type { Locale } from "@/i18n/types";
 import { NewsSidebar } from "@/components/NewsSidebar";
 import { PreferredSourceButton } from "@/components/PreferredSourceButton";
 import { PostServicesFooter } from "@/components/PostServicesFooter";
-import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
+import { buildAlternates, buildOpenGraph, buildTwitter, absoluteUrl, SITE_URL, SITE_NAME } from "@/lib/seo";
+import type { NewsPost } from "@/lib/news-shared";
+
+function buildNewsArticleJsonLd(post: NewsPost, lang: Locale) {
+  const image = post.imageUrl?.startsWith("http")
+    ? post.imageUrl
+    : absoluteUrl(post.imageUrl ?? "/assets/hero-latte.jpg");
+  return {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: post.title,
+    description: post.excerpt,
+    image,
+    datePublished: post.date,
+    dateModified: post.date,
+    inLanguage: lang === "vi" ? "vi" : "en",
+    author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/assets/logo.png` },
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": absoluteUrl(localizePath(`/news/${post.slug}`, lang)),
+    },
+  };
+}
 
 export async function generateMetadata({
   params,
@@ -61,6 +89,10 @@ export default async function NewsPostPage({
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildNewsArticleJsonLd(post, lang)) }}
+      />
       {/* Back link */}
       <div className="px-14 pt-8">
         <Link

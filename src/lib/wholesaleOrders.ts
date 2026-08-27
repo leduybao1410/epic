@@ -92,9 +92,10 @@ export type WholesaleProduct = {
   parent_id: number;
   name: string;
   sku: string;
-  wholesale_price: number;
-  base_wholesale_price: number;
-  wholesale_price_html: string;
+  /** Null for VIP customers — prices are hidden and set by the seller per order. */
+  wholesale_price: number | null;
+  base_wholesale_price: number | null;
+  wholesale_price_html: string | null;
   regular_price: number | null;
   image_url: string;
   is_variation: boolean;
@@ -107,8 +108,9 @@ export type WholesaleLineItem = {
   name: string;
   sku: string;
   quantity: number;
-  unit_price: number;
-  line_total: number;
+  /** Null/'' until the seller prices a VIP order's items. */
+  unit_price: number | null;
+  line_total: number | null;
 };
 
 export type WholesaleOrder = {
@@ -118,10 +120,15 @@ export type WholesaleOrder = {
   order_status: "pending" | "approved" | "done" | "unapproved" | string;
   payment_status: string;
   level_name: string | null;
+  /** True when the order was placed by a VIP customer (recorded without prices). */
+  is_vip: boolean;
+  /** True once the seller has set a price for every line item. Always true for non-VIP orders. */
+  priced: boolean;
   has_invoice: boolean;
   items: WholesaleLineItem[];
   note: string;
-  total: number;
+  /** Null until a VIP order is priced. */
+  total: number | null;
 };
 
 type Identity = { sub: string; email: string };
@@ -130,12 +137,12 @@ type Identity = { sub: string; email: string };
  * Eligible products with wholesale prices for this customer, plus the level
  * those prices were computed for. The plugin returns HTTP 403 when the account
  * isn't whitelisted — callers surface that as the "not available" state rather
- * than an error.
+ * than an error. `is_vip` is true for VIP customers, who see NO prices here.
  */
 export async function listWholesaleProducts(
   { sub, email }: Identity,
-): Promise<{ products: WholesaleProduct[]; level: WholesaleLevel }> {
-  return pluginFetch<{ products: WholesaleProduct[]; level: WholesaleLevel }>("/products", {
+): Promise<{ products: WholesaleProduct[]; level: WholesaleLevel; is_vip: boolean }> {
+  return pluginFetch<{ products: WholesaleProduct[]; level: WholesaleLevel; is_vip: boolean }>("/products", {
     params: { google_sub: sub, email },
   });
 }

@@ -143,7 +143,7 @@ export default async function NewsPostPage({
               of collapsing everything to plain paragraphs. */}
           <div>
             <div
-              className="prose-news min-w-0 text-[16px] leading-[1.8] text-body [&_a]:text-orange [&_a]:underline [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:font-normal [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-display [&_h3]:text-[20px] [&_h3]:font-normal [&_hr]:my-10 [&_hr]:border-border [&_img]:my-6 [&_img]:rounded-2xl [&_p]:mb-[18px]"
+              className="prose-news min-w-0 text-[16px] leading-[1.8] text-body [&_a]:text-orange [&_a]:underline [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:scroll-mt-28 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:font-normal [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:scroll-mt-28 [&_h3]:font-display [&_h3]:text-[20px] [&_h3]:font-normal [&_hr]:my-10 [&_hr]:border-border [&_img]:my-6 [&_img]:rounded-2xl [&_p]:mb-[18px]"
               dangerouslySetInnerHTML={{ __html: post.bodyHtml }}
             />
             <PostServicesFooter
@@ -159,7 +159,7 @@ export default async function NewsPostPage({
             </div>
           </div>
 
-          <NewsSidebar relatedPosts={related} relatedProducts={relatedProducts} />
+          <NewsSidebar toc={post.toc} relatedPosts={related} relatedProducts={relatedProducts} />
         </div>
       </div>
     </div>

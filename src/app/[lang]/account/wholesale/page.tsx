@@ -49,6 +49,7 @@ export default async function WholesaleOrdersPage({
 
   let products;
   let level;
+  let isVip = false;
   let orders;
   let denied = false;
   let loadError = false;
@@ -59,6 +60,7 @@ export default async function WholesaleOrdersPage({
     const result = await listWholesaleProducts(identity);
     products = result.products;
     level = result.level;
+    isVip = result.is_vip;
   } catch (err) {
     if (err instanceof WholesaleOrdersApiError && err.status === 403) {
       denied = true;
@@ -108,7 +110,7 @@ export default async function WholesaleOrdersPage({
                   </p>
                 </div>
               ) : (
-                <WholesaleOrderForm products={products ?? []} initialOrders={orders ?? []} level={level} />
+                <WholesaleOrderForm products={products ?? []} initialOrders={orders ?? []} level={level} isVip={isVip} />
               )}
               {denied && orders && orders.length > 0 && (
                 <div className="mt-12">

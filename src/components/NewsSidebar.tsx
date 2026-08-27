@@ -3,10 +3,12 @@
 import Link from "next/link";
 import type { NewsPost } from "@/lib/news-shared";
 import { formatPostDate } from "@/lib/news-shared";
+import type { TocItem } from "@/lib/toc";
 import type { Bean } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
+import { ArticleTableOfContents } from "@/components/ArticleTableOfContents";
 
 /**
  * Floating right-hand rail on the news article page — sticky on desktop,
@@ -14,6 +16,10 @@ import { useLocalizedPath } from "@/hooks/useLocalizedPath";
  * news/[slug]/page.tsx, which only renders this when at least one of the
  * two lists below is non-empty). Two independent sections:
  *
+ *  - Table of contents ("Mục lục"): the post's h2/h3 headings, extracted
+ *    server-side by buildTableOfContents() in src/lib/news.ts and rendered
+ *    by ArticleTableOfContents (its own client component — it needs an
+ *    IntersectionObserver to highlight the active section on scroll).
  *  - Related posts: same category / shared post-tags, ranked by
  *    getRelatedPosts() in src/lib/news.ts.
  *  - Related coffee: driven by the post's editor-set "Linked Coffee" (see
@@ -25,9 +31,11 @@ import { useLocalizedPath } from "@/hooks/useLocalizedPath";
  * HomeProductCard, which are sized for 3/4-column grids, not a ~320px rail.
  */
 export function NewsSidebar({
+  toc,
   relatedPosts,
   relatedProducts,
 }: {
+  toc: TocItem[];
   relatedPosts: NewsPost[];
   relatedProducts: Bean[];
 }) {
@@ -35,12 +43,13 @@ export function NewsSidebar({
   const localizedPath = useLocalizedPath();
   const { addToBag } = useCart();
 
-  if (relatedPosts.length === 0 && relatedProducts.length === 0) return null;
+  if (toc.length === 0 && relatedPosts.length === 0 && relatedProducts.length === 0) return null;
 
   return (
     <aside className="space-y-10 lg:sticky lg:top-24 lg:self-start">
+      {toc.length > 0 && <ArticleTableOfContents items={toc} />}
       {relatedPosts.length > 0 && (
-        <div>
+        <div className={toc.length > 0 ? "border-t border-border pt-8" : undefined}>
           <h2 className="mb-5 font-mono text-[12px] tracking-[0.12em] text-body-muted uppercase">
             {t("news.sidebar.relatedPosts", "Related posts")}
           </h2>

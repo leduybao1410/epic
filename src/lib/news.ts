@@ -1,5 +1,6 @@
 import "server-only";
 import type { Locale } from "@/i18n/types";
+import { buildTableOfContents } from "@/lib/toc";
 import {
   formatPostDate,
   newsCategories,
@@ -38,6 +39,13 @@ const CATEGORY_MAP: Record<string, NewsCategory> = {
   event: "event",
   press: "press",
   "ca-phe-vung-trong": "coffee-origin",
+  // EPIC's 6 B2B/service pillars (added 2026-08-27) — see epic-content-writer skill.
+  "ban-le-ca-phe": "retail",
+  "rang-ca-phe-b2b": "b2b-roasting",
+  "dong-goi-oem": "oem-packaging",
+  "setup-quan-ca-phe": "cafe-setup",
+  "dao-tao-pha-che": "barista-training",
+  "may-moc-sua-chua": "equipment",
 };
 
 export class NewsUnavailableError extends Error {}
@@ -181,7 +189,7 @@ function partitionPosts(raw: WpPost[], categoryById: Map<number, string>, tagByI
 function resolveContent(topic: Topic, locale: Locale): NewsPost {
   const source =
     locale === "en" ? (topic.en ?? topic.master) : locale === "vi" ? (topic.vi ?? topic.master) : topic.master;
-  const bodyHtml = source.content.rendered;
+  const { html: bodyHtml, items: toc } = buildTableOfContents(source.content.rendered);
   return {
     slug: topic.slug,
     category: topic.category,
@@ -189,6 +197,7 @@ function resolveContent(topic: Topic, locale: Locale): NewsPost {
     title: decodeHtmlEntities(htmlToText(source.title.rendered)),
     excerpt: htmlToText(source.excerpt.rendered),
     bodyHtml,
+    toc,
     imageUrl: firstImageSrc(bodyHtml),
     tags: topic.tagSlugs,
     linkedProduct: topic.linkedProduct,

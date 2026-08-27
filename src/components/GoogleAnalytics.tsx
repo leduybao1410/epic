@@ -13,12 +13,23 @@ import { GA_MEASUREMENT_ID, trackWebVitals } from "@/lib/analytics";
  * NEXT_PUBLIC_GA_MEASUREMENT_ID is set (the site's standard fail-closed
  * pattern — local/dev builds without the env var ship no analytics at all).
  *
- * Two scripts are injected:
- *  - a `beforeInteractive` inline init that defines `window.dataLayer` /
- *    `window.gtag` and queues the Consent Mode default + config. Because it
- *    runs before hydration, the page_view event fired by the effect below is
- *    queued behind it (in order) rather than dropped.
- *  - the external gtag.js, loaded `afterInteractive`.
+ * Two scripts are injected, both `afterInteractive` (matching Next.js's own
+ * documented Google Analytics pattern — `beforeInteractive` is reserved for
+ * scripts declared directly in the root layout file itself; this component
+ * is a separate "use client" module imported into that layout, which Next
+ * can't hoist into the pre-hydration <head>, so using beforeInteractive here
+ * silently fell back to a plain client-side render and tripped React's
+ * "Encountered a script tag while rendering React component" warning):
+ *  - an inline init that defines `window.dataLayer` / `window.gtag` and
+ *    queues the Consent Mode default + config.
+ *  - the external gtag.js.
+ * Ordering is still guaranteed without beforeInteractive: sibling client
+ * components' mount effects run in JSX declaration order, and a `src`-less
+ * inline <script> executes synchronously the instant it's inserted into the
+ * DOM — so the consent-default push always lands in `dataLayer` before the
+ * second effect appends gtag.js, well before gtag.js's own network fetch
+ * resolves and starts draining that queue. The page_view event fired by the
+ * effect below is likewise always queued behind the config call above it.
  *
  * `send_page_view: false` disables the script's automatic first pageview so
  * the route-change effect below is the single source of page_view events —
@@ -61,13 +72,9 @@ export function GoogleAnalytics() {
 
   return (
     <>
-      {/* BeforeInteractive is the documented App Router pattern for an init
-          snippet (root layout), not the pages-router _document case this
-          rule targets — consent defaults must run before gtag.js loads. */}
-      {/* eslint-disable-next-line @next/next/no-before-interactive-script-outside-document */}
       <Script
         id="gtag-init"
-        strategy="beforeInteractive"
+        strategy="afterInteractive"
         dangerouslySetInnerHTML={{ __html: initScript }}
       />
       <Script

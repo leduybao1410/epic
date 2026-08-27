@@ -224,9 +224,18 @@
       "bean-release": "Cà Phê Mới",
       "event": "Sự Kiện",
       "press": "Báo Chí",
-      "coffee-origin": "Vùng Trồng Cà Phê"
+      "coffee-origin": "Vùng Trồng Cà Phê",
+      "retail": "Bán Lẻ",
+      "b2b-roasting": "Rang B2B",
+      "oem-packaging": "Đóng Gói OEM",
+      "cafe-setup": "Setup Quán",
+      "barista-training": "Đào Tạo Pha Chế",
+      "equipment": "Máy Móc"
     },
     "unavailable": "Không thể tải nhật ký lúc này — vui lòng quay lại sau.",
+    "toc": {
+      "title": "Mục lục"
+    },
     "sidebar": {
       "relatedPosts": "Bài viết liên quan",
       "relatedProducts": "Cà phê liên quan"

@@ -225,7 +225,16 @@
       "bean-release": "Bean Release",
       "coffee-origin": "Coffee Origins",
       "event": "Event",
-      "press": "Press"
+      "press": "Press",
+      "retail": "Retail",
+      "b2b-roasting": "B2B Roasting",
+      "oem-packaging": "OEM Packaging",
+      "cafe-setup": "Café Setup",
+      "barista-training": "Barista Training",
+      "equipment": "Equipment"
+    },
+    "toc": {
+      "title": "In this article"
     },
     "sidebar": {
       "relatedPosts": "Related posts",

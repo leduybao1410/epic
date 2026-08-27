@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/types";
+import type { TocItem } from "@/lib/toc";
 
 /**
  * Client-safe exports shared between the server-only journal module
@@ -7,7 +8,18 @@ import type { Locale } from "@/i18n/types";
  * import it into the client bundle.
  */
 
-export type NewsCategory = "roastery-update" | "bean-release" | "event" | "press" | "coffee-origin";
+export type NewsCategory =
+  | "roastery-update"
+  | "bean-release"
+  | "event"
+  | "press"
+  | "coffee-origin"
+  | "retail"
+  | "b2b-roasting"
+  | "oem-packaging"
+  | "cafe-setup"
+  | "barista-training"
+  | "equipment";
 
 /** Stable filter order — mirrors `coffeeFilters` in data.ts (an "All" chip
  *  first, then every category in a fixed, deliberate order rather than
@@ -19,6 +31,12 @@ export const newsCategories: ("All" | NewsCategory)[] = [
   "coffee-origin",
   "event",
   "press",
+  "retail",
+  "b2b-roasting",
+  "oem-packaging",
+  "cafe-setup",
+  "barista-training",
+  "equipment",
 ];
 
 export type NewsPost = {
@@ -37,6 +55,12 @@ export type NewsPost = {
    *  `dangerouslySetInnerHTML` — this is trusted CMS content from our own
    *  WordPress install, not arbitrary user input. */
   bodyHtml: string;
+  /** Headings (h2/h3) pulled out of `bodyHtml` for the article page's
+   *  "Mục lục" / "In this article" rail — see `buildTableOfContents()` in
+   *  src/lib/toc.ts, which also stamps matching `id`s onto `bodyHtml`
+   *  itself so these entries are real jump targets. Empty for posts with
+   *  no h2/h3 headings. */
+  toc: TocItem[];
   /** First `<img>` found in the post's content, if any — WordPress posts
    *  here don't use the featured-image field, they embed a hero image
    *  directly in the content instead. `undefined` falls back to the

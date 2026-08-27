@@ -26,6 +26,7 @@ export function WholesaleOrderForm({
   initialOrders,
   level,
   catalogBlocked = false,
+  isVip = false,
 }: {
   products: WholesaleProduct[];
   initialOrders: WholesaleOrder[];
@@ -33,6 +34,8 @@ export function WholesaleOrderForm({
   level?: WholesaleLevel;
   /** True when this render is only meant to show order history (e.g. access was revoked). */
   catalogBlocked?: boolean;
+  /** True for VIP customers — prices are hidden everywhere and set by the seller later. */
+  isVip?: boolean;
 }) {
   const { t } = useI18n();
   const router = useRouter();
@@ -55,7 +58,7 @@ export function WholesaleOrderForm({
   );
 
   const total = useMemo(
-    () => selected.reduce((sum, { product, quantity }) => sum + product.wholesale_price * quantity, 0),
+    () => selected.reduce((sum, { product, quantity }) => sum + (product.wholesale_price ?? 0) * quantity, 0),
     [selected],
   );
 
@@ -111,13 +114,19 @@ export function WholesaleOrderForm({
         <section className="rounded-2xl border border-border p-6 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-[26px] font-normal">{t("account.wholesale.productsTitle")}</h2>
-          {level && (
+          {level && !isVip && (
             <span className="rounded-full border border-orange px-3 py-1 font-mono text-[11px] text-orange-dark">
               {t("account.wholesale.levelLabel")}: {level.name}
               {level.discount > 0 ? ` (${level.discount}%)` : ""}
             </span>
           )}
         </div>
+
+        {isVip && (
+          <p className="mt-6 rounded-xl border border-orange/30 bg-alt/50 p-4 text-[13px] leading-[1.6] text-body-muted">
+            {t("account.wholesale.vipNotice")}
+          </p>
+        )}
 
         {products.length === 0 ? (
           <p className="mt-6 rounded-xl border border-border bg-alt/50 p-6 text-center text-[13px] text-body-muted">
@@ -132,7 +141,11 @@ export function WholesaleOrderForm({
                     <p className="text-[15px] text-ink">{product.name}</p>
                     <p className="mt-0.5 font-mono text-[11px] text-body-muted">
                       {product.sku ? `${product.sku} · ` : ""}
-                      {formatVnd(product.wholesale_price)}
+                      {isVip ? (
+                        <span className="text-orange-dark">{t("account.wholesale.priceTbd")}</span>
+                      ) : (
+                        formatVnd(product.wholesale_price ?? 0)
+                      )}
                       {product.stock_quantity != null && (
                         <span className="ml-2 text-orange-dark">
                           · {t("account.wholesale.qty")}: {product.stock_quantity}
@@ -161,10 +174,14 @@ export function WholesaleOrderForm({
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
-              <p className="text-[14px] text-body-muted">
-                {t("account.wholesale.total")}:{" "}
-                <span className="font-mono text-[18px] font-semibold text-ink">{formatVnd(total)}</span>
-              </p>
+              {isVip ? (
+                <p className="text-[14px] text-body-muted">{t("account.wholesale.priceTbd")}</p>
+              ) : (
+                <p className="text-[14px] text-body-muted">
+                  {t("account.wholesale.total")}:{" "}
+                  <span className="font-mono text-[18px] font-semibold text-ink">{formatVnd(total)}</span>
+                </p>
+              )}
               <button
                 type="button"
                 onClick={handleSubmit}
@@ -244,6 +261,7 @@ function Stepper({ value, onChange }: { value: number; onChange: (next: number) 
 
 function WholesaleOrderCard({ order }: { order: WholesaleOrder }) {
   const { t } = useI18n();
+  const hidePrices = order.is_vip && !order.priced;
 
   return (
     <div className="rounded-2xl border border-border p-6 transition-colors hover:border-orange">
@@ -256,7 +274,7 @@ function WholesaleOrderCard({ order }: { order: WholesaleOrder }) {
           {order.date_created && (
             <p className="mt-1 font-mono text-[12px] text-body-muted">
               {t("account.wholesale.placed")} · {formatDate(order.date_created)}
-              {order.level_name ? ` · ${order.level_name}` : ""}
+              {order.level_name && !order.is_vip ? ` · ${order.level_name}` : ""}
             </p>
           )}
         </div>
@@ -276,10 +294,13 @@ function WholesaleOrderCard({ order }: { order: WholesaleOrder }) {
             <div>
               <p className="text-[13px] text-ink">{item.name}</p>
               <p className="mt-0.5 font-mono text-[11px] text-body-muted">
-                × {item.quantity} · {formatVnd(item.unit_price)}
+                × {item.quantity}
+                {!hidePrices && item.unit_price != null ? ` · ${formatVnd(item.unit_price)}` : ""}
               </p>
             </div>
-            <p className="font-mono text-[13px] text-ink">{formatVnd(item.line_total)}</p>
+            {!hidePrices && item.line_total != null ? (
+              <p className="font-mono text-[13px] text-ink">{formatVnd(item.line_total)}</p>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -304,7 +325,9 @@ function WholesaleOrderCard({ order }: { order: WholesaleOrder }) {
           )}
         </div>
         <p className="font-mono text-[14px] font-semibold text-ink">
-          {t("account.wholesale.totalLabel")}: {formatVnd(order.total)}
+          {hidePrices
+            ? t("account.wholesale.priceTbd")
+            : `${t("account.wholesale.totalLabel")}: ${formatVnd(order.total ?? 0)}`}
         </p>
       </div>
     </div>

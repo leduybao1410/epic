@@ -230,6 +230,20 @@
     "sidebar": {
       "relatedPosts": "Bài viết liên quan",
       "relatedProducts": "Cà phê liên quan"
+    },
+    "preferredSource": "Thêm làm nguồn ưu tiên",
+    "postFooter": {
+      "eyebrow": "Epic Coffee Roaster",
+      "title": "Chuyên cung cấp",
+      "services": {
+        "retail": "Bán lẻ cà phê",
+        "b2bRoasting": "Rang cà phê B2B theo yêu cầu",
+        "oem": "Đóng gói OEM",
+        "cafeSetup": "Setup quán cà phê trọn gói",
+        "training": "Đào tạo pha chế",
+        "equipment": "Tư vấn, bán máy móc quán cà phê và sửa chữa kỹ thuật"
+      },
+      "cta": "Ghé thăm quán"
     }
   },
   "wholesale": {
@@ -288,7 +302,12 @@
     "map": {
       "title": "Bản đồ đến Epic Coffee Roaster, 49 Ngô Thời Nhiệm"
     },
-    "directions": "Chỉ đường →"
+    "directions": "Chỉ đường →",
+    "roastery": {
+      "eyebrow": "Xưởng rang",
+      "address": "54/8 Ao Đôi, Bình Hưng Hòa, Hồ Chí Minh",
+      "phone": "0528 390 442 — Bảo"
+    }
   },
   "products": {
     "robusta-natural": {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { NewsletterSubscribe } from "@/components/NewsletterSubscribe";
+import { PreferredSourceButton } from "@/components/PreferredSourceButton";
 
 const policies = [
   { href: "/shipping", key: "shipping" },
@@ -40,6 +41,8 @@ export function Footer() {
 
         <div className="flex flex-wrap items-end justify-between gap-10 border-t border-border pt-10">
           <div className="flex flex-col gap-[6px]">
+            <PreferredSourceButton />
+
             <Link
               href={localizedPath("/track")}
               className="font-mono text-[12px] tracking-[0.08em] text-orange uppercase transition-colors hover:text-ink"

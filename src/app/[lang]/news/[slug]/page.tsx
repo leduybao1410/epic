@@ -7,6 +7,8 @@ import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import { NewsSidebar } from "@/components/NewsSidebar";
+import { PreferredSourceButton } from "@/components/PreferredSourceButton";
+import { PostServicesFooter } from "@/components/PostServicesFooter";
 import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -107,10 +109,23 @@ export default async function NewsPostPage({
           {/* Raw HTML from WordPress (our own CMS content, not user input),
               so this renders headings/links/images the editor added instead
               of collapsing everything to plain paragraphs. */}
-          <div
-            className="prose-news min-w-0 text-[16px] leading-[1.8] text-body [&_a]:text-orange [&_a]:underline [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:font-normal [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-display [&_h3]:text-[20px] [&_h3]:font-normal [&_hr]:my-10 [&_hr]:border-border [&_img]:my-6 [&_img]:rounded-2xl [&_p]:mb-[18px]"
-            dangerouslySetInnerHTML={{ __html: post.bodyHtml }}
-          />
+          <div>
+            <div
+              className="prose-news min-w-0 text-[16px] leading-[1.8] text-body [&_a]:text-orange [&_a]:underline [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:font-normal [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-display [&_h3]:text-[20px] [&_h3]:font-normal [&_hr]:my-10 [&_hr]:border-border [&_img]:my-6 [&_img]:rounded-2xl [&_p]:mb-[18px]"
+              dangerouslySetInnerHTML={{ __html: post.bodyHtml }}
+            />
+            <PostServicesFooter
+              dict={dict}
+              ctaHref={path("/visit")}
+              ctaLabel={tt("news.postFooter.cta", "Visit our café")}
+            />
+            <div className="mt-10">
+              <PreferredSourceButton
+                variant="custom"
+                label={tt("news.preferredSource", "Add as preferred source")}
+              />
+            </div>
+          </div>
 
           <NewsSidebar relatedPosts={related} relatedProducts={relatedProducts} />
         </div>

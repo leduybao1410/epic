@@ -5,6 +5,8 @@ import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, SITE_NAME } from "@/lib/seo";
+import { PostServicesFooter } from "@/components/PostServicesFooter";
+import { WholesaleForm } from "@/components/WholesaleForm";
 
 // Single source of truth for the café's postal address — feeds both the
 // JSON-LD block below and the Google Maps embed/directions link, so all
@@ -19,6 +21,11 @@ const MAP_EMBED_SRC = `https://www.google.com/maps?q=${encodeURIComponent(
 )}&output=embed`;
 const MAP_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
   CAFE_ADDRESS
+)}`;
+
+const ROASTERY_ADDRESS = "54/8 Ao Đôi, Bình Hưng Hòa, Hồ Chí Minh";
+const ROASTERY_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+  ROASTERY_ADDRESS
 )}`;
 
 export async function generateMetadata({
@@ -188,6 +195,36 @@ export default async function VisitPage({
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Contact form + roastery info */}
+      <div className="grid grid-cols-1 items-start gap-12 bg-panel px-14 py-20 text-kraft md:grid-cols-2 md:gap-[72px]">
+        <div>
+          <h2 className="mb-4 font-display text-[46px] leading-[1.1] font-normal">
+            {tt("wholesale.contact.title")}
+          </h2>
+          <p className="text-[16px] leading-[1.8] text-panel-body">
+            {tt("wholesale.contact.body")}
+          </p>
+          <div className="mt-12 border-t border-panel-border pt-8">
+            <div className="font-mono text-[12px] tracking-[0.14em] text-orange-light uppercase">
+              {tt("visit.roastery.eyebrow")}
+            </div>
+            <a
+              href={ROASTERY_DIRECTIONS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 block text-[16px] leading-[1.6] text-kraft transition-colors hover:text-orange-light"
+            >
+              {tt("visit.roastery.address")}
+            </a>
+            <div className="mt-2 font-mono text-[14px] text-panel-body">
+              {tt("visit.roastery.phone")}
+            </div>
+          </div>
+          <PostServicesFooter dict={dict} />
+        </div>
+        <WholesaleForm />
       </div>
     </div>
   );

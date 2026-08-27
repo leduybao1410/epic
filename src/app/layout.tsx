@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
+import Script from "next/script";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { DEFAULT_LOCALE } from "@/i18n/paths";
@@ -125,6 +126,7 @@ export default async function RootLayout({
         />
         {children}
         <GoogleAnalytics />
+        <Script src="https://news.google.com/swg/js/v1/publisher.js" strategy="afterInteractive" />
       </body>
     </html>
   );

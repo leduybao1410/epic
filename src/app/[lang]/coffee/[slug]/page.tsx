@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getRelatedProducts, ProductsUnavailableError } from "@/lib/products";
@@ -354,12 +355,12 @@ export default async function ProductDetailPage({
                       style={{ opacity: r.inStock ? 1 : 0.5 }}
                     >
                       {r.image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
+                        <Image
                           src={r.image}
                           alt={r.name}
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                          loading="lazy"
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
+                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       ) : (
                         <span>[ bag — {r.name} ]</span>

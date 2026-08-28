@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import type { Bean, GrindType } from "@/lib/data";
 import { DEFAULT_GRIND, GRIND_OPTIONS, PACK_OPTIONS } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
@@ -143,17 +144,19 @@ export function QuickViewModal({
         </button>
 
         <div
-          className={`aspect-square w-full shrink-0 overflow-hidden rounded-xl font-mono text-[12px] text-muted sm:w-[200px] ${
+          className={`relative aspect-square w-full shrink-0 overflow-hidden rounded-xl font-mono text-[12px] text-muted sm:w-[200px] ${
             bean.image ? "" : "flex items-center justify-center bg-alt"
           }`}
           style={{ opacity: bean.inStock ? 1 : 0.5 }}
         >
           {bean.image ? (
-            // Product photos are served from the shop owner's own
-            // WordPress/WooCommerce site, whose domain isn't known at build
-            // time — same as BeanCard/ProductGallery.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={bean.image} alt={bean.name} className="h-full w-full object-cover" />
+            <Image
+              src={bean.image}
+              alt={bean.name}
+              fill
+              sizes="(max-width: 640px) 100vw, 200px"
+              className="object-cover"
+            />
           ) : (
             <span>[ bag — {bean.name} ]</span>
           )}

@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { useCart } from "@/components/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useI18n } from "@/i18n/use-locale";
@@ -680,14 +681,12 @@ export default function CheckoutPage() {
                       style={{ maxWidth: 52, maxHeight: 64 }}
                     >
                       {i.bean.image && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
+                        <Image
                           src={i.bean.image}
                           alt={i.bean.name}
                           width={52}
                           height={64}
                           className="block h-full w-full object-cover"
-                          loading="lazy"
                         />
                       )}
                       {i.quantity > 1 && (

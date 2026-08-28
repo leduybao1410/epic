@@ -310,13 +310,25 @@ export async function getProductVariations(productId: number): Promise<PackVaria
   return raw.map(toPackVariation).filter((v): v is PackVariation => v !== null);
 }
 
-async function fetchWcProducts(queryParams: string): Promise<WcProduct[]> {
+/**
+ * `revalidateSeconds` opts a call into ISR caching instead of the default
+ * live `no-store` fetch — only safe for read-mostly, not-price-critical
+ * reads (homepage "best sellers"/"featured" picks). Every price/stock-
+ * sensitive caller (shop page, cart, checkout, reorder) omits it and keeps
+ * the original always-fresh behavior unchanged.
+ */
+async function fetchWcProducts(
+  queryParams: string,
+  options?: { revalidateSeconds?: number },
+): Promise<WcProduct[]> {
   const { url, key, secret } = requireConfig();
   const auth = Buffer.from(`${key}:${secret}`).toString("base64");
 
   const res = await fetch(`${url}/wp-json/wc/v3/products?${queryParams}`, {
     headers: { Authorization: `Basic ${auth}` },
-    cache: "no-store",
+    ...(options?.revalidateSeconds != null
+      ? { next: { revalidate: options.revalidateSeconds } }
+      : { cache: "no-store" as const }),
   });
 
   if (!res.ok) {
@@ -365,9 +377,10 @@ async function fetchWcProductById(id: number): Promise<WcProduct | null> {
  * ever needs to scale down WooCommerce API traffic, swap for
  * `next: { revalidate: 60 }` (or similar) instead of no-store.
  */
-export async function getProducts(): Promise<Bean[]> {
+export async function getProducts(options?: { revalidateSeconds?: number }): Promise<Bean[]> {
   const raw = await fetchWcProducts(
     `category=${PRODUCT_CATEGORY_ID}&per_page=100&status=publish&orderby=menu_order&order=asc`,
+    options,
   );
   return raw.map((p) => toBean(p));
 }
@@ -378,8 +391,11 @@ export async function getProducts(): Promise<Bean[]> {
  * customers have actually bought, not a curated pick.
  */
 export async function getBestSellers(limit = 5): Promise<Bean[]> {
+  // Homepage-only read — 60s ISR instead of live no-store, since a
+  // best-sellers ranking doesn't need to the second.
   const raw = await fetchWcProducts(
     `category=${PRODUCT_CATEGORY_ID}&per_page=${limit}&status=publish&orderby=popularity&order=desc`,
+    { revalidateSeconds: 60 },
   );
   return raw.map((p) => toBean(p));
 }
@@ -396,7 +412,8 @@ const FEATURED_SLUGS = [
  *  to the first 5 live products if none of the curated slugs are found
  *  (e.g. one was deleted in WooCommerce). */
 export async function getFeaturedProducts(): Promise<Bean[]> {
-  const all = await getProducts();
+  // Homepage-only read — 60s ISR instead of live no-store (see getBestSellers).
+  const all = await getProducts({ revalidateSeconds: 60 });
   const bySlug = new Map(all.map((b) => [b.slug, b] as const));
   const featured = FEATURED_SLUGS.map((slug) => bySlug.get(slug)).filter(
     (b): b is Bean => b !== undefined,

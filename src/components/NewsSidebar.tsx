@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import type { NewsPost } from "@/lib/news-shared";
 import { formatPostDate } from "@/lib/news-shared";
 import type { TocItem } from "@/lib/toc";
@@ -102,12 +103,12 @@ export function NewsSidebar({
                   style={{ opacity: bean.inStock ? 1 : 0.5 }}
                 >
                   {bean.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- product photo comes from WooCommerce, not the local asset pipeline
-                    <img
+                    <Image
                       src={bean.image}
                       alt={bean.name}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      loading="lazy"
+                      fill
+                      sizes="72px"
+                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   ) : (
                     <span className="flex h-full items-center justify-center text-center">[ bag ]</span>

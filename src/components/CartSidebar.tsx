@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
@@ -261,18 +262,15 @@ export function CartSidebar() {
                     style={{ maxWidth: 56, maxHeight: 68 }}
                   >
                     {bean.image && (
-                      // Explicit width/height (in addition to the Tailwind
-                      // size classes above) keep this thumbnail pinned to
+                      // Explicit width/height keep this thumbnail pinned to
                       // 56x68 regardless of the source image's own
                       // dimensions — object-cover then crops to fill it.
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
+                      <Image
                         src={bean.image}
                         alt={bean.name}
                         width={56}
                         height={68}
                         className="block h-full w-full object-cover"
-                        loading="lazy"
                       />
                     )}
                   </div>

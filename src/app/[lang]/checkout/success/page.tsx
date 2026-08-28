@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
@@ -174,14 +175,12 @@ function CheckoutSuccessContent() {
                           style={{ maxWidth: 52, maxHeight: 64 }}
                         >
                           {item.image && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
+                            <Image
                               src={item.image}
                               alt={item.name}
                               width={52}
                               height={64}
                               className="block h-full w-full object-cover"
-                              loading="lazy"
                             />
                           )}
                         </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { coffeeFilters, type Bean } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
@@ -407,16 +408,12 @@ function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
         style={{ opacity: bean.inStock ? 1 : 0.5 }}
       >
         {bean.image ? (
-          // Product photos are served from the shop owner's own
-          // WordPress/WooCommerce site, whose domain isn't known at build
-          // time (it comes from the WC_URL env var), so next/image's static
-          // remotePatterns allowlist doesn't fit here.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={bean.image}
             alt={bean.name}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            loading="lazy"
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
           <span>[ bag — {bean.name} ]</span>

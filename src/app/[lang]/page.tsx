@@ -39,15 +39,16 @@ export default async function HomePage({
   const dict = getTranslations(lang);
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
   const path = (href: string) => localizePath(href, lang);
-  // Live from WooCommerce — if it's unreachable, just skip the section
-  // rather than failing the whole homepage.
-  const featuredBeans = await getFeaturedProducts().catch(() => []);
-  // Live from WooCommerce, ranked by actual sales — if it's unreachable,
-  // just skip the section rather than failing the whole homepage.
-  const bestSellers = await getBestSellers().catch(() => []);
-  // Live from WordPress — if it's unreachable, just skip the section rather
-  // than failing the whole homepage.
-  const recentPosts = await getRecentPosts(lang, 3).catch(() => []);
+  // Live from WooCommerce/WordPress — each fetch fails soft (skips its
+  // section rather than failing the whole homepage) and all three run in
+  // parallel instead of one-after-another, since none depends on another's
+  // result. This alone cuts homepage TTFB by roughly the two slowest
+  // round-trips that used to run in series.
+  const [featuredBeans, bestSellers, recentPosts] = await Promise.all([
+    getFeaturedProducts().catch(() => []),
+    getBestSellers().catch(() => []),
+    getRecentPosts(lang, 3).catch(() => []),
+  ]);
 
   return (
     <div>

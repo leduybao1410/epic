@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 /**
  * Main product photo + thumbnail strip for the product detail page. Purely
@@ -32,12 +33,16 @@ export function ProductGallery({
         style={{ opacity: dimmed ? 0.5 : 1 }}
       >
         {activeSrc ? (
-          // Product photos are served from the shop owner's own
-          // WordPress/WooCommerce site, whose domain isn't known at build
-          // time (it comes from the WC_URL env var), so next/image's static
-          // remotePatterns allowlist doesn't fit here — same as BeanCard.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={activeSrc} alt={name} className="h-full w-full object-cover" />
+          // Above-the-fold on the product page (often the LCP element), so
+          // this one gets `priority` instead of the default lazy loading.
+          <Image
+            src={activeSrc}
+            alt={name}
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 35vw"
+            className="object-cover"
+          />
         ) : (
           <span>[ bag — {name} ]</span>
         )}
@@ -60,12 +65,11 @@ export function ProductGallery({
               onClick={() => setSelected(i)}
               aria-label={`${name} — photo ${i + 1}`}
               aria-pressed={i === selected}
-              className={`aspect-square cursor-pointer overflow-hidden rounded-lg border transition-colors ${
+              className={`relative aspect-square cursor-pointer overflow-hidden rounded-lg border transition-colors ${
                 i === selected ? "border-ink" : "border-border hover:border-border-strong"
               }`}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" className="h-full w-full object-cover" />
+              <Image src={src} alt="" fill sizes="25vw" className="object-cover" />
             </button>
           ))}
         </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import type { Bean } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
@@ -78,16 +79,12 @@ export function HomeProductCard({
             </span>
           )}
           {bean.image ? (
-            // Product photos are served from the shop owner's own
-            // WordPress/WooCommerce site, whose domain isn't known at build
-            // time (comes from the WC_URL env var), so next/image's static
-            // remotePatterns allowlist doesn't fit here — same as BeanCard.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <Image
               src={bean.image}
               alt={bean.name}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              loading="lazy"
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
+              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
             <span>[ bag — {bean.name} ]</span>

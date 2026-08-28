@@ -13,6 +13,26 @@ const nextConfig: NextConfig = {
         pathname: "/wp-content/uploads/**",
       },
     ],
+    // A remote WooCommerce photo is optimized on demand — Vercel has to
+    // fetch the (currently ~370KB, being trimmed separately via the
+    // epic-image-optimize WP plugin) original and transform it the first
+    // time any given width is requested, measured at 3-5s on a cold miss.
+    // Next's default deviceSizes/imageSizes (8 entries each) mean nearby
+    // viewport widths each mint their own cold variant instead of sharing
+    // one; trimming to fewer, more spread-out breakpoints means far fewer
+    // distinct transforms are ever needed, so the whole set reaches "warm"
+    // (and stays there) for far more visitors, far sooner. Fixed-pixel
+    // uses in this app top out at 200px (QuickViewModal) — the smallest
+    // few imageSizes entries cover that; the largest few (384) were unused
+    // here, so they're dropped along with the closely-spaced deviceSizes
+    // entries (750 next to 640/828, 3840 next to 1920/2048).
+    deviceSizes: [640, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256],
+    // Keep each transformed variant cached far longer than the 60s
+    // default — these photos don't change often, and WordPress gives a
+    // re-uploaded photo a new filename anyway, so a long TTL doesn't risk
+    // serving a stale image under its old URL.
+    minimumCacheTTL: 60 * 60 * 24 * 7,
   },
   async headers() {
     return [

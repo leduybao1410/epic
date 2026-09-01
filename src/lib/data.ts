@@ -53,6 +53,16 @@ export type Bean = {
   /** WooCommerce `pa_process` attribute values (e.g. "Washed", "Honey", "Natural") — usually empty for blends. Empty if unset. */
   process: string[];
   /**
+   * Which home brew method(s) this bean is recommended for — sourced from
+   * this product's WooCommerce tags (Pour Over / Phin / Cold Brew tags,
+   * see BREW_METHOD_OPTIONS below), NOT a code-side guess. Empty until the
+   * shop owner assigns one of those tags to the product in wp-admin; the
+   * homepage's brew-method showcase falls back to showing every bean while
+   * this is empty across the whole catalog, so a not-yet-tagged catalog
+   * never renders an empty section.
+   */
+  brewMethods: BrewMethod[];
+  /**
    * Shipping weight in grams, used for GHN fee calculation and shipment
    * creation. Defaults to 250 (a standard retail bag) — replace with the
    * real per-product weight once known.
@@ -241,6 +251,22 @@ export const DEFAULT_GRIND: GrindType = "hat";
 export function isGrindType(value: unknown): value is GrindType {
   return typeof value === "string" && GRIND_OPTIONS.some((g) => g.value === value);
 }
+
+/**
+ * Home brew method a bean is recommended for — this is the homepage's
+ * customer-facing "shop by how you brew" filter (see BrewMethodShowcase),
+ * distinct from GrindType above (a purchase-time prep instruction that
+ * applies to every bean regardless of what it's tagged for here). Backed
+ * 1:1 by a WooCommerce product tag of the same slug, assigned per product
+ * in wp-admin — see BREW_METHOD_TAG_SLUGS in products.ts.
+ */
+export type BrewMethod = "pour-over" | "phin" | "cold-brew";
+
+export const BREW_METHOD_OPTIONS: { value: BrewMethod; labelKey: string; fallback: string }[] = [
+  { value: "pour-over", labelKey: "home.brewShowcase.pourOver", fallback: "Pour Over" },
+  { value: "phin", labelKey: "home.brewShowcase.phin", fallback: "Phin" },
+  { value: "cold-brew", labelKey: "home.brewShowcase.coldBrew", fallback: "Cold Brew" },
+];
 
 /**
  * Vietnamese label for a grind value, used server-side for the WooCommerce

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { getBestSellers, getFeaturedProducts } from "@/lib/products";
+import { getFeaturedProducts, getProducts } from "@/lib/products";
 import { getRecentPosts } from "@/lib/news";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
+import { BrewMethodShowcase } from "@/components/BrewMethodShowcase";
+import { HomeBrewVideo } from "@/components/HomeBrewVideo";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { NewsCard } from "@/components/NewsCard";
 import { ProductListAnalytics } from "@/components/ProductListAnalytics";
@@ -44,9 +46,9 @@ export default async function HomePage({
   // parallel instead of one-after-another, since none depends on another's
   // result. This alone cuts homepage TTFB by roughly the two slowest
   // round-trips that used to run in series.
-  const [featuredBeans, bestSellers, recentPosts] = await Promise.all([
+  const [featuredBeans, allBeans, recentPosts] = await Promise.all([
     getFeaturedProducts().catch(() => []),
-    getBestSellers().catch(() => []),
+    getProducts({ revalidateSeconds: 60 }).catch(() => []),
     getRecentPosts(lang, 3).catch(() => []),
   ]);
 
@@ -115,30 +117,17 @@ export default async function HomePage({
         </div>
       </div>
 
-      {/* Best sellers — live from WooCommerce, ranked by actual sales;
-          section is skipped entirely if the catalog couldn't be reached
-          rather than showing an empty grid. */}
-      {bestSellers.length > 0 && (
-        <div className="px-14 pb-[90px]">
-          <div className="mb-9 flex items-baseline justify-between border-t border-border pt-[30px]">
-            <h2 className="font-display text-[40px] font-normal">
-              {tt("home.bestSellers.title")}
-            </h2>
-            <Link
-              href={path("/coffee")}
-              className="text-[14px] tracking-[0.06em] text-orange-dark uppercase hover:text-ink"
-            >
-              {tt("home.bestSellers.viewAll")}
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {bestSellers.map((b) => (
-              <HomeProductCard key={b.slug} bean={b} showBestSellerBadge listName="Best sellers" />
-            ))}
-          </div>
-          <ProductListAnalytics beans={bestSellers} listName="Best sellers" />
-        </div>
-      )}
+      {/* From the roastery — a short vertical clip, its own section rather
+          than tucked inside another one. */}
+      <HomeBrewVideo lang={lang} />
+
+      {/* Shop by how you brew — replaces the old sales-ranked Best Sellers
+          grid with a customer-experience-first pick: tabs for Pour Over /
+          Phin / Cold Brew, backed by a WooCommerce tag per bean (see
+          Bean.brewMethods / BREW_METHOD_OPTIONS). Falls back to the full
+          catalog per tab until products are tagged — see
+          BrewMethodShowcase's own comment. */}
+      <BrewMethodShowcase beans={allBeans} />
 
       {/* Featured beans — live from WooCommerce; section is skipped entirely
           if the catalog couldn't be reached rather than showing an empty grid. */}

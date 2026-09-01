@@ -1,5 +1,6 @@
 import "server-only";
-import type { Bean, BeanTag, PackVariation } from "@/lib/data";
+import type { Bean, BeanTag, BrewMethod, PackVariation } from "@/lib/data";
+import { BREW_METHOD_OPTIONS } from "@/lib/data";
 import { PACK_ATTRIBUTE_NAME, parseWeightLabelToGrams } from "@/lib/data";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
 
@@ -43,6 +44,11 @@ const ATTR_PROCESS = "pa_process";
 // out of the flavor-note list `deriveNotes()` builds, and used by
 // `deriveTag()` to set EVERYDAY/SIGNATURE/DECAF.
 const TIER_TAG_SLUGS = new Set(["everyday", "signature", "decaf"]);
+// Tag slugs that mark a bean as recommended for a given home brew method —
+// same idea as TIER_TAG_SLUGS: kept out of the flavor-note list, read by
+// `deriveBrewMethods()` for the homepage's brew-method showcase. Sourced
+// from BREW_METHOD_OPTIONS so the two lists can never drift apart.
+const BREW_METHOD_TAG_SLUGS = new Set<string>(BREW_METHOD_OPTIONS.map((o) => o.value));
 
 export class ProductsUnavailableError extends Error {}
 
@@ -220,12 +226,19 @@ function deriveOrigin(
   return proc ? `${placeLabel.toUpperCase()} · ${proc.toUpperCase()}` : placeLabel.toUpperCase();
 }
 
-/** Flavor-note tags only (tier tags like Everyday/Signature/Decaf excluded), comma-joined in whatever order WooCommerce returns them. Empty string if the product has no flavor tags yet. */
+/** Flavor-note tags only (tier tags like Everyday/Signature/Decaf, and brew-method tags like Pour Over/Phin/Cold Brew, excluded), comma-joined in whatever order WooCommerce returns them. Empty string if the product has no flavor tags yet. */
 function deriveNotes(tags: WcTerm[] | undefined): string {
   return (tags ?? [])
-    .filter((t) => !TIER_TAG_SLUGS.has(t.slug))
+    .filter((t) => !TIER_TAG_SLUGS.has(t.slug) && !BREW_METHOD_TAG_SLUGS.has(t.slug))
     .map((t) => t.name)
     .join(", ");
+}
+
+/** Brew-method tags on this product (Pour Over / Phin / Cold Brew), matched by slug against BREW_METHOD_TAG_SLUGS. Empty array if the shop owner hasn't assigned one yet. */
+function deriveBrewMethods(tags: WcTerm[] | undefined): BrewMethod[] {
+  return (tags ?? [])
+    .map((t) => t.slug)
+    .filter((slug): slug is BrewMethod => BREW_METHOD_TAG_SLUGS.has(slug));
 }
 
 function requireConfig() {
@@ -250,6 +263,7 @@ function toBean(p: WcProduct, variations: WcVariation[] = []): Bean {
   const tag = deriveTag(p.categories, p.tags);
   const origin = deriveOrigin(tag, variety, country, region, processMethod);
   const notes = deriveNotes(p.tags);
+  const brewMethods = deriveBrewMethods(p.tags);
 
   return {
     id: p.id,
@@ -263,6 +277,7 @@ function toBean(p: WcProduct, variations: WcVariation[] = []): Bean {
     region,
     elevation,
     process: processMethod,
+    brewMethods,
     price: formatVnd(priceNumber),
     weightGrams: Math.round((Number.isFinite(weightKg) ? weightKg : DEFAULT_WEIGHT_KG) * 1000),
     inStock: p.stock_status === "instock",

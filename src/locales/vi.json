@@ -60,6 +60,19 @@
       "title": "Bán chạy nhất",
       "viewAll": "Xem tất cả 10 dòng sản phẩm →"
     },
+    "brewVideo": {
+      "eyebrow": "Xem · Từ xưởng rang",
+      "title": "Cách chúng tôi pha — Epic Coffee Roaster",
+      "body": "Một góc nhìn nhanh tại quầy — cùng loại pour over, phin, và cold brew bạn có thể gọi tại quán hoặc mua ngay tại đây."
+    },
+    "brewShowcase": {
+      "title": "Chọn theo cách bạn pha",
+      "viewAll": "Xem tất cả 10 dòng sản phẩm →",
+      "body": "Pour over, phin, hay cold brew — chọn cách bạn pha cà phê tại nhà, chúng tôi sẽ gợi ý loại hạt phù hợp.",
+      "pourOver": "Pour Over",
+      "phin": "Phin",
+      "coldBrew": "Cold Brew"
+    },
     "news": {
       "title": "Mới nhất từ nhật ký",
       "viewAll": "Xem nhật ký →"

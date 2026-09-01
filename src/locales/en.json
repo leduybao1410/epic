@@ -60,6 +60,19 @@
       "title": "Best sellers",
       "viewAll": "View all 10 labels →"
     },
+    "brewVideo": {
+      "eyebrow": "Watch · From the roastery",
+      "title": "How we brew — Epic Coffee Roaster",
+      "body": "A quick look at the bar — same pour over, phin, and cold brew you can order at the café or shop right here."
+    },
+    "brewShowcase": {
+      "title": "Shop by how you brew",
+      "viewAll": "View all 10 labels →",
+      "body": "Pour over, phin, or cold brew — pick how you make coffee at home and we'll point you to the beans suited for it.",
+      "pourOver": "Pour Over",
+      "phin": "Phin",
+      "coldBrew": "Cold Brew"
+    },
     "news": {
       "title": "Latest from the journal",
       "viewAll": "Read the journal →"

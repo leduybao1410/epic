@@ -50,7 +50,15 @@
       "eyebrow": "Farm · Roastery · Cup",
       "title": "One story, told honestly from cherry to cup.",
       "body1": "Epic grows robusta on red basalt soil at Cầu Đất, roasts it in a working Sài Gòn roastery running since 2014, and brews it to order at the bar. We source single origins from a real, catalogued network — no “direct trade” theatre.",
-      "quote": "“Four single-origin lots, ten retail labels, five pour-overs on the board.”"
+      "quote": "“Four single-origin lots, ten retail labels, five pour-overs on the board.”",
+      "mosaic": {
+        "farm": "Farm",
+        "roastery": "Roastery",
+        "cup": "Cup",
+        "farmAlt": "Freshly picked coffee cherries held in two hands",
+        "roasteryAlt": "Roaster working the drum at the Epic roastery",
+        "cupAlt": "Pour-over drippers lined up on the cafe bar"
+      }
     },
     "featured": {
       "title": "Featured beans",
@@ -79,9 +87,46 @@
     },
     "cafeStrip": {
       "eyebrow": "The café · Quận 3",
-      "title": "Concrete, wood & sage tile on Ngô Thời Nhiệm.",
-      "body": "Pour-over at the bar, a quiet lounge upstairs, a leafy patio. Open 7:00–22:30, every day.",
-      "cta": "Get directions"
+      "title": "Weekends at Epic feel like a different place entirely.",
+      "body": "Same familiar corner, the same faces you keep running into, the same soft clatter of laptops over coffee — but strip away the weekday rush and Epic slows right down, gentler somehow. Give us a Sunday afternoon here, and leave recharged for the week ahead.",
+      "cta": "Get directions",
+      "point1": "Open 7:00–22:30, every day",
+      "point2": "49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3",
+      "point3": "Pour-over bar, quiet lounge upstairs, leafy patio",
+      "ctaVisit": "Visit the café",
+      "ctaMenu": "See the menu",
+      "leadAlt": "The Epic café shopfront on Ngô Thời Nhiệm",
+      "thumb1Alt": "Booth seating in the upstairs lounge",
+      "thumb2Alt": "Wooden tables along the café windows",
+      "thumb3Alt": "A craft coffee drink served on a wooden tray"
+    },
+    "roasteryBand": {
+      "eyebrow": "The roastery · Bình Hưng Hòa",
+      "title": "A working roastery, not a backdrop.",
+      "body": "Green coffee arrives here from Cầu Đất and from our sourcing catalogue, gets profiled on the drum, cupped, then bagged in the same week it is roasted. Epic has been roasting in Sài Gòn since 2014.",
+      "point1": "Roasting in Sài Gòn since 2014",
+      "point2": "Profiled on the drum, batch by batch",
+      "point3": "Cupped before a bag leaves the floor",
+      "cta": "Inside the roastery",
+      "ctaSecondary": "Shop the roasts",
+      "leadAlt": "Roaster inspecting a handful of freshly roasted beans",
+      "thumb1Alt": "Roasted beans dropping into the cooling tray",
+      "thumb2Alt": "The drum roaster and its cooling tray",
+      "thumb3Alt": "Espresso machine at the bar"
+    },
+    "farmBand": {
+      "eyebrow": "The farm · Cầu Đất, Lâm Đồng",
+      "title": "Red basalt soil, picked ripe, dried slow.",
+      "body": "Cầu Đất's red basalt soil is where our Vietnamese lots begin. Cherries are hand-picked at ripeness, then dried slowly under a greenhouse dryer — sun-dried, honey or fully washed, depending on the lot.",
+      "point1": "Hand-picked at ripeness",
+      "point2": "Slow-dried under a greenhouse dryer",
+      "point3": "Sun-dried · Honey · Fully washed",
+      "cta": "Meet the single origins",
+      "ctaSecondary": "How we roast them",
+      "leadAlt": "Parchment coffee spread out under the greenhouse dryer",
+      "thumb1Alt": "Picker carrying a basket of ripe cherries",
+      "thumb2Alt": "Hand-sorting green beans on a bamboo tray",
+      "thumb3Alt": "Sunrise over the drying greenhouses at the farm"
     }
   },
   "coffee": {

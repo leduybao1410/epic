@@ -50,7 +50,15 @@
       "eyebrow": "Nông trại · Xưởng rang · Tách cà phê",
       "title": "Một câu chuyện, kể thật từ trái cà phê đến tách cà phê.",
       "body1": "Epic trồng robusta trên đất bazan đỏ tại Cầu Đất, rang tại xưởng rang đang hoạt động ở Sài Gòn từ năm 2014, và pha theo yêu cầu ngay tại quầy. Chúng tôi tìm nguồn cà phê đơn vùng từ một mạng lưới có thật, có danh mục rõ ràng — không phải màn kịch “direct trade”.",
-      "quote": "“Bốn lô cà phê đơn vùng, mười dòng sản phẩm bán lẻ, năm loại pour-over trên bảng menu.”"
+      "quote": "“Bốn lô cà phê đơn vùng, mười dòng sản phẩm bán lẻ, năm loại pour-over trên bảng menu.”",
+      "mosaic": {
+        "farm": "Nông trại",
+        "roastery": "Xưởng rang",
+        "cup": "Tách cà phê",
+        "farmAlt": "Trái cà phê chín vừa hái trên tay",
+        "roasteryAlt": "Thợ rang đang điều chỉnh máy rang tại xưởng Epic",
+        "cupAlt": "Phễu pour-over xếp dọc quầy bar của quán"
+      }
     },
     "featured": {
       "title": "Cà phê nổi bật",
@@ -62,7 +70,7 @@
     },
     "brewVideo": {
       "eyebrow": "Xem · Từ xưởng rang",
-      "title": "Cách chúng tôi pha — Epic Coffee Roaster",
+      "title": "Cách chúng tôi làm — Epic Coffee Roaster",
       "body": "Một góc nhìn nhanh tại quầy — cùng loại pour over, phin, và cold brew bạn có thể gọi tại quán hoặc mua ngay tại đây."
     },
     "brewShowcase": {
@@ -79,9 +87,46 @@
     },
     "cafeStrip": {
       "eyebrow": "Quán cà phê · Quận 3",
-      "title": "Bê tông, gỗ & gạch men xanh xám trên đường Ngô Thời Nhiệm.",
-      "body": "Pour-over tại quầy, không gian yên tĩnh trên lầu, sân hiên rợp bóng cây. Mở cửa 7:00–22:30, mỗi ngày.",
-      "cta": "Chỉ đường"
+      "title": "Cuối tuần ở EPIC luôn mang một cảm giác rất khác.",
+      "body": "Vẫn là không gian quen, vẫn những gương mặt hay gặp, vẫn tiếng gõ phím của ai đó cặm cụi bên laptop — nhưng gạt bớt nhịp hối hả ngày thường, EPIC chậm lại, êm hơn hẳn. 🥰 Dành cho EPIC một buổi chiều cuối tuần, để nạp lại năng lượng cho tuần mới nhé.",
+      "cta": "Chỉ đường",
+      "point1": "Mở cửa 7:00–22:30, mỗi ngày",
+      "point2": "49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3",
+      "point3": "Quầy pour-over, lounge yên tĩnh trên lầu, sân hiên rợp cây",
+      "ctaVisit": "Ghé thăm quán",
+      "ctaMenu": "Xem menu",
+      "leadAlt": "Mặt tiền quán Epic trên đường Ngô Thời Nhiệm",
+      "thumb1Alt": "Khu ghế booth ở lounge trên lầu",
+      "thumb2Alt": "Bàn gỗ dọc cửa sổ quán",
+      "thumb3Alt": "Một ly cà phê craft phục vụ trên khay gỗ"
+    },
+    "roasteryBand": {
+      "eyebrow": "Xưởng rang · Bình Hưng Hòa",
+      "title": "Một xưởng rang thật, không phải phông nền.",
+      "body": "Cà phê nhân về đây từ Cầu Đất và từ danh mục nguồn hàng của chúng tôi, được lên gu rang trên máy trống, thử nếm, rồi đóng túi ngay trong tuần vừa rang. Epic rang cà phê tại Sài Gòn từ năm 2014.",
+      "point1": "Rang tại Sài Gòn từ năm 2014",
+      "point2": "Lên gu rang trên máy trống, từng mẻ một",
+      "point3": "Thử nếm trước khi bất kỳ túi nào rời xưởng",
+      "cta": "Vào xem xưởng rang",
+      "ctaSecondary": "Mua cà phê đã rang",
+      "leadAlt": "Thợ rang kiểm tra một nắm hạt cà phê vừa rang xong",
+      "thumb1Alt": "Hạt cà phê vừa rang đổ xuống mâm làm nguội",
+      "thumb2Alt": "Máy rang trống và mâm làm nguội",
+      "thumb3Alt": "Máy espresso tại quầy"
+    },
+    "farmBand": {
+      "eyebrow": "Nông trại · Cầu Đất, Lâm Đồng",
+      "title": "Đất bazan đỏ, hái chín, phơi chậm.",
+      "body": "Đất bazan đỏ ở Cầu Đất là nơi những lô cà phê Việt Nam của chúng tôi bắt đầu. Trái được hái chín bằng tay, rồi phơi chậm trong nhà kính — phơi nắng, honey hoặc chế biến ướt hoàn toàn, tùy từng lô.",
+      "point1": "Hái chín bằng tay",
+      "point2": "Phơi chậm trong nhà kính",
+      "point3": "Phơi nắng · Honey · Chế biến ướt",
+      "cta": "Xem cà phê đơn vùng",
+      "ctaSecondary": "Cách chúng tôi rang",
+      "leadAlt": "Cà phê thóc phơi trong nhà kính",
+      "thumb1Alt": "Người hái mang rổ trái cà phê chín",
+      "thumb2Alt": "Nhặt tay hạt cà phê nhân trên nong tre",
+      "thumb3Alt": "Bình minh trên những nhà kính phơi cà phê tại nông trại"
     }
   },
   "coffee": {

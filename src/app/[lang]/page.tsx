@@ -9,6 +9,7 @@ import type { Locale } from "@/i18n/types";
 import { BrewMethodShowcase } from "@/components/BrewMethodShowcase";
 import { HomeBrewVideo } from "@/components/HomeBrewVideo";
 import { HomeProductCard } from "@/components/HomeProductCard";
+import { HomeStoryBand } from "@/components/HomeStoryBand";
 import { NewsCard } from "@/components/NewsCard";
 import { ProductListAnalytics } from "@/components/ProductListAnalytics";
 import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
@@ -51,6 +52,27 @@ export default async function HomePage({
     getProducts({ revalidateSeconds: 60 }).catch(() => []),
     getRecentPosts(lang, 3).catch(() => []),
   ]);
+
+  // The three chapters of the "farm → roastery → cup" story, shown right
+  // under the intro copy that names them. Photographs only — each chapter
+  // gets its own full band with a CTA further down the page.
+  const introMosaic = [
+    {
+      src: "/assets/farm-cherries.jpg",
+      alt: tt("home.intro.mosaic.farmAlt", "Freshly picked coffee cherries held in two hands"),
+      caption: tt("home.intro.mosaic.farm", "Farm"),
+    },
+    {
+      src: "/assets/roastery-drum-operator.jpg",
+      alt: tt("home.intro.mosaic.roasteryAlt", "Roaster working the drum at the Epic roastery"),
+      caption: tt("home.intro.mosaic.roastery", "Roastery"),
+    },
+    {
+      src: "/assets/cafe-pourover-bar.jpg",
+      alt: tt("home.intro.mosaic.cupAlt", "Pour-over drippers lined up on the café bar"),
+      caption: tt("home.intro.mosaic.cup", "Cup"),
+    },
+  ];
 
   return (
     <div>
@@ -100,7 +122,7 @@ export default async function HomePage({
       </div>
 
       {/* Intro */}
-      <div className="grid grid-cols-1 gap-12 px-14 py-[88px] md:grid-cols-2 md:gap-[72px]">
+      <div className="grid grid-cols-1 gap-12 px-14 pt-[88px] pb-12 md:grid-cols-2 md:gap-[72px]">
         <div>
           <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
             {tt("home.intro.eyebrow")}
@@ -116,6 +138,60 @@ export default async function HomePage({
           </p>
         </div>
       </div>
+
+      {/* Farm · Roastery · Cup — the intro's three words, as three photos. */}
+      <div className="grid grid-cols-1 gap-5 px-14 pb-[88px] sm:grid-cols-3">
+        {introMosaic.map((item) => (
+          <figure key={item.src} className="m-0">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+              <Image
+                src={item.src}
+                alt={item.alt}
+                fill
+                sizes="(min-width: 640px) 30vw, 92vw"
+                className="object-cover"
+              />
+            </div>
+            <figcaption className="mt-3 font-mono text-[12px] tracking-[0.16em] text-body-muted uppercase">
+              {item.caption}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+
+      {/* The roastery — first of the three destination bands. */}
+      <HomeStoryBand
+        tone="dark"
+        mediaSide="left"
+        eyebrow={tt("home.roasteryBand.eyebrow")}
+        title={tt("home.roasteryBand.title")}
+        body={tt("home.roasteryBand.body")}
+        points={[
+          tt("home.roasteryBand.point1"),
+          tt("home.roasteryBand.point2"),
+          tt("home.roasteryBand.point3"),
+        ]}
+        lead={{
+          src: "/assets/roaster-inspecting-roasted-beans.jpg",
+          alt: tt("home.roasteryBand.leadAlt", "Roaster inspecting a handful of freshly roasted beans"),
+        }}
+        thumbs={[
+          {
+            src: "/assets/roastery-beans-drop.jpg",
+            alt: tt("home.roasteryBand.thumb1Alt", "Roasted beans dropping into the cooling tray"),
+          },
+          {
+            src: "/assets/roastery-machine.jpg",
+            alt: tt("home.roasteryBand.thumb2Alt", "The drum roaster and its cooling tray"),
+          },
+          {
+            src: "/assets/espresso-machine.jpg",
+            alt: tt("home.roasteryBand.thumb3Alt", "Espresso machine at the bar"),
+          },
+        ]}
+        primaryCta={{ href: path("/roastery"), label: tt("home.roasteryBand.cta") }}
+        secondaryCta={{ href: path("/coffee"), label: tt("home.roasteryBand.ctaSecondary") }}
+      />
 
       {/* From the roastery — a short vertical clip, its own section rather
           than tucked inside another one. */}
@@ -151,57 +227,98 @@ export default async function HomePage({
         </div>
       )}
 
+      {/* The farm — second destination band, media on the right so the page
+          alternates rather than reading as one repeated template. */}
+      <HomeStoryBand
+        tone="light"
+        mediaSide="right"
+        eyebrow={tt("home.farmBand.eyebrow")}
+        title={tt("home.farmBand.title")}
+        body={tt("home.farmBand.body")}
+        points={[
+          tt("home.farmBand.point1"),
+          tt("home.farmBand.point2"),
+          tt("home.farmBand.point3"),
+        ]}
+        lead={{
+          src: "/assets/farm-drying-patio.jpg",
+          alt: tt("home.farmBand.leadAlt", "Parchment coffee drying under a greenhouse dryer"),
+        }}
+        thumbs={[
+          {
+            src: "/assets/farm-harvest.jpg",
+            alt: tt("home.farmBand.thumb1Alt", "Picker carrying a basket of ripe cherries"),
+          },
+          {
+            src: "/assets/farm-hand-sorting.jpg",
+            alt: tt("home.farmBand.thumb2Alt", "Hand-sorting green beans on a bamboo tray"),
+          },
+          {
+            src: "/assets/farm-greenhouse.jpg",
+            alt: tt("home.farmBand.thumb3Alt", "Sunrise over the drying greenhouses at the farm"),
+          },
+        ]}
+        primaryCta={{ href: path("/coffee"), label: tt("home.farmBand.cta") }}
+        secondaryCta={{ href: path("/roastery"), label: tt("home.farmBand.ctaSecondary") }}
+      />
+
       {/* Latest from the journal — 3 most recent posts; section is skipped
           entirely if WordPress couldn't be reached, same as the WooCommerce
           sections above. */}
       {recentPosts.length > 0 && (
-      <div className="px-14 pb-[90px]">
-        <div className="mb-9 flex items-baseline justify-between border-t border-border pt-[30px]">
-          <h2 className="font-display text-[40px] font-normal">{tt("home.news.title")}</h2>
-          <Link
-            href={path("/news")}
-            className="text-[14px] tracking-[0.06em] text-orange-dark uppercase hover:text-ink"
-          >
-            {tt("home.news.viewAll")}
-          </Link>
+        <div className="px-14 py-[90px]">
+          <div className="mb-9 flex items-baseline justify-between border-t border-border pt-[30px]">
+            <h2 className="font-display text-[40px] font-normal">{tt("home.news.title")}</h2>
+            <Link
+              href={path("/news")}
+              className="text-[14px] tracking-[0.06em] text-orange-dark uppercase hover:text-ink"
+            >
+              {tt("home.news.viewAll")}
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3">
+            {recentPosts.map((p) => (
+              <NewsCard key={p.slug} post={p} />
+            ))}
+          </div>
         </div>
-        <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3">
-          {recentPosts.map((p) => (
-            <NewsCard key={p.slug} post={p} />
-          ))}
-        </div>
-      </div>
       )}
 
-      {/* Café strip */}
-      <div className="grid grid-cols-1 items-stretch md:grid-cols-[1.1fr_0.9fr]">
-        <div className="relative min-h-[360px]">
-          <Image
-            src="/assets/interior-tables.jpg"
-            alt="Café interior"
-            fill
-            sizes="(min-width: 768px) 55vw, 100vw"
-            className="object-cover"
-          />
-        </div>
-        <div className="flex flex-col justify-center bg-panel px-14 py-20 text-kraft">
-          <div className="font-mono text-[13px] tracking-[0.16em] text-orange-light uppercase">
-            {tt("home.cafeStrip.eyebrow")}
-          </div>
-          <h2 className="my-4 font-display text-[48px] leading-[1.1] font-normal">
-            {tt("home.cafeStrip.title")}
-          </h2>
-          <p className="mb-7 text-[16px] leading-[1.75] text-panel-body">
-            {tt("home.cafeStrip.body")}
-          </p>
-          <Link
-            href={path("/visit")}
-            className="self-start rounded-full border-[1.5px] border-kraft px-7 py-[14px] text-[14px] tracking-[0.06em] uppercase transition-colors hover:bg-kraft hover:text-ink"
-          >
-            {tt("home.cafeStrip.cta")}
-          </Link>
-        </div>
-      </div>
+      {/* The café — third destination band, and the last thing on the page,
+          so it carries two doors: the visit page (address, hours, map) and
+          the menu. */}
+      <HomeStoryBand
+        tone="dark"
+        mediaSide="left"
+        eyebrow={tt("home.cafeStrip.eyebrow")}
+        title={tt("home.cafeStrip.title")}
+        body={tt("home.cafeStrip.body")}
+        points={[
+          tt("home.cafeStrip.point1"),
+          tt("home.cafeStrip.point2"),
+          tt("home.cafeStrip.point3"),
+        ]}
+        lead={{
+          src: "/assets/cafe-storefront.jpg",
+          alt: tt("home.cafeStrip.leadAlt", "The Epic café shopfront on Ngô Thời Nhiệm"),
+        }}
+        thumbs={[
+          {
+            src: "/assets/cafe-booth.jpg",
+            alt: tt("home.cafeStrip.thumb1Alt", "Booth seating in the upstairs lounge"),
+          },
+          {
+            src: "/assets/cafe-dining.jpg",
+            alt: tt("home.cafeStrip.thumb2Alt", "Wooden tables along the café windows"),
+          },
+          {
+            src: "/assets/cafe-craft-drink.jpg",
+            alt: tt("home.cafeStrip.thumb3Alt", "A craft coffee drink served on a wooden tray"),
+          },
+        ]}
+        primaryCta={{ href: path("/visit"), label: tt("home.cafeStrip.ctaVisit") }}
+        secondaryCta={{ href: path("/menu"), label: tt("home.cafeStrip.ctaMenu") }}
+      />
     </div>
   );
 }

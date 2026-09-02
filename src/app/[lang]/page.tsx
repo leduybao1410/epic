@@ -317,7 +317,7 @@ export default async function HomePage({
           },
         ]}
         primaryCta={{ href: path("/visit"), label: tt("home.cafeStrip.ctaVisit") }}
-        secondaryCta={{ href: path("/menu"), label: tt("home.cafeStrip.ctaMenu") }}
+        secondaryCta={{ href: path("/shop"), label: tt("home.cafeStrip.ctaShop") }}
       />
     </div>
   );

@@ -8,7 +8,7 @@ const STATIC_PATHS: Array<{ path: string; priority: number; changeFrequency: "da
   { path: "", priority: 1, changeFrequency: "daily" },
   { path: "/coffee", priority: 0.9, changeFrequency: "daily" },
   { path: "/roastery", priority: 0.6, changeFrequency: "weekly" },
-  { path: "/menu", priority: 0.6, changeFrequency: "weekly" },
+  { path: "/shop", priority: 0.6, changeFrequency: "weekly" },
   { path: "/news", priority: 0.6, changeFrequency: "weekly" },
   { path: "/wholesale", priority: 0.5, changeFrequency: "weekly" },
   { path: "/visit", priority: 0.6, changeFrequency: "weekly" },

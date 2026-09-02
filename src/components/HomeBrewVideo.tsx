@@ -2,16 +2,16 @@ import { getTranslations, t } from "@/i18n/locales";
 import type { Locale } from "@/i18n/types";
 
 /**
- * Homepage YouTube Shorts embed — a short, vertical (9:16) clip from the
- * roastery's own channel, shown in its own section rather than tucked
- * inside another one so it reads as "watch us brew" rather than "ad
- * next to product X". Server component (no client state needed): the
- * embed itself is a plain iframe, YouTube's standard no-API embed.
+ * Homepage YouTube embed — a short (16:9) clip from the roastery's own
+ * channel, shown in its own section rather than tucked inside another one
+ * so it reads as "watch us brew" rather than "ad next to product X".
+ * Server component (no client state needed): the embed itself is a plain
+ * iframe, YouTube's standard no-API embed.
  *
- * Video ID is hardcoded — swap `VIDEO_ID` for a different Short at any
+ * Video ID is hardcoded — swap `VIDEO_ID` for a different clip at any
  * time, no other change needed.
  */
-const VIDEO_ID = "LOTjs4dJfbk";
+const VIDEO_ID = "rFaTyadO3AI";
 
 export function HomeBrewVideo({ lang }: { lang: Locale }) {
   const dict = getTranslations(lang);
@@ -21,8 +21,8 @@ export function HomeBrewVideo({ lang }: { lang: Locale }) {
     <div className="grid grid-cols-1 items-center gap-12 border-t border-border px-14 py-[88px] md:grid-cols-2 md:gap-[72px]">
       <div className="order-2 flex justify-center md:order-1 md:justify-start">
         <div
-          className="relative w-full max-w-[320px] overflow-hidden rounded-2xl bg-alt shadow-lg"
-          style={{ aspectRatio: "9 / 16" }}
+          className="relative w-full max-w-[560px] overflow-hidden rounded-2xl bg-alt shadow-lg"
+          style={{ aspectRatio: "16 / 9" }}
         >
           <iframe
             src={`https://www.youtube.com/embed/${VIDEO_ID}?rel=0&modestbranding=1`}

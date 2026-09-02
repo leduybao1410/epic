@@ -2,7 +2,7 @@
   "nav": {
     "coffee": "Cà Phê",
     "roastery": "Xưởng Rang",
-    "menu": "Quán & Menu",
+    "shop": "Quán",
     "news": "Tin Tức",
     "wholesale": "Bán Sỉ",
     "visit": "Ghé Thăm",
@@ -94,7 +94,7 @@
       "point2": "49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3",
       "point3": "Quầy pour-over, lounge yên tĩnh trên lầu, sân hiên rợp cây",
       "ctaVisit": "Ghé thăm quán",
-      "ctaMenu": "Xem menu",
+      "ctaShop": "Khám phá quán",
       "leadAlt": "Mặt tiền quán Epic trên đường Ngô Thời Nhiệm",
       "thumb1Alt": "Khu ghế booth ở lounge trên lầu",
       "thumb2Alt": "Bàn gỗ dọc cửa sổ quán",
@@ -254,10 +254,65 @@
       "button": "Hợp tác cùng chúng tôi →"
     }
   },
-  "menu": {
+  "shop": {
     "hero": {
       "eyebrow": "Quán cà phê · 49 Ngô Thời Nhiệm, Quận 3",
-      "title": "Menu hôm nay"
+      "title": "Không gian, con người, ly cà phê"
+    },
+    "intro": {
+      "eyebrow": "Quán Epic",
+      "title": "Ba điều làm nên Epic",
+      "body": "Một tấm menu chỉ là một danh sách. Điều bạn thực sự nhận được là một không gian dành cho những buổi sáng chậm rãi, một quầy pha chế của những người nếm thử từng mẻ trước khi rót ra, và một ly cà phê pha theo yêu cầu từ hạt do chính chúng tôi rang."
+    },
+    "mosaic": {
+      "space": "Không Gian",
+      "spaceAlt": "Ánh nắng trên những chiếc bàn gỗ của quán",
+      "people": "Con Người",
+      "peopleAlt": "Barista sắp xếp phin pour-over tại quầy",
+      "drink": "Ly Cà Phê",
+      "drinkAlt": "Latte art trong tách sứ"
+    },
+    "space": {
+      "eyebrow": "Không gian",
+      "title": "Nơi để ở lại lâu hơn",
+      "body": "Tường gạch trần, gỗ ấm áp và cửa sổ lớn hướng ra Ngô Thời Nhiệm — tầng trệt để ngắm phố, tầng trên với những góc booth cho những ngày bạn cần tập trung làm việc.",
+      "point1": "Mở cửa 7:00–22:30 mỗi ngày",
+      "point2": "Quầy bar tầng trệt, phòng lounge và booth tầng trên",
+      "point3": "Wi-Fi, nhiều ổ cắm, đủ yên tĩnh để làm việc",
+      "leadAlt": "Ghế booth tại khu vực lounge tầng trên",
+      "thumb1Alt": "Sân hiên phía trước vào buổi chiều",
+      "thumb2Alt": "Bàn gỗ dọc cửa sổ quán",
+      "thumb3Alt": "Bảng hiệu Epic trên tường quán",
+      "cta": "Xem giờ mở cửa & bản đồ",
+      "ctaSecondary": "Ghé thăm xưởng rang"
+    },
+    "people": {
+      "eyebrow": "Con người",
+      "title": "Những người nếm thử đầu tiên",
+      "body": "Mỗi ly cà phê được pha bởi người đã cupping chính mẻ đó trước khi lên bảng — cùng đội ngũ phân loại, rang và đóng gói hạt tại xưởng rang của chúng tôi.",
+      "point1": "Barista được đào tạo nội bộ trên chính hạt của Epic",
+      "point2": "Mỗi mẻ mới đều được cupping trước khi phục vụ",
+      "point3": "Cùng đội ngũ đứng sau mảng rang sỉ và OEM",
+      "leadAlt": "Barista sắp xếp phin pour-over tại quầy",
+      "thumb1Alt": "Quầy espresso giữa giờ cao điểm",
+      "thumb2Alt": "Đội rang đóng gói một mẻ hạt mới",
+      "thumb3Alt": "Chiết một shot espresso",
+      "cta": "Gặp gỡ đội ngũ rang",
+      "ctaSecondary": "Mua cà phê"
+    },
+    "drink": {
+      "eyebrow": "Ly cà phê",
+      "title": "Pha theo yêu cầu, mỗi lần",
+      "body": "Pour-over và phin, espresso và các món sữa — không có ly nào chờ sẵn trên bếp giữ nhiệt. Gọi tại quầy và món được pha ngay từ lúc bạn yêu cầu.",
+      "point1": "Năm loại pour-over đơn vùng, thay đổi theo mùa",
+      "point2": "Blend espresso nhà làm, Robusta + Arabica",
+      "point3": "Phin, cold brew và các món Việt truyền thống theo yêu cầu",
+      "leadAlt": "Một ly cà phê đặc trưng tại quầy",
+      "thumb1Alt": "Trạm pour-over đang pha",
+      "thumb2Alt": "Một ly cà phê thủ công trên khay gỗ",
+      "thumb3Alt": "Latte art trong tách sứ",
+      "cta": "Mua cà phê",
+      "ctaSecondary": "Xem giờ mở cửa & bản đồ"
     },
     "pourover": {
       "title": "Pour-over đặc sản",
@@ -581,9 +636,9 @@
       "title": "Xưởng Rang",
       "description": "Bên trong xưởng rang trống đang hoạt động của Epic tại Sài Gòn: nguồn hạt, phân loại và rang tại chỗ từ năm 2014 — cùng dịch vụ rang B2B, đóng gói OEM và set-up quán."
     },
-    "menu": {
-      "title": "Quán & Menu",
-      "description": "Pour-over đặc sản và các món espresso trên menu hôm nay tại quán Epic, 49 Ngô Thời Nhiệm, Quận 3 — pha theo yêu cầu từ mẻ rang của chính chúng tôi."
+    "shop": {
+      "title": "Quán Epic",
+      "description": "Ghé thăm quán Epic trên đường Ngô Thời Nhiệm — không gian, những người đứng quầy, và các món pour-over, espresso pha theo yêu cầu mỗi ngày."
     },
     "news": {
       "title": "Tin Tức & Nhật Ký",

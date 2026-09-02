@@ -2,7 +2,7 @@
   "nav": {
     "coffee": "Cà Phê",
     "roastery": "Xưởng Rang",
-    "menu": "Quán & Menu",
+    "shop": "Shop",
     "news": "Tin Tức",
     "wholesale": "Bán Sỉ",
     "visit": "Ghé Thăm",
@@ -94,7 +94,7 @@
       "point2": "49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3",
       "point3": "Pour-over bar, quiet lounge upstairs, leafy patio",
       "ctaVisit": "Visit the café",
-      "ctaMenu": "See the menu",
+      "ctaShop": "Explore the shop",
       "leadAlt": "The Epic café shopfront on Ngô Thời Nhiệm",
       "thumb1Alt": "Booth seating in the upstairs lounge",
       "thumb2Alt": "Wooden tables along the café windows",
@@ -254,10 +254,65 @@
       "button": "Work with us →"
     }
   },
-  "menu": {
+  "shop": {
     "hero": {
       "eyebrow": "Café · 49 Ngô Thời Nhiệm, Quận 3",
-      "title": "On the board today"
+      "title": "The room, the people, the cup"
+    },
+    "intro": {
+      "eyebrow": "The Shop",
+      "title": "Three things make it Epic",
+      "body": "A menu is just a list. What you're actually buying is a room built for slow mornings, a bar staffed by people who taste every batch before it's poured, and a cup brewed to order from beans we roasted ourselves."
+    },
+    "mosaic": {
+      "space": "Space",
+      "spaceAlt": "Sunlight across the café's wooden tables",
+      "people": "People",
+      "peopleAlt": "Barista lining up pour-over drippers at the bar",
+      "drink": "Drink",
+      "drinkAlt": "Latte art in a ceramic cup"
+    },
+    "space": {
+      "eyebrow": "The room",
+      "title": "Built for staying a while",
+      "body": "Exposed brick, warm wood and big windows over Ngô Thời Nhiệm — downstairs for people-watching, upstairs booths for the days you need to disappear into a laptop.",
+      "point1": "Open 7:00–22:30, every day",
+      "point2": "Downstairs bar seating, upstairs lounge and booths",
+      "point3": "Wi-Fi, plenty of outlets, quiet enough to work",
+      "leadAlt": "Booth seating in the upstairs lounge",
+      "thumb1Alt": "The patio out front in the afternoon light",
+      "thumb2Alt": "Wooden tables along the café windows",
+      "thumb3Alt": "The Epic sign on the café wall",
+      "cta": "See hours & map",
+      "ctaSecondary": "Meet the roastery"
+    },
+    "people": {
+      "eyebrow": "The people",
+      "title": "The ones who taste it first",
+      "body": "Every drink is pulled by someone who's cupped that batch before it went on the board — the same team that sorts, roasts and bags the beans upstream at our own roastery.",
+      "point1": "Baristas trained in-house on our own roasts",
+      "point2": "Every new batch cupped before it's served",
+      "point3": "The same team behind our wholesale and OEM roasting",
+      "leadAlt": "Barista lining up pour-over drippers at the bar",
+      "thumb1Alt": "The espresso bar mid-service",
+      "thumb2Alt": "Roasters bagging a fresh batch",
+      "thumb3Alt": "Pulling a shot on the espresso machine",
+      "cta": "Meet the roasters",
+      "ctaSecondary": "Shop the beans"
+    },
+    "drink": {
+      "eyebrow": "The drink",
+      "title": "Brewed to order, every time",
+      "body": "Pour-over and phin, espresso and milk drinks — nothing sits waiting on a warmer. Order at the bar and it's made from the moment you ask for it.",
+      "point1": "Five single-origin pour-overs, rotated seasonally",
+      "point2": "House espresso blend, Robusta + Arabica",
+      "point3": "Phin, cold brew and Vietnamese classics on request",
+      "leadAlt": "A signature drink on the bar",
+      "thumb1Alt": "Pour-over station mid-brew",
+      "thumb2Alt": "A craft coffee drink on a wooden tray",
+      "thumb3Alt": "Latte art in a ceramic cup",
+      "cta": "Shop the beans",
+      "ctaSecondary": "See hours & map"
     },
     "pourover": {
       "title": "Specialty pour-over",
@@ -581,9 +636,9 @@
       "title": "The Roastery",
       "description": "Inside Epic's working drum roastery in Sài Gòn: sourcing, sorting and roasting green beans in-house since 2014 — plus B2B roasting, OEM packaging and café set-up."
     },
-    "menu": {
-      "title": "Café & Menu",
-      "description": "Specialty pour-overs and espresso drinks on the board today at Epic's café, 49 Ngô Thời Nhiệm, Quận 3 — brewed to order from our own roast."
+    "shop": {
+      "title": "The Shop",
+      "description": "Step inside Epic's café on Ngô Thời Nhiệm — the room, the people behind the bar, and the pour-overs and espresso drinks brewed to order every day."
     },
     "news": {
       "title": "News & Journal",

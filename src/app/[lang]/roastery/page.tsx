@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { roastSteps } from "@/lib/data";
+import { HomeBrewVideo } from "@/components/HomeBrewVideo";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
@@ -128,6 +129,9 @@ export default async function RoasteryPage({
           />
         </div>
       </div>
+
+      {/* From the roastery — the same short clip as the home page. */}
+      <HomeBrewVideo lang={lang} />
 
       {/* Wholesale CTA band */}
       <div className="flex flex-wrap items-center justify-between gap-10 bg-panel px-14 py-20 text-kraft">

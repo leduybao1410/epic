@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import type { Bean, GrindType } from "@/lib/data";
-import { DEFAULT_GRIND, GRIND_OPTIONS, PACK_OPTIONS } from "@/lib/data";
+import type { Bean, GrindType, RoastType } from "@/lib/data";
+import { DEFAULT_GRIND, DEFAULT_ROASTING, GRIND_OPTIONS, PACK_OPTIONS, ROASTING_OPTIONS } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
@@ -48,6 +48,7 @@ export function QuickViewModal({
   const { t } = useI18n();
   const localizedPath = useLocalizedPath();
   const [grind, setGrind] = useState<GrindType>(DEFAULT_GRIND);
+  const [roasting, setRoasting] = useState<RoastType>(DEFAULT_ROASTING);
   const [packSize, setPackSize] = useState<number>(PACK_OPTIONS[0]?.value ?? 1);
   const [justAdded, setJustAdded] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -64,10 +65,10 @@ export function QuickViewModal({
   useEffect(() => {
     if (open && !prevOpenRef.current) {
       trackSelectItem(beanToGaItem(bean), listName);
-      trackViewItem(beanToGaItem(bean, packSize, grind));
+      trackViewItem(beanToGaItem(bean, packSize, grind, undefined, roasting));
     }
     prevOpenRef.current = open;
-  }, [open, bean, listName, packSize, grind]);
+  }, [open, bean, listName, packSize, grind, roasting]);
 
   useEffect(() => {
     if (!open) return;
@@ -87,7 +88,7 @@ export function QuickViewModal({
   }, [open, onClose]);
 
   function handleAdd() {
-    addToBag(bean, packSize, grind);
+    addToBag(bean, packSize, grind, roasting);
     setJustAdded(true);
     if (resetTimer.current) clearTimeout(resetTimer.current);
     resetTimer.current = setTimeout(() => setJustAdded(false), 1500);
@@ -186,6 +187,30 @@ export function QuickViewModal({
                   aria-pressed={grind === opt.value}
                   className={`cursor-pointer rounded-full border px-3 py-[6px] text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                     grind === opt.value
+                      ? "border-ink bg-ink text-kraft"
+                      : "border-border-strong text-ink hover:border-ink"
+                  }`}
+                >
+                  {t(opt.labelKey, opt.fallback)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-3">
+            <div className="mb-2 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
+              {t("productDetail.roastingLabel", "Roasting")}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {ROASTING_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setRoasting(opt.value)}
+                  disabled={!bean.inStock}
+                  aria-pressed={roasting === opt.value}
+                  className={`cursor-pointer rounded-full border px-3 py-[6px] text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                    roasting === opt.value
                       ? "border-ink bg-ink text-kraft"
                       : "border-border-strong text-ink hover:border-ink"
                   }`}

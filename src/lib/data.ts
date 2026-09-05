@@ -281,6 +281,48 @@ export const GRIND_LABELS_VI: Record<GrindType, string> = {
 };
 
 /**
+ * Roasting profile — which brew method the beans should be roasted for (a
+ * roast curve/degree decision made before shipping), independent of
+ * GrindType above (grind size is a separate prep step applied after the
+ * beans are roasted). Not a price or stock change — selectable on the
+ * product page/quick view and editable per line in the cart, and part of
+ * a cart line's identity just like grind (see sameLine in CartContext.tsx).
+ * Threaded through checkout as WooCommerce order line-item meta so staff
+ * see which profile to pull when preparing the order (see resolveCartLines
+ * in src/lib/cart.ts and the checkout API routes).
+ *
+ * `labelKey`/`fallback` follow the same pattern as GRIND_OPTIONS — looked
+ * up via useI18n()/t() (client) or t(dict, key, fallback) (server), with
+ * the Vietnamese copy living in locales/vi.json.
+ */
+export type RoastType = "phin" | "coldbrew" | "pourover" | "espresso";
+
+export const ROASTING_OPTIONS: { value: RoastType; labelKey: string; fallback: string }[] = [
+  { value: "phin", labelKey: "productDetail.roasting.phin", fallback: "For Phin" },
+  { value: "coldbrew", labelKey: "productDetail.roasting.coldbrew", fallback: "For Cold Brew" },
+  { value: "pourover", labelKey: "productDetail.roasting.pourover", fallback: "For Pour Over" },
+  { value: "espresso", labelKey: "productDetail.roasting.espresso", fallback: "For Espresso" },
+];
+
+/** Phin is the most common everyday brew method for EPIC's customers — see DEFAULT_GRIND above for the same reasoning applied to grind. */
+export const DEFAULT_ROASTING: RoastType = "phin";
+
+export function isRoastType(value: unknown): value is RoastType {
+  return typeof value === "string" && ROASTING_OPTIONS.some((r) => r.value === value);
+}
+
+/**
+ * Vietnamese label for a roasting value, used server-side for the
+ * WooCommerce order line-item note — same rationale as GRIND_LABELS_VI.
+ */
+export const ROASTING_LABELS_VI: Record<RoastType, string> = {
+  phin: "Rang cho Phin",
+  coldbrew: "Rang cho Coldbrew",
+  pourover: "Rang cho Pour Over",
+  espresso: "Rang cho Espresso",
+};
+
+/**
  * Pack-size FALLBACK for products that haven't been converted to a real
  * WooCommerce variable product yet (see `Bean.variations`/`PackVariation`
  * above) — "how many 250g bags one 'add to bag' action adds," presented as

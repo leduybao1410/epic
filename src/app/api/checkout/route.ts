@@ -201,6 +201,7 @@ export async function POST(request: Request) {
         total: String(l.lineTotal),
         meta_data: [
           { key: "Phân loại", value: l.grindLabel },
+          { key: "Kiểu rang", value: l.roastingLabel },
           { key: "Trọng lượng", value: l.packLabel },
         ],
       })),

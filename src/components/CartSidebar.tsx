@@ -7,7 +7,7 @@ import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
-import { GRIND_OPTIONS, PACK_OPTIONS, wholesaleTierUnitPrice, type PackVariation } from "@/lib/data";
+import { GRIND_OPTIONS, PACK_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice, type PackVariation } from "@/lib/data";
 
 /**
  * Slide-out cart panel, shared across every page via CartProvider's
@@ -22,6 +22,7 @@ export function CartSidebar() {
     subtotal,
     updateQuantity,
     updateGrind,
+    updateRoasting,
     updateVariation,
     removeItem,
     isSidebarOpen,
@@ -134,7 +135,7 @@ export function CartSidebar() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPickedPackByLine((prev) => {
       const liveKeys = new Set(
-        items.map((i) => `${i.bean.slug}-${i.grind}-${i.variation?.variationId ?? "base"}`),
+        items.map((i) => `${i.bean.slug}-${i.grind}-${i.roasting}-${i.variation?.variationId ?? "base"}`),
       );
       let changed = false;
       const next: Record<string, number> = {};
@@ -205,9 +206,9 @@ export function CartSidebar() {
         ) : (
           <>
             <div className="flex-1 divide-y divide-border overflow-y-auto px-6">
-              {items.map(({ bean, quantity, grind, variation }) => {
+              {items.map(({ bean, quantity, grind, roasting, variation }) => {
                 const variationId = variation?.variationId ?? null;
-                const lineKey = `${bean.slug}-${grind}-${variationId ?? "base"}`;
+                const lineKey = `${bean.slug}-${grind}-${roasting}-${variationId ?? "base"}`;
 
                 // Live pack-size variations for this product — from the
                 // on-open fetch first (so grid-added lines get real buttons
@@ -293,10 +294,28 @@ export function CartSidebar() {
                         <button
                           key={opt.value}
                           type="button"
-                          onClick={() => updateGrind(bean.slug, grind, opt.value, variationId)}
+                          onClick={() => updateGrind(bean.slug, grind, opt.value, roasting, variationId)}
                           aria-pressed={grind === opt.value}
                           className={`cursor-pointer rounded-full border px-2.5 py-[3px] text-[10px] tracking-[0.02em] uppercase transition-colors ${
                             grind === opt.value
+                              ? "border-ink bg-ink text-kraft"
+                              : "border-border-strong text-body-muted hover:border-ink hover:text-ink"
+                          }`}
+                        >
+                          {t(opt.labelKey, opt.fallback)}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {ROASTING_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => updateRoasting(bean.slug, grind, roasting, opt.value, variationId)}
+                          aria-pressed={roasting === opt.value}
+                          className={`cursor-pointer rounded-full border px-2.5 py-[3px] text-[10px] tracking-[0.02em] uppercase transition-colors ${
+                            roasting === opt.value
                               ? "border-ink bg-ink text-kraft"
                               : "border-border-strong text-body-muted hover:border-ink hover:text-ink"
                           }`}
@@ -324,7 +343,7 @@ export function CartSidebar() {
                               key={v.variationId}
                               type="button"
                               onClick={() =>
-                                updateVariation(bean.slug, grind, variationId, {
+                                updateVariation(bean.slug, grind, roasting, variationId, {
                                   variationId: v.variationId,
                                   weightLabel: v.weightLabel,
                                   price: v.price,
@@ -373,7 +392,7 @@ export function CartSidebar() {
                               type="button"
                               onClick={() => {
                                 setPickedPackByLine((prev) => ({ ...prev, [lineKey]: opt.value }));
-                                updateQuantity(bean.slug, grind, null, opt.value);
+                                updateQuantity(bean.slug, grind, roasting, null, opt.value);
                               }}
                               disabled={!opt.enabled}
                               aria-pressed={isActive}
@@ -396,7 +415,7 @@ export function CartSidebar() {
                       <div className="flex items-center rounded-full border border-border-strong">
                         <button
                           type="button"
-                          onClick={() => updateQuantity(bean.slug, grind, variationId, quantity - 1)}
+                          onClick={() => updateQuantity(bean.slug, grind, roasting, variationId, quantity - 1)}
                           aria-label="Decrease quantity"
                           className="w-7 cursor-pointer py-1 text-[14px] leading-none"
                         >
@@ -407,7 +426,7 @@ export function CartSidebar() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => updateQuantity(bean.slug, grind, variationId, quantity + 1)}
+                          onClick={() => updateQuantity(bean.slug, grind, roasting, variationId, quantity + 1)}
                           aria-label="Increase quantity"
                           className="w-7 cursor-pointer py-1 text-[14px] leading-none"
                         >
@@ -438,7 +457,7 @@ export function CartSidebar() {
                       </Link>
                       <button
                         type="button"
-                        onClick={() => removeItem(bean.slug, grind, variationId)}
+                        onClick={() => removeItem(bean.slug, grind, roasting, variationId)}
                         className="cursor-pointer font-mono text-[11px] tracking-[0.06em] text-body-muted uppercase hover:text-orange"
                       >
                         {t("cart.remove")}

@@ -172,6 +172,7 @@
     "increment": "Tăng số lượng",
     "decrement": "Giảm số lượng",
     "grindLabel": "Phân Loại",
+    "roastingLabel": "Kiểu Rang",
     "packLabel": "Trọng Lượng",
     "packComingSoon": "Sắp có",
     "grind": {
@@ -179,6 +180,12 @@
       "may": "Pha máy",
       "hat": "Nguyên hạt",
       "coldbrew": "Pha Coldbrew"
+    },
+    "roasting": {
+      "phin": "Rang cho Phin",
+      "coldbrew": "Rang cho Coldbrew",
+      "pourover": "Rang cho Pour Over",
+      "espresso": "Rang cho Espresso"
     },
     "pack": {
       "one": "250g",

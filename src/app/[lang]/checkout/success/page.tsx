@@ -8,7 +8,7 @@ import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd } from "@/lib/currency";
-import { GRIND_OPTIONS } from "@/lib/data";
+import { GRIND_OPTIONS, ROASTING_OPTIONS } from "@/lib/data";
 import { trackPurchase } from "@/lib/analytics";
 import { loadOrderReceipt, type OrderReceipt } from "@/lib/orderReceipt";
 
@@ -164,6 +164,8 @@ function CheckoutSuccessContent() {
                   {itemsList.map((item, idx) => {
                     const grindOpt = GRIND_OPTIONS.find((g) => g.value === item.grind);
                     const grindLabel = grindOpt ? t(grindOpt.labelKey, grindOpt.fallback) : "";
+                    const roastingOpt = ROASTING_OPTIONS.find((r) => r.value === item.roasting);
+                    const roastingLabel = roastingOpt ? t(roastingOpt.labelKey, roastingOpt.fallback) : "";
                     return (
                       <li
                         key={`${item.name}-${idx}`}
@@ -195,6 +197,11 @@ function CheckoutSuccessContent() {
                             {grindLabel && (
                               <span className="rounded-full border border-border-strong px-2 py-[1px] text-[10px] tracking-[0.03em] text-body-muted uppercase">
                                 {grindLabel}
+                              </span>
+                            )}
+                            {roastingLabel && (
+                              <span className="rounded-full border border-border-strong px-2 py-[1px] text-[10px] tracking-[0.03em] text-body-muted uppercase">
+                                {roastingLabel}
                               </span>
                             )}
                             {item.packLabel && (

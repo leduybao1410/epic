@@ -5,13 +5,14 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { useCart } from "@/components/CartContext";
-import type { Bean, GrindType } from "@/lib/data";
+import type { Bean, GrindType, RoastType } from "@/lib/data";
 import type { CartItemVariation } from "@/components/CartContext";
 
 type ReorderLine = {
   bean: Bean;
   quantity: number;
   grind: GrindType;
+  roasting: RoastType;
   variation: CartItemVariation | null;
 };
 
@@ -53,7 +54,7 @@ export function ReorderButton({ orderId }: { orderId: number }) {
       }
 
       for (const line of data.lines) {
-        addToBag(line.bean, line.quantity, line.grind, line.variation);
+        addToBag(line.bean, line.quantity, line.grind, line.roasting, line.variation);
       }
       closeSidebar();
 

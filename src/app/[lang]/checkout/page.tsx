@@ -10,7 +10,7 @@ import { useI18n } from "@/i18n/use-locale";
 import { useLocale } from "@/context/LocaleContext";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
-import { GRIND_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
+import { GRIND_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
 import { Turnstile } from "@/components/Turnstile";
 import { cartValue, trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout } from "@/lib/analytics";
 import {
@@ -141,6 +141,7 @@ export default function CheckoutPage() {
         slug: i.bean.slug,
         quantity: i.quantity,
         grind: i.grind,
+        roasting: i.roasting,
         variationId: i.variation?.variationId,
       })),
     [items],
@@ -654,6 +655,8 @@ export default function CheckoutPage() {
               {items.map((i) => {
                 const grindOpt = GRIND_OPTIONS.find((g) => g.value === i.grind);
                 const grindLabel = grindOpt ? t(grindOpt.labelKey, grindOpt.fallback) : "";
+                const roastingOpt = ROASTING_OPTIONS.find((r) => r.value === i.roasting);
+                const roastingLabel = roastingOpt ? t(roastingOpt.labelKey, roastingOpt.fallback) : "";
                 const unitPrice = parseVndPrice(i.variation?.price ?? i.bean.price);
                 // Same wholesale tier math the server applies at checkout
                 // (wholesaleTierUnitPrice) — a 1kg line past the ≥5kg/≥10kg
@@ -671,7 +674,7 @@ export default function CheckoutPage() {
                   i.variation?.weightLabel ?? formatWeight(i.bean.weightGrams * i.quantity);
                 return (
                   <li
-                    key={`${i.bean.slug}-${i.grind}-${i.variation?.variationId ?? "base"}`}
+                    key={`${i.bean.slug}-${i.grind}-${i.roasting}-${i.variation?.variationId ?? "base"}`}
                     className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
                   >
                     <div
@@ -706,6 +709,11 @@ export default function CheckoutPage() {
                         {grindLabel && (
                           <span className="rounded-full border border-border-strong px-2 py-[1px] text-[10px] tracking-[0.03em] text-body-muted uppercase">
                             {grindLabel}
+                          </span>
+                        )}
+                        {roastingLabel && (
+                          <span className="rounded-full border border-border-strong px-2 py-[1px] text-[10px] tracking-[0.03em] text-body-muted uppercase">
+                            {roastingLabel}
                           </span>
                         )}
                         {weightLabel && (

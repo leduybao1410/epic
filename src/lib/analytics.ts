@@ -1,5 +1,5 @@
 import type { CartItem } from "@/components/CartContext";
-import type { Bean, GrindType, PackVariation } from "@/lib/data";
+import type { Bean, GrindType, PackVariation, RoastType } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
 
 /**
@@ -52,9 +52,10 @@ export function beanToGaItem(
   quantity?: number,
   grind?: GrindType,
   variation?: VariationLike | null,
+  roasting?: RoastType,
 ): GaItem {
   const variant = variation ?? null;
-  const variantParts = [variant?.weightLabel, grind].filter(Boolean).join(" · ");
+  const variantParts = [variant?.weightLabel, grind, roasting].filter(Boolean).join(" · ");
   return {
     item_id: variant?.variationId ? `${bean.slug}-${variant.variationId}` : bean.slug,
     item_name: bean.name,
@@ -65,7 +66,7 @@ export function beanToGaItem(
 }
 
 export function cartLineToGaItem(item: CartItem): GaItem {
-  return beanToGaItem(item.bean, item.quantity, item.grind, item.variation);
+  return beanToGaItem(item.bean, item.quantity, item.grind, item.variation, item.roasting);
 }
 
 export function cartToGaItems(items: CartItem[]): GaItem[] {

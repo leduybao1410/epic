@@ -172,6 +172,7 @@
     "increment": "Increase quantity",
     "decrement": "Decrease quantity",
     "grindLabel": "Grind",
+    "roastingLabel": "Roasting",
     "packLabel": "Pack size",
     "packComingSoon": "Coming soon",
     "grind": {
@@ -179,6 +180,12 @@
       "may": "Espresso machine",
       "hat": "Whole bean",
       "coldbrew": "Cold brew"
+    },
+    "roasting": {
+      "phin": "For Phin",
+      "coldbrew": "For Cold Brew",
+      "pourover": "For Pour Over",
+      "espresso": "For Espresso"
     },
     "pack": {
       "one": "250g",

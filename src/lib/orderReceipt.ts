@@ -1,5 +1,5 @@
 import type { CartItem } from "@/components/CartContext";
-import type { GrindType } from "@/lib/data";
+import type { GrindType, RoastType } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
 
 /**
@@ -25,6 +25,8 @@ export type OrderReceiptItem = {
   image: string | null;
   /** Grind value (e.g. "phin") — the success page localizes the label via productDetail.grind.*. */
   grind: GrindType;
+  /** Roasting profile (e.g. "phin") — the success page localizes the label via productDetail.roasting.*. */
+  roasting: RoastType;
   /** Pack-size label, e.g. "500g" or "1kg" (a real variation's own label, or the derived total weight). */
   packLabel: string;
   quantity: number;
@@ -82,6 +84,7 @@ export function buildReceiptItems(items: CartItem[]): OrderReceiptItem[] {
       name: i.bean.name,
       image: i.bean.image,
       grind: i.grind,
+      roasting: i.roasting,
       packLabel: i.variation?.weightLabel ?? formatPackWeight(i.bean.weightGrams * i.quantity),
       quantity: i.quantity,
       unitPrice,

@@ -1,6 +1,6 @@
 import "server-only";
-import type { Bean, GrindType } from "@/lib/data";
-import { DEFAULT_GRIND, GRIND_LABELS_VI } from "@/lib/data";
+import type { Bean, GrindType, RoastType } from "@/lib/data";
+import { DEFAULT_GRIND, DEFAULT_ROASTING, GRIND_LABELS_VI, ROASTING_LABELS_VI } from "@/lib/data";
 import { getProductVariations, getProducts } from "@/lib/products";
 import type { OrderDetail } from "@/lib/account";
 
@@ -20,6 +20,7 @@ export type ReorderLine = {
   bean: Bean;
   quantity: number;
   grind: GrindType;
+  roasting: RoastType;
   /** The real pack-size variation, if one matches the order's pack label and is in stock. */
   variation: {
     variationId: number;
@@ -38,6 +39,11 @@ export type ReorderResult = {
 /** Reverse map: the VI grind label written to order meta → GrindType. */
 const GRIND_BY_VI_LABEL = new Map<string, GrindType>(
   (Object.entries(GRIND_LABELS_VI) as [GrindType, string][]).map(([grind, label]) => [label, grind]),
+);
+
+/** Reverse map: the VI roasting label written to order meta → RoastType. */
+const ROASTING_BY_VI_LABEL = new Map<string, RoastType>(
+  (Object.entries(ROASTING_LABELS_VI) as [RoastType, string][]).map(([roasting, label]) => [label, roasting]),
 );
 
 function metaValue(meta: { key: string; value: string }[], key: string): string {
@@ -66,6 +72,7 @@ export async function buildReorderLines(order: OrderDetail): Promise<ReorderResu
     }
 
     const grind = GRIND_BY_VI_LABEL.get(metaValue(item.meta, "Phân loại")) ?? DEFAULT_GRIND;
+    const roasting = ROASTING_BY_VI_LABEL.get(metaValue(item.meta, "Kiểu rang")) ?? DEFAULT_ROASTING;
     const packLabel = metaValue(item.meta, "Trọng lượng");
 
     let variation: ReorderLine["variation"] = null;
@@ -88,6 +95,7 @@ export async function buildReorderLines(order: OrderDetail): Promise<ReorderResu
       bean,
       quantity: Math.min(Math.max(Math.floor(item.quantity), 1), 99),
       grind,
+      roasting,
       variation,
     });
   }

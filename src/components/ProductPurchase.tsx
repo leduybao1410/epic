@@ -1,8 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Bean, GrindType, PackVariation } from "@/lib/data";
-import { DEFAULT_GRIND, GRIND_OPTIONS, PACK_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
+import type { Bean, GrindType, PackVariation, RoastType } from "@/lib/data";
+import {
+  DEFAULT_GRIND,
+  DEFAULT_ROASTING,
+  GRIND_OPTIONS,
+  PACK_OPTIONS,
+  ROASTING_OPTIONS,
+  wholesaleTierUnitPrice,
+} from "@/lib/data";
 import { useCart } from "@/components/CartContext";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { useI18n } from "@/i18n/use-locale";
@@ -37,6 +44,7 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
   const { addToBag } = useCart();
   const { t } = useI18n();
   const [grind, setGrind] = useState<GrindType>(DEFAULT_GRIND);
+  const [roasting, setRoasting] = useState<RoastType>(DEFAULT_ROASTING);
 
   const hasVariations = bean.variations.length > 0;
   const sortedVariations = useMemo(
@@ -89,8 +97,8 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
   useEffect(() => {
     if (lastViewTrackedId.current === bean.id) return;
     lastViewTrackedId.current = bean.id;
-    trackViewItem(beanToGaItem(bean, hasVariations ? quantity : packSize, grind, selectedVariation));
-  }, [bean, hasVariations, quantity, packSize, grind, selectedVariation]);
+    trackViewItem(beanToGaItem(bean, hasVariations ? quantity : packSize, grind, selectedVariation, roasting));
+  }, [bean, hasVariations, quantity, packSize, grind, roasting, selectedVariation]);
 
   useEffect(() => {
     return () => {
@@ -112,14 +120,14 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
   function handleAdd() {
     if (!canAdd) return;
     if (hasVariations && selectedVariation) {
-      addToBag(bean, quantity, grind, {
+      addToBag(bean, quantity, grind, roasting, {
         variationId: selectedVariation.variationId,
         weightLabel: selectedVariation.weightLabel,
         price: selectedVariation.price,
         weightGrams: selectedVariation.weightGrams,
       });
     } else {
-      addToBag(bean, packSize, grind, null);
+      addToBag(bean, packSize, grind, roasting, null);
     }
     setJustAdded(true);
     if (resetTimer.current) clearTimeout(resetTimer.current);
@@ -151,6 +159,30 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
               aria-pressed={grind === opt.value}
               className={`cursor-pointer rounded-full border px-4 py-2 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                 grind === opt.value
+                  ? "border-ink bg-ink text-kraft"
+                  : "border-border-strong text-ink hover:border-ink"
+              }`}
+            >
+              {t(opt.labelKey, opt.fallback)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
+          {t("productDetail.roastingLabel", "Roasting")}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {ROASTING_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => setRoasting(opt.value)}
+              disabled={!bean.inStock}
+              aria-pressed={roasting === opt.value}
+              className={`cursor-pointer rounded-full border px-4 py-2 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                roasting === opt.value
                   ? "border-ink bg-ink text-kraft"
                   : "border-border-strong text-ink hover:border-ink"
               }`}

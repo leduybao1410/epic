@@ -1,5 +1,13 @@
-import type { Bean, GrindType } from "@/lib/data";
-import { DEFAULT_GRIND, GRIND_LABELS_VI, isGrindType, wholesaleTierUnitPrice } from "@/lib/data";
+import type { Bean, GrindType, RoastType } from "@/lib/data";
+import {
+  DEFAULT_GRIND,
+  DEFAULT_ROASTING,
+  GRIND_LABELS_VI,
+  ROASTING_LABELS_VI,
+  isGrindType,
+  isRoastType,
+  wholesaleTierUnitPrice,
+} from "@/lib/data";
 import { getProductVariations, getProducts } from "@/lib/products";
 import { parseVndPrice } from "@/lib/currency";
 
@@ -17,6 +25,7 @@ export type CartLine = {
   slug: string;
   quantity: number;
   grind?: string;
+  roasting?: string;
   variationId?: number;
 };
 
@@ -30,6 +39,9 @@ export type ResolvedCartLine = {
   grind: GrindType;
   /** Vietnamese label for the WooCommerce order line-item note — see the checkout API routes. */
   grindLabel: string;
+  roasting: RoastType;
+  /** Vietnamese label for the WooCommerce order line-item note — see the checkout API routes. */
+  roastingLabel: string;
   /** Pack-size label for the WooCommerce order line-item note, e.g. "500g" — a real variation's own label when one was resolved, otherwise derived from the quantity-multiplier total (see formatWeightLabel). */
   packLabel: string;
   /** Set only when this line resolved to a real WooCommerce variation — pass through as `variation_id` on the order line item (see the checkout API routes). */
@@ -93,6 +105,7 @@ export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartL
       throw new InvalidCartError(`Invalid quantity for ${line.slug}`);
     }
     const grind: GrindType = isGrindType(line.grind) ? line.grind : DEFAULT_GRIND;
+    const roasting: RoastType = isRoastType(line.roasting) ? line.roasting : DEFAULT_ROASTING;
 
     const variations = variationsByProductId.get(bean.id) ?? [];
     let variation = null as (typeof variations)[number] | null;
@@ -141,6 +154,8 @@ export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartL
       unitWeightGrams,
       grind,
       grindLabel: GRIND_LABELS_VI[grind],
+      roasting,
+      roastingLabel: ROASTING_LABELS_VI[roasting],
       packLabel,
       variationId: variation?.variationId,
     };

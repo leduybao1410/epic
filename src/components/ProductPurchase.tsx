@@ -310,7 +310,7 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
           <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
             {t("productDetail.quantityLabel", "Quantity")}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <QuantityStepper value={quantity} onChange={setQuantity} />
             <span className="font-mono text-[12px] text-body-muted">
               × {formatVnd(effectiveUnitPrice)} = {formatVnd(effectiveUnitPrice * quantity)}

@@ -8,6 +8,9 @@ import {
 } from "@/lib/woocommerce";
 import {
   cartSubtotal,
+  cartWeightGrams,
+  formatWeightLabel,
+  FREE_SHIPPING_MIN_WEIGHT_GRAMS,
   InvalidCartError,
   isFreeShippingEligible,
   resolveCartLines,
@@ -96,41 +99,52 @@ export async function POST(request: Request) {
     throw err;
   }
   const subtotal = cartSubtotal(lines);
+  const weightGrams = cartWeightGrams(lines);
 
   // Never trust a client-computed fee or discount: recompute both here,
   // right before the amount is baked into the COD total the shipper will
   // collect. Free shipping is deliberately checked against the PRE-discount
   // subtotal (see PLAN_HEADLESS_INTEGRATION.md §5) — a coupon discount never
-  // pushes an order across the free-shipping line either way.
-  let realShippingFee: number;
-  let freeShippingThreshold: number;
+  // pushes an order across the free-shipping line either way. It's also
+  // checked against total weight (see FREE_SHIPPING_MIN_WEIGHT_GRAMS in
+  // src/lib/cart.ts) — a >=10kg bulk/wholesale order is free-ship
+  // regardless of subtotal.
+  const freeShippingThreshold = await getFreeShippingMinSubtotal();
+  const freeShipping = isFreeShippingEligible(subtotal, weightGrams, freeShippingThreshold);
+
+  let realShippingFee: number | undefined;
   try {
-    const [fee, threshold] = await Promise.all([
-      calculateFee({
-        toDistrictId: address.districtId,
-        toWardCode: address.wardCode,
-        insuranceValue: subtotal,
-        items: lines.map((l) => ({
-          name: l.bean.name,
-          quantity: l.quantity,
-          weightGrams: l.unitWeightGrams,
-        })),
-      }),
-      getFreeShippingMinSubtotal(),
-    ]);
+    const fee = await calculateFee({
+      toDistrictId: address.districtId,
+      toWardCode: address.wardCode,
+      insuranceValue: subtotal,
+      items: lines.map((l) => ({
+        name: l.bean.name,
+        quantity: l.quantity,
+        weightGrams: l.unitWeightGrams,
+      })),
+    });
     realShippingFee = fee.total;
-    freeShippingThreshold = threshold;
   } catch (err) {
     if (err instanceof GhnConfigError) {
       return NextResponse.json({ error: err.message }, { status: 500 });
     }
     if (err instanceof GhnApiError) {
-      return NextResponse.json(
-        { error: `Could not calculate shipping for this address: ${err.message}` },
-        { status: 422 },
-      );
+      if (!freeShipping) {
+        return NextResponse.json(
+          { error: `Could not calculate shipping for this address: ${err.message}` },
+          { status: 422 },
+        );
+      }
+      // Order already qualifies for free shipping either way (subtotal or
+      // the >=10kg bulk-weight rule) — a GHN quote failure here (most
+      // likely this order's weight exceeding GHN's standard parcel-size
+      // limits, for a genuinely large wholesale order) doesn't need to
+      // block it. realShippingFee stays undefined; the order note below
+      // flags that staff need to arrange/cost the shipment manually.
+    } else {
+      throw err;
     }
-    throw err;
   }
 
   // Coupon quoting is handled separately from the GHN/threshold block above
@@ -174,11 +188,11 @@ export async function POST(request: Request) {
 
   const discountAmount = couponResult.discountAmount;
 
-  // Free shipping over the threshold: the customer pays 0 shipping, but the
-  // real GHN-quoted fee (what staff will actually book/pay for the shipment)
-  // is still recorded in the order note below so it isn't lost.
-  const freeShipping = isFreeShippingEligible(subtotal, freeShippingThreshold);
-  const shippingFee = freeShipping ? 0 : realShippingFee;
+  // Free shipping (by subtotal or bulk weight): the customer pays 0
+  // shipping, but the real GHN-quoted fee (what staff will actually book/
+  // pay for the shipment), when GHN could quote one, is still recorded in
+  // the order note below so it isn't lost.
+  const shippingFee = freeShipping ? 0 : (realShippingFee as number);
 
   const total = subtotal + shippingFee - discountAmount;
 
@@ -238,7 +252,14 @@ export async function POST(request: Request) {
           : "") +
         ` COD total ${formatVnd(total)}.` +
         (freeShipping
-          ? ` Free shipping applied (subtotal ${formatVnd(subtotal)} ≥ ${formatVnd(freeShippingThreshold)}) — real GHN quote was ${formatVnd(realShippingFee)}, waived for the customer.`
+          ? ` Free shipping applied (${
+              weightGrams >= FREE_SHIPPING_MIN_WEIGHT_GRAMS
+                ? `bulk order — total weight ${formatWeightLabel(weightGrams)}`
+                : `subtotal ${formatVnd(subtotal)} ≥ ${formatVnd(freeShippingThreshold)}`
+            })` +
+            (realShippingFee !== undefined
+              ? ` — real GHN quote was ${formatVnd(realShippingFee)}, waived for the customer.`
+              : ` — GHN could not quote this order (likely its weight exceeds GHN's standard parcel limits); arrange and cost shipping manually.`)
           : "") +
         (discountAmount > 0
           ? ` Coupon(s) applied: ${couponResult.items.map((i) => i.code).join(", ")} — ${formatVnd(discountAmount)} off.`

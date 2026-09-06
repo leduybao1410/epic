@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { calculateFee, GhnApiError, GhnConfigError } from "@/lib/ghn";
 import {
   cartSubtotal,
+  cartWeightGrams,
   isFreeShippingEligible,
   InvalidCartError,
   resolveCartLines,
@@ -104,46 +105,52 @@ export async function POST(request: Request) {
     throw err;
   }
   const subtotal = cartSubtotal(lines);
+  const weightGrams = cartWeightGrams(lines);
 
   // Never trust a client-computed fee — same rule as the COD checkout route.
-  // The free-shipping threshold is fetched alongside the GHN fee quote —
-  // an independent, admin-editable WooCommerce settings read, no reason to
-  // serialize the two.
-  let realShippingFee: number;
-  let freeShippingThreshold: number;
+  const freeShippingThreshold = await getFreeShippingMinSubtotal();
+  // Free shipping by subtotal OR total weight (a >=10kg bulk/wholesale
+  // order) — same rule as the COD checkout route (see
+  // FREE_SHIPPING_MIN_WEIGHT_GRAMS in src/lib/cart.ts).
+  const freeShipping = isFreeShippingEligible(subtotal, weightGrams, freeShippingThreshold);
+
+  // The real GHN-quoted fee is still stashed on the pending order (when GHN
+  // could quote one) so the webhook's order note has it for staff
+  // reference.
+  let realShippingFee: number | undefined;
   try {
-    const [fee, threshold] = await Promise.all([
-      calculateFee({
-        toDistrictId: address.districtId,
-        toWardCode: address.wardCode,
-        insuranceValue: subtotal,
-        items: lines.map((l) => ({
-          name: l.bean.name,
-          quantity: l.quantity,
-          weightGrams: l.unitWeightGrams,
-        })),
-      }),
-      getFreeShippingMinSubtotal(),
-    ]);
+    const fee = await calculateFee({
+      toDistrictId: address.districtId,
+      toWardCode: address.wardCode,
+      insuranceValue: subtotal,
+      items: lines.map((l) => ({
+        name: l.bean.name,
+        quantity: l.quantity,
+        weightGrams: l.unitWeightGrams,
+      })),
+    });
     realShippingFee = fee.total;
-    freeShippingThreshold = threshold;
   } catch (err) {
     if (err instanceof GhnConfigError) {
       return NextResponse.json({ error: err.message }, { status: 500 });
     }
     if (err instanceof GhnApiError) {
-      return NextResponse.json(
-        { error: `Could not calculate shipping for this address: ${err.message}` },
-        { status: 422 },
-      );
+      if (!freeShipping) {
+        return NextResponse.json(
+          { error: `Could not calculate shipping for this address: ${err.message}` },
+          { status: 422 },
+        );
+      }
+      // Order already qualifies for free shipping either way — same
+      // tolerance as the COD checkout route: a GHN quote failure (most
+      // likely a bulk order's weight exceeding GHN's standard parcel
+      // limits) doesn't need to block it. realShippingFee stays undefined.
+    } else {
+      throw err;
     }
-    throw err;
   }
 
-  // Free shipping over the threshold — same rule as the COD checkout route.
-  // The real GHN-quoted fee is still stashed on the pending order so the
-  // webhook's order note has it for staff reference.
-  const shippingFee = isFreeShippingEligible(subtotal, freeShippingThreshold) ? 0 : realShippingFee;
+  const shippingFee = freeShipping ? 0 : (realShippingFee as number);
 
   // Coupon quoting — same fail-open-when-no-code / fail-closed-when-typed
   // policy as the COD route (see its comment for the full rationale). This

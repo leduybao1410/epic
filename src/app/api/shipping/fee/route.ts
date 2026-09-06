@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { calculateFee, GhnApiError, GhnConfigError } from "@/lib/ghn";
 import {
   cartSubtotal,
+  cartWeightGrams,
   isFreeShippingEligible,
   InvalidCartError,
   resolveCartLines,
@@ -73,13 +74,18 @@ export async function POST(request: Request) {
   try {
     const lines = await resolveCartLines(body.items);
     const subtotal = cartSubtotal(lines);
+    const weightGrams = cartWeightGrams(lines);
+    const freeShippingThreshold = await getFreeShippingMinSubtotal();
+    const freeShipping = isFreeShippingEligible(subtotal, weightGrams, freeShippingThreshold);
 
-    // Fetched in parallel: the real GHN quote doesn't depend on the
-    // admin-editable free-shipping threshold, and vice versa. Applying the
-    // same free-shipping rule here as the real checkout routes keeps this
-    // preview from ever showing a fee the customer won't actually be charged.
-    const [fee, freeShippingThreshold] = await Promise.all([
-      calculateFee({
+    // A cart that already qualifies for free shipping by weight (a bulk/
+    // wholesale order — see FREE_SHIPPING_MIN_WEIGHT_GRAMS) never needs a
+    // real GHN quote for this PREVIEW endpoint: skip the call entirely so a
+    // heavy cart's weight doesn't have to survive GHN's standard parcel-size
+    // limits just to show a $0 fee the customer won't be charged anyway.
+    let shippingFee = 0;
+    if (!freeShipping) {
+      const fee = await calculateFee({
         toDistrictId: target.districtId,
         toWardCode: target.wardCode,
         insuranceValue: subtotal,
@@ -88,11 +94,9 @@ export async function POST(request: Request) {
           quantity: l.quantity,
           weightGrams: l.unitWeightGrams,
         })),
-      }),
-      getFreeShippingMinSubtotal(),
-    ]);
-
-    const shippingFee = isFreeShippingEligible(subtotal, freeShippingThreshold) ? 0 : fee.total;
+      });
+      shippingFee = fee.total;
+    }
 
     return NextResponse.json({
       subtotal,

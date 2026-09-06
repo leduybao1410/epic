@@ -3,9 +3,11 @@
 /**
  * Quantity stepper shared by the product detail page and the cart sidebar:
  * a pill of quick-step buttons (−10/−5/−1/…/+1/+5/+10) around a numeric
- * input, clamped to [1, 99]. All edits funnel through a single `onChange`
- * so callers control the state (ProductPurchase's `quantity`,
- * CartSidebar's `updateQuantity`).
+ * input, clamped to [1, 999] (raised from 99 to allow the >=100/200/500kg
+ * wholesale tiers — a bulk order is entered as that many 1kg bags via the
+ * numeric input, not by clicking +1/+5/+10 hundreds of times). All edits
+ * funnel through a single `onChange` so callers control the state
+ * (ProductPurchase's `quantity`, CartSidebar's `updateQuantity`).
  */
 export function QuantityStepper({
   value,
@@ -14,7 +16,7 @@ export function QuantityStepper({
   value: number;
   onChange: (next: number) => void;
 }) {
-  const clamp = (n: number) => Math.min(99, Math.max(1, Math.round(n)));
+  const clamp = (n: number) => Math.min(999, Math.max(1, Math.round(n)));
 
   return (
     <div className="flex h-11 min-w-0 items-center divide-x divide-border-strong overflow-hidden rounded-full border border-border-strong bg-kraft shadow-sm">

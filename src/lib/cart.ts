@@ -101,7 +101,10 @@ export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartL
       throw new InvalidCartError(`${bean.name} is currently out of stock.`);
     }
     const quantity = Math.floor(line.quantity);
-    if (!Number.isFinite(quantity) || quantity < 1 || quantity > 99) {
+    // Raised from 99 to 999 to allow the >=100kg/>=200kg/>=500kg wholesale
+    // tiers (a bulk order is this many 1kg bags) — see WHOLESALE_TIER_META
+    // in src/lib/products.ts.
+    if (!Number.isFinite(quantity) || quantity < 1 || quantity > 999) {
       throw new InvalidCartError(`Invalid quantity for ${line.slug}`);
     }
     const grind: GrindType = isGrindType(line.grind) ? line.grind : DEFAULT_GRIND;
@@ -176,12 +179,29 @@ export function cartSubtotal(lines: ResolvedCartLine[]): number {
  */
 export const DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL = 500_000;
 
-/** Whether a cart subtotal qualifies for free shipping at the given threshold. */
+/**
+ * A cart also qualifies for free shipping once its total weight reaches
+ * this many grams (10kg), regardless of subtotal — a wholesale/bulk order
+ * (mirrors the >=10kg wholesale pricing tier — see WHOLESALE_TIER_META in
+ * src/lib/products.ts) that GHN's standard parcel-size quote isn't really
+ * built to price anyway (see the checkout routes' handling of a GHN
+ * failure on a bulk-weight order). Unlike DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL
+ * this isn't currently admin-editable in wp-admin — it's a fixed rule.
+ */
+export const FREE_SHIPPING_MIN_WEIGHT_GRAMS = 10_000;
+
+/**
+ * Whether a cart qualifies for free shipping — either its subtotal meets
+ * `subtotalThreshold`, or its total weight meets `weightThresholdGrams`
+ * (a bulk/wholesale order).
+ */
 export function isFreeShippingEligible(
   subtotal: number,
-  threshold: number = DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL,
+  weightGrams: number,
+  subtotalThreshold: number = DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL,
+  weightThresholdGrams: number = FREE_SHIPPING_MIN_WEIGHT_GRAMS,
 ): boolean {
-  return subtotal >= threshold;
+  return subtotal >= subtotalThreshold || weightGrams >= weightThresholdGrams;
 }
 
 export function cartWeightGrams(lines: ResolvedCartLine[]): number {

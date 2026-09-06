@@ -93,7 +93,7 @@ export async function buildReorderLines(order: OrderDetail): Promise<ReorderResu
 
     lines.push({
       bean,
-      quantity: Math.min(Math.max(Math.floor(item.quantity), 1), 99),
+      quantity: Math.min(Math.max(Math.floor(item.quantity), 1), 999),
       grind,
       roasting,
       variation,

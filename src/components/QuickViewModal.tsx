@@ -6,6 +6,7 @@ import Image from "next/image";
 import type { Bean, GrindType, RoastType } from "@/lib/data";
 import { DEFAULT_GRIND, DEFAULT_ROASTING, GRIND_OPTIONS, PACK_OPTIONS, ROASTING_OPTIONS } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
+import { QuantityStepper } from "@/components/QuantityStepper";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
@@ -249,6 +250,16 @@ export function QuickViewModal({
               </div>
             </div>
           )}
+
+          {/* Free-form quantity entry alongside the PACK_OPTIONS shortcuts
+              above — packSize doubles as quantity here (see the class doc
+              comment), so the stepper just writes straight into it. */}
+          <div className="mt-3">
+            <div className="mb-2 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
+              {t("productDetail.quantityLabel", "Quantity")}
+            </div>
+            <QuantityStepper value={packSize} onChange={setPackSize} />
+          </div>
 
           <button
             type="button"

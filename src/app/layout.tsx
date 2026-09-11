@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import Script from "next/script";
 import { Inter, JetBrains_Mono } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { DEFAULT_LOCALE } from "@/i18n/paths";
 import { SITE_URL, SITE_NAME } from "@/lib/seo";
@@ -126,6 +127,7 @@ export default async function RootLayout({
         />
         {children}
         <GoogleAnalytics />
+        <SpeedInsights />
         <Script src="https://news.google.com/swg/js/v1/publisher.js" strategy="afterInteractive" />
       </body>
     </html>

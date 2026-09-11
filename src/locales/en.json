@@ -361,6 +361,13 @@
       "relatedProducts": "Related coffee"
     },
     "preferredSource": "Add as preferred source",
+    "byline": {
+      "writtenBy": "Written by"
+    },
+    "author": {
+      "heading": "About the author",
+      "follow": "Follow on Instagram"
+    },
     "postFooter": {
       "eyebrow": "Epic Coffee Roaster",
       "title": "Specializing in",

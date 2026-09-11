@@ -102,6 +102,7 @@ type WpPost = {
   id: number;
   slug: string;
   date: string; // e.g. "2026-08-21T08:32:48" (site local time, no timezone suffix)
+  modified: string; // same format as `date`; WordPress's real last-edited timestamp
   categories: number[];
   tags: number[];
   meta?: WpPostMeta;
@@ -194,6 +195,7 @@ function resolveContent(topic: Topic, locale: Locale): NewsPost {
     slug: topic.slug,
     category: topic.category,
     date: topic.date,
+    modified: (source.modified || source.date).slice(0, 10),
     title: decodeHtmlEntities(htmlToText(source.title.rendered)),
     excerpt: htmlToText(source.excerpt.rendered),
     bodyHtml,

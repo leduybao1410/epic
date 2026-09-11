@@ -47,6 +47,12 @@ export type NewsPost = {
   /** ISO date (YYYY-MM-DD) — the post's publish date. Posts are always read
    *  back out sorted newest-first by this field. */
   date: string;
+  /** ISO date (YYYY-MM-DD) — the resolved-locale post's last-modified date
+   *  from WordPress (`modified`), used as the Article JSON-LD's
+   *  `dateModified` so the freshness signal reflects a real edit rather than
+   *  always mirroring `date`. Falls back to `date` if WordPress ever omits
+   *  the field. */
+  modified: string;
   /** Already resolved for the requested locale — see `resolveContent()`
    *  below. No further i18n lookup needed at the call site. */
   title: string;

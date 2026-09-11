@@ -9,7 +9,9 @@ import type { Locale } from "@/i18n/types";
 import { NewsSidebar } from "@/components/NewsSidebar";
 import { PreferredSourceButton } from "@/components/PreferredSourceButton";
 import { PostServicesFooter } from "@/components/PostServicesFooter";
+import { AuthorByline, AuthorBioCard } from "@/components/AuthorByline";
 import { buildAlternates, buildOpenGraph, buildTwitter, absoluteUrl, SITE_URL, SITE_NAME } from "@/lib/seo";
+import { AUTHOR_AVATAR_PATH, AUTHOR_SOCIAL_URL } from "@/lib/author";
 import type { NewsPost } from "@/lib/news-shared";
 
 function buildNewsArticleJsonLd(post: NewsPost, lang: Locale) {
@@ -23,9 +25,15 @@ function buildNewsArticleJsonLd(post: NewsPost, lang: Locale) {
     description: post.excerpt,
     image,
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: post.modified,
     inLanguage: lang === "vi" ? "vi" : "en",
-    author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    author: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+      image: absoluteUrl(AUTHOR_AVATAR_PATH),
+      sameAs: [AUTHOR_SOCIAL_URL],
+    },
     publisher: {
       "@type": "Organization",
       name: SITE_NAME,
@@ -116,6 +124,7 @@ export default async function NewsPostPage({
         <h1 className="mt-4 max-w-[820px] font-display text-[46px] leading-[1.1] font-normal">
           {post.title}
         </h1>
+        <AuthorByline lang={lang} />
       </div>
 
       {/* Banner */}
@@ -146,6 +155,7 @@ export default async function NewsPostPage({
               className="prose-news min-w-0 text-[16px] leading-[1.8] text-body [&_a]:text-orange [&_a]:underline [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:scroll-mt-28 [&_h2]:font-display [&_h2]:text-[26px] [&_h2]:font-normal [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:scroll-mt-28 [&_h3]:font-display [&_h3]:text-[20px] [&_h3]:font-normal [&_hr]:my-10 [&_hr]:border-border [&_img]:my-6 [&_img]:rounded-2xl [&_p]:mb-[18px]"
               dangerouslySetInnerHTML={{ __html: post.bodyHtml }}
             />
+            <AuthorBioCard lang={lang} />
             <PostServicesFooter
               dict={dict}
               ctaHref={path("/visit")}

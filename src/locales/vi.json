@@ -361,6 +361,13 @@
       "relatedProducts": "Cà phê liên quan"
     },
     "preferredSource": "Thêm làm nguồn ưu tiên",
+    "byline": {
+      "writtenBy": "Viết bởi"
+    },
+    "author": {
+      "heading": "Về tác giả",
+      "follow": "Theo dõi trên Instagram"
+    },
     "postFooter": {
       "eyebrow": "Epic Coffee Roaster",
       "title": "Chuyên cung cấp",

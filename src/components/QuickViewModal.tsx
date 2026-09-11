@@ -145,7 +145,7 @@ export function QuickViewModal({
         </button>
 
         <div
-          className={`relative aspect-square w-full shrink-0 overflow-hidden rounded-xl font-mono text-[12px] text-muted sm:w-[200px] ${
+          className={`relative aspect-square w-full shrink-0 self-start overflow-hidden rounded-xl font-mono text-[12px] text-muted sm:w-[200px] ${
             bean.image ? "" : "flex items-center justify-center bg-alt"
           }`}
           style={{ opacity: bean.inStock ? 1 : 0.5 }}

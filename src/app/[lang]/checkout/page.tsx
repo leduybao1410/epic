@@ -659,7 +659,7 @@ export default function CheckoutPage() {
                 const roastingLabel = roastingOpt ? t(roastingOpt.labelKey, roastingOpt.fallback) : "";
                 const unitPrice = parseVndPrice(i.variation?.price ?? i.bean.price);
                 // Same wholesale tier math the server applies at checkout
-                // (wholesaleTierUnitPrice) — a 1kg line past the ≥5kg/≥10kg
+                // (wholesaleTierUnitPrice) — a 1kg line past the ≥5kg
                 // threshold displays its discounted per-kg rate here too.
                 const unitPriceNumber =
                   wholesaleTierUnitPrice(

@@ -101,9 +101,10 @@ export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartL
       throw new InvalidCartError(`${bean.name} is currently out of stock.`);
     }
     const quantity = Math.floor(line.quantity);
-    // Raised from 99 to 999 to allow the >=100kg/>=200kg/>=500kg wholesale
-    // tiers (a bulk order is this many 1kg bags) — see WHOLESALE_TIER_META
-    // in src/lib/products.ts.
+    // Ceiling is 999 1kg bags — the >=100kg/>=200kg/>=500kg wholesale tiers
+    // that originally justified raising this from 99 are currently disabled
+    // (see WHOLESALE_TIER_META in src/lib/products.ts), but bulk orders are
+    // still entered as bag counts so the higher cap stays.
     if (!Number.isFinite(quantity) || quantity < 1 || quantity > 999) {
       throw new InvalidCartError(`Invalid quantity for ${line.slug}`);
     }
@@ -140,13 +141,13 @@ export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartL
 
     // Wholesale tier for the 1kg pack (see wholesaleTierUnitPrice in
     // data.ts): when a cart line resolves to the 1kg variation and its
-    // per-bag weight is 1000g, the per-kg rates that the shop owner set as
-    // product meta (`_epic_wholesale_5kg` / `_epic_wholesale_10kg`) take
-    // over once the line's total weight reaches a tier's minKg. "Total
-    // weight" here is the bag count of a 1kg line, so a customer ordering 5
-    // or 10 kg buys at the corresponding per-kg rate — and `unitPrice`
-    // (per-kg = per-bag, since a bag is exactly 1kg) drives `lineTotal`
-    // below. No target tier matched keeps the 1kg variation's own base price.
+    // per-bag weight is 1000g, the per-kg rate that the shop owner set as
+    // product meta (`_epic_wholesale_5kg`) takes over once the line's total
+    // weight reaches the tier's minKg. "Total weight" here is the bag count
+    // of a 1kg line, so a customer ordering 5kg buys at the ≥5kg per-kg rate
+    // — and `unitPrice` (per-kg = per-bag, since a bag is exactly 1kg)
+    // drives `lineTotal` below. No target tier matched keeps the 1kg
+    // variation's own base price.
     const effectiveUnitPrice = wholesaleTierUnitPrice(bean, unitWeightGrams, quantity) ?? unitPrice;
 
     return {
@@ -182,8 +183,7 @@ export const DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL = 500_000;
 /**
  * A cart also qualifies for free shipping once its total weight reaches
  * this many grams (10kg), regardless of subtotal — a wholesale/bulk order
- * (mirrors the >=10kg wholesale pricing tier — see WHOLESALE_TIER_META in
- * src/lib/products.ts) that GHN's standard parcel-size quote isn't really
+ * that GHN's standard parcel-size quote isn't really
  * built to price anyway (see the checkout routes' handling of a GHN
  * failure on a bulk-weight order). Unlike DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL
  * this isn't currently admin-editable in wp-admin — it's a fixed rule.

@@ -3,9 +3,9 @@
 /**
  * Quantity stepper shared by the product detail page and the cart sidebar:
  * a pill of quick-step buttons (−10/−5/−1/…/+1/+5/+10) around a numeric
- * input, clamped to [1, 999] (raised from 99 to allow the >=100/200/500kg
- * wholesale tiers — a bulk order is entered as that many 1kg bags via the
- * numeric input, not by clicking +1/+5/+10 hundreds of times). Every child
+ * input, clamped to [1, 999] (raised from 99 for large bulk orders, entered
+ * as that many 1kg bags via the numeric input, not by clicking +1/+5/+10
+ * hundreds of times). Every child
  * is `shrink-0` and the pill itself is `w-fit shrink-0`: on a narrow mobile
  * screen a flex sibling (e.g. ProductPurchase's price readout, which can
  * get long for 3-digit quantities) must never be able to squeeze the

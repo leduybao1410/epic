@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Bean, GrindType, PackVariation, RoastType } from "@/lib/data";
+import type { Bean, PackVariation } from "@/lib/data";
 import {
   DEFAULT_GRIND,
   DEFAULT_ROASTING,
-  GRIND_OPTIONS,
   PACK_OPTIONS,
-  ROASTING_OPTIONS,
   wholesaleTierUnitPrice,
 } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
@@ -17,11 +15,16 @@ import { formatVnd, parseVndPrice } from "@/lib/currency";
 import { beanToGaItem, trackViewItem } from "@/lib/analytics";
 
 /**
- * The interactive half of the product detail page: grind-type selector,
- * pack-size selector, quantity stepper, and add-to-bag button. Split out as
- * its own client component (mirroring BeanCard's justAdded pattern in
- * CoffeeShop.tsx) so the rest of the page — image, copy, description,
- * related products — can stay a plain server component.
+ * The interactive half of the product detail page: pack-size selector,
+ * quantity stepper, and add-to-bag button. Split out as its own client
+ * component (mirroring BeanCard's justAdded pattern in CoffeeShop.tsx) so the
+ * rest of the page — image, copy, description, related products — can stay a
+ * plain server component.
+ *
+ * The grind-type and roasting option rows are intentionally NOT rendered
+ * here — the product page shows only the pack sizes (250g / 500g / 1kg) with
+ * their price tags. Orders still carry the site defaults (see DEFAULT_GRIND /
+ * DEFAULT_ROASTING) as the prep note for the roastery.
  *
  * Pack size works one of two ways, depending on whether this product has
  * been converted to a real WooCommerce variable product (see
@@ -29,8 +32,9 @@ import { beanToGaItem, trackViewItem } from "@/lib/analytics";
  *  - Real variations present → each size button IS a specific WooCommerce
  *    variation with its own price/weight; the quantity stepper then sets how
  *    many bags to add. Selecting 1kg also reveals the wholesale per-kg
- *    tiers (≥5kg / ≥10kg, read from `bean.wholesaleTiers`), with the rule
- *    that currently applies auto-highlighted as the quantity changes.
+ *    tiers (≥5kg today — see WHOLESALE_TIER_META in src/lib/products.ts),
+ *    read from `bean.wholesaleTiers`, with the rule that currently applies
+ *    auto-highlighted as the quantity changes.
  *  - No variations (still a Simple product) → falls back to the original
  *    PACK_OPTIONS quantity-multiplier trick: picking "2" is just quantity
  *    2 of the same product/price, priced and weighed like any other
@@ -43,8 +47,10 @@ import { beanToGaItem, trackViewItem } from "@/lib/analytics";
 export function ProductPurchase({ bean }: { bean: Bean }) {
   const { addToBag } = useCart();
   const { t } = useI18n();
-  const [grind, setGrind] = useState<GrindType>(DEFAULT_GRIND);
-  const [roasting, setRoasting] = useState<RoastType>(DEFAULT_ROASTING);
+  // Grind/roasting selectors aren't shown on the product page (see the class
+  // doc comment), so these stay at the site defaults.
+  const grind = DEFAULT_GRIND;
+  const roasting = DEFAULT_ROASTING;
 
   const hasVariations = bean.variations.length > 0;
   const sortedVariations = useMemo(
@@ -145,54 +151,6 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
 
   return (
     <div className="space-y-5">
-      <div>
-        <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
-          {t("productDetail.grindLabel", "Grind")}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {GRIND_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setGrind(opt.value)}
-              disabled={!bean.inStock}
-              aria-pressed={grind === opt.value}
-              className={`cursor-pointer rounded-full border px-4 py-2 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                grind === opt.value
-                  ? "border-ink bg-ink text-kraft"
-                  : "border-border-strong text-ink hover:border-ink"
-              }`}
-            >
-              {t(opt.labelKey, opt.fallback)}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
-          {t("productDetail.roastingLabel", "Roasting")}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {ROASTING_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setRoasting(opt.value)}
-              disabled={!bean.inStock}
-              aria-pressed={roasting === opt.value}
-              className={`cursor-pointer rounded-full border px-4 py-2 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                roasting === opt.value
-                  ? "border-ink bg-ink text-kraft"
-                  : "border-border-strong text-ink hover:border-ink"
-              }`}
-            >
-              {t(opt.labelKey, opt.fallback)}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {hasVariations ? (
         <div>
           <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">

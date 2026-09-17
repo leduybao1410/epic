@@ -125,23 +125,18 @@ function attrOptions(attributes: WcAttribute[] | undefined, slug: string): strin
   return attributes?.find((a) => a.slug === slug)?.options ?? [];
 }
 
-const WHOLESALE_TIER_META = [
-  { key: "_epic_wholesale_5kg", minKg: 5 },
-  { key: "_epic_wholesale_10kg", minKg: 10 },
-  { key: "_epic_wholesale_100kg", minKg: 100 },
-  { key: "_epic_wholesale_200kg", minKg: 200 },
-  { key: "_epic_wholesale_500kg", minKg: 500 },
-] as const;
+// Only the ≥5kg tier is active. The 10kg / 100kg / 200kg / 500kg tiers were
+// disabled — their WooCommerce meta fields (`_epic_wholesale_10kg` etc.) may
+// still exist in wp-admin, but they're no longer read, listed, or priced
+// against here. Re-add an entry to switch a larger tier back on.
+const WHOLESALE_TIER_META = [{ key: "_epic_wholesale_5kg", minKg: 5 }] as const;
 
 /**
  * Reads the 1kg wholesale tier prices from WooCommerce product meta
- * (`_epic_wholesale_5kg` / `_epic_wholesale_10kg` / `_epic_wholesale_100kg` /
- * `_epic_wholesale_200kg` / `_epic_wholesale_500kg`, each a per-kg VND rate
- * the shop owner edits in wp-admin). Returns tiers sorted ascending by
- * `minKg`, dropping any that don't parse to a positive integer — a product
- * can set any subset of these (e.g. only up to 10kg) and simply omit the
- * rest. Empty array when no tiers are configured — the 1kg variation then
- * keeps its own base price.
+ * (`_epic_wholesale_5kg`, a per-kg VND rate the shop owner edits in
+ * wp-admin). Returns tiers sorted ascending by `minKg`, dropping any that
+ * don't parse to a positive integer. Empty array when no tiers are
+ * configured — the 1kg variation then keeps its own base price.
  */
 function parseWholesaleTiers(meta: WcProduct["meta_data"]): { minKg: number; pricePerKg: number }[] {
   return WHOLESALE_TIER_META.flatMap(({ key, minKg }) => {

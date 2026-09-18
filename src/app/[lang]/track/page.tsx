@@ -41,7 +41,8 @@ export default async function TrackOrderPage({
 }) {
   const { lang } = await params;
   const { code: rawCode } = await searchParams;
-  const code = (rawCode ?? "").trim().toUpperCase();
+  // Tolerate a leading "#" (e.g. "#EPIC-XXXXXX").
+  const code = (rawCode ?? "").trim().replace(/^#+/, "").toUpperCase();
 
   let initialResult: OrderLookupResult | null = null;
   let initialNotFound = false;

@@ -7,6 +7,7 @@
     "wholesale": "Bán Sỉ",
     "visit": "Ghé Thăm",
     "shopBtn": "Shop Beans",
+    "trackOrder": "Track order",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "cart": "Bag",
@@ -44,7 +45,8 @@
       "titleLine2": "each day.",
       "body": "A single specialty roastery, a robusta farm in Đà Lạt, and a neighbourhood café on Ngô Thời Nhiệm — all three, real.",
       "ctaShop": "Explore our coffee",
-      "ctaVisit": "Visit the café"
+      "ctaVisit": "Visit the café",
+      "ctaTrack": "Track order"
     },
     "intro": {
       "eyebrow": "Farm · Roastery · Cup",

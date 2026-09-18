@@ -7,6 +7,7 @@
     "wholesale": "Bán Sỉ",
     "visit": "Ghé Thăm",
     "shopBtn": "Mua Cà Phê",
+    "trackOrder": "Tra cứu đơn hàng",
     "openMenu": "Mở menu",
     "closeMenu": "Đóng menu",
     "cart": "Giỏ Hàng",
@@ -44,7 +45,8 @@
       "titleLine2": "một điều tốt hơn.",
       "body": "Một xưởng rang cà phê đặc sản duy nhất, một nông trại robusta ở Đà Lạt, và một quán cà phê khu phố trên đường Ngô Thời Nhiệm — cả ba đều có thật.",
       "ctaShop": "Khám phá cà phê",
-      "ctaVisit": "Ghé thăm quán"
+      "ctaVisit": "Ghé thăm quán",
+      "ctaTrack": "Tra cứu đơn hàng"
     },
     "intro": {
       "eyebrow": "Nông trại · Xưởng rang · Tách cà phê",

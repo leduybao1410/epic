@@ -141,7 +141,11 @@ export function getSampleOptions(lang: Locale) {
 }
 
 export async function trackOrderByCode(code: string, request: Request) {
-  const normalized = decodeURIComponent(code ?? "").trim().toUpperCase();
+  // Tolerate a leading "#" (people/agents often type "#EPIC-XXXXXX").
+  const normalized = decodeURIComponent(code ?? "")
+    .trim()
+    .replace(/^#+/, "")
+    .toUpperCase();
   if (!normalized || !normalized.startsWith("EPIC-")) {
     throw new PublicApiError(
       400,

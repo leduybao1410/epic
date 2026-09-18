@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { LuPackageSearch } from "react-icons/lu";
 import { getFeaturedProducts, getProducts } from "@/lib/products";
 import { getRecentPosts } from "@/lib/news";
 import { getTranslations, t } from "@/i18n/locales";
@@ -105,7 +106,7 @@ export default async function HomePage({
           <p className="my-[26px] max-w-[460px] text-[17px] leading-[1.6] text-panel-body">
             {tt("home.hero.body")}
           </p>
-          <div className="flex gap-[14px]">
+          <div className="flex flex-wrap gap-[14px]">
             <Link
               href={path("/coffee")}
               className="rounded-full bg-orange px-[30px] py-[15px] text-[14px] tracking-[0.06em] text-white uppercase transition-opacity hover:opacity-90"
@@ -117,6 +118,13 @@ export default async function HomePage({
               className="rounded-full border-[1.5px] border-kraft px-[30px] py-[15px] text-[14px] tracking-[0.06em] text-kraft uppercase transition-colors hover:bg-kraft hover:text-ink"
             >
               {tt("home.hero.ctaVisit")}
+            </Link>
+            <Link
+              href={path("/track")}
+              className="flex items-center gap-2 rounded-full border-[1.5px] border-kraft/60 px-[26px] py-[15px] text-[14px] tracking-[0.06em] text-kraft uppercase transition-colors hover:border-kraft hover:bg-kraft/10"
+            >
+              <LuPackageSearch size={16} strokeWidth={1.5} />
+              {tt("home.hero.ctaTrack")}
             </Link>
           </div>
         </div>

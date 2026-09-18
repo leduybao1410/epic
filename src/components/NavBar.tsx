@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LuShoppingBag } from "react-icons/lu";
+import { LuPackageSearch, LuShoppingBag } from "react-icons/lu";
 import { navItems } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
@@ -79,6 +79,13 @@ export function NavBar() {
 
         <div className="hidden items-center gap-5 md:flex">
           <LanguageSwitcher />
+          <Link
+            href={localizedPath("/track")}
+            className="relative flex items-center gap-2 rounded-full border-[1.5px] border-ink px-[22px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:border-orange hover:text-orange"
+          >
+            <LuPackageSearch size={16} strokeWidth={1.5} />
+            {t("nav.trackOrder")}
+          </Link>
           <Link
             href={localizedPath("/coffee")}
             className="relative rounded-full border-[1.5px] border-ink px-[22px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft"
@@ -234,6 +241,14 @@ export function NavBar() {
               <AccountButton />
               <LanguageSwitcher />
             </div>
+            <Link
+              href={localizedPath("/track")}
+              onClick={closeMenu}
+              className="relative flex items-center justify-center gap-2 rounded-full border-[1.5px] border-ink px-[22px] py-[12px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:border-orange hover:text-orange"
+            >
+              <LuPackageSearch size={18} strokeWidth={1.5} />
+              {t("nav.trackOrder")}
+            </Link>
             <button
               type="button"
               onClick={() => {

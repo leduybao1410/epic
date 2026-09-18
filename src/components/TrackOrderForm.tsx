@@ -59,7 +59,7 @@ function TrackOrderContent({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const trimmed = code.trim().toUpperCase();
+    const trimmed = code.trim().replace(/^#+/, "").toUpperCase();
     if (!trimmed.startsWith("EPIC-") || trimmed.length < 11) {
       setState({ status: "error", message: t("track.errorCode") });
       return;

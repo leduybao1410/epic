@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LuPackageSearch, LuShoppingBag } from "react-icons/lu";
+import { LuChevronDown, LuPackageSearch, LuShoppingBag } from "react-icons/lu";
 import { navItems } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
@@ -62,6 +62,49 @@ export function NavBar() {
         <div className="hidden items-center gap-8 text-sm tracking-[0.05em] md:flex">
           {navItems.map((item) => {
             const active = activePath === item.href;
+            const childActive = item.children?.some(
+              (child) => activePath === child.href
+            );
+            if (item.children?.length) {
+              return (
+                <div key={item.href} className="group relative">
+                  <Link
+                    href={localizedPath(item.href)}
+                    className={`flex items-center gap-1 border-b-2 pb-[3px] transition-colors ${active || childActive
+                      ? "border-orange text-orange"
+                      : "border-transparent text-body hover:text-orange"
+                      }`}
+                  >
+                    {t(`nav.${item.key}`)}
+                    <LuChevronDown
+                      size={14}
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                      className="transition-transform duration-150 group-hover:rotate-180"
+                    />
+                  </Link>
+                  <div className="invisible absolute top-full left-1/2 z-[120] -translate-x-1/2 pt-3 opacity-0 transition-all duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                    <div className="min-w-[180px] rounded-xl border border-border bg-kraft py-2 shadow-lg">
+                      {item.children.map((child) => {
+                        const childIsActive = activePath === child.href;
+                        return (
+                          <Link
+                            key={child.href}
+                            href={localizedPath(child.href)}
+                            className={`block px-5 py-2 transition-colors ${childIsActive
+                              ? "text-orange"
+                              : "text-body hover:text-orange"
+                              }`}
+                          >
+                            {t(`nav.${child.key}`)}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            }
             return (
               <Link
                 key={item.href}
@@ -222,16 +265,40 @@ export function NavBar() {
           <div className="flex flex-col gap-1 text-base tracking-[0.03em]">
             {navItems.map((item) => {
               const active = activePath === item.href;
+              const childActive = item.children?.some(
+                (child) => activePath === child.href
+              );
               return (
-                <Link
-                  key={item.href}
-                  href={localizedPath(item.href)}
-                  onClick={closeMenu}
-                  className={`border-b border-border py-3 transition-colors ${active ? "text-orange" : "text-body hover:text-orange"
-                    }`}
-                >
-                  {t(`nav.${item.key}`)}
-                </Link>
+                <div key={item.href} className="border-b border-border">
+                  <Link
+                    href={localizedPath(item.href)}
+                    onClick={closeMenu}
+                    className={`block py-3 transition-colors ${active || childActive ? "text-orange" : "text-body hover:text-orange"
+                      }`}
+                  >
+                    {t(`nav.${item.key}`)}
+                  </Link>
+                  {item.children?.length ? (
+                    <div className="-mt-1 flex flex-col pb-2">
+                      {item.children.map((child) => {
+                        const childIsActive = activePath === child.href;
+                        return (
+                          <Link
+                            key={child.href}
+                            href={localizedPath(child.href)}
+                            onClick={closeMenu}
+                            className={`block py-2 pl-4 text-[15px] transition-colors ${childIsActive
+                              ? "text-orange"
+                              : "text-body-muted hover:text-orange"
+                              }`}
+                          >
+                            {t(`nav.${child.key}`)}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </div>
               );
             })}
           </div>

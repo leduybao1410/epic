@@ -500,11 +500,17 @@ export const hours = [
   { id: "holiday", time: "8:00 – 22:00" },
 ];
 
-export const navItems = [
+export type NavChild = { href: string; key: string };
+export type NavItem = { href: string; key: string; children?: NavChild[] };
+
+export const navItems: NavItem[] = [
   { href: "/coffee", key: "coffee" },
-  { href: "/roastery", key: "roastery" },
+  {
+    href: "/roastery",
+    key: "roastery",
+    children: [{ href: "/wholesale", key: "wholesale" }],
+  },
   { href: "/shop", key: "shop" },
   { href: "/news", key: "news" },
-  { href: "/wholesale", key: "wholesale" },
   { href: "/visit", key: "visit" },
 ];

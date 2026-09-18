@@ -297,6 +297,9 @@
       "title": "Nhận thử cà phê, miễn phí.",
       "body": "Cho chúng tôi biết bạn muốn nhận mẫu ở đâu và khẩu vị nào bạn muốn thử trước — chúng tôi sẽ gửi mẫu miễn phí đến tận nơi trên khắp Việt Nam.",
       "note": "Mỗi hộ gia đình nhận một mẫu miễn phí. Thông tin của bạn chỉ dùng để giao mẫu.",
+      "needs": "Để nhận mẫu miễn phí, vui lòng cung cấp họ tên, số điện thoại và địa chỉ nhận hàng (tỉnh/thành, phường/xã, đường). Email không bắt buộc.",
+      "chooseTaste": "Chọn khẩu vị (một loại)",
+      "chooseBrew": "Chọn cách pha (tùy chọn)",
       "optional": "(tùy chọn)",
       "formName": "Họ và tên",
       "formNamePlaceholder": "Nguyễn Văn A",
@@ -816,6 +819,10 @@
         {
           "question": "Có cung cấp và bảo dưỡng máy cà phê không?",
           "answer": "Có. Chúng tôi cung cấp, cho thuê và thu mua máy espresso, đồng thời canh chỉnh máy xay và máy pha khớp với hương vị bạn đã nếm tại xưởng. Máy hết bảo hành được bảo dưỡng với giá ưu đãi cho khách hàng chúng tôi cung cấp."
+        },
+        {
+          "question": "Làm sao để nhận mẫu cà phê miễn phí và có thể chọn gì?",
+          "answer": "Dùng biểu mẫu nhận mẫu miễn phí trên trang xưởng rang. Cung cấp họ tên, số điện thoại (10 chữ số, bắt đầu bằng 0) và địa chỉ nhận hàng — tỉnh/thành, phường/xã và đường; email không bắt buộc. Chọn khẩu vị: Robusta Natural, Robusta Honey hoặc Arabica Việt Nam. Bạn cũng có thể chọn cách pha (tùy chọn): Pha Phin, Espresso, Cold Brew hoặc Pour Over. Mỗi hộ gia đình nhận một mẫu miễn phí trên khắp Việt Nam."
         }
       ]
     },

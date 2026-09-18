@@ -297,6 +297,9 @@
       "title": "Try our coffee, on us.",
       "body": "Tell us where to send it and which roast you'd like to taste first — we'll ship a free sample to your door anywhere in Việt Nam.",
       "note": "One free sample per household. We'll only use your details to deliver it.",
+      "needs": "To request a free sample, provide your full name, phone number and delivery address (province/city, ward/commune, street). Email is optional.",
+      "chooseTaste": "Choose a taste (one)",
+      "chooseBrew": "Choose a brew style (optional)",
       "optional": "(optional)",
       "formName": "Full name",
       "formNamePlaceholder": "Your name",
@@ -816,6 +819,10 @@
         {
           "question": "Do you supply and service coffee machines?",
           "answer": "Yes. We supply, rent and buy back espresso machines, and we dial in grinders and brewers to match the profile you tasted at the roastery. Out-of-warranty equipment is serviced at preferential rates for customers we supply."
+        },
+        {
+          "question": "How do I request a free coffee sample, and what can I choose?",
+          "answer": "Use the free-sample form on the roastery page. Provide your full name, phone number (10 digits starting with 0) and delivery address — province/city, ward/commune and street; email is optional. Choose a taste: Robusta Natural, Robusta Honey or Arabica Việt Nam. You can also choose a brew style (optional): Pha Phin, Espresso, Cold Brew or Pour Over. We ship one free sample per household anywhere in Việt Nam."
         }
       ]
     },

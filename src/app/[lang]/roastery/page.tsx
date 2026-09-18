@@ -244,6 +244,22 @@ export default async function RoasteryPage({
           <p className="mt-4 max-w-[520px] text-[13px] leading-[1.7] text-body-muted">
             {tt("roastery.sample.note")}
           </p>
+          {/* Plain-text form requirements — the taste/brew choices also live in
+              the <select> below, but options inside a closed dropdown are
+              invisible to AI/crawler text extraction, so spell them out here. */}
+          <p className="mt-5 max-w-[520px] text-[14px] leading-[1.7] text-body">
+            {tt("roastery.sample.needs")}
+          </p>
+          <ul className="mt-3 max-w-[520px] list-disc space-y-1 pl-5 text-[14px] leading-[1.7] text-body">
+            <li>
+              {tt("roastery.sample.chooseTaste")}:{" "}
+              {SAMPLE_TASTE_OPTIONS.map((o) => t(dict, o.labelKey, o.fallback)).join(", ")}
+            </li>
+            <li>
+              {tt("roastery.sample.chooseBrew")}:{" "}
+              {SAMPLE_BREW_OPTIONS.map((o) => t(dict, o.labelKey, o.fallback)).join(", ")}
+            </li>
+          </ul>
         </div>
         <SampleForm />
       </div>

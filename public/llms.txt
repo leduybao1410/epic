@@ -58,6 +58,17 @@ https://www.epicroastery.coffee/api/public/v1/samples/options
 Submit a request: POST https://www.epicroastery.coffee/api/public/v1/sample-requests
 The human-facing form lives on https://www.epicroastery.coffee/en/roastery
 
+## Order tracking
+
+Customers track an order with the code from their confirmation email — the
+prefix "EPIC-" plus six letters/digits, e.g. EPIC-ZPXE57. No login is needed,
+and the lookup returns status and shipping info only, never personal data.
+
+- Human page (result is server-rendered, visible without JavaScript):
+  https://www.epicroastery.coffee/en/track?code=EPIC-ZPXE57
+- JSON API: GET https://www.epicroastery.coffee/api/public/v1/orders/EPIC-ZPXE57
+- An unknown code returns HTTP 404 with {"error":"...","code":"order_not_found"}.
+
 ## API for AI agents
 
 No API key required. Read the live coffee catalog (prices and stock), look up

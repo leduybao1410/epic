@@ -15,24 +15,47 @@ type LookupState =
   | { status: "not-found" }
   | { status: "error"; message: string };
 
-export function TrackOrderForm({ lang }: { lang: string }) {
+export function TrackOrderForm({
+  lang,
+  initialResult,
+  initialNotFound,
+}: {
+  lang: string;
+  initialResult?: OrderLookupResult | null;
+  initialNotFound?: boolean;
+}) {
   return (
     <Suspense fallback={null}>
-      <TrackOrderContent key={lang} />
+      <TrackOrderContent
+        key={lang}
+        initialResult={initialResult}
+        initialNotFound={initialNotFound}
+      />
     </Suspense>
   );
 }
 
-function TrackOrderContent() {
+function TrackOrderContent({
+  initialResult,
+  initialNotFound,
+}: {
+  initialResult?: OrderLookupResult | null;
+  initialNotFound?: boolean;
+}) {
   const params = useSearchParams();
   const { t } = useI18n();
   const localizedPath = useLocalizedPath();
 
   const initialCode = params.get("code") ?? "";
   const [code, setCode] = useState(initialCode);
-  const [state, setState] = useState<LookupState>(
-    initialCode ? { status: "loading" } : { status: "idle" },
-  );
+  // The server already looked the code up (see [lang]/track/page.tsx), so the
+  // result is in the initial HTML. Only fall back to a client fetch when the
+  // URL had a code but the server pass didn't return a definite answer.
+  const [state, setState] = useState<LookupState>(() => {
+    if (initialResult) return { status: "found", result: initialResult };
+    if (initialNotFound) return { status: "not-found" };
+    return initialCode ? { status: "loading" } : { status: "idle" };
+  });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

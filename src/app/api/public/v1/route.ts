@@ -58,6 +58,12 @@ export function GET(request: Request) {
             submit: `${PUBLIC_API_BASE}/quote-requests`,
             note: "Wholesale per-kg pricing is never published; request a quote.",
           },
+          orders: {
+            track: `${PUBLIC_API_BASE}/orders/{code}`,
+            humanPage: `${SITE_URL}/en/track?code=EPIC-ZPXE57`,
+            codeFormat: "EPIC- plus six letters/digits (e.g. EPIC-ZPXE57)",
+            note: "No login. Returns status and shipping only, never personal data.",
+          },
         },
         { lang },
       ),

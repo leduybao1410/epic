@@ -359,6 +359,14 @@ export const roastSteps = [
   { id: "restPack", no: "04" },
 ];
 
+/** Services that sit around the roast itself — the "bán bằng dịch vụ đi kèm"
+ *  positioning from the 17-09-2026 sales meeting, shown on the roastery page. */
+export const capabilities = [
+  { id: "customRoast", no: "01" },
+  { id: "privateLabel", no: "02" },
+  { id: "cupping", no: "03" },
+];
+
 export const pourovers = [
   { id: "ethiopia-konga", name: "Ethiopia Konga", notes: "green apple, lemongrass", price: "70.000₫" },
   { id: "kenya-nyeri-aa", name: "Kenya Nyeri AA", notes: "tomato, lychee, bright", price: "75.000₫" },
@@ -415,10 +423,75 @@ export const WHOLESALE_TOPIC_LABELS_VI: Record<WholesaleTopic, string> = {
   other: "Khác",
 };
 
+/**
+ * Free-coffee-sample form's "favourite taste" — the three sample roasts the
+ * roastery ships (two robusta processes and one Vietnamese arabica). Same
+ * `value`/`labelKey`/`fallback` shape as the options above, looked up via
+ * useI18n()/t() in the form component.
+ */
+export type SampleTaste = "robusta_natural" | "robusta_honey" | "arabica_vn";
+
+export const SAMPLE_TASTE_OPTIONS: { value: SampleTaste; labelKey: string; fallback: string }[] = [
+  { value: "robusta_natural", labelKey: "roastery.sample.tasteRobustaNatural", fallback: "Robusta Natural" },
+  { value: "robusta_honey", labelKey: "roastery.sample.tasteRobustaHoney", fallback: "Robusta Honey" },
+  { value: "arabica_vn", labelKey: "roastery.sample.tasteArabicaVn", fallback: "Arabica Việt Nam" },
+];
+
+export function isSampleTaste(value: unknown): value is SampleTaste {
+  return typeof value === "string" && SAMPLE_TASTE_OPTIONS.some((o) => o.value === value);
+}
+
+/**
+ * Vietnamese label for a taste value, used server-side
+ * (src/app/api/sample/route.ts) so the admin notification email — read by
+ * EPIC staff — always shows a Vietnamese label regardless of which storefront
+ * locale the request was submitted from. Kept aligned with
+ * Epic_Sample_Rest_Api::VALID_TASTES in the WordPress module.
+ */
+export const SAMPLE_TASTE_LABELS_VI: Record<SampleTaste, string> = {
+  robusta_natural: "Robusta Natural",
+  robusta_honey: "Robusta Honey",
+  arabica_vn: "Arabica Việt Nam",
+};
+
+/**
+ * Free-coffee-sample form's "brew style" — how the requester plans to brew
+ * the sample, so the roastery can ship a matching grind/recipe card. Same
+ * `value`/`labelKey`/`fallback` shape as SAMPLE_TASTE_OPTIONS.
+ */
+export type SampleBrew = "phin" | "espresso" | "coldbrew" | "pourover";
+
+export const SAMPLE_BREW_OPTIONS: { value: SampleBrew; labelKey: string; fallback: string }[] = [
+  { value: "phin", labelKey: "roastery.sample.brewPhin", fallback: "Pha Phin" },
+  { value: "espresso", labelKey: "roastery.sample.brewEspresso", fallback: "Espresso" },
+  { value: "coldbrew", labelKey: "roastery.sample.brewColdbrew", fallback: "Cold Brew" },
+  { value: "pourover", labelKey: "roastery.sample.brewPourover", fallback: "Pour Over" },
+];
+
+export function isSampleBrew(value: unknown): value is SampleBrew {
+  return typeof value === "string" && SAMPLE_BREW_OPTIONS.some((o) => o.value === value);
+}
+
+/**
+ * Vietnamese label for a brew value, used server-side
+ * (src/app/api/sample/route.ts) so the admin notification / thank-you emails
+ * always show a Vietnamese label regardless of storefront locale. Kept
+ * aligned with Epic_Sample_Rest_Api::VALID_BREWS in the WordPress module.
+ */
+export const SAMPLE_BREW_LABELS_VI: Record<SampleBrew, string> = {
+  phin: "Pha Phin",
+  espresso: "Espresso",
+  coldbrew: "Cold Brew",
+  pourover: "Pour Over",
+};
+
 export const services = [
   { id: "wholesale", no: "01" },
-  { id: "oem", no: "02" },
-  { id: "setup", no: "03" },
+  { id: "blend", no: "02" },
+  { id: "oem", no: "03" },
+  { id: "setup", no: "04" },
+  { id: "machines", no: "05" },
+  { id: "tasting", no: "06" },
 ];
 
 export const hours = [

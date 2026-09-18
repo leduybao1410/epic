@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { services } from "@/lib/data";
 import { WholesaleForm } from "@/components/WholesaleForm";
+import { FaqSection } from "@/components/FaqSection";
 import { getTranslations, t } from "@/i18n/locales";
 import type { Locale } from "@/i18n/types";
 import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
@@ -89,6 +90,14 @@ export default async function WholesalePage({
         </div>
         <WholesaleForm />
       </div>
+
+      {/* FAQ — answers the commercial questions (minimums, OEM, training,
+          coverage) that a B2B buyer or an AI answer engine asks first. */}
+      <FaqSection
+        eyebrow={tt("faq.eyebrow")}
+        title={tt("faq.title")}
+        items={dict.faq.wholesale.items}
+      />
     </div>
   );
 }

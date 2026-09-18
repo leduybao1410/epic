@@ -11,7 +11,7 @@ import { PreferredSourceButton } from "@/components/PreferredSourceButton";
 import { PostServicesFooter } from "@/components/PostServicesFooter";
 import { AuthorByline, AuthorBioCard } from "@/components/AuthorByline";
 import { buildAlternates, buildOpenGraph, buildTwitter, absoluteUrl, SITE_URL, SITE_NAME } from "@/lib/seo";
-import { AUTHOR_AVATAR_PATH, AUTHOR_SOCIAL_URL } from "@/lib/author";
+import { AUTHOR_AVATAR_PATH, AUTHOR_PROFILE_PATH, AUTHOR_SOCIAL_URL } from "@/lib/author";
 import type { NewsPost } from "@/lib/news-shared";
 
 function buildNewsArticleJsonLd(post: NewsPost, lang: Locale) {
@@ -30,7 +30,11 @@ function buildNewsArticleJsonLd(post: NewsPost, lang: Locale) {
     author: {
       "@type": "Organization",
       name: SITE_NAME,
-      url: SITE_URL,
+      // Points at /roastery, not the homepage — Google's structured-data
+      // guidance wants a URL that "uniquely identifies the author"; the
+      // homepage is already `publisher.url` above, so reusing it here told
+      // Google nothing extra about who wrote the post.
+      url: absoluteUrl(localizePath(AUTHOR_PROFILE_PATH, lang)),
       image: absoluteUrl(AUTHOR_AVATAR_PATH),
       sameAs: [AUTHOR_SOCIAL_URL],
     },

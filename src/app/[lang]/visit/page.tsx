@@ -6,6 +6,7 @@ import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, SITE_NAME } from "@/lib/seo";
 import { PostServicesFooter } from "@/components/PostServicesFooter";
+import { FaqSection } from "@/components/FaqSection";
 import { WholesaleForm } from "@/components/WholesaleForm";
 
 // Single source of truth for the café's postal address — feeds both the
@@ -226,6 +227,14 @@ export default async function VisitPage({
         </div>
         <WholesaleForm />
       </div>
+
+      {/* FAQ — hours, location and "can I buy beans?" in answer-first form,
+          with the matching FAQPage structured data. */}
+      <FaqSection
+        eyebrow={tt("faq.eyebrow")}
+        title={tt("faq.title")}
+        items={dict.faq.visit.items}
+      />
     </div>
   );
 }

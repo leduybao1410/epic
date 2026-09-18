@@ -1,10 +1,13 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Locale } from "@/i18n/types";
 import { t, getTranslations } from "@/i18n/locales";
+import { localizePath } from "@/i18n/paths";
 import {
   AUTHOR_AVATAR_PATH,
   AUTHOR_HANDLE,
   AUTHOR_NAME,
+  AUTHOR_PROFILE_PATH,
   AUTHOR_SOCIAL_URL,
   getAuthorBio,
   getAuthorRole,
@@ -28,7 +31,9 @@ export function AuthorByline({ lang }: { lang: Locale }) {
       <div className="leading-tight">
         <div className="text-[13px] font-semibold text-ink">
           <span className="font-normal text-body-muted">{t(dict, "news.byline.writtenBy")} </span>
-          {AUTHOR_NAME}
+          <Link href={localizePath(AUTHOR_PROFILE_PATH, lang)} className="hover:text-orange-dark hover:underline">
+            {AUTHOR_NAME}
+          </Link>
         </div>
         <div className="font-mono text-[11px] tracking-[0.04em] text-body-muted">
           {getAuthorRole(lang)}
@@ -58,7 +63,12 @@ export function AuthorBioCard({ lang }: { lang: Locale }) {
           className="h-14 w-14 shrink-0 rounded-full border border-border object-cover"
         />
         <div>
-          <div className="font-display text-[20px] leading-tight text-ink">{AUTHOR_NAME}</div>
+          <Link
+            href={localizePath(AUTHOR_PROFILE_PATH, lang)}
+            className="font-display text-[20px] leading-tight text-ink hover:text-orange-dark hover:underline"
+          >
+            {AUTHOR_NAME}
+          </Link>
           <div className="font-mono text-[12px] tracking-[0.04em] text-body-muted">
             {getAuthorRole(lang)}
           </div>

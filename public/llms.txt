@@ -1,0 +1,59 @@
+# Epic Coffee Roaster
+
+> Epic Coffee Roaster is a specialty coffee roastery, café and robusta farm based in Ho Chi Minh City (Sài Gòn), Việt Nam. Since 2014 we have grown robusta on red basalt soil at Cầu Đất (Đà Lạt, Lâm Đồng), roasted it in-house at our own drum roastery in Bình Hưng Hòa, and brewed it to order at our café at 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3 (open daily 7:00–22:30). We roast ten retail coffee labels — from the everyday Robusta Natural to washed single-origin arabica from Ethiopia, Peru and Brazil and house espresso blends — plus B2B custom roasting, private-label OEM packaging, turnkey café setup, barista training and equipment support. Coffee is roasted to order and shipped across Việt Nam via GHN. This site is bilingual: English under /en and Vietnamese under /vi.
+
+Core facts:
+- Founded: 2014, roasting in Sài Gòn
+- Café: 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh — daily 7:00–22:30 (public holidays 8:00–22:00)
+- Roastery: 54/8 Ao Đôi, Bình Hưng Hòa, Hồ Chí Minh
+- Phone: 0528 390 442
+- Farm: robusta at Cầu Đất, Đà Lạt, Lâm Đồng (red basalt soil; sun-dried, honey and fully washed lots)
+- Products: 10 retail labels, whole bean or ground; roasted to order
+- Shipping: nationwide via GHN; HCMC inner districts within 24h of dispatch, other provinces 24–120h
+- Wholesale: roasted-to-spec, OEM private label, café setup and barista training; minimums start at 5kg/month
+- Payments: cash on delivery (COD), bank transfer via SePay (VietQR/NAPAS/card), or in person at the café
+- Contact: Instagram @epiccoffeeroaster
+
+## Coffee
+
+- [Our coffee (shop)](https://www.epicroastery.coffee/en/coffee): The full catalog of ten in-house roasted labels, with live prices, tasting notes, origin, variety, elevation and process.
+- [Robusta Natural](https://www.epicroastery.coffee/en/coffee/robusta-natural): Everyday Vietnamese robusta — bold with low acidity.
+- [Robusta Honey](https://www.epicroastery.coffee/en/coffee/robusta-honey): Honey-processed robusta with caramel, honey, nutty and chocolate notes.
+- [Arabica](https://www.epicroastery.coffee/en/coffee/arabica): Baked, caramel, citrus and nutty arabica.
+- [Ethiopia](https://www.epicroastery.coffee/en/coffee/ethiopia): Apricot, lime and delicate tea notes.
+- [Peru Cajamarca Jaén](https://www.epicroastery.coffee/en/coffee/peru-cajamarca-jaen): Red apple, hazelnut and chocolate.
+- [Brazil Guima Café Rodomunho 32248](https://www.epicroastery.coffee/en/coffee/brazil-guima-cafe-rodomunho-32248): Dark cherry, vanilla and toffee.
+- [Daily Muse Blend](https://www.epicroastery.coffee/en/coffee/daily-muse-blend): Peanut butter, raisin and chocolate.
+- [Sweet Love Blend](https://www.epicroastery.coffee/en/coffee/sweet-love-blend): Chocolate, red apple and hazelnut.
+- [Cozy Blend](https://www.epicroastery.coffee/en/coffee/cozy-blend): Chocolate, cherry and vanilla.
+- [Gentle Brew Blend 4](https://www.epicroastery.coffee/en/coffee/gentle-brew-blend-4): Chocolate, red apple and hazelnut.
+
+## Roastery & story
+
+- [The roastery](https://www.epicroastery.coffee/en/roastery): Source, sort, roast, rest and pack — our working drum roastery in Sài Gòn, plus B2B roasting, OEM packaging and café set-up.
+- [The café](https://www.epicroastery.coffee/en/shop): Inside the Ngô Thời Nhiệm café — the room, the people and the drinks brewed to order every day.
+- [Visit us](https://www.epicroastery.coffee/en/visit): Address, opening hours, map and directions for the café, plus roastery contact details.
+
+## Journal
+
+- [News & journal](https://www.epicroastery.coffee/en/news): Roastery updates, new bean releases, cupping events, retail and B2B/OEM guides, café setup and barista training articles.
+
+## Wholesale & services
+
+- [Wholesale, OEM & café setup](https://www.epicroastery.coffee/en/wholesale): Roasted-to-spec supply, private-label OEM packaging, equipment and hands-on barista training for cafés, offices and brands across Việt Nam.
+
+## Policies
+
+- [Shipping policy](https://www.epicroastery.coffee/en/shipping): How orders are roasted, packed and shipped via GHN, delivery windows and fees.
+- [Return & exchange policy](https://www.epicroastery.coffee/en/returns): 7-day return window for defective, incorrect or transit-damaged items and unopened equipment.
+- [Warranty policy](https://www.epicroastery.coffee/en/warranty): Warranty coverage and claims for brewing equipment.
+- [Payment policy](https://www.epicroastery.coffee/en/payment): COD, SePay bank transfer and in-person payment.
+- [Terms of service](https://www.epicroastery.coffee/en/terms): Website terms, pricing and supply obligations.
+
+## Vietnamese (Tiếng Việt)
+
+- [Trang chủ](https://www.epicroastery.coffee/vi): Trang chủ Epic Coffee Roaster.
+- [Cà phê](https://www.epicroastery.coffee/vi/coffee): Toàn bộ 10 dòng cà phê rang xay.
+- [Xưởng rang](https://www.epicroastery.coffee/vi/roastery): Quy trình rang tại xưởng ở Sài Gòn.
+- [Ghé thăm](https://www.epicroastery.coffee/vi/visit): Địa chỉ, giờ mở cửa và bản đồ quán cà phê.
+- [Bán sỉ](https://www.epicroastery.coffee/vi/wholesale): Cung cấp sỉ, OEM nhãn riêng, setup quán và đào tạo pha chế.

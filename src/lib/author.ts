@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/types";
-import { SITE_NAME, SITE_URL } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/seo";
 
 /**
  * Single source of truth for the blog's byline — a brand persona rather than
@@ -17,7 +17,14 @@ export const AUTHOR_HANDLE = "@epiccoffeeroaster";
  *  for E-E-A-T: it lets Google cross-check the entity. */
 export const AUTHOR_SOCIAL_URL = "https://www.instagram.com/epiccoffeeroaster/";
 export const AUTHOR_AVATAR_PATH = "/assets/author-avatar.png";
-export const AUTHOR_URL = SITE_URL;
+/** Unlocalized path (no /en or /vi prefix — callers pass this through
+ *  localizePath()) to the page that best "gives background about the
+ *  author" per Google's E-E-A-T guidance: /roastery already tells the
+ *  since-2014, single-origin-sourcing story that IS this author's bio, so
+ *  we point both the visible byline link and the JSON-LD author.url there
+ *  instead of the bare homepage (which is identical to `publisher.url` and
+ *  doesn't uniquely identify the author). */
+export const AUTHOR_PROFILE_PATH = "/roastery";
 
 const AUTHOR_ROLE: Record<Locale, string> = {
   en: "Roastery team · Sài Gòn, since 2014",

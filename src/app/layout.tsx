@@ -5,7 +5,18 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { DEFAULT_LOCALE } from "@/i18n/paths";
-import { SITE_URL, SITE_NAME } from "@/lib/seo";
+import {
+  SITE_URL,
+  SITE_NAME,
+  SITE_ORG_ID,
+  SITE_WEBSITE_ID,
+  SITE_SAME_AS,
+  SITE_ADDRESS,
+  SITE_PHONE,
+  SITE_FOUNDING_DATE,
+  SITE_KNOWS_ABOUT,
+  toJsonLdScript,
+} from "@/lib/seo";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 
 // Minimal Modern direction: one grotesk sans for display + body copy,
@@ -84,14 +95,42 @@ export const viewport: Viewport = {
 // nesting it under Organization in addition to each product Offer), pointing
 // at the localized /returns policy page. The JSON-LD is built per-request so
 // the return link matches the locale the visitor is actually reading.
+//
+// Enriched for generative engines: a stable @id, postal address, contact
+// point, founding date, areaServed and knowsAbout give AI answer engines the
+// disambiguating facts they need to confidently name and cite the business
+// (rather than a same-named roaster elsewhere). `knowsAbout` is the topical
+// authority signal; `sameAs` is how the entity is cross-checked against the
+// brand's own external profiles.
 function buildOrganizationJsonLd(locale: string) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": SITE_ORG_ID,
     name: SITE_NAME,
+    legalName: SITE_NAME,
     url: SITE_URL,
     logo: `${SITE_URL}/assets/logo.png`,
-    sameAs: ["https://www.instagram.com/epiccoffeeroaster/"],
+    image: `${SITE_URL}/assets/hero-latte.jpg`,
+    description: DEFAULT_DESCRIPTION,
+    slogan: "Doing better, each day.",
+    foundingDate: SITE_FOUNDING_DATE,
+    address: {
+      "@type": "PostalAddress",
+      ...SITE_ADDRESS,
+    },
+    areaServed: { "@type": "Country", name: "Việt Nam" },
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        telephone: SITE_PHONE,
+        contactType: "customer service",
+        areaServed: "VN",
+        availableLanguage: ["vi", "en"],
+      },
+    ],
+    knowsAbout: SITE_KNOWS_ABOUT,
+    sameAs: SITE_SAME_AS,
     hasMerchantReturnPolicy: {
       "@type": "MerchantReturnPolicy",
       applicableCountry: "VN",
@@ -101,6 +140,22 @@ function buildOrganizationJsonLd(locale: string) {
       returnFees: "https://schema.org/FreeReturn",
       merchantReturnLink: `${SITE_URL}/${locale}/returns`,
     },
+  };
+}
+
+/** WebSite node — names the site itself (distinct from the Organization) and
+ *  links it back to the canonical Organization @id, so engines have a single
+ *  connected graph: Site → publisher → Organization. Declares both locales so
+ *  the bilingual /en and /vi trees are understood as one site. */
+function buildWebSiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": SITE_WEBSITE_ID,
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: ["en", "vi"],
+    publisher: { "@id": SITE_ORG_ID },
   };
 }
 
@@ -123,7 +178,11 @@ export default async function RootLayout({
       <body className="min-h-screen bg-kraft font-sans text-ink antialiased">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildOrganizationJsonLd(locale)) }}
+          dangerouslySetInnerHTML={{ __html: toJsonLdScript(buildOrganizationJsonLd(locale)) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: toJsonLdScript(buildWebSiteJsonLd()) }}
         />
         {children}
         <GoogleAnalytics />

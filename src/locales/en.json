@@ -217,7 +217,23 @@
     "quantityLabel": "Quantity",
     "wholesaleLabel": "Wholesale price per kg",
     "wholesaleStandard": "Standard",
-    "wholesalePerKg": "/kg"
+    "wholesalePerKg": "/kg",
+    "faq": {
+      "eyebrow": "Good to know",
+      "title": "Questions about this coffee",
+      "noNotes": "a balanced, in-house roasted cup",
+      "tasteQ": "What does {name} taste like?",
+      "tasteA": "{name} has tasting notes of {notes}.",
+      "originQ": "Where is {name} grown?",
+      "originA": "{name} comes from {origin}.",
+      "processQ": "How is {name} processed?",
+      "processA": "{name} is processed using the {process} method.",
+      "typeQ": "What kind of coffee is {name}?",
+      "typeA": "{name} is one of our {tag} coffees, roasted in-house in Sài Gòn.",
+      "stockQ": "Is {name} in stock?",
+      "stockA": "Yes — {name} is in stock and roasted to order, then shipped across Việt Nam.",
+      "outOfStockA": "{name} is currently out of stock. Contact us and we'll let you know when it returns."
+    }
   },
   "notFound": {
     "eyebrow": "404",
@@ -233,32 +249,84 @@
     },
     "intro": {
       "eyebrow": "A working drum roastery",
-      "title": "Green beans, drum roasters and a decade of profiles.",
-      "body1": "Since 2014 we've roasted in-house in Sài Gòn — dialling profiles cup by cup for our own bar and for partners across Việt Nam. Green beans arrive in sacks, get sorted, roasted on the drum, rested and packed to order.",
-      "body2": "Beyond retail we offer B2B roasting, OEM packaging, café set-up and barista training."
+      "title": "Green coffee, drum roasters and a decade of roast profiles.",
+      "body1": "Since 2014 we've roasted in-house in Sài Gòn — dialling roast profiles cup by cup for our own bar and for partners across Việt Nam. Green coffee arrives in sacks, is hand-sorted for defects, roasted in small batches on the drum, rested to degas, then packed to order — never roasted to sit on a shelf.",
+      "body2": "Beyond retail we roast to spec, blend to your recipe, pack under your own label and run free cupping sessions, so you can choose a coffee by taste before you commit to volume."
     },
     "steps": {
       "source": {
         "title": "Source",
-        "body": "Green beans from Cầu Đất and a catalogued single-origin network."
+        "body": "Green coffee from our Cầu Đất farm and a catalogued single-origin network — Ethiopia, Peru, Brazil and beyond."
       },
       "sort": {
         "title": "Sort",
-        "body": "Hand-checked and graded before every roast."
+        "body": "Hand-sorted for defects before every roast — 95%+ ripe cherry and screen size 18 on the current lot."
       },
       "roast": {
         "title": "Roast",
-        "body": "Profiled cup by cup on the drum, dialled since 2014."
+        "body": "Roast profiles built cup by cup on the drum since 2014, then dialled to your brew method — dark-roasted robusta for phin, lighter roasts for filter."
       },
       "restPack": {
         "title": "Rest & pack",
-        "body": "Rested for peak flavour, then packed to order."
+        "body": "Rested to degas — around three days off the roast — then packed to order, never from stock."
+      }
+    },
+    "capabilities": {
+      "eyebrow": "Beyond the bean",
+      "title": "Roasted to your recipe, packed under your name.",
+      "customRoast": {
+        "title": "Custom roast & blend",
+        "body": "Tell us the cup you're after — roast level, blend ratio, body — and we'll build a roast profile to match, cupped and repeated exactly, order after order."
+      },
+      "privateLabel": {
+        "title": "Private-label packing",
+        "body": "We pack under your own brand, help design the label if you need it, and store and manage your labels between roasts."
+      },
+      "cupping": {
+        "title": "Cupping & tasting",
+        "body": "Book a free cupping at the roastery and choose your profile by taste, not by description — no sales pitch required."
       }
     },
     "cta": {
       "eyebrow": "For partners",
       "title": "Wholesale, OEM & café set-up.",
       "button": "Work with us →"
+    },
+    "sample": {
+      "eyebrow": "Free sample",
+      "title": "Try our coffee, on us.",
+      "body": "Tell us where to send it and which roast you'd like to taste first — we'll ship a free sample to your door anywhere in Việt Nam.",
+      "note": "One free sample per household. We'll only use your details to deliver it.",
+      "optional": "(optional)",
+      "formName": "Full name",
+      "formNamePlaceholder": "Your name",
+      "formEmail": "Email",
+      "formEmailPlaceholder": "you@email.com",
+      "formPhone": "Phone number",
+      "formPhonePlaceholder": "0901 234 567",
+      "formProvince": "Province / city",
+      "selectProvince": "Select province / city",
+      "formWard": "Ward / commune",
+      "selectWardFirst": "Select a province first",
+      "searchWard": "Search ward / commune",
+      "formStreet": "Street address",
+      "formStreetPlaceholder": "House number, street",
+      "formTaste": "Favourite taste",
+      "selectTaste": "Choose a taste",
+      "tasteRobustaNatural": "Robusta Natural",
+      "tasteRobustaHoney": "Robusta Honey",
+      "tasteArabicaVn": "Arabica Việt Nam",
+      "formBrew": "Brew style",
+      "selectBrew": "Choose a brew style",
+      "brewPhin": "Pha Phin",
+      "brewEspresso": "Espresso",
+      "brewColdbrew": "Cold Brew",
+      "brewPourover": "Pour Over",
+      "submit": "Request a free sample",
+      "submitting": "Sending…",
+      "error": "Something went wrong — please try again.",
+      "errorPhone": "Please enter a valid phone number — 10 digits starting with 0.",
+      "success": "Thanks — we've got your details and will send your free sample shortly."
     }
   },
   "shop": {
@@ -386,28 +454,43 @@
     "hero": {
       "eyebrow": "Wholesale · B2B · OEM",
       "title": "Coffee for cafés, offices & brands.",
-      "body": "We roast, blend and pack for partners across Việt Nam — from single-café accounts to full private-label OEM programmes, with equipment and training to match."
+      "body": "We roast, blend and pack for partners across Việt Nam — from single-café accounts to full private-label OEM programmes. We don't compete on the cheapest kilo: we win on everything that comes with it — custom roast profiles, private-label packing, equipment, training and free cupping."
     },
     "services": {
       "wholesale": {
         "tag": "WHOLESALE",
         "title": "Roasted to spec",
-        "body": "House labels or bespoke profiles, roasted fresh and delivered on a schedule that fits your bar."
+        "body": "House blends or bespoke roast profiles, roasted fresh and delivered on a schedule that fits your bar. Our standing range includes Robusta Natural, Robusta Honey and Vietnamese Arabica, plus espresso blends and single origins."
+      },
+      "blend": {
+        "tag": "BLEND",
+        "title": "Custom roast & blend",
+        "body": "Your house blend built around your menu — roast level, blend ratio and body to your recipe, cupped and repeated batch after batch so the cup never drifts."
       },
       "oem": {
         "tag": "OEM",
         "title": "Private label",
-        "body": "Your brand, our roastery — full private-label packaging, from small runs to retail volume."
+        "body": "Your brand, our roastery — full private-label packing from small runs to retail volume. We can design the label and store and manage it between roasts."
       },
       "setup": {
         "tag": "SET-UP",
-        "title": "Equipment & training",
-        "body": "Café set-up, grinder dial-in, brew recipes and hands-on barista training for your team."
+        "title": "Café set-up & training",
+        "body": "Café set-up, grinder dial-in, brew recipes and hands-on barista training, so your team can hit the same cup we profile here."
+      },
+      "machines": {
+        "tag": "MACHINES",
+        "title": "Machine supply & service",
+        "body": "We supply, rent and take trade-ins on espresso machines, dial in grinders and brewers to the cup you tasted at the roastery, and service out-of-warranty equipment at preferential rates for customers we supply."
+      },
+      "tasting": {
+        "tag": "TASTING",
+        "title": "Cupping & samples",
+        "body": "Try before you commit — a free cupping on our table or a sample kit shipped to your café, so you choose by cup, not by spec sheet."
       }
     },
     "contact": {
       "title": "Let's talk volume.",
-      "body": "Tell us about your café or brand and we'll send a sample kit and pricing. Minimums start at 5kg / month.",
+      "body": "Tell us about your café or brand and we'll send a sample kit and pricing. Minimums start at 5kg / month, with free delivery on standing monthly orders.",
       "formBusiness": "Business name",
       "formPhone": "Phone number",
       "formContact": "Email or Zalo",
@@ -636,6 +719,146 @@
       "browseMore": "Browse more coffee →"
     },
     "signedInAs": "Signed in as"
+  },
+  "faq": {
+    "eyebrow": "Questions",
+    "title": "Frequently asked questions",
+    "home": {
+      "items": [
+        {
+          "question": "What is Epic Coffee Roaster?",
+          "answer": "Epic Coffee Roaster is a specialty coffee roastery, café and robusta farm based in Sài Gòn (Ho Chi Minh City), Việt Nam. We grow robusta at Cầu Đất in Đà Lạt, roast in-house at our own drum roastery since 2014, and brew to order at our café on Ngô Thời Nhiệm, District 3."
+        },
+        {
+          "question": "Where is Epic Coffee Roaster located?",
+          "answer": "Our café is at 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, Thành phố Hồ Chí Minh, open every day from 7:00 to 22:30 (8:00–22:00 on public holidays). Our roastery is at 54/8 Ao Đôi, Bình Hưng Hòa, Hồ Chí Minh."
+        },
+        {
+          "question": "Does Epic ship coffee nationwide?",
+          "answer": "Yes. Every order is roasted to order in Sài Gòn and shipped across Việt Nam via GHN. HCMC inner districts usually arrive within 24 hours of dispatch; all other provinces and cities take 24 to 120 hours."
+        },
+        {
+          "question": "What kind of coffee does Epic specialize in?",
+          "answer": "Vietnamese robusta and single-origin arabica. We roast ten retail labels — from the everyday Robusta Natural to washed single origins from Ethiopia, Peru and Brazil, plus house espresso blends."
+        },
+        {
+          "question": "Is the coffee roasted fresh to order?",
+          "answer": "Yes. Coffee is roasted in-house at our Sài Gòn roastery, rested, then packed to order and shipped the same week it is roasted. Whole-bean and ground options are both available."
+        }
+      ]
+    },
+    "coffee": {
+      "items": [
+        {
+          "question": "Is your coffee whole bean or ground?",
+          "answer": "Both. Every bag can be ordered whole bean or ground to suit your brew method — phin filter, espresso machine, pour over or cold brew — selected when you add it to your bag."
+        },
+        {
+          "question": "What is the difference between your robusta and arabica?",
+          "answer": "Our Vietnamese robusta is bold and full-bodied with low acidity and higher caffeine — the classic base for phin coffee and cà phê sữa đá. Our arabica and single origins are lighter and sweeter, with more acidity and fruit or floral notes."
+        },
+        {
+          "question": "How should I store my coffee?",
+          "answer": "Keep the bag sealed, away from light, heat and moisture, at room temperature — not the fridge. For peak flavour, drink it within two to four weeks of the roast date printed on the bag."
+        },
+        {
+          "question": "Do you ship coffee nationwide in Việt Nam?",
+          "answer": "Yes. We roast to order in Sài Gòn and ship across Việt Nam with GHN. HCMC inner districts usually receive orders within 24 hours of dispatch; other provinces take 24 to 120 hours."
+        },
+        {
+          "question": "Can I buy your coffee wholesale?",
+          "answer": "Yes. We supply cafés, offices and brands across Việt Nam — house labels or bespoke roast profiles, private-label OEM packaging, café setup and barista training. Wholesale minimums start at 5kg per month."
+        }
+      ]
+    },
+    "visit": {
+      "items": [
+        {
+          "question": "Where is the Epic café?",
+          "answer": "The café is at 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, Thành phố Hồ Chí Minh, on the corner of a quiet District 3 street a short ride from the city centre."
+        },
+        {
+          "question": "What are the opening hours?",
+          "answer": "Epic is open every day from 7:00 to 22:30, including weekends. On public holidays the café opens slightly later, from 8:00 to 22:00."
+        },
+        {
+          "question": "Can I buy coffee beans at the café?",
+          "answer": "Yes. You can buy any of our ten retail labels at the café, whole bean or ground, and the team can help you pick a coffee or brew method for your taste."
+        },
+        {
+          "question": "Is the café good for working or studying?",
+          "answer": "Yes. The café has a downstairs bar for people-watching and an upstairs lounge with booth seating, plus Wi-Fi and plenty of outlets — quiet enough to work through the day."
+        },
+        {
+          "question": "Is there parking at the café?",
+          "answer": "The café is on Ngô Thời Nhiệm in Quận 3 with street parking for motorbikes nearby. For the fastest route, use the Google Maps directions link on this page."
+        }
+      ]
+    },
+    "roastery": {
+      "items": [
+        {
+          "question": "How fresh is the coffee when it ships?",
+          "answer": "Every batch is roasted to order, not pulled from stock. After roasting we rest the coffee to degas for around three days so it brews consistently, then pack and dispatch — so your coffee arrives within days of the roast date."
+        },
+        {
+          "question": "Can you roast and blend to my own recipe?",
+          "answer": "Yes. We profile custom roasts and blends to your taste — roast level, blend ratio and body — then repeat that profile exactly on every reorder, so your house cup stays consistent."
+        },
+        {
+          "question": "Do you offer private-label packing under my brand?",
+          "answer": "Yes. We pack under your own label, from small runs to retail volume, and can help design the label if you don't have one. We also store and manage your labels between roasts so reorders are simple."
+        },
+        {
+          "question": "Can I taste the coffee before I order?",
+          "answer": "Yes. We run free cupping sessions at the roastery where you can taste across the range and pick your profile by flavour. For cafés further away we'll send a sample kit instead."
+        },
+        {
+          "question": "Do you supply and service coffee machines?",
+          "answer": "Yes. We supply, rent and buy back espresso machines, and we dial in grinders and brewers to match the profile you tasted at the roastery. Out-of-warranty equipment is serviced at preferential rates for customers we supply."
+        }
+      ]
+    },
+    "wholesale": {
+      "items": [
+        {
+          "question": "What is the minimum order for wholesale coffee?",
+          "answer": "Wholesale minimums start at 5kg per month, and we roast in flexible batch sizes from 1kg to 30kg and beyond. Larger or mixed orders can be consolidated so you get the best price per kilo, and free delivery applies on standing monthly orders."
+        },
+        {
+          "question": "Can you create a custom roast or house blend for my café?",
+          "answer": "Yes. We build custom roasts and house blends around your menu — roast level, mix ratio and body to your recipe — then repeat the exact profile on every order so the cup never drifts."
+        },
+        {
+          "question": "Do you offer private label and OEM coffee packaging?",
+          "answer": "Yes. We offer full private-label OEM coffee programmes — your brand, our roastery and packaging — from small runs to retail volume, with the roast profile matched to your menu. We can design the label and store and manage it between runs."
+        },
+        {
+          "question": "Do you help set up a café and train baristas?",
+          "answer": "Yes. Our B2B services include turnkey café setup, equipment consulting and sales, grinder dial-in, brew recipes and hands-on barista training so your team can reproduce the same cup."
+        },
+        {
+          "question": "Do you supply, rent or service coffee machines?",
+          "answer": "Yes. We supply, rent and buy back espresso machines, and dial in grinders and brewers to the profile you tasted at the roastery. Machines we supply, or have set up for you, are serviced at preferential rates once out of warranty."
+        },
+        {
+          "question": "How fresh is wholesale coffee, and how is it scheduled?",
+          "answer": "Coffee is roasted to order rather than held in stock, rested to degas for around three days, then packed and delivered on the schedule that fits your bar. Order ahead of when you run low so each batch arrives at its best."
+        },
+        {
+          "question": "Can I get a VAT invoice and sample kit?",
+          "answer": "Yes. We're a long-established, fully licensed roastery and can issue VAT invoices for wholesale orders. Share your café or brand details and we'll follow up with a sample kit, pricing and invoice options."
+        },
+        {
+          "question": "What areas do you supply?",
+          "answer": "We roast and deliver for partners across Việt Nam, from single-café accounts to multi-site brands and offices, shipped fresh on a schedule that fits your bar."
+        },
+        {
+          "question": "How do I get wholesale pricing and samples?",
+          "answer": "Fill in the wholesale form on this page with your business name and contact details, or call the roastery on 0528 390 442. We'll follow up with a sample kit and pricing."
+        }
+      ]
+    }
   },
   "meta": {
     "home": {

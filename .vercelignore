@@ -1,0 +1,14 @@
+# Scratch/backup folders pending manual deletion — see SEPAY_NEXT_STEPS.md.
+# Excluded so `vercel deploy` doesn't upload gigabytes of stale build output.
+/_to_delete/
+
+# Local-only tooling/artifacts the remote build does not need.
+/node_modules
+/.next
+/out
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+
+# Local commit helper scripts.
+commit_*.sh

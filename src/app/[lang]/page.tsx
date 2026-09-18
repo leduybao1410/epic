@@ -7,6 +7,7 @@ import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import { BrewMethodShowcase } from "@/components/BrewMethodShowcase";
+import { FaqSection } from "@/components/FaqSection";
 import { HomeBrewVideo } from "@/components/HomeBrewVideo";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { HomeStoryBand } from "@/components/HomeStoryBand";
@@ -319,6 +320,11 @@ export default async function HomePage({
         primaryCta={{ href: path("/visit"), label: tt("home.cafeStrip.ctaVisit") }}
         secondaryCta={{ href: path("/shop"), label: tt("home.cafeStrip.ctaShop") }}
       />
+
+      {/* FAQ — answer-first Q&A + FAQPage structured data. Placed last so it
+          answers the remaining "what/where/does Epic…" questions a visitor or
+          an AI answer engine has after the story sections. */}
+      <FaqSection eyebrow={tt("faq.eyebrow")} title={tt("faq.title")} items={dict.faq.home.items} />
     </div>
   );
 }

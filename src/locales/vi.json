@@ -217,7 +217,23 @@
     "quantityLabel": "Số lượng",
     "wholesaleLabel": "Giá sỉ theo kg",
     "wholesaleStandard": "Giá lẻ",
-    "wholesalePerKg": "/kg"
+    "wholesalePerKg": "/kg",
+    "faq": {
+      "eyebrow": "Thông tin hữu ích",
+      "title": "Câu hỏi về loại cà phê này",
+      "noNotes": "một vị cân bằng, rang tại xưởng",
+      "tasteQ": "{name} có vị như thế nào?",
+      "tasteA": "{name} có nốt hương vị: {notes}.",
+      "originQ": "{name} được trồng ở đâu?",
+      "originA": "{name} đến từ {origin}.",
+      "processQ": "{name} được sơ chế theo phương pháp nào?",
+      "processA": "{name} được sơ chế bằng phương pháp {process}.",
+      "typeQ": "{name} là loại cà phê gì?",
+      "typeA": "{name} thuộc nhóm {tag}, được rang tại xưởng ở Sài Gòn.",
+      "stockQ": "{name} còn hàng không?",
+      "stockA": "Còn — {name} sẵn hàng, được rang theo đơn rồi giao đi khắp Việt Nam.",
+      "outOfStockA": "{name} hiện đã hết hàng. Liên hệ với chúng tôi để được thông báo khi có hàng trở lại."
+    }
   },
   "notFound": {
     "eyebrow": "404",
@@ -234,31 +250,83 @@
     "intro": {
       "eyebrow": "Xưởng rang trống đang hoạt động",
       "title": "Hạt xanh, máy rang trống và một thập kỷ công thức rang.",
-      "body1": "Từ năm 2014, chúng tôi tự rang cà phê tại Sài Gòn — tinh chỉnh công thức rang từng mẻ cho quầy của mình và cho các đối tác khắp Việt Nam. Hạt cà phê xanh về đến nơi theo từng bao, được phân loại, rang trên máy trống, ủ nghỉ và đóng gói theo đơn.",
-      "body2": "Ngoài bán lẻ, chúng tôi còn cung cấp dịch vụ rang B2B, đóng gói OEM, setup quán cà phê và đào tạo pha chế."
+      "body1": "Từ năm 2014, chúng tôi tự rang cà phê tại Sài Gòn — tinh chỉnh profile rang từng mẻ cho quầy của mình và cho các đối tác khắp Việt Nam. Hạt xanh về đến nơi theo từng bao, được phân loại hạt lỗi thủ công, rang trên máy trống theo mẻ nhỏ, ủ cho xả khí rồi đóng gói theo đơn — không rang sẵn để tồn kho.",
+      "body2": "Ngoài bán lẻ, chúng tôi còn rang theo yêu cầu, phối trộn theo công thức riêng, đóng gói dưới nhãn của bạn và tổ chức buổi cupping miễn phí để bạn chọn cà bằng vị giác trước khi đặt số lượng lớn."
     },
     "steps": {
       "source": {
         "title": "Tìm nguồn",
-        "body": "Hạt xanh từ Cầu Đất và mạng lưới đơn vùng có danh mục rõ ràng."
+        "body": "Hạt xanh từ nông trại Cầu Đất của chúng tôi và mạng lưới đơn vùng có danh mục rõ ràng — Ethiopia, Peru, Brazil và nhiều nơi khác."
       },
       "sort": {
         "title": "Phân loại",
-        "body": "Kiểm tra và phân loại thủ công trước mỗi mẻ rang."
+        "body": "Phân loại hạt lỗi thủ công trước mỗi mẻ rang — hạt chín trên 95% và sàng 18 ở lô hiện tại."
       },
       "roast": {
         "title": "Rang",
-        "body": "Tinh chỉnh công thức trên máy rang trống, được hoàn thiện từ năm 2014."
+        "body": "Xây công thức rang trên máy trống từ năm 2014, rồi canh chỉnh theo cách pha của bạn — robusta rang đậm cho phin, arabica rang sáng cho filter."
       },
       "restPack": {
         "title": "Ủ nghỉ & đóng gói",
-        "body": "Ủ nghỉ để đạt hương vị tốt nhất, sau đó đóng gói theo đơn."
+        "body": "Ủ nghỉ để xả khí — khoảng ba ngày sau khi rang — rồi đóng gói theo đơn, không lấy từ tồn kho."
+      }
+    },
+    "capabilities": {
+      "eyebrow": "Ngoài hạt cà phê",
+      "title": "Rang theo công thức của bạn, đóng gói dưới tên bạn.",
+      "customRoast": {
+        "title": "Rang & phối trộn theo yêu cầu",
+        "body": "Cho chúng tôi biết bạn muốn hương vị thế nào — mức rang, tỷ lệ blend, độ đậm — chúng tôi sẽ xây công thức rang khớp với ý bạn, thử cupping và lặp lại chính xác qua từng đơn."
+      },
+      "privateLabel": {
+        "title": "Đóng gói nhãn riêng",
+        "body": "Chúng tôi đóng gói dưới thương hiệu của bạn, hỗ trợ thiết kế tem nhãn nếu bạn cần, và lưu giữ, quản lý tem nhãn giữa các lần rang."
+      },
+      "cupping": {
+        "title": "Cupping & nếm thử",
+        "body": "Đặt một buổi cupping miễn phí tại xưởng và chọn hương vị bằng cách nếm thử, không cần nghe giới thiệu."
       }
     },
     "cta": {
       "eyebrow": "Dành cho đối tác",
       "title": "Bán sỉ, OEM & setup quán cà phê.",
       "button": "Hợp tác cùng chúng tôi →"
+    },
+    "sample": {
+      "eyebrow": "Mẫu miễn phí",
+      "title": "Nhận thử cà phê, miễn phí.",
+      "body": "Cho chúng tôi biết bạn muốn nhận mẫu ở đâu và khẩu vị nào bạn muốn thử trước — chúng tôi sẽ gửi mẫu miễn phí đến tận nơi trên khắp Việt Nam.",
+      "note": "Mỗi hộ gia đình nhận một mẫu miễn phí. Thông tin của bạn chỉ dùng để giao mẫu.",
+      "optional": "(tùy chọn)",
+      "formName": "Họ và tên",
+      "formNamePlaceholder": "Nguyễn Văn A",
+      "formEmail": "Email",
+      "formEmailPlaceholder": "you@email.com",
+      "formPhone": "Số điện thoại",
+      "formPhonePlaceholder": "0901 234 567",
+      "formProvince": "Tỉnh / thành phố",
+      "selectProvince": "Chọn tỉnh / thành phố",
+      "formWard": "Phường / xã",
+      "selectWardFirst": "Chọn tỉnh/thành trước",
+      "searchWard": "Tìm phường / xã",
+      "formStreet": "Địa chỉ đường",
+      "formStreetPlaceholder": "Số nhà, tên đường",
+      "formTaste": "Khẩu vị yêu thích",
+      "selectTaste": "Chọn khẩu vị",
+      "tasteRobustaNatural": "Robusta Natural",
+      "tasteRobustaHoney": "Robusta Honey",
+      "tasteArabicaVn": "Arabica Việt Nam",
+      "formBrew": "Cách pha",
+      "selectBrew": "Chọn cách pha",
+      "brewPhin": "Pha Phin",
+      "brewEspresso": "Espresso",
+      "brewColdbrew": "Cold Brew",
+      "brewPourover": "Pour Over",
+      "submit": "Nhận mẫu miễn phí",
+      "submitting": "Đang gửi…",
+      "error": "Có lỗi xảy ra — vui lòng thử lại.",
+      "errorPhone": "Vui lòng nhập số điện thoại hợp lệ — 10 chữ số, bắt đầu bằng 0.",
+      "success": "Cảm ơn bạn — chúng tôi đã nhận thông tin và sẽ gửi mẫu miễn phí trong thời gian sớm nhất."
     }
   },
   "shop": {
@@ -386,28 +454,43 @@
     "hero": {
       "eyebrow": "Bán sỉ · B2B · OEM",
       "title": "Cà phê cho quán, văn phòng & thương hiệu.",
-      "body": "Chúng tôi rang, phối trộn và đóng gói cho các đối tác khắp Việt Nam — từ các quán cà phê đơn lẻ đến chương trình OEM nhãn hàng riêng toàn diện, cùng thiết bị và đào tạo đi kèm."
+      "body": "Chúng tôi rang, phối trộn và đóng gói cho các đối tác khắp Việt Nam — từ các quán cà phê đơn lẻ đến chương trình OEM nhãn hàng riêng toàn diện. Chúng tôi không cạnh tranh bằng giá rẻ nhất: chúng tôi thắng bằng những gì đi kèm — công thức rang riêng, đóng gói nhãn riêng, thiết bị, đào tạo và cupping miễn phí."
     },
     "services": {
       "wholesale": {
         "tag": "BÁN SỈ",
         "title": "Rang theo yêu cầu",
-        "body": "Nhãn hàng có sẵn hoặc công thức riêng, rang tươi mới và giao theo lịch phù hợp với quán của bạn."
+        "body": "Blend nhà hoặc công thức rang riêng, rang tươi mới và giao theo lịch phù hợp với quán của bạn. Dòng sỉ chủ lực gồm Robusta Natural, Robusta Honey và Arabica Việt Nam, cùng các blend espresso và cà đơn vùng."
+      },
+      "blend": {
+        "tag": "BLEND",
+        "title": "Rang & phối trộn theo yêu cầu",
+        "body": "Blend nhà của bạn được xây quanh menu — mức rang, tỷ lệ blend và độ đậm theo công thức riêng, thử cupping và lặp lại qua từng mẻ để hương vị không đổi."
       },
       "oem": {
         "tag": "OEM",
         "title": "Nhãn hàng riêng",
-        "body": "Thương hiệu của bạn, xưởng rang của chúng tôi — đóng gói nhãn hàng riêng toàn diện, từ lô nhỏ đến sản lượng bán lẻ."
+        "body": "Thương hiệu của bạn, xưởng rang của chúng tôi — đóng gói nhãn hàng riêng toàn diện từ lô nhỏ đến sản lượng bán lẻ. Chúng tôi có thể thiết kế tem nhãn và lưu giữ, quản lý giữa các lần rang."
       },
       "setup": {
         "tag": "SETUP",
-        "title": "Thiết bị & đào tạo",
-        "body": "Setup quán cà phê, canh chỉnh máy xay, công thức pha chế và đào tạo pha chế trực tiếp cho đội ngũ của bạn."
+        "title": "Setup quán & đào tạo",
+        "body": "Setup quán cà phê, canh chỉnh máy xay, công thức pha chế và đào tạo pha chế trực tiếp, để đội ngũ của bạn tạo ra đúng ly cà chúng tôi đã thử tại xưởng."
+      },
+      "machines": {
+        "tag": "MÁY MÓC",
+        "title": "Cung cấp & bảo dưỡng máy",
+        "body": "Chúng tôi cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha khớp với ly cà bạn đã nếm tại xưởng, và bảo dưỡng máy hết bảo hành với giá ưu đãi cho khách hàng đã mua cà phê hoặc máy của chúng tôi."
+      },
+      "tasting": {
+        "tag": "NẾM THỬ",
+        "title": "Cupping & gửi mẫu",
+        "body": "Thử trước khi chốt — một buổi cupping miễn phí tại xưởng hoặc bộ mẫu gửi đến quán, để bạn chọn bằng cupping thay vì đọc thông số."
       }
     },
     "contact": {
       "title": "Cùng trao đổi về sản lượng.",
-      "body": "Cho chúng tôi biết về quán hoặc thương hiệu của bạn, chúng tôi sẽ gửi bộ mẫu và bảng giá. Số lượng tối thiểu từ 5kg/tháng.",
+      "body": "Cho chúng tôi biết về quán hoặc thương hiệu của bạn, chúng tôi sẽ gửi bộ mẫu và bảng giá. Số lượng tối thiểu từ 5kg/tháng, miễn phí giao hàng cho đơn định kỳ hằng tháng.",
       "formBusiness": "Tên doanh nghiệp",
       "formPhone": "Số điện thoại",
       "formContact": "Email hoặc Zalo",
@@ -636,6 +719,146 @@
       "browseMore": "Xem thêm cà phê →"
     },
     "signedInAs": "Đã đăng nhập với"
+  },
+  "faq": {
+    "eyebrow": "Câu hỏi thường gặp",
+    "title": "Câu hỏi thường gặp",
+    "home": {
+      "items": [
+        {
+          "question": "Epic Coffee Roaster là gì?",
+          "answer": "Epic Coffee Roaster là một xưởng rang cà phê đặc sản, quán cà phê và nông trại robusta tại Sài Gòn (TP. Hồ Chí Minh), Việt Nam. Chúng tôi trồng robusta ở Cầu Đất, Đà Lạt, tự rang tại xưởng từ năm 2014 và pha theo đơn tại quán trên đường Ngô Thời Nhiệm, Quận 3."
+        },
+        {
+          "question": "Epic Coffee Roaster ở đâu?",
+          "answer": "Quán của chúng tôi ở 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, Thành phố Hồ Chí Minh, mở cửa hằng ngày từ 7:00 đến 22:30 (8:00–22:00 vào ngày lễ). Xưởng rang ở 54/8 Ao Đôi, Bình Hưng Hòa, Hồ Chí Minh."
+        },
+        {
+          "question": "Epic có giao cà phê toàn quốc không?",
+          "answer": "Có. Mỗi đơn đều được rang theo yêu cầu tại Sài Gòn và giao đi khắp Việt Nam qua GHN. Nội thành TP. HCM thường nhận trong 24 giờ sau khi gửi hàng; các tỉnh thành khác mất từ 24 đến 120 giờ."
+        },
+        {
+          "question": "Epic chuyên về loại cà phê nào?",
+          "answer": "Robusta Việt Nam và arabica đơn vùng. Chúng tôi rang mười dòng bán lẻ — từ Robusta Natural hằng ngày đến các dòng single origin washed từ Ethiopia, Peru, Brazil và các blend espresso của quán."
+        },
+        {
+          "question": "Cà phê có được rang mới theo đơn không?",
+          "answer": "Có. Cà phê được rang tại xưởng ở Sài Gòn, để nghỉ rồi đóng gói theo đơn và gửi đi trong cùng tuần rang. Có cả lựa chọn nguyên hạt và xay sẵn."
+        }
+      ]
+    },
+    "coffee": {
+      "items": [
+        {
+          "question": "Cà phê của Epic là nguyên hạt hay xay sẵn?",
+          "answer": "Cả hai. Mỗi túi có thể đặt nguyên hạt hoặc xay theo cách pha của bạn — phin, máy espresso, pour over hay cold brew — chọn khi thêm vào giỏ."
+        },
+        {
+          "question": "Robusta và arabica của Epic khác nhau thế nào?",
+          "answer": "Robusta Việt Nam đậm, tròn vị, ít chua và nhiều caffeine hơn — nền tảng cho cà phê phin và cà phê sữa đá. Arabica và các dòng single origin nhẹ và ngọt hơn, có độ chua cùng nốt hương trái cây hoặc hoa."
+        },
+        {
+          "question": "Nên bảo quản cà phê như thế nào?",
+          "answer": "Giữ túi kín, tránh ánh sáng, nhiệt và độ ẩm, ở nhiệt độ phòng — không để trong tủ lạnh. Để giữ hương ngon nhất, dùng trong vòng hai đến bốn tuần kể từ ngày rang in trên túi."
+        },
+        {
+          "question": "Có giao cà phê toàn quốc tại Việt Nam không?",
+          "answer": "Có. Chúng tôi rang theo đơn tại Sài Gòn và giao đi khắp Việt Nam qua GHN. Nội thành TP. HCM thường nhận trong 24 giờ sau khi gửi; các tỉnh khác mất 24 đến 120 giờ."
+        },
+        {
+          "question": "Tôi có thể mua cà phê sỉ không?",
+          "answer": "Có. Chúng tôi cung cấp cho quán, văn phòng và thương hiệu khắp Việt Nam — nhãn sẵn có hoặc công thức rang riêng, bao bì OEM nhãn riêng, setup quán và đào tạo pha chế. Đơn sỉ tối thiểu từ 5kg mỗi tháng."
+        }
+      ]
+    },
+    "visit": {
+      "items": [
+        {
+          "question": "Quán Epic ở đâu?",
+          "answer": "Quán ở 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh — một con phố yên tĩnh ở Quận 3, cách trung tâm thành phố một đoạn ngắn."
+        },
+        {
+          "question": "Giờ mở cửa của quán thế nào?",
+          "answer": "Epic mở cửa hằng ngày từ 7:00 đến 22:30, kể cả cuối tuần. Vào ngày lễ, quán mở muộn hơn một chút, từ 8:00 đến 22:00."
+        },
+        {
+          "question": "Tôi có thể mua cà phê hạt tại quán không?",
+          "answer": "Có. Bạn có thể mua bất kỳ dòng bán lẻ nào trong mười dòng của Epic tại quán, nguyên hạt hoặc xay sẵn, và đội ngũ sẽ giúp bạn chọn loại cà phê hoặc cách pha phù hợp khẩu vị."
+        },
+        {
+          "question": "Quán có phù hợp để làm việc hay học bài không?",
+          "answer": "Có. Quán có quầy tầng dưới để ngắm phố và khu lounge tầng trên với ghế booth, cùng Wi-Fi và nhiều ổ điện — đủ yên tĩnh để làm việc cả ngày."
+        },
+        {
+          "question": "Quán có chỗ đậu xe không?",
+          "answer": "Quán nằm trên đường Ngô Thời Nhiệm, Quận 3, có chỗ đậu xe máy dọc đường gần đó. Để đi nhanh nhất, hãy dùng liên kết chỉ đường Google Maps trên trang này."
+        }
+      ]
+    },
+    "roastery": {
+      "items": [
+        {
+          "question": "Cà phê mới đến mức nào khi giao đi?",
+          "answer": "Mỗi mẻ đều được rang theo đơn, không lấy từ tồn kho. Sau khi rang, chúng tôi ủ nghỉ để xả khí khoảng ba ngày cho cà ổn định và pha ngon hơn, rồi đóng gói và gửi đi — nên cà đến tay bạn chỉ vài ngày sau ngày rang."
+        },
+        {
+          "question": "Có rang và phối trộn theo công thức riêng của tôi không?",
+          "answer": "Có. Chúng tôi tạo công thức rang và blend riêng theo khẩu vị của bạn — mức rang, tỷ lệ trộn và độ đậm — rồi lặp lại chính xác qua từng đơn để ly cà của quán luôn ổn định."
+        },
+        {
+          "question": "Có đóng gói nhãn riêng dưới thương hiệu của tôi không?",
+          "answer": "Có. Chúng tôi đóng gói dưới nhãn của bạn, từ lô nhỏ đến sản lượng bán lẻ, và hỗ trợ thiết kế tem nhãn nếu bạn chưa có. Chúng tôi cũng lưu giữ và quản lý tem nhãn giữa các lần rang để đặt lại dễ dàng."
+        },
+        {
+          "question": "Tôi có thể nếm thử trước khi đặt hàng không?",
+          "answer": "Có. Chúng tôi tổ chức buổi cupping miễn phí tại xưởng để bạn nếm nhiều dòng và chọn theo hương vị. Với quán ở xa, chúng tôi gửi bộ mẫu thay thế."
+        },
+        {
+          "question": "Có cung cấp và bảo dưỡng máy cà phê không?",
+          "answer": "Có. Chúng tôi cung cấp, cho thuê và thu mua máy espresso, đồng thời canh chỉnh máy xay và máy pha khớp với hương vị bạn đã nếm tại xưởng. Máy hết bảo hành được bảo dưỡng với giá ưu đãi cho khách hàng chúng tôi cung cấp."
+        }
+      ]
+    },
+    "wholesale": {
+      "items": [
+        {
+          "question": "Đơn sỉ cà phê tối thiểu là bao nhiêu?",
+          "answer": "Đơn sỉ tối thiểu từ 5kg mỗi tháng, và chúng tôi rang theo mẻ linh hoạt từ 1kg đến 30kg và hơn. Đơn lớn hoặc nhiều loại có thể gom lại để được giá tốt hơn trên mỗi kg, và miễn phí giao hàng cho đơn định kỳ hằng tháng."
+        },
+        {
+          "question": "Có tạo công thức rang hoặc blend riêng cho quán tôi không?",
+          "answer": "Có. Chúng tôi xây công thức rang và blend riêng quanh menu của bạn — mức rang, tỷ lệ trộn và độ đậm theo công thức của bạn — rồi lặp lại chính xác qua từng đơn để hương vị không đổi."
+        },
+        {
+          "question": "Có nhận gia công nhãn riêng (OEM) không?",
+          "answer": "Có. Chúng tôi cung cấp chương trình OEM nhãn riêng trọn gói — thương hiệu của bạn, xưởng rang và bao bì của chúng tôi — từ đơn nhỏ đến số lượng bán lẻ, với công thức rang khớp menu của bạn. Chúng tôi có thể thiết kế tem nhãn và lưu giữ, quản lý giữa các lần rang."
+        },
+        {
+          "question": "Có hỗ trợ setup quán và đào tạo pha chế không?",
+          "answer": "Có. Dịch vụ B2B của chúng tôi gồm setup quán trọn gói, tư vấn và bán thiết bị, cân chỉnh máy xay, công thức pha và đào tạo pha chế trực tiếp để đội ngũ tạo ra đúng ly cà."
+        },
+        {
+          "question": "Có cung cấp, cho thuê hoặc bảo dưỡng máy cà phê không?",
+          "answer": "Có. Chúng tôi cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha theo đúng hương vị bạn đã nếm tại xưởng. Máy do chúng tôi cung cấp, hoặc đã setup cho bạn, được bảo dưỡng với giá ưu đãi khi hết bảo hành."
+        },
+        {
+          "question": "Cà phê sỉ mới thế nào và được lên lịch ra sao?",
+          "answer": "Cà phê được rang theo đơn thay vì tồn kho, ủ nghỉ để xả khí khoảng ba ngày rồi đóng gói và giao theo lịch phù hợp với quán. Nên đặt trước khi gần hết để mỗi mẻ đến tay bạn lúc ngon nhất."
+        },
+        {
+          "question": "Có xuất hoá đơn VAT và gửi bộ mẫu không?",
+          "answer": "Có. Chúng tôi là xưởng rang hoạt động lâu năm, đầy đủ giấy tờ và có thể xuất hoá đơn VAT cho đơn sỉ. Hãy chia sẻ thông tin quán hoặc thương hiệu, chúng tôi sẽ gửi bộ mẫu, báo giá và phương án hoá đơn."
+        },
+        {
+          "question": "Cung cấp ở những khu vực nào?",
+          "answer": "Chúng tôi rang và giao cho đối tác khắp Việt Nam, từ quán đơn lẻ đến chuỗi nhiều chi nhánh và văn phòng, giao hàng tươi theo lịch phù hợp với quầy của bạn."
+        },
+        {
+          "question": "Làm sao để nhận báo giá và mẫu sỉ?",
+          "answer": "Điền vào biểu mẫu bán sỉ trên trang này với tên doanh nghiệp và thông tin liên hệ, hoặc gọi xưởng rang số 0528 390 442. Chúng tôi sẽ phản hồi kèm bộ mẫu và báo giá."
+        }
+      ]
+    }
   },
   "meta": {
     "home": {

@@ -9,9 +9,11 @@ import type { Locale } from "@/i18n/types";
 import type { Bean } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
 import { DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL } from "@/lib/cart";
-import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, SITE_NAME } from "@/lib/seo";
+import { absoluteUrl, buildAlternates, buildBreadcrumbListJsonLd, buildOpenGraph, buildTwitter, toJsonLdScript, SITE_NAME } from "@/lib/seo";
+import { buildProductFaq } from "@/lib/faq";
 import { getProductReviews } from "@/lib/reviews";
 import type { ProductReview, ReviewAggregate } from "@/lib/reviews";
+import { FaqSection } from "@/components/FaqSection";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductPurchase } from "@/components/ProductPurchase";
 import { ProductReviews } from "@/components/ProductReviews";
@@ -81,7 +83,36 @@ function buildProductJsonLd(
   reviews: ProductReview[],
   aggregate: ReviewAggregate | null,
 ) {
+  const dict = getTranslations(lang);
+  const tt = (key: string, fallback?: string) => t(dict, key, fallback);
   const images = bean.images.length > 0 ? bean.images : bean.image ? [bean.image] : [];
+
+  // Coffee is a set of attributes, not just a name and price. Exposing them
+  // as schema.org PropertyValue pairs lets AI answer engines answer
+  // comparison-style queries ("which Vietnamese robusta is honey-processed?")
+  // from structured facts instead of guessing from prose. Notes come from the
+  // same localized string the page displays.
+  const notes = tt(`products.${bean.slug}.notes`, bean.notes);
+  const properties: { name: string; value: string }[] = [];
+  const addProp = (name: string, value: string) => {
+    if (value) properties.push({ name, value });
+  };
+  addProp(tt("productDetail.category", "Category"), tt(`coffee.filters.${bean.tag}`, bean.tag));
+  addProp(tt("productDetail.variety", "Variety"), bean.variety.join(" + "));
+  addProp(tt("productDetail.origin", "Origin"), bean.origin);
+  if (bean.region.length > 0) addProp("Region", bean.region.join(", "));
+  if (bean.country.length > 0) addProp("Country", bean.country.join(", "));
+  if (bean.process.length > 0) addProp("Process", bean.process.join(", "));
+  addProp(tt("productDetail.elevation", "Elevation"), bean.elevation.join(", "));
+  addProp(tt("productDetail.netWeight", "Net weight"), `${bean.weightGrams}g`);
+  addProp("Tasting notes", notes);
+  if (bean.brewMethods.length > 0) {
+    addProp(
+      "Brew method",
+      bean.brewMethods.map((m) => tt(`home.brewShowcase.${m === "pour-over" ? "pourOver" : m === "cold-brew" ? "coldBrew" : "phin"}`, m)).join(", "),
+    );
+  }
+
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -90,6 +121,12 @@ function buildProductJsonLd(
     image: images.map((src) => absoluteUrl(src)),
     brand: { "@type": "Brand", name: SITE_NAME },
     sku: String(bean.id),
+    category: tt(`coffee.filters.${bean.tag}`, bean.tag),
+    additionalProperty: properties.map((p) => ({
+      "@type": "PropertyValue",
+      name: p.name,
+      value: p.value,
+    })),
     offers: {
       "@type": "Offer",
       url: absoluteUrl(localizePath(`/coffee/${bean.slug}`, lang)),
@@ -190,20 +227,36 @@ export default async function ProductDetailPage({
   const notes = bean ? t(dict, `products.${bean.slug}.notes`, bean.notes) : "";
   const notePills = notesToPills(notes);
   const galleryImages = bean ? (bean.images.length > 0 ? bean.images : bean.image ? [bean.image] : []) : [];
+  const productFaq = bean ? buildProductFaq(bean, lang) : [];
+  const breadcrumbs = bean
+    ? [
+        { name: tt("productDetail.shop", "Shop"), path: "/coffee" },
+        { name: tt(`coffee.filters.${bean.tag}`, bean.tag), path: "/coffee" },
+        { name: bean.name, path: `/coffee/${bean.slug}` },
+      ]
+    : [];
 
   return (
     <div>
       {bean && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
+        <>
+          <script
+            type="application/ld+json"
             // Escape "<" so a product/review field can never break out of
             // the script tag (see the Next.js JSON-LD guide).
-            __html: JSON.stringify(
-              buildProductJsonLd(bean, lang, reviewsData.reviews, reviewsData.aggregate),
-            ).replace(/</g, "\\u003c"),
-          }}
-        />
+            dangerouslySetInnerHTML={{
+              __html: toJsonLdScript(
+                buildProductJsonLd(bean, lang, reviewsData.reviews, reviewsData.aggregate),
+              ),
+            }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: toJsonLdScript(buildBreadcrumbListJsonLd(breadcrumbs, lang)),
+            }}
+          />
+        </>
       )}
       {/* Breadcrumb */}
       <div className="px-14 pt-8">
@@ -378,6 +431,15 @@ export default async function ProductDetailPage({
               </div>
             </div>
           )}
+
+          {/* FAQ — answer-first Q&A built from this product's own live data,
+              with the matching FAQPage structured data rendered by the same
+              component. */}
+          <FaqSection
+            eyebrow={tt("productDetail.faq.eyebrow", "Good to know")}
+            title={tt("productDetail.faq.title", "Questions about this coffee")}
+            items={productFaq}
+          />
         </>
       )}
     </div>

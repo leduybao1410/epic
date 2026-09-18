@@ -8,8 +8,96 @@ import type { Locale } from "@/i18n/types";
 export const SITE_URL = "https://www.epicroastery.coffee";
 export const SITE_NAME = "Epic Coffee Roaster";
 
+/** Stable @id for the Organization entity — lets other nodes (WebSite,
+ *  Article publisher, LocalBusiness) reference the exact same entity instead
+ *  of re-declaring a look-alike. AI answer engines resolve entities by these
+ *  cross-references, so one canonical id beats five name/url repeats. */
+export const SITE_ORG_ID = `${SITE_URL}/#organization`;
+export const SITE_WEBSITE_ID = `${SITE_URL}/#website`;
+
+/** Every verified external profile for the brand. Machine-readable `sameAs`
+ *  is one of the strongest entity-disambiguation signals: it is how an LLM
+ *  (or Google's Knowledge Graph) confirms that the "Epic Coffee Roaster" on
+ *  this site, on Instagram and in local directories are the same business
+ *  rather than unrelated same-named ones. Add new profiles here as they're
+ *  created so every JSON-LD block stays in sync. */
+export const SITE_SAME_AS = ["https://www.instagram.com/epiccoffeeroaster/"];
+
+/** Public café address — single source of truth, mirrored by the LocalBusiness
+ *  JSON-LD on /visit and the Organization address in the root layout. Keep in
+ *  sync with the visible NAP block, or AI answers can surface conflicting
+ *  facts. */
+export const SITE_ADDRESS = {
+  streetAddress: "49 Ngô Thời Nhiệm",
+  addressLocality: "Phường Võ Thị Sáu, Quận 3",
+  addressRegion: "Thành phố Hồ Chí Minh",
+  addressCountry: "VN",
+} as const;
+
+export const SITE_PHONE = "+84-528-390-442";
+export const SITE_FOUNDING_DATE = "2014";
+
+/** Topics the brand is demonstrably expert in — feeds Organization.knowsAbout,
+ *  a topical-authority signal AI systems use to decide whether the brand is
+ *  credible enough to cite for a given query. */
+export const SITE_KNOWS_ABOUT = [
+  "Vietnamese robusta coffee",
+  "specialty coffee roasting",
+  "single-origin arabica",
+  "coffee cupping and quality control",
+  "wholesale coffee supply",
+  "OEM private-label coffee packaging",
+  "turnkey café setup",
+  "barista training",
+];
+
 export function absoluteUrl(pathname: string): string {
   return new URL(pathname, SITE_URL).toString();
+}
+
+/** Serializes a JSON-LD object for a `<script>` tag, escaping `<` so a
+ *  content field can never break out of the tag (the escaping Next.js' own
+ *  JSON-LD guide recommends). Use this for every structured-data block. */
+export function toJsonLdScript(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/** One question/answer pair — the unit both the visible FAQ section and its
+ *  FAQPage structured data are built from, so the two can never drift. */
+export type FaqItem = { question: string; answer: string };
+
+/** schema.org FAQPage for a set of Q&A pairs. AI answer engines (and Google's
+ *  rich results) parse question/answer pairs directly from this, which is why
+ *  the same `items` array must also be rendered visibly on the page — markup
+ *  with no matching on-page content violates Google's structured-data rules. */
+export function buildFaqJsonLd(items: FaqItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
+export type Breadcrumb = { name: string; path: string };
+
+/** schema.org BreadcrumbList for an unprefixed path trail (e.g. Shop → Single
+ *  Origin → Robusta Honey). `path` values are unlocalized; this localizes and
+ *  absolutizes them, same as buildAlternates. */
+export function buildBreadcrumbListJsonLd(crumbs: Breadcrumb[], lang: Locale) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map((crumb, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: crumb.name,
+      item: absoluteUrl(localizePath(crumb.path, lang)),
+    })),
+  };
 }
 
 /**

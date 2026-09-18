@@ -36,22 +36,26 @@ const AI_TRAINING_BOTS = [
 
 // Checkout is a transactional flow with no unique content to rank, and
 // gating it out of crawl also keeps in-progress orders out of search
-// results. /api is server-only plumbing, never meant to be indexed.
+// results. /api is server-only plumbing, never meant to be indexed — EXCEPT
+// /api/public/, the intentionally bot-facing open API (see
+// AI_BOT_API_PLAN.md). Crawlers use longest-match, so the longer allow
+// prefix wins over the broader /api/ disallow within the same rule.
 const DISALLOW = ["/api/", "/*/checkout"];
+const ALLOW = ["/", "/api/public/"];
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       {
         userAgent: "*",
-        allow: "/",
+        allow: ALLOW,
         disallow: DISALLOW,
       },
       {
         // Explicit allow signals intent and survives a future tightening of
-        // the wildcard rule. Same paths, same disallows as the wildcard.
+        // the wildcard rule. Same paths, same allows/disallows as the wildcard.
         userAgent: [...AI_SEARCH_BOTS, ...AI_TRAINING_BOTS],
-        allow: "/",
+        allow: ALLOW,
         disallow: DISALLOW,
       },
     ],

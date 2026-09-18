@@ -82,6 +82,28 @@ The site has a headless account area (`/account` under any locale) for order his
 - **Reading history** — `/api/account/orders` + `/api/account/orders/[orderId]` (session-gated proxies to the plugin's shared-secret REST routes) feed the dashboard and order-detail pages with status, payment, COD due, and GHN tracking info. Orders placed while signed in also carry a real WooCommerce `customer_id`.
 - **Env**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` (optional), `SESSION_SECRET`, `EPIC_ACCOUNT_SHARED_SECRET` — see `.env.example`.
 
+## Public API for AI agents (bot-friendly, no auth)
+
+The site exposes a public, unauthenticated JSON API and an MCP server so AI
+agents and answer engines can search the live catalog and submit requests
+without a captcha. See **`AI_BOT_API_PLAN.md`** for the full design and
+`MCP_CLIENT_SETUP.md` for client config.
+
+- REST base: `/api/public/v1` (docs: `/api/public/v1/openapi.json`, index at `/api/public/v1`)
+- MCP: `POST /api/mcp` (Streamable HTTP, 9 tools, read + write)
+- Routes: `coffee`, `coffee/[slug]`, `search`, `store`, `services`,
+  `samples/options`, `quotes/options`, `orders/[code]`,
+  `sample-requests`, `quote-requests`, `newsletter-subscriptions`
+- Writes are rate-limited + honeypot-protected (no Turnstile). Wholesale
+  per-kg pricing is never exposed — the API returns quote-only.
+- Discovery: `public/llms.txt`, `robots.ts` explicitly allows `/api/public/`,
+  and `/coffee` emits an `ItemList` JSON-LD.
+
+**Setup:** `./scripts/setup-agent-api.sh` generates `EPIC_AGENT_SHARED_SECRET`
+and prints where to paste it (website env + WooCommerce → Agent API). Until
+both sides match, the guard fails open and writes are **not** rate-limited.
+**Verify:** `./scripts/verify-public-api.sh https://www.epicroastery.coffee`.
+
 ## Known gaps (see design handoff README for full detail)
 
 - **Wholesale form** — submits client-side only (no request is sent anywhere). Needs a real endpoint.

@@ -1,0 +1,356 @@
+import "server-only";
+import { SITE_URL } from "@/lib/seo";
+import { PUBLIC_API_BASE, PUBLIC_API_VERSION } from "@/lib/public-api/core";
+
+/**
+ * Hand-maintained OpenAPI 3.1 document for the public bot API. Kept as one
+ * object (rather than generated) so it can ship a precise, human-editable
+ * description of the agent-facing contract — including the "wholesale is
+ * quote-only" rule — without adding a build step. Update this alongside any
+ * route change; the test is that every documented path exists.
+ */
+
+const errorSchema = {
+  type: "object",
+  required: ["error", "code"],
+  properties: {
+    error: { type: "string", description: "Human-readable message." },
+    code: { type: "string", description: "Stable machine-readable error code." },
+  },
+} as const;
+
+const packSchema = {
+  type: "object",
+  properties: {
+    weightLabel: { type: "string", examples: ["250g", "1kg"] },
+    price: { type: "string", description: "Formatted VND, e.g. 120.000₫", examples: ["120.000₫"] },
+    priceVnd: { type: "integer", description: "Plain VND amount.", examples: [120000] },
+    weightGrams: { type: "integer", examples: [250] },
+    inStock: { type: "boolean" },
+    sku: { type: "string" },
+  },
+} as const;
+
+const wholesaleSchema = {
+  type: "object",
+  description:
+    "Wholesale is available but quote-only — per-kg wholesale rates are never exposed publicly.",
+  properties: {
+    available: { type: "boolean" },
+    minimumKg: { type: "integer", examples: [5] },
+    pricing: { type: "string", const: "quote_only" },
+    how: { type: "string", examples: [`POST ${PUBLIC_API_BASE}/quote-requests`] },
+  },
+} as const;
+
+const coffeeSchema = {
+  type: "object",
+  properties: {
+    id: { type: "integer" },
+    slug: { type: "string" },
+    name: { type: "string" },
+    tag: { type: "string", enum: ["EVERYDAY", "SIGNATURE", "SINGLE ORIGIN", "BLEND", "DECAF"] },
+    origin: { type: "string" },
+    notes: { type: "string", description: "Localized tasting notes." },
+    variety: { type: "array", items: { type: "string" } },
+    country: { type: "array", items: { type: "string" } },
+    region: { type: "array", items: { type: "string" } },
+    elevation: { type: "array", items: { type: "string" } },
+    process: { type: "array", items: { type: "string" } },
+    brewMethods: { type: "array", items: { type: "string", enum: ["pour-over", "phin", "cold-brew"] } },
+    inStock: { type: "boolean" },
+    image: { type: ["string", "null"] },
+    images: { type: "array", items: { type: "string" } },
+    url: { type: "string" },
+    pricing: {
+      type: "object",
+      properties: {
+        currency: { type: "string", const: "VND" },
+        packs: { type: "array", items: packSchema },
+        wholesale: wholesaleSchema,
+      },
+    },
+  },
+} as const;
+
+const coffeeDetailSchema = {
+  allOf: [
+    coffeeSchema,
+    {
+      type: "object",
+      properties: {
+        description: { type: "array", items: { type: "string" } },
+        excerpt: { type: "array", items: { type: "string" } },
+        relatedSlugs: { type: "array", items: { type: "string" } },
+      },
+    },
+  ],
+} as const;
+
+const metaSchema = {
+  type: "object",
+  properties: {
+    lang: { type: "string", enum: ["en", "vi"] },
+    total: { type: "integer" },
+    limit: { type: "integer" },
+    offset: { type: "integer" },
+    apiVersion: { type: "string" },
+  },
+  additionalProperties: true,
+} as const;
+
+function listResponse(item: unknown) {
+  return {
+    description: "OK",
+    content: {
+      "application/json": {
+        schema: {
+          type: "object",
+          properties: { data: { type: "array", items: item }, meta: metaSchema },
+        },
+      },
+    },
+  };
+}
+
+function objectResponse(item: unknown) {
+  return {
+    description: "OK",
+    content: {
+      "application/json": {
+        schema: {
+          type: "object",
+          properties: { data: item, meta: metaSchema },
+        },
+      },
+    },
+  };
+}
+
+const langParam = {
+  name: "lang",
+  in: "query",
+  required: false,
+  schema: { type: "string", enum: ["en", "vi"], default: "en" },
+  description: "Response language for descriptive copy. Structural fields never change.",
+} as const;
+
+const errorResponses = {
+  "400": { description: "Bad request", content: { "application/json": { schema: errorSchema } } },
+  "404": { description: "Not found", content: { "application/json": { schema: errorSchema } } },
+  "429": { description: "Rate limited", content: { "application/json": { schema: errorSchema } } },
+  "503": { description: "Upstream unavailable", content: { "application/json": { schema: errorSchema } } },
+} as const;
+
+const jsonBody = (schema: unknown, required: boolean) => ({
+  required,
+  content: { "application/json": { schema } },
+});
+
+export function buildOpenApiDocument(): Record<string, unknown> {
+  return {
+    openapi: "3.1.0",
+    info: {
+      title: "Epic Coffee Roaster Public API",
+      version: PUBLIC_API_VERSION,
+      summary:
+        "Bot-friendly, no-auth read + limited-write API for Epic Coffee Roaster (specialty coffee, wholesale, OEM).",
+      description:
+        "Unauthenticated JSON API intended for AI agents and answer engines. Reads expose the live WooCommerce catalog (prices, stock, origins). Writes submit sample requests, wholesale/OEM quote requests and newsletter subscriptions; they are rate-limited and honeypot-protected, not captcha-gated. Wholesale per-kg pricing is never published — request a quote instead. Bilingual via `lang` or `Accept-Language`.",
+      contact: { url: SITE_URL },
+      license: { name: "See site terms", url: `${SITE_URL}/en/terms` },
+    },
+    servers: [{ url: `${SITE_URL}${PUBLIC_API_BASE}` }],
+    "x-mcp-endpoint": `${SITE_URL}/api/mcp`,
+    "x-llms-txt": `${SITE_URL}/llms.txt`,
+    tags: [
+      { name: "Coffee", description: "Live catalog, search, prices and stock." },
+      { name: "Store", description: "Address, hours, services, shipping and payments." },
+      { name: "Orders", description: "Order tracking by code." },
+      { name: "Forms", description: "Bot-friendly write actions (rate-limited)." },
+    ],
+    paths: {
+      "/coffee": {
+        get: {
+          tags: ["Coffee"],
+          operationId: "listCoffee",
+          summary: "List the live coffee catalog.",
+          parameters: [
+            langParam,
+            { name: "q", in: "query", schema: { type: "string" }, description: "Keyword search (EN/VI synonyms)." },
+            { name: "country", in: "query", schema: { type: "string" }, description: "Country filter, comma-separated." },
+            { name: "region", in: "query", schema: { type: "string" } },
+            { name: "variety", in: "query", schema: { type: "string" } },
+            { name: "process", in: "query", schema: { type: "string" } },
+            { name: "tag", in: "query", schema: { type: "string" } },
+            { name: "brew", in: "query", schema: { type: "string", enum: ["pour-over", "phin", "cold-brew"] } },
+            { name: "inStock", in: "query", schema: { type: "boolean" } },
+            { name: "minPrice", in: "query", schema: { type: "integer" }, description: "VND, smallest pack." },
+            { name: "maxPrice", in: "query", schema: { type: "integer" } },
+            { name: "limit", in: "query", schema: { type: "integer", default: 20, maximum: 100 } },
+            { name: "offset", in: "query", schema: { type: "integer", default: 0 } },
+          ],
+          responses: { "200": listResponse(coffeeSchema), ...errorResponses },
+        },
+      },
+      "/coffee/{slug}": {
+        get: {
+          tags: ["Coffee"],
+          operationId: "getCoffee",
+          summary: "One coffee by slug.",
+          parameters: [
+            { name: "slug", in: "path", required: true, schema: { type: "string" } },
+            langParam,
+          ],
+          responses: { "200": objectResponse(coffeeDetailSchema), ...errorResponses },
+        },
+      },
+      "/search": {
+        get: {
+          tags: ["Coffee"],
+          operationId: "searchCoffee",
+          summary: "Relevance-ranked coffee search (EN/VI synonyms).",
+          parameters: [
+            { name: "q", in: "query", required: true, schema: { type: "string" } },
+            langParam,
+            { name: "limit", in: "query", schema: { type: "integer", default: 10, maximum: 50 } },
+          ],
+          responses: { "200": listResponse(coffeeSchema), ...errorResponses },
+        },
+      },
+      "/store": {
+        get: {
+          tags: ["Store"],
+          operationId: "getStore",
+          summary: "NAP, hours, services, shipping and payment facts.",
+          parameters: [langParam],
+          responses: { "200": objectResponse({ type: "object", additionalProperties: true }), ...errorResponses },
+        },
+      },
+      "/services": {
+        get: {
+          tags: ["Store"],
+          operationId: "listServices",
+          summary: "B2B services (wholesale, OEM, café setup, machines, cupping).",
+          parameters: [langParam],
+          responses: { "200": listResponse({ type: "object", additionalProperties: true }), ...errorResponses },
+        },
+      },
+      "/samples/options": {
+        get: {
+          tags: ["Forms"],
+          operationId: "getSampleOptions",
+          summary: "Valid taste/brew values for /sample-requests.",
+          parameters: [langParam],
+          responses: { "200": objectResponse({ type: "object", additionalProperties: true }), ...errorResponses },
+        },
+      },
+      "/quotes/options": {
+        get: {
+          tags: ["Forms"],
+          operationId: "getQuoteOptions",
+          summary: "Valid topic values for /quote-requests.",
+          parameters: [langParam],
+          responses: { "200": objectResponse({ type: "object", additionalProperties: true }), ...errorResponses },
+        },
+      },
+      "/orders/{code}": {
+        get: {
+          tags: ["Orders"],
+          operationId: "trackOrder",
+          summary: "Track an order by its EPIC- code.",
+          description: "PII-free: returns status and shipping only, never customer details.",
+          parameters: [{ name: "code", in: "path", required: true, schema: { type: "string" }, examples: ["EPIC-ZPXE57"] }],
+          responses: { "200": objectResponse({ type: "object", additionalProperties: true }), ...errorResponses },
+        },
+      },
+      "/sample-requests": {
+        post: {
+          tags: ["Forms"],
+          operationId: "submitSampleRequest",
+          summary: "Submit a free sample request (no captcha).",
+          requestBody: jsonBody(
+            {
+              type: "object",
+              required: ["name", "phone", "province", "ward", "street"],
+              properties: {
+                name: { type: "string" },
+                phone: { type: "string", description: "VN mobile, 10 digits starting with 0." },
+                province: { type: "string" },
+                ward: { type: "string" },
+                street: { type: "string" },
+                email: { type: "string", format: "email" },
+                taste: { type: "string", enum: ["robusta_natural", "robusta_honey", "arabica_vn"] },
+                brew: { type: "string", enum: ["phin", "espresso", "coldbrew", "pourover"] },
+                lang: { type: "string", enum: ["en", "vi"] },
+              },
+            },
+            true,
+          ),
+          responses: {
+            "201": { description: "Received", content: { "application/json": { schema: { type: "object", properties: { data: { type: "object", properties: { reference: { type: "string" }, status: { type: "string" } } } } } } } },
+            ...errorResponses,
+          },
+        },
+      },
+      "/quote-requests": {
+        post: {
+          tags: ["Forms"],
+          operationId: "submitQuoteRequest",
+          summary: "Request a wholesale / OEM / café-setup quote.",
+          requestBody: jsonBody(
+            {
+              type: "object",
+              required: ["businessName", "contact", "phone", "topic"],
+              properties: {
+                businessName: { type: "string" },
+                contact: { type: "string", description: "Email or Zalo." },
+                phone: { type: "string" },
+                topic: { type: "string", enum: ["wholesale", "oem", "setup", "other"] },
+                details: { type: "string" },
+                lang: { type: "string", enum: ["en", "vi"] },
+              },
+            },
+            true,
+          ),
+          responses: {
+            "201": { description: "Received", content: { "application/json": { schema: { type: "object", properties: { data: { type: "object" } } } } } },
+            ...errorResponses,
+          },
+        },
+      },
+      "/newsletter-subscriptions": {
+        post: {
+          tags: ["Forms"],
+          operationId: "subscribeNewsletter",
+          summary: "Subscribe an email to the newsletter.",
+          requestBody: jsonBody(
+            {
+              type: "object",
+              required: ["email"],
+              properties: {
+                email: { type: "string", format: "email" },
+                lang: { type: "string", enum: ["en", "vi"] },
+              },
+            },
+            true,
+          ),
+          responses: {
+            "201": { description: "Subscribed", content: { "application/json": { schema: { type: "object", properties: { data: { type: "object" } } } } } },
+            "202": { description: "Pending confirmation (double opt-in)" },
+            ...errorResponses,
+          },
+        },
+      },
+    },
+    components: {
+      schemas: {
+        Coffee: coffeeSchema,
+        CoffeeDetail: coffeeDetailSchema,
+        Pack: packSchema,
+        Error: errorSchema,
+        Meta: metaSchema,
+      },
+    },
+  };
+}

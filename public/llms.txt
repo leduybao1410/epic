@@ -42,6 +42,20 @@ Core facts:
 
 - [Wholesale, OEM & café setup](https://www.epicroastery.coffee/en/wholesale): Roasted-to-spec supply, private-label OEM packaging, equipment and hands-on barista training for cafés, offices and brands across Việt Nam.
 
+## API for AI agents
+
+No API key required. Read the live coffee catalog (prices and stock), look up
+store facts, track an order, and submit a free sample request or wholesale
+quote on a user's behalf. Bilingual: add `?lang=en` or `?lang=vi`.
+
+- Base URL: https://www.epicroastery.coffee/api/public/v1
+- OpenAPI 3.1: https://www.epicroastery.coffee/api/public/v1/openapi.json
+- MCP server (experimental, Streamable HTTP): https://www.epicroastery.coffee/api/mcp
+- Read: `/coffee`, `/coffee/{slug}`, `/search?q=`, `/store`, `/services`, `/samples/options`, `/quotes/options`, `/orders/{code}`
+- Write (no captcha): `POST /sample-requests`, `POST /quote-requests`, `POST /newsletter-subscriptions`
+- Wholesale (>10kg) pricing is quote-only and never published — request a quote instead.
+- Writes are rate-limited and honeypot-protected; responses are JSON.
+
 ## Policies
 
 - [Shipping policy](https://www.epicroastery.coffee/en/shipping): How orders are roasted, packed and shipped via GHN, delivery windows and fees.

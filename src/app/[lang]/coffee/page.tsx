@@ -5,7 +5,31 @@ import { FaqSection } from "@/components/FaqSection";
 import type { Bean } from "@/lib/data";
 import type { Locale } from "@/i18n/types";
 import { getTranslations, t } from "@/i18n/locales";
-import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
+import { localizePath } from "@/i18n/paths";
+import {
+  absoluteUrl,
+  buildAlternates,
+  buildOpenGraph,
+  buildTwitter,
+  toJsonLdScript,
+} from "@/lib/seo";
+
+/** ItemList of the live catalog, so answer engines can enumerate every label
+ *  from one page rather than crawling each product URL. */
+function buildItemListJsonLd(beans: Bean[], lang: Locale, listName: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: listName,
+    numberOfItems: beans.length,
+    itemListElement: beans.map((bean, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: absoluteUrl(localizePath(`/coffee/${bean.slug}`, lang)),
+      name: bean.name,
+    })),
+  };
+}
 
 export async function generateMetadata({
   params,
@@ -45,6 +69,16 @@ export default async function CoffeePage({
 
   return (
     <>
+      {beans.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: toJsonLdScript(
+              buildItemListJsonLd(beans, lang, t(dict, "meta.coffee.title")),
+            ),
+          }}
+        />
+      )}
       <CoffeeShop beans={beans} loadError={loadError} />
       <FaqSection
         eyebrow={t(dict, "faq.eyebrow")}

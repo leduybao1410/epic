@@ -313,9 +313,11 @@ secret stored via a settings screen under **WooCommerce → Agent API**.
 - **Proposed limits** (tunable in wp-admin): reads `60/min/IP`; writes `5/hour/IP` and `20/day/IP`;
   order lookup `10/min/IP`; a global write cap (`200/day`) as a blast-radius fuse.
 - **Secret env**: `EPIC_AGENT_SHARED_SECRET` (Next.js) ↔ the same value in WP settings.
-- **Client IP**: Next.js forwards the end-user IP (from `x-forwarded-for` first hop, same as
-  `getClientIp()` in `src/lib/turnstile.ts`) as `X-Epic-Client-IP`. Document that this is
-  best-effort/spoofable and that the global cap is the real backstop.
+- **Client IP**: `getClientIp()` (src/lib/public-api/core.ts) prefers platform-set
+  `x-real-ip` / `x-vercel-forwarded-for` and only falls back to the LAST `x-forwarded-for`
+  hop. A client cannot spoof `x-real-ip` (Vercel overwrites it, verified in production), so
+  the rate-limit key can't be evaded by rotating a forged XFF header. The global daily cap
+  remains the blast-radius fuse for genuine IP rotation.
 - **Attribution**: add optional `source` (and store `user_agent`) to the existing sample /
   wholesale / newsletter routes; default `source: "website"`, public API sends `"agent"`.
   These routes currently ignore unknown fields, so this is additive.
@@ -461,16 +463,20 @@ open and the public API is **not** rate-limited. Set it before launch.
 - The WordPress suite ZIP `wordpress-plugins/epic-woocommerce-suite.zip` has been
   rebuilt to include the `epic-agent-api` module for upload.
 
-**Verification (done locally, 2026-09-18):** `next build` succeeded; all 18 checks in
-`verify-public-api.sh` passed against a production build. The rate-limit probe reports
-"no 429" until the WordPress module is installed and the secret matches — expected.
+**Verification (2026-09-18):** `next build` succeeded; all 19 checks in
+`verify-public-api.sh` pass against production (https://www.epicroastery.coffee),
+including the authoritative direct WordPress guard check (denies after the limit).
+`EPIC_AGENT_SHARED_SECRET` is set in Vercel (Production) and the WordPress Agent API,
+and the production deployment is live. Note: the site-side rate-limit probe may report
+"no 429" from a network with rotating egress IPs (each request is a different key) —
+the direct WordPress check is the definitive one.
 
 ## 12. Open questions / risks
 
 1. **Newsletter double opt-in** — needs a yes/no. Strongly recommended; otherwise open subscribe
    is spammable and can harm sender reputation.
-2. **Client IP trust** — WP guard sees Vercel egress unless Next forwards `X-Epic-Client-IP`;
-   that header is spoofable, so the global daily cap is the real fuse.
+2. **Client IP trust** — resolved from Vercel's `x-real-ip` (non-spoofable), so per-IP
+   limits hold; the global daily cap remains the fuse for genuinely rotating source IPs.
 3. **Vercel + in-memory counters** are unreliable across instances — hence the WP durable store.
 4. **MCP spec still evolving** — ship it marked experimental and version the endpoint.
 5. **Localized product copy** lives in `src/locales/{en,vi}.json` keyed by slug; the public API

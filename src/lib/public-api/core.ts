@@ -185,14 +185,36 @@ export function isHoneypotTripped(body: Record<string, unknown>): boolean {
   return false;
 }
 
-/** Best-effort end-user IP (first X-Forwarded-For hop), same convention as
- *  src/lib/turnstile.ts. Forwarded to the WordPress guard; not trusted as an
- *  auth signal (spoofable), only as a rate-limit key. */
+/**
+ * End-user IP used as the rate-limit key, forwarded to the WordPress guard.
+ *
+ * Trust order matters: a client can freely set `X-Forwarded-For`, so its
+ * FIRST hop is NOT usable (an attacker could rotate it to evade the limit).
+ * Prefer platform-set headers (Vercel overwrites `x-real-ip` /
+ * `x-vercel-forwarded-for` with the peer address), and only fall back to the
+ * LAST `x-forwarded-for` hop — the address appended by the closest trusted
+ * proxy — for local dev / other hosts.
+ */
 export function getClientIp(request: Request): string | null {
-  const xff = request.headers.get("x-forwarded-for");
-  if (xff) return xff.split(",")[0]?.trim() || null;
   const real = request.headers.get("x-real-ip");
-  return real ? real.trim() : null;
+  if (real?.trim()) return real.trim();
+
+  const vercelForwarded = request.headers.get("x-vercel-forwarded-for");
+  if (vercelForwarded) {
+    const first = vercelForwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+
+  const xff = request.headers.get("x-forwarded-for");
+  if (xff) {
+    const hops = xff
+      .split(",")
+      .map((hop) => hop.trim())
+      .filter(Boolean);
+    return hops.length > 0 ? hops[hops.length - 1] : null;
+  }
+
+  return null;
 }
 
 export function getUserAgent(request: Request): string {

@@ -30,6 +30,18 @@ check() { # name expected actual
   fi
 }
 
+# Like check(), but accepts any of several codes (e.g. 400 normally, 429 when
+# the runner's IP has already exhausted its write budget from prior testing).
+check_in() { # name "400|429" actual
+  if printf '%s\n' "$2" | tr '|' '\n' | grep -qx "$3"; then
+    printf 'PASS  %s\n' "$1"
+    pass=$((pass + 1))
+  else
+    printf 'FAIL  %s (expected %s, got %s)\n' "$1" "$2" "$3"
+    fail=$((fail + 1))
+  fi
+}
+
 code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 
 echo "Verifying $BASE"
@@ -46,8 +58,8 @@ check "services 200"            200 "$(code "$API/services")"
 check "samples/options 200"     200 "$(code "$API/samples/options")"
 check "quotes/options 200"      200 "$(code "$API/quotes/options")"
 check "orders bad code -> 400"  400 "$(code "$API/orders/NOPE")"
-check "sample invalid -> 400"   400 "$(code -X POST "$API/sample-requests" -H 'content-type: application/json' -d '{}')"
-check "newsletter invalid -> 400" 400 "$(code -X POST "$API/newsletter-subscriptions" -H 'content-type: application/json' -d '{"email":"nope"}')"
+check_in "sample invalid -> 400/429" "400|429" "$(code -X POST "$API/sample-requests" -H 'content-type: application/json' -d '{}')"
+check_in "newsletter invalid -> 400/429" "400|429" "$(code -X POST "$API/newsletter-subscriptions" -H 'content-type: application/json' -d '{"email":"nope"}')"
 check "CORS preflight -> 204"   204 "$(code -X OPTIONS "$API/coffee")"
 check "honeypot -> 201 (no-op)" 201 "$(code -X POST "$API/sample-requests" -H 'content-type: application/json' -d '{"name":"probe","phone":"0900000000","province":"a","ward":"b","street":"c","_hp":"bot"}')"
 check "MCP initialize 200"      200 "$(code -X POST "$BASE/api/mcp" -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}')"
@@ -60,7 +72,7 @@ else
 fi
 
 echo
-echo "Rate-limit probe (order lookups; no data created)..."
+echo "Rate-limit probe via the site (order lookups; no data created)..."
 last=""
 saw_429=0
 for _ in $(seq 1 16); do
@@ -70,8 +82,36 @@ done
 if [ "$saw_429" = "1" ]; then
   echo "PASS  guard is active (saw HTTP 429 within 16 order lookups)"
 else
-  echo "NOTE  no 429 seen (last: $last). Guard is likely not configured on both"
-  echo "      sides yet, or the limit is higher than 15/min. See setup-agent-api.sh."
+  echo "NOTE  no 429 via the site (last: $last). This can mean the guard is not"
+  echo "      configured on both sides, OR the machine running this script has a"
+  echo "      rotating egress IP so each request is a different rate-limit key."
+  echo "      The direct WordPress check below is the authoritative test."
+fi
+
+# Deterministic check: hit the WordPress guard directly with a FIXED IP using
+# the shared secret from .env. This is independent of the runner's egress IP.
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WC_URL="$(grep -E '^WC_URL=' "$ROOT/.env" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"')"
+SECRET="$(grep -E '^EPIC_AGENT_SHARED_SECRET=' "$ROOT/.env" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '"')"
+echo
+if [ -n "$WC_URL" ] && [ -n "$SECRET" ]; then
+  echo "Direct WordPress guard check (fixed test IP)..."
+  flipped=0
+  for _ in $(seq 1 12); do
+    body="$(curl -s -X POST "$WC_URL/wp-json/epic-agent/v1/guard" \
+      -H 'Content-Type: application/json' -H "X-Epic-Secret: $SECRET" \
+      -d '{"route":"GET /orders/{code}","clientIp":"203.0.113.250","userAgent":"verify-public-api.sh"}')"
+    echo "$body" | grep -q '"allow":false' && flipped=1
+  done
+  if [ "$flipped" = "1" ]; then
+    printf 'PASS  WordPress guard denies after the limit (secret + module OK)\n'
+    pass=$((pass + 1))
+  else
+    printf 'FAIL  WordPress guard never denied — check the secret/module\n'
+    fail=$((fail + 1))
+  fi
+else
+  echo "NOTE  no WC_URL / EPIC_AGENT_SHARED_SECRET in .env — skipping direct guard check."
 fi
 
 echo

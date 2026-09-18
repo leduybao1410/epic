@@ -48,6 +48,16 @@ export function GET(request: Request) {
             `${PUBLIC_API_BASE}/quote-requests`,
             `${PUBLIC_API_BASE}/newsletter-subscriptions`,
           ],
+          samples: {
+            options: `${PUBLIC_API_BASE}/samples/options`,
+            submit: `${PUBLIC_API_BASE}/sample-requests`,
+            note: "Free sample kit, shipped nationwide in Việt Nam, one per household. /samples/options documents the required fields and the taste and brew choices.",
+          },
+          wholesale: {
+            pricing: "quote_only",
+            submit: `${PUBLIC_API_BASE}/quote-requests`,
+            note: "Wholesale per-kg pricing is never published; request a quote.",
+          },
         },
         { lang },
       ),

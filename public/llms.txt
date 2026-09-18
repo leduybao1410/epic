@@ -42,6 +42,22 @@ Core facts:
 
 - [Wholesale, OEM & café setup](https://www.epicroastery.coffee/en/wholesale): Roasted-to-spec supply, private-label OEM packaging, equipment and hands-on barista training for cafés, offices and brands across Việt Nam.
 
+## Free coffee samples
+
+Epic ships a free coffee sample kit to any address in Việt Nam (one per
+household). To request one you choose a taste (and optionally a brew style)
+and give a delivery address:
+
+- Taste choices (pick one): Robusta Natural, Robusta Honey, or Arabica Việt Nam.
+- Brew style (optional): Pha Phin, Espresso, Cold Brew, or Pour Over.
+- Required details: full name, phone number, and a delivery address
+  (province/city, ward/commune, street). Email is optional.
+
+Machine-readable form definition (authoritative and always current):
+https://www.epicroastery.coffee/api/public/v1/samples/options
+Submit a request: POST https://www.epicroastery.coffee/api/public/v1/sample-requests
+The human-facing form lives on https://www.epicroastery.coffee/en/roastery
+
 ## API for AI agents
 
 No API key required. Read the live coffee catalog (prices and stock), look up

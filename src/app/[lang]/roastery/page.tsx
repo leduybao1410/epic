@@ -1,14 +1,72 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { capabilities, roastSteps } from "@/lib/data";
+import {
+  SAMPLE_BREW_OPTIONS,
+  SAMPLE_TASTE_OPTIONS,
+  capabilities,
+  roastSteps,
+} from "@/lib/data";
 import { HomeBrewVideo } from "@/components/HomeBrewVideo";
 import { SampleForm } from "@/components/SampleForm";
 import { FaqSection } from "@/components/FaqSection";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
-import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
+import {
+  absoluteUrl,
+  buildAlternates,
+  buildOpenGraph,
+  buildTwitter,
+  toJsonLdScript,
+} from "@/lib/seo";
+
+/**
+ * schema.org HowTo for the free-sample request, built from the same option
+ * enums the form renders — so an AI answer engine can read the required
+ * fields, taste and brew choices directly from structured data even if it
+ * never calls the API (mirrors /api/public/v1/samples/options).
+ */
+function buildFreeSampleJsonLd(
+  lang: Locale,
+  tt: (key: string, fallback?: string) => string,
+  dict: ReturnType<typeof getTranslations>,
+) {
+  const tastes = SAMPLE_TASTE_OPTIONS.map((o) => t(dict, o.labelKey, o.fallback));
+  const brews = SAMPLE_BREW_OPTIONS.map((o) => t(dict, o.labelKey, o.fallback));
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: tt("roastery.sample.title", "Free coffee sample"),
+    description: tt("roastery.sample.body"),
+    totalTime: "PT2M",
+    estimatedCost: { "@type": "MonetaryAmount", currency: "VND", value: "0" },
+    areaServed: { "@type": "Country", name: "Việt Nam" },
+    url: absoluteUrl(localizePath("/roastery", lang)),
+    step: [
+      {
+        "@type": "HowToStep",
+        name: "Choose your taste",
+        text: `Pick one: ${tastes.join(", ")}.`,
+      },
+      {
+        "@type": "HowToStep",
+        name: "Choose a brew style (optional)",
+        text: `Pick one: ${brews.join(", ")}.`,
+      },
+      {
+        "@type": "HowToStep",
+        name: "Enter your delivery details",
+        text: "Full name, phone number, and delivery address (province/city, ward/commune, street). Email is optional.",
+      },
+      {
+        "@type": "HowToStep",
+        name: "Submit the request",
+        text: "Epic ships the free sample to any address in Việt Nam, one per household.",
+      },
+    ],
+  };
+}
 
 export async function generateMetadata({
   params,
@@ -41,6 +99,12 @@ export default async function RoasteryPage({
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: toJsonLdScript(buildFreeSampleJsonLd(lang, tt, dict)),
+        }}
+      />
       {/* Hero */}
       <div className="relative h-[540px]">
         <Image

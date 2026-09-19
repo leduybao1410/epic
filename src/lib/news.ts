@@ -249,6 +249,15 @@ export async function getOtherPosts(locale: Locale, excludeSlug: string): Promis
   return topics.filter((t) => t.slug !== excludeSlug).map((t) => resolveContent(t, locale));
 }
 
+/** Every published post for a locale, newest first — used by the catalog
+ *  index (/catalog.json) to list journal titles and summaries so an agent can
+ *  tell what each article is about without fetching all of them. Same topic
+ *  set the sitemap enumerates via getAllPostSlugs(). */
+export async function getAllPosts(locale: Locale): Promise<NewsPost[]> {
+  const topics = await getTopics();
+  return topics.map((t) => resolveContent(t, locale));
+}
+
 export async function getPostBySlug(locale: Locale, slug: string): Promise<NewsPost | null> {
   const topics = await getTopics();
   const topic = topics.find((t) => t.slug === slug);

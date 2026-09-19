@@ -5,7 +5,7 @@ import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import { NewsGrid } from "@/components/NewsGrid";
-import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
+import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, toJsonLdScript, SITE_NAME, SITE_ORG_ID } from "@/lib/seo";
 
 export async function generateMetadata({
   params,
@@ -43,8 +43,46 @@ export default async function NewsPage({
   const featuredTitle = featured?.title ?? "";
   const featuredExcerpt = featured?.excerpt ?? "";
 
+  // Blog + BlogPosting for the whole journal, built from the same posts the
+  // page renders (the featured banner + the grid), so the structured data
+  // can't list an article the visitor can't see. Detail pages carry their own
+  // NewsArticle node; this gives crawlers one enumerable list with titles.
+  const allPosts = featured ? [featured, ...otherPosts] : [];
+  const newsUrl = absoluteUrl(localizePath("/news", lang));
+  const blogJsonLd =
+    allPosts.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "Blog",
+          "@id": `${newsUrl}#blog`,
+          name: tt("meta.news.title"),
+          url: newsUrl,
+          inLanguage: lang,
+          publisher: { "@id": SITE_ORG_ID },
+          blogPost: allPosts.map((post) => ({
+            "@type": "BlogPosting",
+            headline: post.title,
+            description: post.excerpt,
+            url: absoluteUrl(localizePath(`/news/${post.slug}`, lang)),
+            datePublished: post.date,
+            dateModified: post.modified,
+            isPartOf: { "@id": `${newsUrl}#blog` },
+            ...(post.imageUrl ? { image: [post.imageUrl] } : {}),
+            articleSection: tt(`news.filters.${post.category}`, post.category),
+            author: { "@type": "Organization", name: SITE_NAME },
+            publisher: { "@id": SITE_ORG_ID },
+          })),
+        }
+      : null;
+
   return (
     <div>
+      {blogJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: toJsonLdScript(blogJsonLd) }}
+        />
+      )}
       {/* Intro */}
       <div className="border-b border-border px-14 pt-[76px] pb-14">
         <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">

@@ -3,7 +3,7 @@ import { DEFAULT_LOCALE, SUPPORTED_LOCALES, localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import type { Bean } from "@/lib/data";
 import { getProducts } from "@/lib/products";
-import { getAllPostSlugs } from "@/lib/news";
+import { getAllPosts, type NewsPost } from "@/lib/news";
 import { toPublicCoffee } from "@/lib/public-api/coffee";
 import { buildCafeMenu, type CafeMenu } from "@/lib/public-api/menu";
 import { PUBLIC_API_BASE } from "@/lib/public-api/core";
@@ -56,7 +56,16 @@ export type CatalogIndex = {
   endpoints: { catalog: string; coffee: string; search: string; store: string; openapi: string; mcp: string; sitemap: string };
   counts: { products: number; articles: number; pages: number };
   products: CatalogProduct[];
-  articles: { slug: string; date: string; urls: LocalizedUrls }[];
+  articles: {
+    slug: string;
+    /** Default-locale (en) title/summary — the catalog is a discovery index;
+     *  localized copy comes from the page or the API. */
+    title: string;
+    excerpt: string;
+    category: string;
+    date: string;
+    urls: LocalizedUrls;
+  }[];
   pages: { path: string; urls: LocalizedUrls }[];
   menu: CafeMenu;
 };
@@ -108,12 +117,15 @@ export async function buildCatalogIndex(): Promise<CatalogIndex> {
   // affected section rather than failing the whole document.
   const [beans, posts] = await Promise.all([
     getProducts().catch(() => [] as Bean[]),
-    getAllPostSlugs().catch(() => [] as { slug: string; date: string }[]),
+    getAllPosts(DEFAULT_LOCALE).catch(() => [] as NewsPost[]),
   ]);
 
   const products = beans.map(toCatalogProduct);
   const articles = posts.map((post) => ({
     slug: post.slug,
+    title: post.title,
+    excerpt: post.excerpt,
+    category: post.category,
     date: post.date,
     urls: localizedUrls(`/news/${post.slug}`),
   }));

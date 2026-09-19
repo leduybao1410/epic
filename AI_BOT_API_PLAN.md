@@ -489,6 +489,10 @@ the direct WordPress check is the definitive one.
   of `CafeOrCoffeeShop` + roastery `LocalBusiness` (geo, hasMap, payment);
   `/wholesale` gained an `OfferCatalog` of `Service` nodes; product pages
   gained `@id` + `isSimilarTo`.
+- Journal as data: `/catalog.json` articles now carry `title`, `excerpt` and
+  `category` (via new `getAllPosts(locale)`), and `[lang]/news` emits a `Blog`
+  + `BlogPosting` list built from the same featured + grid posts the page
+  renders — so the journal index is enumerable without fetching each article.
 
 ## 12. Open questions / risks
 

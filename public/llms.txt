@@ -79,7 +79,7 @@ quote on a user's behalf. Bilingual: add `?lang=en` or `?lang=vi`.
 - OpenAPI 3.1: https://www.epicroastery.coffee/api/public/v1/openapi.json
 - MCP server (experimental, Streamable HTTP): https://www.epicroastery.coffee/api/mcp
 - Sitemap-shaped catalog JSON (every product, article and page with per-locale URLs): https://www.epicroastery.coffee/catalog.json
-- Read: `/coffee`, `/coffee/{slug}`, `/search?q=`, `/store`, `/services`, `/samples/options`, `/quotes/options`, `/orders/{code}`
+- Read: `/coffee`, `/coffee/{slug}`, `/search?q=`, `/store`, `/services`, `/menu`, `/samples/options`, `/quotes/options`, `/orders/{code}`
 - Write (no captcha): `POST /sample-requests`, `POST /quote-requests`, `POST /newsletter-subscriptions`
 - Wholesale (>10kg) pricing is quote-only and never published — request a quote instead.
 - Writes are rate-limited and honeypot-protected; responses are JSON.

@@ -88,6 +88,37 @@ const coffeeDetailSchema = {
   ],
 } as const;
 
+const menuItemSchema = {
+  type: "object",
+  properties: {
+    id: { type: "string", examples: ["ca-phe-sua-da"] },
+    name: { type: "string", examples: ["Cà phê sữa đá"] },
+    notes: { type: "string", description: "Localized tasting notes." },
+  },
+} as const;
+
+const menuSchema = {
+  type: "object",
+  properties: {
+    note: {
+      type: "string",
+      description: "States that café drink prices are shown in-café only and are not published online.",
+    },
+    sections: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string", enum: ["pour-over", "espresso"] },
+          title: { type: "string" },
+          label: { type: "string" },
+          items: { type: "array", items: menuItemSchema },
+        },
+      },
+    },
+  },
+} as const;
+
 const metaSchema = {
   type: "object",
   properties: {
@@ -237,6 +268,17 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           responses: { "200": listResponse({ type: "object", additionalProperties: true }), ...errorResponses },
         },
       },
+      "/menu": {
+        get: {
+          tags: ["Store"],
+          operationId: "getMenu",
+          summary: "Café drink menu (pour-over board and espresso bar).",
+          description:
+            "Drink names with localized tasting notes. No prices — café drink prices are shown in-café only and are never published online.",
+          parameters: [langParam],
+          responses: { "200": objectResponse(menuSchema), ...errorResponses },
+        },
+      },
       "/samples/options": {
         get: {
           tags: ["Forms"],
@@ -349,6 +391,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         Coffee: coffeeSchema,
         CoffeeDetail: coffeeDetailSchema,
         Pack: packSchema,
+        Menu: menuSchema,
         Error: errorSchema,
         Meta: metaSchema,
       },

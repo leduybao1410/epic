@@ -126,6 +126,7 @@ Base: `https://www.epicroastery.coffee/api/public/v1`
 | GET | `/search` | Ranked convenience alias of `/coffee?q=` with synonym expansion | `q`, `limit`, `lang` |
 | GET | `/store` | NAP, café + roastery, hours, phone, socials, payments, shipping summary | `lang` |
 | GET | `/services` | Wholesale, OEM/private label, café setup, training, machine service, cupping | `lang` |
+| GET | `/menu` | Café drink menu (pour-over board + espresso bar, tasting notes; no prices) | `lang` |
 | GET | `/samples/options` | Valid taste + brew values with EN/VI labels | `lang` |
 | GET | `/quotes/options` | Valid wholesale topic values with EN/VI labels | `lang` |
 | GET | `/orders/{code}` | Track by `EPIC-` code | — |
@@ -224,6 +225,7 @@ Bots fill it; humans don't. Response includes a reference id so callers can quot
   | `get_coffee` | read | `GET /coffee/{slug}` |
   | `get_store_info` | read | `GET /store` |
   | `get_service_info` | read | `GET /services` |
+  | `get_menu` | read | `GET /menu` |
   | `get_sample_options` | read | `GET /samples/options` |
   | `track_order` | read | `GET /orders/{code}` |
   | `submit_sample_request` | write | `POST /sample-requests` |
@@ -470,6 +472,23 @@ including the authoritative direct WordPress guard check (denies after the limit
 and the production deployment is live. Note: the site-side rate-limit probe may report
 "no 429" from a network with rotating egress IPs (each request is a different key) —
 the direct WordPress check is the definitive one.
+
+### 2026-09-19 — café menu + discovery polish (follow-up)
+- `GET /api/public/v1/menu` (+ MCP `get_menu`): the café's pour-over board and
+  espresso bar with localized tasting notes. **No prices** — `/shop` shows the
+  board without pricing, so the markup/API stay true to the visible page.
+  Sourced from `src/lib/public-api/menu.ts`; added to the API index, OpenAPI
+  (`/menu`, `Menu` schema), `llms.txt`, `verify-public-api.sh` and
+  `MCP_CLIENT_SETUP.md`.
+- New site-root `GET /catalog.json` — a machine-readable twin of `sitemap.xml`
+  (products, articles, pages with per-locale URLs; live price/stock; API/MCP
+  endpoints; the café menu), sharing `STATIC_PATHS` with `sitemap.ts` so the
+  two cannot drift. `buildCafeMenu` also feeds `/catalog.json`.
+- JSON-LD: `/coffee` `ItemList` entries upgraded to full `Product` nodes
+  (image + `offers`); `/shop` gained `Menu`; `/visit` rebuilt as an `@graph`
+  of `CafeOrCoffeeShop` + roastery `LocalBusiness` (geo, hasMap, payment);
+  `/wholesale` gained an `OfferCatalog` of `Service` nodes; product pages
+  gained `@id` + `isSimilarTo`.
 
 ## 12. Open questions / risks
 

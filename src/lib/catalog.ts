@@ -5,6 +5,7 @@ import type { Bean } from "@/lib/data";
 import { getProducts } from "@/lib/products";
 import { getAllPostSlugs } from "@/lib/news";
 import { toPublicCoffee } from "@/lib/public-api/coffee";
+import { buildCafeMenu, type CafeMenu } from "@/lib/public-api/menu";
 import { PUBLIC_API_BASE } from "@/lib/public-api/core";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/seo";
 import { STATIC_PATHS } from "@/lib/site-paths";
@@ -57,6 +58,7 @@ export type CatalogIndex = {
   products: CatalogProduct[];
   articles: { slug: string; date: string; urls: LocalizedUrls }[];
   pages: { path: string; urls: LocalizedUrls }[];
+  menu: CafeMenu;
 };
 
 function localizedUrls(pathname: string): LocalizedUrls {
@@ -143,5 +145,6 @@ export async function buildCatalogIndex(): Promise<CatalogIndex> {
     products,
     articles,
     pages,
+    menu: buildCafeMenu(DEFAULT_LOCALE),
   };
 }

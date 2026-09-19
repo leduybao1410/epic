@@ -5,7 +5,31 @@ import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import { HomeStoryBand } from "@/components/HomeStoryBand";
-import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
+import { buildCafeMenu } from "@/lib/public-api/menu";
+import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, toJsonLdScript } from "@/lib/seo";
+
+/** schema.org Menu for the drink board rendered below — the pour-over bar and
+ *  espresso bar, with the same localized tasting notes the page shows. No
+ *  `offers`: the board is deliberately price-less ("no prices, just what's on
+ *  offer"), so the markup stays true to the visible content. */
+function buildMenuJsonLd(lang: Locale, name: string) {
+  const menu = buildCafeMenu(lang);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Menu",
+    name,
+    url: absoluteUrl(localizePath("/shop", lang)),
+    hasMenuSection: menu.sections.map((section) => ({
+      "@type": "MenuSection",
+      name: section.title,
+      hasMenuItem: section.items.map((item) => ({
+        "@type": "MenuItem",
+        name: item.name,
+        description: item.notes,
+      })),
+    })),
+  };
+}
 
 export async function generateMetadata({
   params,
@@ -59,6 +83,10 @@ export default async function ShopPage({
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLdScript(buildMenuJsonLd(lang, tt("meta.shop.title"))) }}
+      />
       {/* Hero */}
       <div className="relative h-[500px]">
         <Image

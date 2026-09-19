@@ -32,6 +32,7 @@ import {
   type PublicCoffeeDetail,
 } from "@/lib/public-api/coffee";
 import { buildStoreInfo } from "@/lib/public-api/store";
+import { buildCafeMenu } from "@/lib/public-api/menu";
 
 /**
  * Framework-free query layer shared by the REST routes (src/app/api/public/v1)
@@ -119,6 +120,10 @@ export function getStoreInfo(lang: Locale) {
 
 export function getServicesInfo(lang: Locale) {
   return buildStoreInfo(lang).services;
+}
+
+export function getCafeMenu(lang: Locale) {
+  return buildCafeMenu(lang);
 }
 
 export function getSampleOptions(lang: Locale) {

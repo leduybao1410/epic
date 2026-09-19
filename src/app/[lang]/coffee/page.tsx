@@ -6,6 +6,7 @@ import type { Bean } from "@/lib/data";
 import type { Locale } from "@/i18n/types";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
+import { parseVndPrice } from "@/lib/currency";
 import {
   absoluteUrl,
   buildAlternates,
@@ -14,20 +15,38 @@ import {
   toJsonLdScript,
 } from "@/lib/seo";
 
-/** ItemList of the live catalog, so answer engines can enumerate every label
- *  from one page rather than crawling each product URL. */
+/** ItemList of the live catalog, so answer engines can enumerate every label —
+ *  with image and live price/availability — from one page rather than crawling
+ *  each product URL. Each entry is a full `Product` node, mirroring the detail
+ *  page's Product+Offer so the two never disagree. */
 function buildItemListJsonLd(beans: Bean[], lang: Locale, listName: string) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: listName,
     numberOfItems: beans.length,
-    itemListElement: beans.map((bean, i) => ({
-      "@type": "ListItem",
-      position: i + 1,
-      url: absoluteUrl(localizePath(`/coffee/${bean.slug}`, lang)),
-      name: bean.name,
-    })),
+    itemListElement: beans.map((bean, i) => {
+      const url = absoluteUrl(localizePath(`/coffee/${bean.slug}`, lang));
+      return {
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "Product",
+          name: bean.name,
+          url,
+          ...(bean.image ? { image: absoluteUrl(bean.image) } : {}),
+          offers: {
+            "@type": "Offer",
+            url,
+            priceCurrency: "VND",
+            price: parseVndPrice(bean.price),
+            availability: bean.inStock
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+          },
+        },
+      };
+    }),
   };
 }
 

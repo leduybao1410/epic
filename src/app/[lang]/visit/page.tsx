@@ -4,7 +4,7 @@ import { hours } from "@/lib/data";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
-import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, SITE_NAME } from "@/lib/seo";
+import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, toJsonLdScript, SITE_NAME, SITE_ORG_ID, SITE_ADDRESS, SITE_PHONE, SITE_FOUNDING_DATE, SITE_SAME_AS } from "@/lib/seo";
 import { PostServicesFooter } from "@/components/PostServicesFooter";
 import { FaqSection } from "@/components/FaqSection";
 import { WholesaleForm } from "@/components/WholesaleForm";
@@ -29,6 +29,16 @@ const ROASTERY_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destinat
   ROASTERY_ADDRESS
 )}`;
 
+// Keyless "place" links for schema.org `hasMap` — a plain Maps search URL, no
+// Places API key needed, that resolves to the same pinned location as the
+// embed/directions links above.
+const CAFE_MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  CAFE_ADDRESS
+)}`;
+const ROASTERY_MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  ROASTERY_ADDRESS
+)}`;
+
 export async function generateMetadata({
   params,
 }: {
@@ -48,43 +58,92 @@ export async function generateMetadata({
   };
 }
 
-// CafeOrCoffeeShop entity for the physical café — the NAP block below (name,
-// address, hours) mirrors what's printed on the page itself, so the two
-// never drift apart. Every day of the week is given the standard 7:00–22:30
-// hours[] carries for weekday/weekend alike; the shorter public-holiday
-// hours (8:00–22:00) aren't date-specific enough to encode here without a
-// separate specialOpeningHoursSpecification per holiday date.
+// Two linked entities for the brand's two physical places — the café
+// (CafeOrCoffeeShop) and the working roastery (LocalBusiness) — as a
+// @graph, both pointing back at the canonical Organization @id. The NAP
+// block below (name, address, hours) mirrors what's printed on the page, so
+// the two never drift apart. Every day of the week is given the standard
+// 7:00–22:30 hours[] carries for weekday/weekend alike; the shorter
+// public-holiday hours (8:00–22:00) aren't date-specific enough to encode
+// here without a separate specialOpeningHoursSpecification per holiday date.
+//
+// Enriched with geo, hasMap, servesCuisine and payment fields so an answer
+// engine can answer "coffee shop in District 3" / "how do I get there"
+// without guessing from prose.
 function buildLocalBusinessJsonLd(lang: Locale) {
   return {
     "@context": "https://schema.org",
-    "@type": "CafeOrCoffeeShop",
-    name: SITE_NAME,
-    image: absoluteUrl("/assets/patio.jpg"),
-    url: absoluteUrl(localizePath("/visit", lang)),
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "49 Ngô Thời Nhiệm",
-      addressLocality: "Phường Võ Thị Sáu, Quận 3",
-      addressRegion: "Thành phố Hồ Chí Minh",
-      addressCountry: "VN",
-    },
-    openingHoursSpecification: [
+    "@graph": [
       {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday",
-          "Sunday",
+        "@type": "CafeOrCoffeeShop",
+        "@id": `${absoluteUrl("/")}#cafe`,
+        name: SITE_NAME,
+        url: absoluteUrl(localizePath("/visit", lang)),
+        image: [
+          absoluteUrl("/assets/patio.jpg"),
+          absoluteUrl("/assets/bar-counter.jpg"),
+          absoluteUrl("/assets/lounge.jpg"),
         ],
-        opens: "07:00",
-        closes: "22:30",
+        telephone: SITE_PHONE,
+        foundingDate: SITE_FOUNDING_DATE,
+        address: {
+          "@type": "PostalAddress",
+          ...SITE_ADDRESS,
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 10.7787483,
+          longitude: 106.6856555,
+        },
+        hasMap: CAFE_MAP_URL,
+        openingHoursSpecification: [
+          {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+              "Sunday",
+            ],
+            opens: "07:00",
+            closes: "22:30",
+          },
+        ],
+        servesCuisine: ["Coffee", "Vietnamese coffee"],
+        currenciesAccepted: "VND",
+        paymentAccepted: "Cash, Bank transfer, Card",
+        areaServed: { "@type": "Country", name: "Việt Nam" },
+        parentOrganization: { "@id": SITE_ORG_ID },
+        sameAs: SITE_SAME_AS,
+      },
+      {
+        "@type": "LocalBusiness",
+        "@id": `${absoluteUrl("/")}#roastery`,
+        name: `${SITE_NAME} — Xưởng rang`,
+        url: absoluteUrl(localizePath("/roastery", lang)),
+        image: absoluteUrl("/assets/roastery-machine.jpg"),
+        telephone: SITE_PHONE,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "54/8 Ao Đôi",
+          addressLocality: "Bình Hưng Hòa",
+          addressRegion: "Thành phố Hồ Chí Minh",
+          addressCountry: "VN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 10.777816,
+          longitude: 106.5975882,
+        },
+        hasMap: ROASTERY_MAP_URL,
+        areaServed: { "@type": "Country", name: "Việt Nam" },
+        parentOrganization: { "@id": SITE_ORG_ID },
+        sameAs: SITE_SAME_AS,
       },
     ],
-    sameAs: ["https://www.instagram.com/epiccoffeeroaster/"],
   };
 }
 
@@ -101,7 +160,7 @@ export default async function VisitPage({
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildLocalBusinessJsonLd(lang)) }}
+        dangerouslySetInnerHTML={{ __html: toJsonLdScript(buildLocalBusinessJsonLd(lang)) }}
       />
       {/* Hero */}
       <div className="relative h-[520px]">

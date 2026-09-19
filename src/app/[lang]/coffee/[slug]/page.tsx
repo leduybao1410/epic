@@ -85,10 +85,12 @@ function buildProductJsonLd(
   lang: Locale,
   reviews: ProductReview[],
   aggregate: ReviewAggregate | null,
+  related: Bean[],
 ) {
   const dict = getTranslations(lang);
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
   const images = bean.images.length > 0 ? bean.images : bean.image ? [bean.image] : [];
+  const productUrl = absoluteUrl(localizePath(`/coffee/${bean.slug}`, lang));
 
   // Coffee is a set of attributes, not just a name and price. Exposing them
   // as schema.org PropertyValue pairs lets AI answer engines answer
@@ -120,12 +122,23 @@ function buildProductJsonLd(
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${productUrl}#product`,
     name: copy.name,
     description: copy.excerpt[0] ?? copy.description[0] ?? copy.notes,
     image: images.map((src) => absoluteUrl(src)),
     brand: { "@type": "Brand", name: SITE_NAME },
     sku: String(bean.id),
     category: tt(`coffee.filters.${bean.tag}`, bean.tag),
+    // The related products the page renders below — machine-readable so an
+    // answer engine can traverse the "you may also like" graph instead of
+    // inferring it from markup order.
+    ...(related.length > 0
+      ? {
+          isSimilarTo: related.map((r) =>
+            absoluteUrl(localizePath(`/coffee/${r.slug}`, lang)),
+          ),
+        }
+      : {}),
     additionalProperty: properties.map((p) => ({
       "@type": "PropertyValue",
       name: p.name,
@@ -133,7 +146,7 @@ function buildProductJsonLd(
     })),
     offers: {
       "@type": "Offer",
-      url: absoluteUrl(localizePath(`/coffee/${bean.slug}`, lang)),
+      url: productUrl,
       priceCurrency: "VND",
       price: parseVndPrice(bean.price),
       availability: bean.inStock
@@ -251,7 +264,7 @@ export default async function ProductDetailPage({
             // the script tag (see the Next.js JSON-LD guide).
             dangerouslySetInnerHTML={{
               __html: toJsonLdScript(
-                buildProductJsonLd(bean, lang, reviewsData.reviews, reviewsData.aggregate),
+                buildProductJsonLd(bean, lang, reviewsData.reviews, reviewsData.aggregate, related),
               ),
             }}
           />

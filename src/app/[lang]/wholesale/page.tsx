@@ -4,8 +4,41 @@ import { services } from "@/lib/data";
 import { WholesaleForm } from "@/components/WholesaleForm";
 import { FaqSection } from "@/components/FaqSection";
 import { getTranslations, t } from "@/i18n/locales";
+import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
-import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
+import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, toJsonLdScript, SITE_ORG_ID } from "@/lib/seo";
+
+/** OfferCatalog of the B2B services rendered below — wholesale supply, custom
+ *  roasting, private-label OEM, café set-up, machine service and cupping. An
+ *  answer engine can then answer "does this roaster do private label?" from
+ *  structured facts, with every Service linked back to the canonical
+ *  Organization @id. Descriptions come from the same dictionary keys the
+ *  cards display, so markup and page copy can't drift. */
+function buildServicesJsonLd(lang: Locale) {
+  const dict = getTranslations(lang);
+  const tt = (key: string, fallback?: string) => t(dict, key, fallback);
+  const url = absoluteUrl(localizePath("/wholesale", lang));
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    name: tt("meta.wholesale.title"),
+    url,
+    provider: { "@id": SITE_ORG_ID },
+    itemListElement: services.map((service) => ({
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "Service",
+        name: tt(`wholesale.services.${service.id}.title`),
+        description: tt(`wholesale.services.${service.id}.body`),
+        serviceType: tt(`wholesale.services.${service.id}.tag`),
+        provider: { "@id": SITE_ORG_ID },
+        areaServed: { "@type": "Country", name: "Việt Nam" },
+        url,
+      },
+    })),
+  };
+}
 
 export async function generateMetadata({
   params,
@@ -37,6 +70,10 @@ export default async function WholesalePage({
 
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: toJsonLdScript(buildServicesJsonLd(lang)) }}
+      />
       {/* Hero */}
       <div className="grid grid-cols-1 items-stretch md:grid-cols-2">
         <div className="flex flex-col justify-center px-14 py-24">

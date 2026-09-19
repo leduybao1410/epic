@@ -3,22 +3,9 @@ import { SITE_URL } from "@/lib/seo";
 import { SUPPORTED_LOCALES } from "@/i18n/paths";
 import { getProducts } from "@/lib/products";
 import { getAllPostSlugs } from "@/lib/news";
-
-const STATIC_PATHS: Array<{ path: string; priority: number; changeFrequency: "daily" | "weekly" }> = [
-  { path: "", priority: 1, changeFrequency: "daily" },
-  { path: "/coffee", priority: 0.9, changeFrequency: "daily" },
-  { path: "/roastery", priority: 0.6, changeFrequency: "weekly" },
-  { path: "/shop", priority: 0.6, changeFrequency: "weekly" },
-  { path: "/news", priority: 0.6, changeFrequency: "weekly" },
-  { path: "/wholesale", priority: 0.5, changeFrequency: "weekly" },
-  { path: "/visit", priority: 0.6, changeFrequency: "weekly" },
-  { path: "/track", priority: 0.4, changeFrequency: "weekly" },
-  { path: "/shipping", priority: 0.3, changeFrequency: "weekly" },
-  { path: "/returns", priority: 0.3, changeFrequency: "weekly" },
-  { path: "/warranty", priority: 0.3, changeFrequency: "weekly" },
-  { path: "/terms", priority: 0.3, changeFrequency: "weekly" },
-  { path: "/payment", priority: 0.3, changeFrequency: "weekly" },
-];
+// Shared with src/lib/catalog.ts (the /catalog.json twin) so both enumerate
+// the exact same static URL set.
+import { STATIC_PATHS } from "@/lib/site-paths";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();

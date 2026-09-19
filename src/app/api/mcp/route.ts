@@ -14,10 +14,12 @@ import {
   getCafeMenu,
   getCoffeeDetail,
   getFaqs,
+  getNewsDetail,
   getSampleOptions,
   getServicesInfo,
   getStoreInfo,
   queryCoffee,
+  queryNews,
   trackOrderByCode,
 } from "@/lib/public-api/queries";
 import {
@@ -45,7 +47,7 @@ const OPENAPI_URL = `https://www.epicroastery.coffee${PUBLIC_API_BASE}/openapi.j
 
 const INSTRUCTIONS =
   `${PUBLIC_API_NAME} (v${PUBLIC_API_VERSION}). Use these tools to search Epic Coffee Roaster's ` +
-  `live coffee catalog (prices, stock, origins), read store/services facts, the café drink menu and FAQ answers, track an order, and ` +
+  `live coffee catalog (prices, stock, origins) and the journal/blog, read store/services facts, the café drink menu and FAQ answers, track an order, and ` +
   `submit a free sample request, wholesale/OEM quote request, or newsletter subscription on a ` +
   `user's behalf. Wholesale per-kg pricing is never available — always request a quote instead. ` +
   `All tools are unauthenticated; write tools are rate-limited. Pass lang:'en'|'vi'|'ru'|'hi'|'zh'|'ko'|'ja' for ` +
@@ -108,6 +110,37 @@ const TOOLS = [
     description:
       "Get the site's FAQ answers (general, coffee, visit, roastery, wholesale) as structured question/answer pairs.",
     inputSchema: { type: "object", properties: { lang: LANG_SCHEMA } },
+  },
+  {
+    name: "search_news",
+    description:
+      "Search Epic's journal/blog articles by free-text query and/or category (e.g. 'cafe setup', 'oem-packaging'). Returns title, summary, category, date and URL.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Search text, e.g. 'cafe setup' or 'rang ca phe'." },
+        category: {
+          type: "string",
+          description:
+            "Optional category slug: roastery-update, bean-release, coffee-origin, event, press, retail, b2b-roasting, oem-packaging, cafe-setup, barista-training, equipment.",
+        },
+        lang: LANG_SCHEMA,
+        limit: { type: "integer", minimum: 1, maximum: 50, default: 10 },
+      },
+    },
+  },
+  {
+    name: "get_news",
+    description:
+      "Get one journal article by slug — full article HTML and its table of contents.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        slug: { type: "string", description: "Article slug, e.g. 'chon-mo-hinh-quan-ca-phe'." },
+        lang: LANG_SCHEMA,
+      },
+      required: ["slug"],
+    },
   },
   {
     name: "get_sample_options",
@@ -256,6 +289,27 @@ async function callTool(
       return getCafeMenu(lang);
     case "get_faqs":
       return getFaqs(lang);
+    case "search_news": {
+      const url = new URL("https://mcp.local/");
+      if (typeof args.query === "string" && args.query.trim()) {
+        url.searchParams.set("q", args.query.trim());
+      }
+      if (typeof args.category === "string" && args.category.trim()) {
+        url.searchParams.set("category", args.category.trim());
+      }
+      if (args.limit != null) url.searchParams.set("limit", String(args.limit));
+      const result = await queryNews(url, lang, { defaultLimit: 10, maxLimit: 50 });
+      return {
+        query: typeof args.query === "string" ? args.query : "",
+        total: result.total,
+        results: result.items,
+      };
+    }
+    case "get_news": {
+      const slug = typeof args.slug === "string" ? args.slug : "";
+      if (!slug) throw new PublicApiError(400, "invalid_slug", "`slug` is required.");
+      return getNewsDetail(slug, lang);
+    }
     case "get_sample_options":
       return getSampleOptions(lang);
     case "track_order": {

@@ -34,6 +34,17 @@ import {
 import { buildStoreInfo } from "@/lib/public-api/store";
 import { buildCafeMenu } from "@/lib/public-api/menu";
 import { buildFaqs } from "@/lib/public-api/faqs";
+import {
+  filterNews,
+  loadNews,
+  loadNewsPost,
+  parseNewsFilters,
+  toPublicNews,
+  toPublicNewsDetail,
+  type NewsFilters,
+  type PublicNews,
+  type PublicNewsDetail,
+} from "@/lib/public-api/news";
 
 /**
  * Framework-free query layer shared by the REST routes (src/app/api/public/v1)
@@ -129,6 +140,40 @@ export function getCafeMenu(lang: Locale) {
 
 export function getFaqs(lang: Locale) {
   return buildFaqs(lang);
+}
+
+export type NewsQueryResult = {
+  items: PublicNews[];
+  total: number;
+  limit: number;
+  offset: number;
+  filters: NewsFilters;
+};
+
+export async function queryNews(
+  url: URL,
+  lang: Locale,
+  opts?: { defaultLimit?: number; maxLimit?: number },
+): Promise<NewsQueryResult> {
+  const filters = parseNewsFilters(url);
+  const { limit, offset } = parsePagination(url, opts);
+  const posts = await loadNews(lang);
+  const matched = filterNews(posts, filters);
+  return {
+    items: matched.slice(offset, offset + limit).map((post) => toPublicNews(post, lang)),
+    total: matched.length,
+    limit,
+    offset,
+    filters,
+  };
+}
+
+export async function getNewsDetail(slug: string, lang: Locale): Promise<PublicNewsDetail> {
+  const post = await loadNewsPost(lang, slug);
+  if (!post) {
+    throw new PublicApiError(404, "news_not_found", `No article found with slug "${slug}".`);
+  }
+  return toPublicNewsDetail(post, lang);
 }
 
 export function getSampleOptions(lang: Locale) {

@@ -128,6 +128,8 @@ Base: `https://www.epicroastery.coffee/api/public/v1`
 | GET | `/services` | Wholesale, OEM/private label, café setup, training, machine service, cupping | `lang` |
 | GET | `/menu` | Café drink menu (pour-over board + espresso bar, tasting notes; no prices) | `lang` |
 | GET | `/faqs` | FAQ answers (general/coffee/visit/roastery/wholesale) as structured Q&A | `lang` |
+| GET | `/news` | Journal index | `q`, `category`, `limit`, `offset`, `lang` |
+| GET | `/news/{slug}` | One article (HTML body + table of contents) | `lang` |
 | GET | `/samples/options` | Valid taste + brew values with EN/VI labels | `lang` |
 | GET | `/quotes/options` | Valid wholesale topic values with EN/VI labels | `lang` |
 | GET | `/orders/{code}` | Track by `EPIC-` code | — |
@@ -228,6 +230,8 @@ Bots fill it; humans don't. Response includes a reference id so callers can quot
   | `get_service_info` | read | `GET /services` |
   | `get_menu` | read | `GET /menu` |
   | `get_faqs` | read | `GET /faqs` |
+  | `search_news` | read | `GET /news` |
+  | `get_news` | read | `GET /news/{slug}` |
   | `get_sample_options` | read | `GET /samples/options` |
   | `track_order` | read | `GET /orders/{code}` |
   | `submit_sample_request` | write | `POST /sample-requests` |
@@ -501,6 +505,11 @@ the direct WordPress check is the definitive one.
 - `GET /api/public/v1/faqs` (+ MCP `get_faqs`): the five FAQ sets the site
   renders, as structured Q&A. Wired into the API index, OpenAPI, `llms.txt`,
   `verify-public-api.sh` (now 21 checks) and `MCP_CLIENT_SETUP.md`.
+- `GET /api/public/v1/news` + `/news/{slug}` (+ MCP `search_news` / `get_news`):
+  the journal as JSON — list with `q`/`category` filters and pagination, and
+  one article with its HTML body and table of contents (`src/lib/public-api/
+  news.ts`), reusing `src/lib/news.ts`. Added a `Journal` OpenAPI tag and
+  bumped `verify-public-api.sh` to 23 checks / MCP to 13 tools.
 
 ## 12. Open questions / risks
 

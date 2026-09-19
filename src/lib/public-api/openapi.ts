@@ -145,6 +145,45 @@ const faqSchema = {
   },
 } as const;
 
+const newsSchema = {
+  type: "object",
+  properties: {
+    slug: { type: "string" },
+    title: { type: "string" },
+    excerpt: { type: "string" },
+    category: { type: "string" },
+    categoryLabel: { type: "string", description: "Localized category name." },
+    date: { type: "string", description: "ISO publish date (YYYY-MM-DD)." },
+    modified: { type: "string", description: "ISO last-modified date (YYYY-MM-DD)." },
+    image: { type: ["string", "null"] },
+    url: { type: "string" },
+    tags: { type: "array", items: { type: "string" } },
+  },
+} as const;
+
+const newsDetailSchema = {
+  allOf: [
+    newsSchema,
+    {
+      type: "object",
+      properties: {
+        bodyHtml: { type: "string", description: "Article HTML, same as the article page." },
+        toc: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string" },
+              text: { type: "string" },
+              level: { type: "integer", enum: [2, 3] },
+            },
+          },
+        },
+      },
+    },
+  ],
+} as const;
+
 const metaSchema = {
   type: "object",
   properties: {
@@ -224,6 +263,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
     tags: [
       { name: "Coffee", description: "Live catalog, search, prices and stock." },
       { name: "Store", description: "Address, hours, services, shipping and payments." },
+      { name: "Journal", description: "Blog / news articles — search and read." },
       { name: "Orders", description: "Order tracking by code." },
       { name: "Forms", description: "Bot-friendly write actions (rate-limited)." },
     ],
@@ -314,6 +354,40 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             "The same question/answer sets the site renders and marks up with FAQPage, grouped by topic.",
           parameters: [langParam],
           responses: { "200": objectResponse(faqSchema), ...errorResponses },
+        },
+      },
+      "/news": {
+        get: {
+          tags: ["Journal"],
+          operationId: "listNews",
+          summary: "Journal index (filter by keyword and category).",
+          parameters: [
+            langParam,
+            { name: "q", in: "query", schema: { type: "string" }, description: "Keyword over title/summary/category." },
+            {
+              name: "category",
+              in: "query",
+              schema: { type: "string" },
+              description:
+                "Category slug: roastery-update, bean-release, coffee-origin, event, press, retail, b2b-roasting, oem-packaging, cafe-setup, barista-training, equipment.",
+            },
+            { name: "limit", in: "query", schema: { type: "integer", default: 20, maximum: 100 } },
+            { name: "offset", in: "query", schema: { type: "integer", default: 0 } },
+          ],
+          responses: { "200": listResponse(newsSchema), ...errorResponses },
+        },
+      },
+      "/news/{slug}": {
+        get: {
+          tags: ["Journal"],
+          operationId: "getNews",
+          summary: "One journal article by slug.",
+          description: "Returns the article HTML and its table of contents.",
+          parameters: [
+            { name: "slug", in: "path", required: true, schema: { type: "string" } },
+            langParam,
+          ],
+          responses: { "200": objectResponse(newsDetailSchema), ...errorResponses },
         },
       },
       "/samples/options": {
@@ -430,6 +504,8 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         Pack: packSchema,
         Menu: menuSchema,
         Faqs: faqSchema,
+        News: newsSchema,
+        NewsDetail: newsDetailSchema,
         Error: errorSchema,
         Meta: metaSchema,
       },

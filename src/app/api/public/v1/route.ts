@@ -42,6 +42,8 @@ export function GET(request: Request) {
             `${PUBLIC_API_BASE}/services`,
             `${PUBLIC_API_BASE}/menu`,
             `${PUBLIC_API_BASE}/faqs`,
+            `${PUBLIC_API_BASE}/news`,
+            `${PUBLIC_API_BASE}/news/{slug}`,
             `${PUBLIC_API_BASE}/samples/options`,
             `${PUBLIC_API_BASE}/quotes/options`,
             `${PUBLIC_API_BASE}/orders/{code}`,

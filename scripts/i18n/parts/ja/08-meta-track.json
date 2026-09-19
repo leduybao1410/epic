@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "home": {
+      "title": "サイゴンで焙煎したスペシャルティコーヒー",
+      "description": "ひとつのスペシャルティロースタリー、Đà Lạtのロブスタ農園、そしてサイゴンNgô Thời Nhiệmの街角のカフェ — 2014年から自社焙煎と抽出を続ける本物のコーヒー。"
+    },
+    "coffee": {
+      "title": "私たちのコーヒー",
+      "description": "自社焙煎の10種から選ぶ — 毎日のRobusta Naturalから、ウォッシュドのシングルオリジン、ハウスブレンドまで。注文ごとに焙煎し、ベトナム全土へお届け。"
+    },
+    "roastery": {
+      "title": "ロースタリー",
+      "description": "サイゴンで実際に動くEpicのドラムロースタリーの中へ：2014年から生豆の調達、選別、焙煎を自社で — さらにB2B焙煎、OEMパッケージ、カフェ立ち上げ。"
+    },
+    "shop": {
+      "title": "ショップ",
+      "description": "Ngô Thời NhiệmのEpicカフェへ — 空間、バーの後ろの人々、そして毎日注文ごとに淹れるプアオーバーとエスプレッソ。"
+    },
+    "news": {
+      "title": "ニュース & ジャーナル",
+      "description": "ロースタリーの近況、新豆リリース、カッピングイベント、メディア — Epic Coffee Roasterの最新情報。"
+    },
+    "visit": {
+      "title": "Quận 3のカフェを訪ねる",
+      "description": "Epic Coffee Roasterへ — 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. HCM — 毎日7:00–22:30営業（祝日8:00–22:00）。"
+    },
+    "wholesale": {
+      "title": "卸売 & OEMコーヒー焙煎",
+      "description": "ベトナム全土のパートナーに向けた卸売焙煎、プライベートラベルOEMパッケージ、カフェ立ち上げ、バリスタ研修。"
+    },
+    "track": {
+      "title": "注文を追跡",
+      "description": "注文コードを入力して、EPIC Coffeeの注文状況と配送情報を確認してください。"
+    },
+    "account": {
+      "title": "マイアカウント & 注文",
+      "description": "Googleでログインして、EPIC Coffeeの注文履歴、追跡、配送状況を確認。"
+    },
+    "signin": {
+      "title": "ログイン",
+      "description": "Googleアカウントでログインして、EPIC Coffeeの注文履歴を確認。"
+    },
+    "shipping": {
+      "title": "配送ポリシー",
+      "description": "Epicのコーヒーはサイゴンで注文ごとに焙煎し、GHNでベトナム全土へお届け — お届け期間、送料、受け取り方法。"
+    },
+    "returns": {
+      "title": "返品 & 交換ポリシー",
+      "description": "不良品、誤配送、輸送中の破損に対するEpic Coffee Roasterの返品・交換ポリシー — 条件と7日間の期限。"
+    },
+    "warranty": {
+      "title": "保証ポリシー",
+      "description": "Epic Coffee Roasterで購入した抽出器具とツールの保証ポリシー — 補償範囲、条件、申請方法。"
+    },
+    "terms": {
+      "title": "利用規約",
+      "description": "Epic Coffee Roasterの利用規約 — ウェブサイトの情報、当社の供給義務、お客様の責任。"
+    },
+    "payment": {
+      "title": "支払いポリシー",
+      "description": "Epic Coffee Roasterの支払い方法 — 全国代金引換、SePayによる銀行振込、カフェでの店頭支払い。"
+    }
+  },
+  "track": {
+    "eyebrow": "注文を追跡",
+    "title": "注文はどこですか？",
+    "body": "確認メールに記載の注文コードを入力して、最新状況と配送情報をご確認ください。",
+    "placeholder": "EPIC-ZPXE57",
+    "button": "追跡",
+    "searching": "検索中…",
+    "errorGeneric": "問題が発生しました — もう一度お試しください。",
+    "errorCode": "注文コードを入力してください。例: EPIC-ZPXE57。",
+    "notFoundTitle": "その注文が見つかりません",
+    "notFoundBody": "コードを確認して再度お試しください — コードは大文字小文字を区別しません。それでも解決しない場合は、カフェへお越しいただくか、Zalo、Facebook、Instagramでメッセージをお送りください。",
+    "status": "状況",
+    "orderNumber": "注文コード",
+    "date": "注文日",
+    "payment": "支払い",
+    "cod": "代金引換（COD）",
+    "paid": "支払い済み",
+    "tracking": "GHN追跡",
+    "eta": "お届け予定",
+    "codDue": "受け取り時にお支払い",
+    "notShipped": "発送され次第、追跡番号とお届け予定時間をお知らせします。",
+    "pending": "支払い待ち",
+    "processing": "処理中",
+    "on-hold": "保留",
+    "completed": "完了",
+    "cancelled": "キャンセル",
+    "refunded": "返金済み",
+    "failed": "失敗",
+    "backHome": "ホームへ"
+  }
+}

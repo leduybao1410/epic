@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "home": {
+      "title": "사이공에서 로스팅한 스페셜티 커피",
+      "description": "한 곳의 스페셜티 로스터리, Đà Lạt의 로부스타 농장, 그리고 사이공 Ngô Thời Nhiệm의 동네 카페 — 2014년부터 직접 로스팅하고 내린 진짜 커피."
+    },
+    "coffee": {
+      "title": "우리 커피",
+      "description": "직접 로스팅한 열 가지 커피를 만나보세요 — 매일 마시는 Robusta Natural부터 수세 싱글 오리진과 하우스 블렌드까지. 주문 시 로스팅해 베트남 전역으로 배송합니다."
+    },
+    "roastery": {
+      "title": "로스터리",
+      "description": "사이공에서 실제로 돌아가는 Epic의 드럼 로스터리 내부: 2014년부터 생두 소싱, 선별, 로스팅을 직접 — 그리고 B2B 로스팅, OEM 패키징, 카페 셋업까지."
+    },
+    "shop": {
+      "title": "매장",
+      "description": "Ngô Thời Nhiệm의 Epic 카페에 들어와 보세요 — 공간, 바 뒤의 사람들, 그리고 매일 주문 즉석 내리는 푸어오버와 에스프레소."
+    },
+    "news": {
+      "title": "소식 & 저널",
+      "description": "로스터리 업데이트, 새 원두 출시, 컵핑 이벤트와 언론 — Epic Coffee Roaster의 최신 소식."
+    },
+    "visit": {
+      "title": "Quận 3의 우리 카페 방문",
+      "description": "Epic Coffee Roaster를 방문하세요 — 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. HCM — 매일 7:00–22:30 영업(공휴일 8:00–22:00)."
+    },
+    "wholesale": {
+      "title": "도매 & OEM 커피 로스팅",
+      "description": "베트남 전역의 파트너를 위한 도매 로스팅, 자체 브랜드 OEM 패키징, 카페 셋업, 바리스타 교육."
+    },
+    "track": {
+      "title": "주문 조회",
+      "description": "주문 코드를 입력해 EPIC Coffee 주문의 상태와 배송 정보를 확인하세요."
+    },
+    "account": {
+      "title": "내 계정 & 주문",
+      "description": "Google로 로그인해 EPIC Coffee 주문 내역, 운송장, 배송 상태를 확인하세요."
+    },
+    "signin": {
+      "title": "로그인",
+      "description": "Google 계정으로 로그인해 EPIC Coffee 주문 내역을 확인하세요."
+    },
+    "shipping": {
+      "title": "배송 정책",
+      "description": "Epic 커피는 사이공에서 주문 시 로스팅되어 GHN으로 베트남 전역에 배송됩니다 — 배송 기간, 배송비, 수령 방법."
+    },
+    "returns": {
+      "title": "반품 & 교환 정책",
+      "description": "불량, 오배송 또는 운송 중 파손된 상품에 대한 Epic Coffee Roaster의 반품·교환 정책 — 조건과 7일 기한."
+    },
+    "warranty": {
+      "title": "보증 정책",
+      "description": "Epic Coffee Roaster에서 구매한 추출 장비와 도구의 보증 정책 — 보증 범위, 조건, 청구 방법."
+    },
+    "terms": {
+      "title": "서비스 약관",
+      "description": "Epic Coffee Roaster의 서비스 약관 — 웹사이트 정보, 우리의 공급 의무, 고객으로서의 책임."
+    },
+    "payment": {
+      "title": "결제 정책",
+      "description": "Epic Coffee Roaster의 결제 수단 — 전국 착불, SePay 계좌 이체, 카페에서 직접 결제."
+    }
+  },
+  "track": {
+    "eyebrow": "주문 조회",
+    "title": "내 주문은 어디에 있나요?",
+    "body": "확인 이메일에 있는 주문 코드를 입력해 최신 상태와 배송 정보를 확인하세요.",
+    "placeholder": "EPIC-ZPXE57",
+    "button": "조회",
+    "searching": "조회 중…",
+    "errorGeneric": "문제가 발생했어요 — 다시 시도해 주세요.",
+    "errorCode": "주문 코드를 입력하세요, 예: EPIC-ZPXE57.",
+    "notFoundTitle": "해당 주문을 찾을 수 없습니다",
+    "notFoundBody": "코드를 확인하고 다시 시도해 주세요 — 대소문자는 구분하지 않습니다. 계속 안 되나요? 카페에 들르거나 Zalo, Facebook, Instagram으로 메시지를 보내주세요.",
+    "status": "상태",
+    "orderNumber": "주문 코드",
+    "date": "주문일",
+    "payment": "결제",
+    "cod": "착불 (COD)",
+    "paid": "결제 완료",
+    "tracking": "GHN 운송장",
+    "eta": "예상 배송",
+    "codDue": "배송 시 결제",
+    "notShipped": "발송되는 즉시 운송장 번호와 예상 배송 시간을 알려드릴게요.",
+    "pending": "결제 대기",
+    "processing": "처리 중",
+    "on-hold": "보류",
+    "completed": "완료",
+    "cancelled": "취소됨",
+    "refunded": "환불됨",
+    "failed": "실패",
+    "backHome": "홈으로"
+  }
+}

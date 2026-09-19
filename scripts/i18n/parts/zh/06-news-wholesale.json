@@ -1,0 +1,109 @@
+{
+  "news": {
+    "eyebrow": "日志",
+    "title": "来自烘焙坊的消息",
+    "body": "烘焙坊动态、新豆发布、杯测活动以及偶尔的媒体报道——直接来自团队。",
+    "readMore": "继续阅读 →",
+    "backToNews": "返回动态",
+    "moreFrom": "更多日志",
+    "empty": "此分类下暂无文章。",
+    "unavailable": "暂时无法加载日志——请稍后再来。",
+    "filters": {
+      "All": "全部",
+      "roastery-update": "烘焙坊动态",
+      "bean-release": "新豆发布",
+      "coffee-origin": "咖啡产地",
+      "event": "活动",
+      "press": "媒体",
+      "retail": "零售",
+      "b2b-roasting": "B2B 烘焙",
+      "oem-packaging": "OEM 包装",
+      "cafe-setup": "咖啡馆整店",
+      "barista-training": "咖啡师培训",
+      "equipment": "设备"
+    },
+    "toc": {
+      "title": "本文目录"
+    },
+    "sidebar": {
+      "relatedPosts": "相关文章",
+      "relatedProducts": "相关咖啡"
+    },
+    "preferredSource": "添加为偏好来源",
+    "byline": {
+      "writtenBy": "作者"
+    },
+    "author": {
+      "heading": "关于作者",
+      "follow": "在 Instagram 关注"
+    },
+    "postFooter": {
+      "eyebrow": "Epic Coffee Roaster",
+      "title": "专长",
+      "services": {
+        "retail": "零售咖啡",
+        "b2bRoasting": "定制 B2B 咖啡烘焙",
+        "oem": "OEM 包装",
+        "cafeSetup": "咖啡馆整店开业",
+        "training": "咖啡师培训",
+        "equipment": "咖啡馆设备咨询、销售与技术维修"
+      },
+      "cta": "到访我们的咖啡馆"
+    }
+  },
+  "wholesale": {
+    "hero": {
+      "eyebrow": "批发 · B2B · OEM",
+      "title": "为咖啡馆、办公室与品牌供应的咖啡。",
+      "body": "我们为越南各地的合作伙伴烘焙、拼配与包装——从单店咖啡馆到完整的私标 OEM 项目。我们不在每公斤最低价上竞争：我们赢在随之而来的一切——定制烘焙曲线、私标包装、设备、培训与免费杯测。"
+    },
+    "services": {
+      "wholesale": {
+        "tag": "批发",
+        "title": "按规格烘焙",
+        "body": "招牌拼配或定制烘焙曲线，新鲜烘焙，并按适合你吧台的排期配送。我们的常年系列包括 Robusta Natural、Robusta Honey 与越南阿拉比卡，以及意式拼配和单品。"
+      },
+      "blend": {
+        "tag": "拼配",
+        "title": "定制烘焙与拼配",
+        "body": "围绕你的菜单打造你的招牌拼配——按你的配方设定烘焙度、拼配比例与醇厚度，杯测确认并一炉一炉复刻，让杯中风味始终稳定。"
+      },
+      "oem": {
+        "tag": "OEM",
+        "title": "私标",
+        "body": "你的品牌、我们的烘焙坊——从小批量到零售量的完整私标包装。我们可以设计标签，并在各次烘焙之间为你存放和管理。"
+      },
+      "setup": {
+        "tag": "整店",
+        "title": "咖啡馆开业与培训",
+        "body": "咖啡馆整店开业、磨豆机校准、冲煮配方与实操咖啡师培训，让你的团队做出与我们在此校准的同一杯。"
+      },
+      "machines": {
+        "tag": "设备",
+        "title": "设备供应与服务",
+        "body": "我们供应、出租并回收意式咖啡机，把磨豆机与冲煮设备校准到你在烘焙坊尝过的风味，并为由我们供应的客户以优惠费率维修过保设备。"
+      },
+      "tasting": {
+        "tag": "品鉴",
+        "title": "杯测与样品",
+        "body": "先尝再决定——在我们桌前免费杯测，或寄样品盒到你店里，让你凭一杯而不是规格表来选豆。"
+      }
+    },
+    "contact": {
+      "title": "聊聊批量吧。",
+      "body": "介绍你的咖啡馆或品牌，我们会寄出样品盒与报价。起订量为每月 5 公斤，长期月度订单免运费。",
+      "formBusiness": "公司名称",
+      "formPhone": "电话号码",
+      "formContact": "邮箱或 Zalo",
+      "formTopicWholesale": "批发供应",
+      "formTopicOem": "私标 / OEM",
+      "formTopicSetup": "咖啡馆开业与培训",
+      "formTopicOther": "其他事项",
+      "formMessage": "你需要什么？",
+      "submit": "索取报价",
+      "submitting": "发送中…",
+      "error": "发送出了问题——请重试，或直接联系我们。",
+      "success": "谢谢——我们已收到你的信息，将尽快跟进样品盒与报价。"
+    }
+  }
+}

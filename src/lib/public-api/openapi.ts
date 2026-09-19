@@ -1,6 +1,7 @@
 import "server-only";
 import { SITE_URL } from "@/lib/seo";
 import { PUBLIC_API_BASE, PUBLIC_API_VERSION } from "@/lib/public-api/core";
+import { SUPPORTED_LOCALES } from "@/i18n/paths";
 
 /**
  * Hand-maintained OpenAPI 3.1 document for the public bot API. Kept as one
@@ -90,7 +91,7 @@ const coffeeDetailSchema = {
 const metaSchema = {
   type: "object",
   properties: {
-    lang: { type: "string", enum: ["en", "vi"] },
+    lang: { type: "string", enum: SUPPORTED_LOCALES },
     total: { type: "integer" },
     limit: { type: "integer" },
     offset: { type: "integer" },
@@ -131,7 +132,7 @@ const langParam = {
   name: "lang",
   in: "query",
   required: false,
-  schema: { type: "string", enum: ["en", "vi"], default: "en" },
+  schema: { type: "string", enum: SUPPORTED_LOCALES, default: "en" },
   description: "Response language for descriptive copy. Structural fields never change.",
 } as const;
 
@@ -282,7 +283,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
                 email: { type: "string", format: "email" },
                 taste: { type: "string", enum: ["robusta_natural", "robusta_honey", "arabica_vn"] },
                 brew: { type: "string", enum: ["phin", "espresso", "coldbrew", "pourover"] },
-                lang: { type: "string", enum: ["en", "vi"] },
+                lang: { type: "string", enum: SUPPORTED_LOCALES },
               },
             },
             true,
@@ -308,7 +309,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
                 phone: { type: "string" },
                 topic: { type: "string", enum: ["wholesale", "oem", "setup", "other"] },
                 details: { type: "string" },
-                lang: { type: "string", enum: ["en", "vi"] },
+                lang: { type: "string", enum: SUPPORTED_LOCALES },
               },
             },
             true,
@@ -330,7 +331,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
               required: ["email"],
               properties: {
                 email: { type: "string", format: "email" },
-                lang: { type: "string", enum: ["en", "vi"] },
+                lang: { type: "string", enum: SUPPORTED_LOCALES },
               },
             },
             true,

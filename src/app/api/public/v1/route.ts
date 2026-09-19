@@ -1,4 +1,5 @@
 import { SITE_URL } from "@/lib/seo";
+import { SUPPORTED_LOCALES } from "@/i18n/paths";
 import {
   PUBLIC_API_BASE,
   PUBLIC_API_NAME,
@@ -32,7 +33,7 @@ export function GET(request: Request) {
           mcp: `${SITE_URL}/api/mcp`,
           docs: `${SITE_URL}/llms.txt`,
           auth: "none",
-          languages: ["en", "vi"],
+          languages: SUPPORTED_LOCALES,
           read: [
             `${PUBLIC_API_BASE}/coffee`,
             `${PUBLIC_API_BASE}/coffee/{slug}`,

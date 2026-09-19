@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "home": {
+      "title": "精品咖啡，西贡烘焙",
+      "description": "一家精品烘焙坊、Đà Lạt 的罗布斯塔庄园，以及西贡 Ngô Thời Nhiệm 街角的社区咖啡馆——真实的咖啡，自 2014 年起自有烘焙与冲煮。"
+    },
+    "coffee": {
+      "title": "我们的咖啡",
+      "description": "选购十款自有烘焙咖啡——从日常 Robusta Natural 到水洗单品与招牌拼配。按单烘焙，配送越南全境。"
+    },
+    "roastery": {
+      "title": "烘焙坊",
+      "description": "走进 Epic 在西贡运转的滚筒烘焙坊：自 2014 年起自有采购、挑拣与烘焙生豆——以及 B2B 烘焙、OEM 包装与咖啡馆整店开业。"
+    },
+    "shop": {
+      "title": "门店",
+      "description": "走进 Ngô Thời Nhiệm 的 Epic 咖啡馆——空间、吧台后的人，以及每天按单现做的手冲与意式。"
+    },
+    "news": {
+      "title": "动态与日志",
+      "description": "烘焙坊动态、新豆发布、杯测活动与媒体——来自 Epic Coffee Roaster 的最新消息。"
+    },
+    "visit": {
+      "title": "到访我们在 Quận 3 的咖啡馆",
+      "description": "到访 Epic Coffee Roaster——49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. HCM——每天 7:00–22:30 营业（法定假日 8:00–22:00）。"
+    },
+    "wholesale": {
+      "title": "批发与 OEM 咖啡烘焙",
+      "description": "为越南各地合作伙伴提供批发烘焙、私标 OEM 包装、咖啡馆整店开业与咖啡师培训。"
+    },
+    "track": {
+      "title": "查询你的订单",
+      "description": "输入订单号，查看你的 EPIC Coffee 订单状态与配送信息。"
+    },
+    "account": {
+      "title": "我的账户与订单",
+      "description": "用 Google 登录，查看你的 EPIC Coffee 订单历史、物流与配送状态。"
+    },
+    "signin": {
+      "title": "登录",
+      "description": "用你的 Google 账户登录，查看你的 EPIC Coffee 订单历史。"
+    },
+    "shipping": {
+      "title": "配送政策",
+      "description": "Epic 咖啡在西贡按单烘焙，并通过 GHN 配送至越南全境——送达时效、运费以及如何收货。"
+    },
+    "returns": {
+      "title": "退换政策",
+      "description": "Epic Coffee Roaster 针对有缺陷、错发或运输受损商品的退换政策——条件与 7 天期限。"
+    },
+    "warranty": {
+      "title": "质保政策",
+      "description": "在 Epic Coffee Roaster 购买冲煮设备与器具的质保政策——覆盖范围、条件以及如何申请。"
+    },
+    "terms": {
+      "title": "服务条款",
+      "description": "Epic Coffee Roaster 的服务条款——网站信息、我们的供货义务以及你作为客户的责任。"
+    },
+    "payment": {
+      "title": "支付政策",
+      "description": "Epic Coffee Roaster 的支付方式——全国货到付款、通过 SePay 银行转账，以及在咖啡馆到店支付。"
+    }
+  },
+  "track": {
+    "eyebrow": "查询订单",
+    "title": "我的订单在哪？",
+    "body": "输入确认邮件中的订单号，查看最新状态与配送信息。",
+    "placeholder": "EPIC-ZPXE57",
+    "button": "查询",
+    "searching": "查询中…",
+    "errorGeneric": "出了点问题——请重试。",
+    "errorCode": "请输入订单号，例如 EPIC-ZPXE57。",
+    "notFoundTitle": "找不到该订单",
+    "notFoundBody": "请核对订单号后重试——订单号不区分大小写。还是找不到？到店来，或通过 Zalo、Facebook 或 Instagram 给我们留言。",
+    "status": "状态",
+    "orderNumber": "订单号",
+    "date": "下单时间",
+    "payment": "支付",
+    "cod": "货到付款（COD）",
+    "paid": "已付款",
+    "tracking": "GHN 物流",
+    "eta": "预计送达",
+    "codDue": "送达时应付",
+    "notShipped": "订单一经发出，我们会立即提供快递单号与预计送达时间。",
+    "pending": "待付款",
+    "processing": "处理中",
+    "on-hold": "暂停",
+    "completed": "已完成",
+    "cancelled": "已取消",
+    "refunded": "已退款",
+    "failed": "失败",
+    "backHome": "返回首页"
+  }
+}

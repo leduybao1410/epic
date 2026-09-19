@@ -1,0 +1,116 @@
+{
+  "nav": {
+    "coffee": "コーヒー",
+    "roastery": "ロースタリー",
+    "shop": "ショップ",
+    "news": "ニュース",
+    "wholesale": "卸売",
+    "visit": "訪問",
+    "shopBtn": "豆を買う",
+    "trackOrder": "注文を追跡",
+    "openMenu": "メニューを開く",
+    "closeMenu": "メニューを閉じる",
+    "cart": "バッグ",
+    "account": "アカウント",
+    "signIn": "ログイン"
+  },
+  "footer": {
+    "tagline": "毎日、より良く。",
+    "newsletter": {
+      "eyebrow": "ニュースレター",
+      "title": "ニュースを誰よりも早く。",
+      "body": "新豆のリリース、ロースタリーの近況、今後のプロモーションクーポンまで — あなたの受信箱へ。",
+      "placeholder": "you@email.com",
+      "button": "購読",
+      "submitting": "登録中…",
+      "error": "問題が発生しました — もう一度お試しください。",
+      "success": "ありがとうございます — 登録が完了しました。受信箱をご確認ください。"
+    },
+    "track": "注文を追跡",
+    "roasteryLabel": "ロースタリー",
+    "cafeLabel": "カフェ",
+    "policies": {
+      "title": "ポリシー",
+      "shipping": "配送",
+      "returns": "返品",
+      "warranty": "保証",
+      "terms": "利用規約",
+      "payment": "支払い"
+    }
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "ページが見つかりません",
+    "body": "移動されたか、リンクが古くなっている可能性があります。",
+    "cta": "コーヒーを見る →"
+  },
+  "products": {
+    "robusta-natural": {
+      "notes": "毎日のロブスタ — 力強く、酸味は低め"
+    },
+    "arabica": {
+      "notes": "焼き菓子、キャラメル、シトラス、ナッツ"
+    },
+    "robusta-honey": {
+      "notes": "キャラメル、はちみつ、ナッツ、チョコレート"
+    },
+    "peru-cajamarca-jaen": {
+      "notes": "赤りんご、ヘーゼルナッツ、チョコレート"
+    },
+    "brazil-guima-cafe-rodomunho-32248": {
+      "notes": "ダークチェリー、バニラ、トフィー"
+    },
+    "ethiopia": {
+      "notes": "あんず、ライム、繊細な紅茶のニュアンス"
+    },
+    "daily-muse-blend": {
+      "notes": "ピーナッツバター、レーズン、チョコレート"
+    },
+    "sweet-love-blend": {
+      "notes": "チョコレート、赤りんご、ヘーゼルナッツ"
+    },
+    "cozy-blend": {
+      "notes": "チョコレート、チェリー、バニラ"
+    },
+    "gentle-brew-blend-4": {
+      "notes": "チョコレート、赤りんご、ヘーゼルナッツ"
+    }
+  },
+  "pourovers": {
+    "ethiopia-konga": {
+      "notes": "青りんご、レモングラス"
+    },
+    "kenya-nyeri-aa": {
+      "notes": "トマト、ライチ、明るい酸味"
+    },
+    "ethiopia-yirgacheffe": {
+      "notes": "ジャスミン、ライチ"
+    },
+    "colombia-pink-bourbon": {
+      "notes": "ベリー、パイナップル"
+    },
+    "peru-cajamarca": {
+      "notes": "キャラメル、赤りんご"
+    }
+  },
+  "espressoMenu": {
+    "ca-phe-sua-da": {
+      "notes": "フィン、コンデンスミルク"
+    },
+    "espresso": {
+      "notes": "ハウスブレンド"
+    },
+    "cappuccino": {
+      "notes": "きめ細かなミルクフォーム"
+    },
+    "ca-phe-muoi": {
+      "notes": "塩クリーム"
+    },
+    "cold-brew": {
+      "notes": "18時間抽出"
+    },
+    "bac-xiu": {
+      "notes": "ミルク多め"
+    }
+  }
+}

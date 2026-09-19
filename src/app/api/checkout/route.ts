@@ -27,6 +27,7 @@ import { formatVnd } from "@/lib/currency";
 import { verifyTurnstileForRequest } from "@/lib/turnstile";
 import { CouponQuoteApiError, CouponQuoteConfigError, couponLinesFromQuote, feeLinesFromQuote, quoteCoupon } from "@/lib/coupon";
 import { readSessionCookie } from "@/lib/auth";
+import { DEFAULT_LOCALE, isSupportedLocale } from "@/i18n/paths";
 
 type CheckoutRequestBody = {
   customer: {
@@ -39,6 +40,8 @@ type CheckoutRequestBody = {
   /** Optional customer-typed coupon code — re-validated and re-priced here, never trusted from an earlier /api/coupon/quote call. */
   couponCode?: string;
   turnstileToken?: string;
+  /** Storefront locale the customer checked out in — persisted on the order so customer emails/notes can match it. */
+  locale?: string;
 };
 
 function isNonEmptyString(v: unknown): v is string {
@@ -52,6 +55,11 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
+
+  // Storefront locale for this order — drives the language of the customer's
+  // confirmation emails (see the WordPress epic-order-emails plugin, which
+  // reads the `_epic_locale` order meta). Falls back to the site default.
+  const locale = isSupportedLocale(body?.locale) ? body.locale : DEFAULT_LOCALE;
 
   // Block automated submissions first — Turnstile verification happens
   // before any field validation below. This is the endpoint that actually
@@ -245,6 +253,9 @@ export async function POST(request: Request) {
       },
       couponLines: couponLinesFromQuote(couponResult),
       feeLines: feeLinesFromQuote(couponResult),
+      // Persist the storefront locale so the customer's order emails render in
+      // the language they shopped in.
+      metaData: [{ key: "_epic_locale", value: locale }],
       internalNote:
         `GHN address codes — province:${address.provinceId} district:${address.districtId} ward:${address.wardCode}.` +
         (address.structure === "new" && address.newProvinceName && address.newWardName

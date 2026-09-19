@@ -1,0 +1,93 @@
+{
+  "roastery": {
+    "hero": {
+      "eyebrow": "烘焙坊 · 始于 2014",
+      "titleLine1": "每一颗豆都烘焙",
+      "titleLine2": "至臻完美。"
+    },
+    "intro": {
+      "eyebrow": "真正运转的滚筒烘焙坊",
+      "title": "生豆、滚筒烘焙机，与十年的烘焙曲线。",
+      "body1": "自 2014 年起，我们在西贡自有烘焙——为自家吧台和越南各地的合作伙伴一杯一杯地校准烘焙曲线。生豆成袋运到，手工挑除瑕疵，在滚筒上小批量烘焙，静置排气，然后按单包装——绝不为了上架而烘焙。",
+      "body2": "零售之外，我们按规格烘焙、按你的配方拼配、以你的品牌包装，并举办免费杯测，让你可以先凭味道选定咖啡，再决定批量。"
+    },
+    "steps": {
+      "source": {
+        "title": "采购",
+        "body": "来自我们 Cầu Đất 庄园和名录单品网络的生豆——埃塞俄比亚、秘鲁、巴西等地。"
+      },
+      "sort": {
+        "title": "挑拣",
+        "body": "每次烘焙前手工挑除瑕疵——当前批次成熟果率 95%+，筛网 18 目。"
+      },
+      "roast": {
+        "title": "烘焙",
+        "body": "自 2014 年起在滚筒上一杯一杯建立的烘焙曲线，再按你的冲煮方式校准——滴漏用深烘罗布斯塔，滤泡用较浅烘焙。"
+      },
+      "restPack": {
+        "title": "静置与包装",
+        "body": "静置排气——烘焙后约三天——然后按单包装，绝不用库存。"
+      }
+    },
+    "capabilities": {
+      "eyebrow": "不止于豆",
+      "title": "按你的配方烘焙，以你的品牌包装。",
+      "customRoast": {
+        "title": "定制烘焙与拼配",
+        "body": "告诉我们你想要的那杯——烘焙度、拼配比例、醇厚度——我们据此建立烘焙曲线，杯测确认并一单一单精确复刻。"
+      },
+      "privateLabel": {
+        "title": "私标包装",
+        "body": "我们以你的品牌包装，需要时可协助设计标签，并在各次烘焙之间为你存放和管理标签。"
+      },
+      "cupping": {
+        "title": "杯测与品鉴",
+        "body": "在烘焙坊预约免费杯测，凭味道而非描述来选定你的曲线——无需推销。"
+      }
+    },
+    "cta": {
+      "eyebrow": "面向合作伙伴",
+      "title": "批发、OEM 与咖啡馆整店方案。",
+      "button": "与我们合作 →"
+    },
+    "sample": {
+      "eyebrow": "免费样品",
+      "title": "免费品尝我们的咖啡。",
+      "body": "告诉我们寄往何处、想先尝哪款烘焙——我们会在越南全境免费寄一份样品到你门口。",
+      "note": "每户限领一份免费样品。我们仅用你的信息配送。",
+      "needs": "申请免费样品，请提供全名、电话和收件地址（省/市、坊/社、街道）。邮箱可选。",
+      "chooseTaste": "选择口味（单选）",
+      "chooseBrew": "选择冲煮方式（可选）",
+      "optional": "（可选）",
+      "formName": "全名",
+      "formNamePlaceholder": "你的名字",
+      "formEmail": "邮箱",
+      "formEmailPlaceholder": "you@email.com",
+      "formPhone": "电话号码",
+      "formPhonePlaceholder": "0901 234 567",
+      "formProvince": "省 / 市",
+      "selectProvince": "选择省 / 市",
+      "formWard": "坊 / 社",
+      "selectWardFirst": "请先选择省份",
+      "searchWard": "搜索坊 / 社",
+      "formStreet": "街道地址",
+      "formStreetPlaceholder": "门牌号、街道",
+      "formTaste": "偏好口味",
+      "selectTaste": "选择口味",
+      "tasteRobustaNatural": "Robusta Natural",
+      "tasteRobustaHoney": "Robusta Honey",
+      "tasteArabicaVn": "越南阿拉比卡",
+      "formBrew": "冲煮方式",
+      "selectBrew": "选择冲煮方式",
+      "brewPhin": "滴漏",
+      "brewEspresso": "意式浓缩",
+      "brewColdbrew": "冷萃",
+      "brewPourover": "手冲",
+      "submit": "申请免费样品",
+      "submitting": "发送中…",
+      "error": "出了点问题——请重试。",
+      "errorPhone": "请输入有效电话号码——以 0 开头的 10 位数字。",
+      "success": "谢谢——我们已收到你的信息，将尽快寄出免费样品。"
+    }
+  }
+}

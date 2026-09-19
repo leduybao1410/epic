@@ -511,6 +511,10 @@ export default function CheckoutPage() {
               {t("checkout.address")}
             </legend>
 
+            <p className="rounded-lg border border-border bg-alt px-3 py-[10px] text-[12px] leading-[1.5] text-body-muted">
+              {t("checkout.vietnamNotice")}
+            </p>
+
             <div className="space-y-1">
               <span className="block text-[12px] text-body-muted">{t("checkout.structure")}</span>
               <div className="flex flex-wrap gap-2">

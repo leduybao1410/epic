@@ -1,5 +1,6 @@
 import "server-only";
 import type { Locale } from "@/i18n/types";
+import { SUPPORTED_LOCALES } from "@/i18n/paths";
 import { buildTableOfContents } from "@/lib/toc";
 import {
   formatPostDate,
@@ -15,14 +16,14 @@ export { formatPostDate, newsCategories };
  * Live journal content — fetched from the same WordPress install that runs
  * WooCommerce (see src/lib/products.ts for the product-catalog equivalent).
  * WordPress has no built-in multi-language post support (no WPML/Polylang
- * installed), so bilingual topics are modeled as up to three sibling posts
- * sharing one base slug:
- *   - `{slug}`      — the canonical/default post (any language)
- *   - `{slug}-en`   — optional English-language override
- *   - `{slug}-vi`   — optional Vietnamese-language override
+ * installed), so multilingual topics are modeled as sibling posts sharing
+ * one base slug:
+ *   - `{slug}`         — the canonical/default post (any language)
+ *   - `{slug}-{lang}`  — optional per-locale override, one per supported
+ *                        locale code (e.g. `{slug}-en`, `{slug}-ja`)
  * `resolveContent()` picks whichever sibling matches the requested locale,
  * falling back to the canonical post when no override exists for that
- * locale. A post whose own slug happens to end in "-en"/"-vi" but has no
+ * locale. A post whose own slug happens to end in a locale suffix but has no
  * matching base-slug post is left alone and treated as its own standalone
  * topic (see `partitionPosts()`).
  *
@@ -125,10 +126,11 @@ type Topic = {
   date: string;
   category: NewsCategory;
   master: WpPost;
-  en?: WpPost;
-  vi?: WpPost;
+  /** Per-locale overrides, keyed by locale code, when a `{slug}-{locale}`
+   *  sibling exists. A missing locale falls back to `master`. */
+  variants: Partial<Record<Locale, WpPost>>;
   /** WordPress post-tag slugs off the master post — see NewsPost.tags. The
-   *  `-en`/`-vi` siblings aren't consulted here; a topic's tags are a
+   *  per-locale siblings aren't consulted here; a topic's tags are a
    *  property of the topic, not the per-locale content. */
   tagSlugs: string[];
   /** Resolved from the master post's `meta` (see WpPostMeta above) —
@@ -143,11 +145,10 @@ type Topic = {
  *  comment above for the convention. */
 function partitionPosts(raw: WpPost[], categoryById: Map<number, string>, tagById: Map<number, string>): Topic[] {
   const bySlug = new Map(raw.map((p) => [p.slug, p] as const));
-  const isVariantOf = (slug: string, suffix: "-en" | "-vi") =>
-    slug.endsWith(suffix) && bySlug.has(slug.slice(0, -suffix.length));
-  const variantSlugs = new Set(
-    raw.filter((p) => isVariantOf(p.slug, "-en") || isVariantOf(p.slug, "-vi")).map((p) => p.slug),
-  );
+  const localeSuffixes = SUPPORTED_LOCALES.map((locale) => `-${locale}`);
+  const isVariantOf = (slug: string) =>
+    localeSuffixes.some((suffix) => slug.endsWith(suffix) && bySlug.has(slug.slice(0, -suffix.length)));
+  const variantSlugs = new Set(raw.filter((p) => isVariantOf(p.slug)).map((p) => p.slug));
 
   const topics: Topic[] = [];
   for (const post of raw) {
@@ -157,8 +158,11 @@ function partitionPosts(raw: WpPost[], categoryById: Map<number, string>, tagByI
     const category = categorySlug ? CATEGORY_MAP[categorySlug] : undefined;
     if (!category) continue; // uncategorized / unrecognized category — not part of the journal
 
-    const en = bySlug.get(`${post.slug}-en`);
-    const vi = bySlug.get(`${post.slug}-vi`);
+    const variants: Partial<Record<Locale, WpPost>> = {};
+    for (const locale of SUPPORTED_LOCALES) {
+      const sibling = bySlug.get(`${post.slug}-${locale}`);
+      if (sibling && variantSlugs.has(sibling.slug)) variants[locale] = sibling;
+    }
 
     const tagSlugs = (post.tags ?? [])
       .map((id) => tagById.get(id))
@@ -178,8 +182,7 @@ function partitionPosts(raw: WpPost[], categoryById: Map<number, string>, tagByI
       date: post.date.slice(0, 10),
       category,
       master: post,
-      en: en && variantSlugs.has(en.slug) ? en : undefined,
-      vi: vi && variantSlugs.has(vi.slug) ? vi : undefined,
+      variants,
       tagSlugs,
       linkedProduct: hasLinkedProduct ? linkedProduct : undefined,
     });
@@ -188,8 +191,7 @@ function partitionPosts(raw: WpPost[], categoryById: Map<number, string>, tagByI
 }
 
 function resolveContent(topic: Topic, locale: Locale): NewsPost {
-  const source =
-    locale === "en" ? (topic.en ?? topic.master) : locale === "vi" ? (topic.vi ?? topic.master) : topic.master;
+  const source = topic.variants[locale] ?? topic.master;
   const { html: bodyHtml, items: toc } = buildTableOfContents(source.content.rendered);
   return {
     slug: topic.slug,

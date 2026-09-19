@@ -1,0 +1,1335 @@
+{
+  "nav": {
+    "coffee": "咖啡",
+    "roastery": "烘焙坊",
+    "shop": "门店",
+    "news": "动态",
+    "wholesale": "批发",
+    "visit": "到访",
+    "shopBtn": "购买咖啡豆",
+    "trackOrder": "查询订单",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单",
+    "cart": "购物袋",
+    "account": "账户",
+    "signIn": "登录"
+  },
+  "footer": {
+    "tagline": "日复一日，做得更好。",
+    "newsletter": {
+      "eyebrow": "电子报",
+      "title": "抢先获取消息。",
+      "body": "新品咖啡豆、烘焙坊动态以及日后的优惠码——直接送到你的收件箱。",
+      "placeholder": "you@email.com",
+      "button": "订阅",
+      "submitting": "正在订阅…",
+      "error": "出了点问题——请重试。",
+      "success": "谢谢——你已加入名单，请留意收件箱。"
+    },
+    "track": "查询订单",
+    "roasteryLabel": "烘焙坊",
+    "cafeLabel": "咖啡馆",
+    "policies": {
+      "title": "政策",
+      "shipping": "配送",
+      "returns": "退换",
+      "warranty": "质保",
+      "terms": "服务条款",
+      "payment": "支付"
+    }
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "找不到该页面",
+    "body": "它可能已被移动，或链接已失效。",
+    "cta": "浏览我们的咖啡 →"
+  },
+  "products": {
+    "robusta-natural": {
+      "notes": "日常罗布斯塔——醇厚、低酸",
+      "excerpt": "醇厚饱满，余韵持久回甘——经典自然处理罗布斯塔。豆来自越南 Bảo Lộc，海拔 600–1000 米，100% 罗布斯塔；日晒自然处理保留咖啡果的天然甜感。",
+      "description": "越南 BẢO LỘC 罗布斯塔咖啡——自然处理\n\n醇厚饱满，余韵持久回甘——经典自然处理烘焙。豆来自越南 Bảo Lộc，海拔 600–1000 米，100% 罗布斯塔；日晒自然处理保留咖啡果的天然甜感。\n\n风味：巧克力、红糖、可可、辛香。\n\n适合冲煮：滴漏、意式浓缩。\n\n包装：带单向排气阀的 250g 拉链袋。"
+    },
+    "arabica": {
+      "notes": "烘烤、焦糖、柑橘、坚果",
+      "excerpt": "清爽明亮，香气层次丰富——水洗阿拉比卡的典型风格。豆来自越南 Lâm Đồng，海拔 1000 米以上，100% 阿拉比卡；水洗处理带来愉悦酸质与清晰香气。",
+      "description": "越南 LÂM ĐỒNG 阿拉比卡咖啡——水洗处理\n\n清爽明亮，香气层次丰富——水洗阿拉比卡的典型风格。豆来自越南 Lâm Đồng，海拔 1000 米以上，100% 阿拉比卡；水洗处理带来愉悦酸质与清晰香气。\n\n风味：烘焙、焦糖、柑橘、坚果。\n\n适合冲煮：滴漏、意式浓缩、手冲。\n\n包装：带单向排气阀的 250g 拉链袋。"
+    },
+    "robusta-honey": {
+      "notes": "焦糖、蜂蜜、坚果、巧克力",
+      "excerpt": "回甘明显，醇厚度高，带淡淡果香——蜜处理的标志性风味。豆来自越南 Bảo Lộc，海拔 600–1000 米，100% 罗布斯塔；蜜处理保留部分果胶，提升天然甜感。",
+      "description": "越南 BẢO LỘC 罗布斯塔咖啡——蜜处理\n\n回甘明显，醇厚度高，带淡淡果香——蜜处理的标志性风味。豆来自越南 Bảo Lộc，海拔 600–1000 米，100% 罗布斯塔；蜜处理保留部分果胶，提升天然甜感。\n\n风味：焦糖、蜂蜜、坚果、巧克力、果香。\n\n适合冲煮：滴漏、意式浓缩。\n\n包装：带单向排气阀的 250g 拉链袋。"
+    },
+    "peru-cajamarca-jaen": {
+      "notes": "红苹果、榛子、巧克力",
+      "excerpt": "清新果香伴随淡淡黄油般的顺滑——来自秘鲁的精品咖啡。豆来自 Cajamarca 产区，混合品种，海拔 1750–2000 米；水洗处理带来干净口感与清晰香气。",
+      "description": "秘鲁 CAJAMARCA JAEN 咖啡\n\n清新果香伴随淡淡黄油般的顺滑——来自秘鲁的精品咖啡。豆来自 Cajamarca 产区，混合品种，海拔 1750–2000 米；水洗处理带来干净口感与清晰香气。\n\n风味：红苹果、榛子、巧克力、绿茶、黄油。\n\n适合冲煮：手冲、意式浓缩。\n\n包装：带单向排气阀的 250g 拉链袋。"
+    },
+    "brazil-guima-cafe-rodomunho-32248": {
+      "notes": "黑樱桃、香草、太妃糖",
+      "excerpt": "甜感深沉，带成熟水果与温暖香草的香气——来自巴西 Cerrado Mineiro 的精品咖啡。品种 Natural Yellow Catuaí，海拔 800–1300 米；自然处理带来厚重口感与浓郁甜感。",
+      "description": "巴西 GUIMA CAFE RODOMUNHO《32248》咖啡\n\n甜感深沉，带成熟水果与温暖香草的香气——来自巴西 Cerrado Mineiro 的精品咖啡。品种 Natural Yellow Catuaí，海拔 800–1300 米；自然处理带来厚重口感与浓郁甜感。\n\n风味：黑樱桃、香草、炖苹果、太妃糖、黄香李。\n\n适合冲煮：手冲、意式浓缩。\n\n包装：带单向排气阀的 250g 拉链袋。"
+    },
+    "ethiopia": {
+      "notes": "杏子、青柠、细腻茶感",
+      "excerpt": "轻盈明亮的水果酸质——非洲最著名咖啡产区的代表。本地 Heirloom 品种，海拔 1700–2000 米；水洗处理，酸质柔和适中，余韵干净。",
+      "description": "埃塞俄比亚 YIRGACHEFFE 咖啡\n\n轻盈明亮的水果酸质——非洲最著名咖啡产区的代表。本地 Heirloom 品种，海拔 1700–2000 米；水洗处理，酸质柔和适中，余韵干净。\n\n风味：杏子、青柠、茶感、中等酸质。\n\n适合冲煮：手冲、滴漏（浅烘）。\n\n包装：带单向排气阀的 250g 拉链袋。"
+    },
+    "daily-muse-blend": {
+      "notes": "花生酱、葡萄干、巧克力",
+      "excerpt": "柔滑、花生酱般的坚果甜香——阿拉比卡与越南罗布斯塔的均衡拼配。配比 50% 阿拉比卡 — 50% 罗布斯塔，海拔 600 米以上：口感饱满，同时保留阿拉比卡的清亮。",
+      "description": "DAILY MUSE 拼配——阿拉比卡与罗布斯塔\n\n柔滑、花生酱般的坚果甜香——阿拉比卡与越南罗布斯塔的均衡拼配。配比 50% 阿拉比卡 — 50% 罗布斯塔，海拔 600 米以上：口感饱满，同时保留阿拉比卡的清亮。\n\n风味：花生酱、葡萄干、巧克力、焦糖。\n\n适合冲煮：滴漏、意式浓缩。\n\n包装：带单向排气阀的 250g 拉链袋。"
+    },
+    "sweet-love-blend": {
+      "notes": "巧克力、红苹果、榛子",
+      "excerpt": "柔和甜感与果香交融烘焙豆的香气——秘鲁精品与越南罗布斯塔蜜处理的拼配。配比 50% 秘鲁 — 50% 罗布斯塔蜜处理，海拔 600 米以上：清爽与浓郁的平衡。",
+      "description": "SWEET LOVE 拼配——秘鲁与罗布斯塔蜜处理\n\n柔和甜感与果香交融烘焙豆的香气——秘鲁精品与越南罗布斯塔蜜处理的拼配。配比 50% 秘鲁 — 50% 罗布斯塔蜜处理，海拔 600 米以上：清爽与浓郁的平衡。\n\n风味：巧克力、红苹果、榛子、绿茶。\n\n适合冲煮：滴漏、意式浓缩。\n\n包装：带单向排气阀的 250g 拉链袋。"
+    },
+    "cozy-blend": {
+      "notes": "巧克力、樱桃、香草",
+      "excerpt": "温暖甘甜，如悠闲午后——巴西与越南罗布斯塔蜜处理的拼配。配比 50% 巴西 — 50% 罗布斯塔蜜处理，海拔 600 米以上：天然甜感与圆润口感。",
+      "description": "COZY 拼配——巴西与罗布斯塔蜜处理\n\n温暖甘甜，如悠闲午后——巴西与越南罗布斯塔蜜处理的拼配。配比 50% 巴西 — 50% 罗布斯塔蜜处理，海拔 600 米以上：天然甜感与圆润口感。\n\n风味：巧克力、樱桃、香草、苹果。\n\n适合冲煮：滴漏、意式浓缩。\n\n包装：带单向排气阀的 250g 拉链袋。"
+    },
+    "gentle-brew-blend-4": {
+      "notes": "巧克力、红苹果、榛子",
+      "excerpt": "柔和，带坚果般回甘——巴西与秘鲁精品咖啡的拼配。配比 50% 巴西 — 50% 秘鲁，海拔 800 米以上：轻盈易饮的一杯。",
+      "description": "BREW 拼配——巴西与秘鲁\n\n柔和，带坚果般回甘——巴西与秘鲁精品咖啡的拼配。配比 50% 巴西 — 50% 秘鲁，海拔 800 米以上：轻盈易饮的一杯。\n\n风味：巧克力、红苹果、榛子。\n\n适合冲煮：手冲、意式浓缩。\n\n包装：带单向排气阀的 250g 拉链袋。"
+    },
+    "colombia-paraiso-ultrasound-anaerobic": {
+      "notes": "发酵深色水果——葡萄与蓝莓果酱",
+      "excerpt": "醇厚浓郁，带明艳的发酵水果风味——独特的 Ultrasound Anaerobic 工艺。豆来自哥伦比亚 Paraiso 产区，品种 SL28，海拔 2200 米；结合超声波的无氧发酵（UC02）带来深邃而复杂的甜感。",
+      "description": "哥伦比亚 ULTRASOUND 咖啡\n\n醇厚浓郁，带明艳的发酵水果风味——独特的 Ultrasound Anaerobic 工艺。豆来自哥伦比亚 Paraiso 产区，品种 SL28，海拔 2200 米；结合超声波的无氧发酵（UC02）带来深邃而复杂的甜感。\n\n第一口迸发紫葡萄与蓝莓果酱，交织黑加仑与覆盆子。\n\n余韵逐渐转向甘甜多汁的熟桃，复杂而迷人。\n\n整体是一杯饱满、明艳而充满活力 的咖啡：甜感突出，余韵复杂难忘。\n\n风味：紫葡萄、蓝莓果酱、黑加仑、覆盆子、桃子。\n\n适合冲煮：手冲（V60、Aeropress）。\n\n包装：250g 袋。\n\n产品故事\n\nPARAISO 92 ULTRASOUND ANAEROBIC UC02——当 SL28 遇上科技。当 SL28——最受喜爱的品种之一——落到一位不断突破处理极限的生产者手中，会发生什么？一个经典品种。一片海拔 2200 米的产区。以及一项为探索全新风味边界而生的技术。\n\n在 Paraiso 92，Wilton Benitez 将超声波引入无氧发酵，形成独特的 UC02 工艺。超声波帮助微生物与酵母更深入、更均匀地接触原料，从而塑造出清晰而多层次的 profile。杯中呈现紫葡萄、蓝莓果酱、桃子、黑加仑与覆盆子：饱满、明艳、充满活力。"
+    },
+    "peru-cajamarca-gesha-honey": {
+      "notes": "甘甜多汁——桃子、荔枝、鸡蛋花",
+      "excerpt": "甘甜多汁，散发迷人的热带花果香——名贵瑰夏品种的精品。豆来自秘鲁 Cajamarca，品种 T2722 Gesha，海拔 1850–1900 米；蜜处理带来深邃甜感与稀有的层次感。",
+      "description": "秘鲁 CAJAMARCA HONEY 咖啡——瑰夏品种（T2722）\n\n甘甜多汁，散发迷人的热带花果香——名贵瑰夏品种的精品。豆来自秘鲁 Cajamarca，品种 T2722 Gesha，海拔 1850–1900 米；蜜处理带来深邃甜感与稀有的层次感。\n\n第一口展开熟桃、荔枝与草莓的世界，交织佛手柑与柠檬皮的清新柑橘调。\n\n余韵逐渐转向鸡蛋花的清雅，细腻而迷人。\n\n整体是一杯甘甜、多汁而明亮的咖啡：稀有的复合香气结构，余韵柔和宜人。\n\n风味：桃子、荔枝、柠檬皮、佛手柑、草莓、鸡蛋花。\n\n适合冲煮：手冲（V60、Aeropress）。\n\n包装：250g 袋。\n\n产品故事\n\nCAJAMARCA FINCA LA LUCUMA T2722 GESHA HONEY——一个传奇品种的故事。提到瑰夏，精品咖啡爱好者往往想到突出的花香与极其细腻的风味结构。但来自 Cajamarca 的 Finca La Lucuma 的瑰夏 T2722，讲述的却是另一段故事。\n\n在海拔 1850–1900 米，瑰夏以蜜处理方式培育与加工，保留天然甜感，并凸显该品种固有的复杂性。La Lucuma 在 2021 年 Cajamarca 地区咖啡大赛中获第三名，并在 2022 年以超过 91 分的杯测成绩荣获第二名。风味：桃子、荔枝、草莓、佛手柑、柠檬皮与鸡蛋花——多汁的甜感与清亮的余韵。"
+    },
+    "kenya-nyeri-nyeshun": {
+      "notes": "明亮莓果酸质——洛神花、李子、黑加仑",
+      "excerpt": "来自传奇的红土产区 Nyeri，海拔 1600–1750 米，Nyeri Nyeshun 蕴含 SL28 与 SL34 的优良基因——肯尼亚精品咖啡的两大标志品种。传统水洗处理完整保留每一颗豆的纯净。",
+      "description": "肯尼亚 NYERI NYESHUN 咖啡——水洗处理\n\n来自传奇的红土产区 Nyeri，海拔 1600–1750 米，Nyeri Nyeshun 蕴含 SL28 与 SL34 的优良基因——肯尼亚精品咖啡的两大标志品种。传统水洗处理完整保留每一颗豆的纯净。\n\n第一口展开成熟莓果的世界，交织洛神花与新鲜李子。\n\n余韵逐渐转向山楂与黑加仑的清雅——细腻而迷人。\n\n整体是一杯多汁、清新而明亮的咖啡：果感鲜明，余韵柔和宜人。\n\n风味：莓果、洛神花、李子、山楂、黑加仑。\n\n适合冲煮：手冲（V60、Aeropress）。\n\n包装：250g 袋。\n\n产品故事\n\nKENYA NYERI NYESHUN SL28 & SL34——近一个世纪的传承。提到肯尼亚咖啡，行家总想到如葡萄酒般明亮的酸质与罕见的多层次香气。这份声誉很大程度来自两个成为传奇的名字：SL28 与 SL34。\n\n这两个品种于 1930 年代在 Scott Agricultural Laboratories 育成，因耐旱能力强、风味潜力出众而入选，至今仍是全球精品咖啡界的首选。在 Nyeri 富含矿物质的红土、海拔 1600–1750 米的土地上，SL28 与 SL34 采用肯尼亚传统水洗法加工——充分发酵并多次水渠清洗——以完整呈现明亮的酸质与标志性的水果风味。"
+    }
+  },
+  "pourovers": {
+    "ethiopia-konga": {
+      "notes": "青苹果、香茅"
+    },
+    "kenya-nyeri-aa": {
+      "notes": "番茄、荔枝、明亮"
+    },
+    "ethiopia-yirgacheffe": {
+      "notes": "茉莉、荔枝"
+    },
+    "colombia-pink-bourbon": {
+      "notes": "莓果、菠萝"
+    },
+    "peru-cajamarca": {
+      "notes": "焦糖、红苹果"
+    }
+  },
+  "espressoMenu": {
+    "ca-phe-sua-da": {
+      "notes": "滴漏、炼乳"
+    },
+    "espresso": {
+      "notes": "招牌拼配"
+    },
+    "cappuccino": {
+      "notes": "丝滑奶泡"
+    },
+    "ca-phe-muoi": {
+      "notes": "海盐奶盖"
+    },
+    "cold-brew": {
+      "notes": "18 小时冷萃"
+    },
+    "bac-xiu": {
+      "notes": "奶香浓郁"
+    }
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "从 Cầu Đất 到你的杯中 · 始于 2014",
+      "titleLine1": "日复一日，",
+      "titleLine2": "做得更好。",
+      "body": "一家精品烘焙坊、Đà Lạt 的罗布斯塔庄园，以及 Ngô Thời Nhiệm 街角的一间社区咖啡馆——三者皆是真实存在。",
+      "ctaShop": "探索我们的咖啡",
+      "ctaVisit": "到店坐坐",
+      "ctaTrack": "查询订单"
+    },
+    "intro": {
+      "eyebrow": "庄园 · 烘焙坊 · 一杯",
+      "title": "一个故事，从咖啡果到杯中，诚实地讲述。",
+      "body1": "Epic 在 Cầu Đất 的红色玄武岩土壤上种植罗布斯塔，在 2014 年起运转的西贡烘焙坊里烘焙，并在吧台按单现做。我们从真实、有据可查的产地网络采购单品豆——没有“直接贸易”的表演。",
+      "quote": "“四款单品、十个零售系列、吧台上五款手冲。”",
+      "mosaic": {
+        "farm": "庄园",
+        "roastery": "烘焙坊",
+        "cup": "一杯",
+        "farmAlt": "双手捧着的刚采摘咖啡果",
+        "roasteryAlt": "烘焙师在 Epic 烘焙坊操作烘焙滚筒",
+        "cupAlt": "吧台上一字排开的手冲滤杯"
+      }
+    },
+    "featured": {
+      "title": "精选咖啡豆",
+      "viewAll": "查看全部 10 个系列 →"
+    },
+    "bestSellers": {
+      "title": "热销",
+      "viewAll": "查看全部 10 个系列 →"
+    },
+    "brewVideo": {
+      "eyebrow": "观看 · 来自烘焙坊",
+      "title": "我们如何冲煮 — Epic Coffee Roaster",
+      "body": "快速看看吧台——与你在咖啡馆点单或在此购买的同一款手冲、滴漏和冷萃。"
+    },
+    "brewShowcase": {
+      "title": "按冲煮方式选购",
+      "viewAll": "查看全部 10 个系列 →",
+      "body": "手冲、滴漏或冷萃——选择你在家冲咖啡的方式，我们为你推荐合适的豆子。",
+      "pourOver": "手冲",
+      "phin": "滴漏",
+      "coldBrew": "冷萃"
+    },
+    "news": {
+      "title": "最新日志",
+      "viewAll": "阅读日志 →"
+    },
+    "cafeStrip": {
+      "eyebrow": "咖啡馆 · Quận 3",
+      "title": "周末的 Epic 仿佛是另一个地方。",
+      "body": "同一个熟悉的街角、总是遇见的那些面孔、咖啡上笔记本电脑同样的轻响——但卸下工作日的匆忙，Epic 就慢了下来，不知怎地更温柔。在这里度过一个周日下午，带着满电的状态迎接新的一周。",
+      "cta": "获取路线",
+      "point1": "每天 7:00–22:30 营业",
+      "point2": "49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3",
+      "point3": "手冲吧台、楼上安静休息区、绿意庭院",
+      "ctaVisit": "到店坐坐",
+      "ctaShop": "逛逛门店",
+      "leadAlt": "Ngô Thời Nhiệm 街上的 Epic 咖啡馆门面",
+      "thumb1Alt": "楼上休息区的卡座",
+      "thumb2Alt": "咖啡馆窗边的一排木桌",
+      "thumb3Alt": "木托盘上的一杯手作咖啡"
+    },
+    "roasteryBand": {
+      "eyebrow": "烘焙坊 · Bình Hưng Hòa",
+      "title": "真正的烘焙坊，不是背景板。",
+      "body": "生豆从 Cầu Đất 和我们的采购名录运到这里，在滚筒上定下曲线，经过杯测，然后在烘焙的同一周装袋。Epic 自 2014 年起就在西贡烘焙。",
+      "point1": "自 2014 年在西贡烘焙",
+      "point2": "在滚筒上定曲线，一炉接一炉",
+      "point3": "装袋前先杯测",
+      "cta": "走进烘焙坊",
+      "ctaSecondary": "选购烘焙豆",
+      "leadAlt": "烘焙师端详一把刚烘焙好的豆子",
+      "thumb1Alt": "烘焙好的豆子落入冷却盘",
+      "thumb2Alt": "滚筒烘焙机与冷却盘",
+      "thumb3Alt": "吧台上的意式咖啡机"
+    },
+    "farmBand": {
+      "eyebrow": "庄园 · Cầu Đất, Lâm Đồng",
+      "title": "红色玄武岩土壤，成熟采摘，缓慢干燥。",
+      "body": "Cầu Đất 的红色玄武岩土壤是我们的越南咖啡批次起点。咖啡果在成熟时手工采摘，然后在温室晒棚里缓慢干燥——按批次采用日晒、蜜处理或完全水洗。",
+      "point1": "成熟时手工采摘",
+      "point2": "温室晒棚缓慢干燥",
+      "point3": "日晒 · 蜜处理 · 完全水洗",
+      "cta": "认识单品咖啡",
+      "ctaSecondary": "我们的烘焙方式",
+      "leadAlt": "温室晒棚下摊开的带壳豆",
+      "thumb1Alt": "采摘者提着一篮成熟咖啡果",
+      "thumb2Alt": "在竹盘上手工挑拣生豆",
+      "thumb3Alt": "庄园晒棚上的日出"
+    }
+  },
+  "coffee": {
+    "eyebrow": "门店 · 整豆与研磨",
+    "title": "我们的咖啡",
+    "body": "十款自有烘焙系列——从日常的 Robusta Natural 到水洗单品与招牌拼配。按单烘焙，配送至越南全境。",
+    "filters": {
+      "All": "全部",
+      "SINGLE ORIGIN": "单品",
+      "SIGNATURE": "招牌",
+      "BLEND": "拼配",
+      "DECAF": "低因",
+      "EVERYDAY": "日常"
+    },
+    "addToBag": "加入购物袋 →",
+    "added": "已加入 ✓",
+    "outOfStock": "缺货",
+    "bestSeller": "热销",
+    "quickView": "快速查看",
+    "viewFullDetails": "查看完整详情 →",
+    "loadError": "暂时无法加载实时目录——请稍后重试。",
+    "filterVariety": "品种",
+    "filterCountry": "产地国",
+    "filterProcess": "处理法",
+    "filterElevation": "海拔",
+    "moreFilters": "更多筛选",
+    "clearFilters": "清除筛选",
+    "noResults": "没有符合这些筛选条件的咖啡。"
+  },
+  "productDetail": {
+    "breadcrumbLabel": "面包屑导航",
+    "shop": "门店",
+    "netWeight": "净重",
+    "origin": "产地",
+    "category": "分类",
+    "variety": "品种",
+    "elevation": "海拔",
+    "availability": "库存",
+    "inStock": "有货",
+    "about": "关于这款咖啡",
+    "related": "你可能也喜欢",
+    "addToBag": "加入购物袋",
+    "increment": "增加数量",
+    "decrement": "减少数量",
+    "grindLabel": "研磨",
+    "roastingLabel": "烘焙",
+    "packLabel": "包装规格",
+    "packComingSoon": "即将推出",
+    "grind": {
+      "phin": "滴漏滤器",
+      "may": "意式咖啡机",
+      "hat": "整豆",
+      "coldbrew": "冷萃"
+    },
+    "roasting": {
+      "phin": "适合滴漏",
+      "coldbrew": "适合冷萃",
+      "pourover": "适合手冲",
+      "espresso": "适合意式"
+    },
+    "pack": {
+      "one": "250g",
+      "two": "500g",
+      "four": "1kg"
+    },
+    "reviews": {
+      "title": "顾客评价",
+      "eyebrow": "评价",
+      "empty": "还没有评价——成为第一个分享这款咖啡感受的人。",
+      "basedOn": "基于",
+      "countOne": "{} 条评价",
+      "countOther": "{} 条评价",
+      "writeTitle": "撰写评价",
+      "writeLabel": "分享你的体验",
+      "ratingLabel": "你的评分",
+      "nameLabel": "你的名字",
+      "namePlaceholder": "例如 Minh",
+      "titleLabel": "评价标题（可选）",
+      "titlePlaceholder": "例如 醇厚顺滑",
+      "contentLabel": "你的评价",
+      "contentPlaceholder": "你喜欢这款咖啡的哪一点？",
+      "submit": "提交评价",
+      "submitting": "提交中…",
+      "success": "谢谢——你的评价已提交，审核通过后显示。",
+      "error": "出了点问题，请重试。",
+      "errorRating": "请选择一个评分。"
+    },
+    "quantityLabel": "数量",
+    "wholesaleLabel": "每公斤批发价",
+    "wholesaleStandard": "标准",
+    "wholesalePerKg": "/公斤",
+    "faq": {
+      "eyebrow": "值得了解",
+      "title": "关于这款咖啡的问题",
+      "noNotes": "一杯均衡的自有烘焙咖啡",
+      "tasteQ": "{name} 喝起来什么味道？",
+      "tasteA": "{name} 有 {notes} 的风味。",
+      "originQ": "{name} 产自哪里？",
+      "originA": "{name} 产自 {origin}。",
+      "processQ": "{name} 采用什么处理法？",
+      "processA": "{name} 采用 {process} 处理法。",
+      "typeQ": "{name} 是什么类型的咖啡？",
+      "typeA": "{name} 是我们 {tag} 咖啡之一，在西贡自有烘焙坊烘焙。",
+      "stockQ": "{name} 有货吗？",
+      "stockA": "有——{name} 有货，按单烘焙，然后配送至越南全境。",
+      "outOfStockA": "{name} 目前缺货。联系我们，到货后我们会通知你。"
+    }
+  },
+  "roastery": {
+    "hero": {
+      "eyebrow": "烘焙坊 · 始于 2014",
+      "titleLine1": "每一颗豆都烘焙",
+      "titleLine2": "至臻完美。"
+    },
+    "intro": {
+      "eyebrow": "真正运转的滚筒烘焙坊",
+      "title": "生豆、滚筒烘焙机，与十年的烘焙曲线。",
+      "body1": "自 2014 年起，我们在西贡自有烘焙——为自家吧台和越南各地的合作伙伴一杯一杯地校准烘焙曲线。生豆成袋运到，手工挑除瑕疵，在滚筒上小批量烘焙，静置排气，然后按单包装——绝不为了上架而烘焙。",
+      "body2": "零售之外，我们按规格烘焙、按你的配方拼配、以你的品牌包装，并举办免费杯测，让你可以先凭味道选定咖啡，再决定批量。"
+    },
+    "steps": {
+      "source": {
+        "title": "采购",
+        "body": "来自我们 Cầu Đất 庄园和名录单品网络的生豆——埃塞俄比亚、秘鲁、巴西等地。"
+      },
+      "sort": {
+        "title": "挑拣",
+        "body": "每次烘焙前手工挑除瑕疵——当前批次成熟果率 95%+，筛网 18 目。"
+      },
+      "roast": {
+        "title": "烘焙",
+        "body": "自 2014 年起在滚筒上一杯一杯建立的烘焙曲线，再按你的冲煮方式校准——滴漏用深烘罗布斯塔，滤泡用较浅烘焙。"
+      },
+      "restPack": {
+        "title": "静置与包装",
+        "body": "静置排气——烘焙后约三天——然后按单包装，绝不用库存。"
+      }
+    },
+    "capabilities": {
+      "eyebrow": "不止于豆",
+      "title": "按你的配方烘焙，以你的品牌包装。",
+      "customRoast": {
+        "title": "定制烘焙与拼配",
+        "body": "告诉我们你想要的那杯——烘焙度、拼配比例、醇厚度——我们据此建立烘焙曲线，杯测确认并一单一单精确复刻。"
+      },
+      "privateLabel": {
+        "title": "私标包装",
+        "body": "我们以你的品牌包装，需要时可协助设计标签，并在各次烘焙之间为你存放和管理标签。"
+      },
+      "cupping": {
+        "title": "杯测与品鉴",
+        "body": "在烘焙坊预约免费杯测，凭味道而非描述来选定你的曲线——无需推销。"
+      }
+    },
+    "cta": {
+      "eyebrow": "面向合作伙伴",
+      "title": "批发、OEM 与咖啡馆整店方案。",
+      "button": "与我们合作 →"
+    },
+    "sample": {
+      "eyebrow": "免费样品",
+      "title": "免费品尝我们的咖啡。",
+      "body": "告诉我们寄往何处、想先尝哪款烘焙——我们会在越南全境免费寄一份样品到你门口。",
+      "note": "每户限领一份免费样品。我们仅用你的信息配送。",
+      "needs": "申请免费样品，请提供全名、电话和收件地址（省/市、坊/社、街道）。邮箱可选。",
+      "chooseTaste": "选择口味（单选）",
+      "chooseBrew": "选择冲煮方式（可选）",
+      "optional": "（可选）",
+      "formName": "全名",
+      "formNamePlaceholder": "你的名字",
+      "formEmail": "邮箱",
+      "formEmailPlaceholder": "you@email.com",
+      "formPhone": "电话号码",
+      "formPhonePlaceholder": "0901 234 567",
+      "formProvince": "省 / 市",
+      "selectProvince": "选择省 / 市",
+      "formWard": "坊 / 社",
+      "selectWardFirst": "请先选择省份",
+      "searchWard": "搜索坊 / 社",
+      "formStreet": "街道地址",
+      "formStreetPlaceholder": "门牌号、街道",
+      "formTaste": "偏好口味",
+      "selectTaste": "选择口味",
+      "tasteRobustaNatural": "Robusta Natural",
+      "tasteRobustaHoney": "Robusta Honey",
+      "tasteArabicaVn": "越南阿拉比卡",
+      "formBrew": "冲煮方式",
+      "selectBrew": "选择冲煮方式",
+      "brewPhin": "滴漏",
+      "brewEspresso": "意式浓缩",
+      "brewColdbrew": "冷萃",
+      "brewPourover": "手冲",
+      "submit": "申请免费样品",
+      "submitting": "发送中…",
+      "error": "出了点问题——请重试。",
+      "errorPhone": "请输入有效电话号码——以 0 开头的 10 位数字。",
+      "success": "谢谢——我们已收到你的信息，将尽快寄出免费样品。"
+    }
+  },
+  "shop": {
+    "hero": {
+      "eyebrow": "咖啡馆 · 49 Ngô Thời Nhiệm, Quận 3",
+      "title": "空间、人、那一杯"
+    },
+    "intro": {
+      "eyebrow": "门店",
+      "title": "三点成就 Epic",
+      "body": "菜单只是一张清单。你真正买到的是：为慢慢度过的清晨打造的空间、由每次出品前都先杯测过的人值守的吧台，以及用我们自己烘焙的豆子按单现做的一杯。"
+    },
+    "mosaic": {
+      "space": "空间",
+      "spaceAlt": "阳光洒在咖啡馆的木桌上",
+      "people": "人",
+      "peopleAlt": "咖啡师在吧台排开手冲滤杯",
+      "drink": "饮品",
+      "drinkAlt": "陶瓷杯中的拉花"
+    },
+    "space": {
+      "eyebrow": "空间",
+      "title": "为久坐而建",
+      "body": "裸露的砖墙、温润的木色，以及朝向 Ngô Thời Nhiệm 的大窗——楼下看人来人往，楼上卡座适合埋头于笔记本的日子。",
+      "point1": "每天 7:00–22:30 营业",
+      "point2": "楼下吧台座位，楼上休息区与卡座",
+      "point3": "Wi-Fi、充足插座、安静得能工作",
+      "leadAlt": "楼上休息区的卡座",
+      "thumb1Alt": "午后光线中的门前庭院",
+      "thumb2Alt": "咖啡馆窗边的一排木桌",
+      "thumb3Alt": "咖啡馆墙上的 Epic 标志",
+      "cta": "查看营业时间与地图",
+      "ctaSecondary": "认识烘焙坊"
+    },
+    "people": {
+      "eyebrow": "人",
+      "title": "最先品尝的人",
+      "body": "每一杯都由在上板前杯测过那批豆子的人出品——同一支团队也在我们的烘焙坊里挑拣、烘焙、装袋。",
+      "point1": "咖啡师在自有烘焙上受训",
+      "point2": "每一批新豆出品前都先杯测",
+      "point3": "批发与 OEM 烘焙背后是同一支团队",
+      "leadAlt": "咖啡师在吧台排开手冲滤杯",
+      "thumb1Alt": "忙碌中的意式吧台",
+      "thumb2Alt": "烘焙师正在封装新一批豆子",
+      "thumb3Alt": "在意式机上萃取浓缩",
+      "cta": "认识烘焙师",
+      "ctaSecondary": "选购咖啡豆"
+    },
+    "drink": {
+      "eyebrow": "饮品",
+      "title": "每次都是按单现做",
+      "body": "手冲与滴漏、意式与奶咖——没有任何一杯在保温盘上等着。在吧台点单，从你开口的那一刻开始制作。",
+      "point1": "五款单品手冲，按季节轮换",
+      "point2": "招牌意式拼配，罗布斯塔 + 阿拉比卡",
+      "point3": "可应要求提供滴漏、冷萃与越南经典",
+      "leadAlt": "吧台上的一杯招牌饮品",
+      "thumb1Alt": "冲煮中的手冲站",
+      "thumb2Alt": "木托盘上的一杯手作咖啡",
+      "thumb3Alt": "陶瓷杯中的拉花",
+      "cta": "选购咖啡豆",
+      "ctaSecondary": "查看营业时间与地图"
+    },
+    "pourover": {
+      "title": "精品手冲",
+      "label": "按单现做 · 每杯"
+    },
+    "espresso": {
+      "title": "意式与招牌",
+      "label": "招牌罗布斯塔 + 阿拉比卡拼配"
+    }
+  },
+  "visit": {
+    "hero": {
+      "eyebrow": "到访 · Quận 3, TP. HCM",
+      "title": "来坐坐吧。"
+    },
+    "address": {
+      "eyebrow": "地址"
+    },
+    "hours": {
+      "weekday": "周一至周五",
+      "weekend": "周六至周日",
+      "holiday": "法定假日"
+    },
+    "map": {
+      "title": "前往 Epic Coffee Roaster, 49 Ngô Thời Nhiệm 的地图"
+    },
+    "directions": "获取路线 →",
+    "roastery": {
+      "eyebrow": "烘焙坊",
+      "address": "54/8 Ao Đôi, Bình Hưng Hòa, 胡志明市",
+      "phone": "0528 390 442 — Bảo"
+    }
+  },
+  "news": {
+    "eyebrow": "日志",
+    "title": "来自烘焙坊的消息",
+    "body": "烘焙坊动态、新豆发布、杯测活动以及偶尔的媒体报道——直接来自团队。",
+    "readMore": "继续阅读 →",
+    "backToNews": "返回动态",
+    "moreFrom": "更多日志",
+    "empty": "此分类下暂无文章。",
+    "unavailable": "暂时无法加载日志——请稍后再来。",
+    "filters": {
+      "All": "全部",
+      "roastery-update": "烘焙坊动态",
+      "bean-release": "新豆发布",
+      "coffee-origin": "咖啡产地",
+      "event": "活动",
+      "press": "媒体",
+      "retail": "零售",
+      "b2b-roasting": "B2B 烘焙",
+      "oem-packaging": "OEM 包装",
+      "cafe-setup": "咖啡馆整店",
+      "barista-training": "咖啡师培训",
+      "equipment": "设备"
+    },
+    "toc": {
+      "title": "本文目录"
+    },
+    "sidebar": {
+      "relatedPosts": "相关文章",
+      "relatedProducts": "相关咖啡"
+    },
+    "preferredSource": "添加为偏好来源",
+    "byline": {
+      "writtenBy": "作者"
+    },
+    "author": {
+      "heading": "关于作者",
+      "follow": "在 Instagram 关注"
+    },
+    "postFooter": {
+      "eyebrow": "Epic Coffee Roaster",
+      "title": "专长",
+      "services": {
+        "retail": "零售咖啡",
+        "b2bRoasting": "定制 B2B 咖啡烘焙",
+        "oem": "OEM 包装",
+        "cafeSetup": "咖啡馆整店开业",
+        "training": "咖啡师培训",
+        "equipment": "咖啡馆设备咨询、销售与技术维修"
+      },
+      "cta": "到访我们的咖啡馆"
+    }
+  },
+  "wholesale": {
+    "hero": {
+      "eyebrow": "批发 · B2B · OEM",
+      "title": "为咖啡馆、办公室与品牌供应的咖啡。",
+      "body": "我们为越南各地的合作伙伴烘焙、拼配与包装——从单店咖啡馆到完整的私标 OEM 项目。我们不在每公斤最低价上竞争：我们赢在随之而来的一切——定制烘焙曲线、私标包装、设备、培训与免费杯测。"
+    },
+    "services": {
+      "wholesale": {
+        "tag": "批发",
+        "title": "按规格烘焙",
+        "body": "招牌拼配或定制烘焙曲线，新鲜烘焙，并按适合你吧台的排期配送。我们的常年系列包括 Robusta Natural、Robusta Honey 与越南阿拉比卡，以及意式拼配和单品。"
+      },
+      "blend": {
+        "tag": "拼配",
+        "title": "定制烘焙与拼配",
+        "body": "围绕你的菜单打造你的招牌拼配——按你的配方设定烘焙度、拼配比例与醇厚度，杯测确认并一炉一炉复刻，让杯中风味始终稳定。"
+      },
+      "oem": {
+        "tag": "OEM",
+        "title": "私标",
+        "body": "你的品牌、我们的烘焙坊——从小批量到零售量的完整私标包装。我们可以设计标签，并在各次烘焙之间为你存放和管理。"
+      },
+      "setup": {
+        "tag": "整店",
+        "title": "咖啡馆开业与培训",
+        "body": "咖啡馆整店开业、磨豆机校准、冲煮配方与实操咖啡师培训，让你的团队做出与我们在此校准的同一杯。"
+      },
+      "machines": {
+        "tag": "设备",
+        "title": "设备供应与服务",
+        "body": "我们供应、出租并回收意式咖啡机，把磨豆机与冲煮设备校准到你在烘焙坊尝过的风味，并为由我们供应的客户以优惠费率维修过保设备。"
+      },
+      "tasting": {
+        "tag": "品鉴",
+        "title": "杯测与样品",
+        "body": "先尝再决定——在我们桌前免费杯测，或寄样品盒到你店里，让你凭一杯而不是规格表来选豆。"
+      }
+    },
+    "contact": {
+      "title": "聊聊批量吧。",
+      "body": "介绍你的咖啡馆或品牌，我们会寄出样品盒与报价。起订量为每月 5 公斤，长期月度订单免运费。",
+      "formBusiness": "公司名称",
+      "formPhone": "电话号码",
+      "formContact": "邮箱或 Zalo",
+      "formTopicWholesale": "批发供应",
+      "formTopicOem": "私标 / OEM",
+      "formTopicSetup": "咖啡馆开业与培训",
+      "formTopicOther": "其他事项",
+      "formMessage": "你需要什么？",
+      "submit": "索取报价",
+      "submitting": "发送中…",
+      "error": "发送出了问题——请重试，或直接联系我们。",
+      "success": "谢谢——我们已收到你的信息，将尽快跟进样品盒与报价。"
+    }
+  },
+  "cart": {
+    "title": "你的购物袋",
+    "empty": "你的购物袋是空的。",
+    "browse": "浏览咖啡 →",
+    "quantity": "数量",
+    "remove": "移除",
+    "subtotal": "小计",
+    "checkoutBtn": "去结算 →"
+  },
+  "checkout": {
+    "title": "结算",
+    "contact": "联系信息",
+    "name": "全名",
+    "phone": "电话号码",
+    "email": "邮箱（可选）",
+    "address": "收货地址",
+    "structure": "地址格式",
+    "structureOld": "旧版格式",
+    "structureNew": "新版格式",
+    "structureOldHint": "省 / 郡 / 坊——经典三级结构。",
+    "structureNewHint": "省 / 坊——2025 年合并后的两级结构。",
+    "province": "省 / 市",
+    "district": "郡",
+    "ward": "坊",
+    "selectProvince": "选择省/市",
+    "selectDistrict": "选择郡",
+    "selectWard": "选择坊",
+    "searchWard": "输入以搜索坊…",
+    "selectDistrictFirst": "请先选择省份",
+    "selectWardFirst": "请先选择郡",
+    "newProvince": "省 / 市",
+    "newWard": "坊 / 社",
+    "selectNewProvince": "选择省/市",
+    "searchNewWard": "输入以搜索坊…",
+    "selectNewProvinceFirst": "请先选择省份",
+    "legacyDistrict": "配送用郡",
+    "selectLegacyDistrict": "选择你所在的郡…",
+    "legacyDistrictHint": "该坊在旧地址体系下覆盖不止一个郡——请选择适用于你的那一个。",
+    "street": "街道地址",
+    "streetPlaceholder": "门牌号、街道名…",
+    "orderSummary": "订单摘要",
+    "subtotal": "小计",
+    "shippingFee": "运费",
+    "freeShipping": "免费",
+    "couponLabel": "优惠码",
+    "couponPlaceholder": "输入代码",
+    "couponApply": "应用",
+    "couponApplying": "检查中…",
+    "couponRemove": "移除",
+    "couponAutoApplied": "已自动应用折扣 🎉",
+    "discount": "折扣",
+    "calculatingFee": "正在计算运费…",
+    "selectAddressForFee": "选择完整地址以查看运费",
+    "total": "合计",
+    "codNotice": "货到付款——订单送达时你以现金付给快递员。",
+    "sepayNotice": "通过 SePay 在线支付——银行转账（VietQR）、NAPAS QR 或 Visa/Mastercard/JCB。付款确认后订单自动生成。",
+    "placeOrder": "下单（货到付款）→",
+    "placingOrder": "正在下单…",
+    "continueToPayment": "继续支付 →",
+    "paymentMethod": {
+      "label": "支付方式",
+      "cod": "货到付款（COD）",
+      "sepay": "SePay——转账 / 银行卡"
+    },
+    "sepay": {
+      "title": "使用 SePay 支付",
+      "payInstructions": "你将被带到 SePay 的安全支付页面，通过银行转账（VietQR）、NAPAS QR 或国际银行卡付款。",
+      "continueToPayment": "前往 SePay 支付 →",
+      "confirming": "正在确认你的付款…",
+      "confirmingNote": "我们仍在核实付款是否成功——确认可能需要一点时间。",
+      "expiresIn": "剩余时间",
+      "expired": "此付款已过期。请重新开始结算以获取新的付款。",
+      "failed": "我们无法自动确认此付款。如果你已付款，请联系我们，或重试。",
+      "cancelled": "付款已取消",
+      "cancelledBody": "你在未付款的情况下关闭了支付窗口——订单尚未生成。你可以重试，或如需帮助请联系我们。",
+      "sessionLost": "我们在此浏览器标签中找不到这笔付款。如果你已付款，请附上凭证联系我们——否则请重新开始结算。",
+      "tryAgain": "返回结算"
+    },
+    "emptyCart": "你的购物袋是空的。",
+    "errorGeneric": "出了点问题，请重试。",
+    "errorAddress": "无法为该地址计算运费。",
+    "success": {
+      "title": "下单成功！",
+      "greeting": "谢谢，",
+      "body": "我们已收到你的订单，将按单烘焙新鲜咖啡，尽快为你寄出。",
+      "orderNumber": "订单号",
+      "copyOrder": "复制",
+      "copied": "已复制！",
+      "paymentMethod": "支付方式",
+      "paymentCod": "货到付款（COD）",
+      "paymentSepay": "银行转账（SePay）",
+      "tracking": "GHN 快递单号",
+      "eta": "预计送达",
+      "etaPending": "订单一经发出，我们会立即提供快递单号与预计送达时间。",
+      "orderDetails": "订单详情",
+      "items": "订购商品",
+      "subtotal": "小计",
+      "shipping": "运费",
+      "freeShipping": "免费",
+      "discount": "折扣",
+      "coupons": "优惠码",
+      "total": "合计",
+      "delivery": "配送",
+      "recipient": "收件人",
+      "phone": "电话",
+      "email": "邮箱",
+      "address": "地址",
+      "nextSteps": "接下来",
+      "step1Title": "订单确认",
+      "step1Body": "我们会在营业时间（7:00–22:30）致电确认订单。若需修改地址或信息，这是最好的时机。",
+      "step2Title": "烘焙与包装",
+      "step2Body": "你的咖啡按单烘焙，并在烘焙坊细心包装。",
+      "step3Title": "配送",
+      "step3Body": "订单通过 GHN 发出——你将收到快递单号与预计送达时段。",
+      "manualFollowUp": "我们会尽快与你确认配送信息。",
+      "needHelp": "需要帮助？",
+      "needHelpBody": "Epic 团队随时为你服务——到访 49 Ngô Thời Nhiệm, District 3（7:00–22:30 营业），或通过 Zalo、Facebook 或 Instagram 联系我们。",
+      "visitUs": "查看联系方式 →",
+      "backHome": "返回首页",
+      "browseMore": "浏览更多咖啡 →"
+    },
+    "signedInAs": "已登录为",
+    "vietnamNotice": "配送仅限越南境内。收货地址采用越南的行政区划系统，所有价格均以越南盾（VND）计。"
+  },
+  "meta": {
+    "home": {
+      "title": "精品咖啡，西贡烘焙",
+      "description": "一家精品烘焙坊、Đà Lạt 的罗布斯塔庄园，以及西贡 Ngô Thời Nhiệm 街角的社区咖啡馆——真实的咖啡，自 2014 年起自有烘焙与冲煮。"
+    },
+    "coffee": {
+      "title": "我们的咖啡",
+      "description": "选购十款自有烘焙咖啡——从日常 Robusta Natural 到水洗单品与招牌拼配。按单烘焙，配送越南全境。"
+    },
+    "roastery": {
+      "title": "烘焙坊",
+      "description": "走进 Epic 在西贡运转的滚筒烘焙坊：自 2014 年起自有采购、挑拣与烘焙生豆——以及 B2B 烘焙、OEM 包装与咖啡馆整店开业。"
+    },
+    "shop": {
+      "title": "门店",
+      "description": "走进 Ngô Thời Nhiệm 的 Epic 咖啡馆——空间、吧台后的人，以及每天按单现做的手冲与意式。"
+    },
+    "news": {
+      "title": "动态与日志",
+      "description": "烘焙坊动态、新豆发布、杯测活动与媒体——来自 Epic Coffee Roaster 的最新消息。"
+    },
+    "visit": {
+      "title": "到访我们在 Quận 3 的咖啡馆",
+      "description": "到访 Epic Coffee Roaster——49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. HCM——每天 7:00–22:30 营业（法定假日 8:00–22:00）。"
+    },
+    "wholesale": {
+      "title": "批发与 OEM 咖啡烘焙",
+      "description": "为越南各地合作伙伴提供批发烘焙、私标 OEM 包装、咖啡馆整店开业与咖啡师培训。"
+    },
+    "track": {
+      "title": "查询你的订单",
+      "description": "输入订单号，查看你的 EPIC Coffee 订单状态与配送信息。"
+    },
+    "account": {
+      "title": "我的账户与订单",
+      "description": "用 Google 登录，查看你的 EPIC Coffee 订单历史、物流与配送状态。"
+    },
+    "signin": {
+      "title": "登录",
+      "description": "用你的 Google 账户登录，查看你的 EPIC Coffee 订单历史。"
+    },
+    "shipping": {
+      "title": "配送政策",
+      "description": "Epic 咖啡在西贡按单烘焙，并通过 GHN 配送至越南全境——送达时效、运费以及如何收货。"
+    },
+    "returns": {
+      "title": "退换政策",
+      "description": "Epic Coffee Roaster 针对有缺陷、错发或运输受损商品的退换政策——条件与 7 天期限。"
+    },
+    "warranty": {
+      "title": "质保政策",
+      "description": "在 Epic Coffee Roaster 购买冲煮设备与器具的质保政策——覆盖范围、条件以及如何申请。"
+    },
+    "terms": {
+      "title": "服务条款",
+      "description": "Epic Coffee Roaster 的服务条款——网站信息、我们的供货义务以及你作为客户的责任。"
+    },
+    "payment": {
+      "title": "支付政策",
+      "description": "Epic Coffee Roaster 的支付方式——全国货到付款、通过 SePay 银行转账，以及在咖啡馆到店支付。"
+    }
+  },
+  "track": {
+    "eyebrow": "查询订单",
+    "title": "我的订单在哪？",
+    "body": "输入确认邮件中的订单号，查看最新状态与配送信息。",
+    "placeholder": "EPIC-ZPXE57",
+    "button": "查询",
+    "searching": "查询中…",
+    "errorGeneric": "出了点问题——请重试。",
+    "errorCode": "请输入订单号，例如 EPIC-ZPXE57。",
+    "notFoundTitle": "找不到该订单",
+    "notFoundBody": "请核对订单号后重试——订单号不区分大小写。还是找不到？到店来，或通过 Zalo、Facebook 或 Instagram 给我们留言。",
+    "status": "状态",
+    "orderNumber": "订单号",
+    "date": "下单时间",
+    "payment": "支付",
+    "cod": "货到付款（COD）",
+    "paid": "已付款",
+    "tracking": "GHN 物流",
+    "eta": "预计送达",
+    "codDue": "送达时应付",
+    "notShipped": "订单一经发出，我们会立即提供快递单号与预计送达时间。",
+    "pending": "待付款",
+    "processing": "处理中",
+    "on-hold": "暂停",
+    "completed": "已完成",
+    "cancelled": "已取消",
+    "refunded": "已退款",
+    "failed": "失败",
+    "backHome": "返回首页"
+  },
+  "faq": {
+    "eyebrow": "常见问题",
+    "title": "常见问题",
+    "home": {
+      "items": [
+        {
+          "question": "Epic Coffee Roaster 是什么？",
+          "answer": "Epic Coffee Roaster 是一家位于越南西贡（胡志明市）的精品咖啡烘焙坊、咖啡馆与罗布斯塔庄园。我们在 Đà Lạt 的 Cầu Đất 种植罗布斯塔，自 2014 年起在自有滚筒烘焙坊烘焙，并在 District 3 的 Ngô Thời Nhiệm 咖啡馆按单现做。"
+        },
+        {
+          "question": "Epic Coffee Roaster 位于哪里？",
+          "answer": "我们的咖啡馆位于 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, 胡志明市，每天 7:00 至 22:30 营业（法定假日 8:00–22:00）。烘焙坊位于 54/8 Ao Đôi, Bình Hưng Hòa, 胡志明市。"
+        },
+        {
+          "question": "Epic 全国配送咖啡吗？",
+          "answer": "是的。每一单都在西贡按单烘焙，并通过 GHN 配送至越南全境。胡志明市内城区通常在发出后 24 小时内送达；其他省市需 24 至 120 小时。"
+        },
+        {
+          "question": "Epic 擅长什么类型的咖啡？",
+          "answer": "越南罗布斯塔与单品阿拉比卡。我们烘焙十个零售系列——从日常的 Robusta Natural 到来自埃塞俄比亚、秘鲁和巴西的水洗单品，以及招牌意式拼配。"
+        },
+        {
+          "question": "咖啡是新鲜按单烘焙的吗？",
+          "answer": "是的。咖啡在我们的西贡烘焙坊自有烘焙、静置，然后按单包装，并在烘焙的同一周发出。提供整豆与研磨两种选择。"
+        }
+      ]
+    },
+    "coffee": {
+      "items": [
+        {
+          "question": "你们的咖啡是整豆还是研磨的？",
+          "answer": "两者都有。每一袋都可选择整豆，或按你的冲煮方式研磨——滴漏滤器、意式咖啡机、手冲或冷萃——在加入购物袋时选择。"
+        },
+        {
+          "question": "你们的罗布斯塔和阿拉比卡有什么区别？",
+          "answer": "我们的越南罗布斯塔醇厚饱满、酸度低、咖啡因较高——是滴漏咖啡和 cà phê sữa đá 的经典基底。我们的阿拉比卡与单品更轻盈甘甜，酸度更高，带果香或花香。"
+        },
+        {
+          "question": "咖啡应该如何保存？",
+          "answer": "保持袋子密封，避光、避热、避潮，置于常温——不要放冰箱。为获得最佳风味，请在袋上烘焙日期后的两到四周内饮用。"
+        },
+        {
+          "question": "你们在越南全国配送吗？",
+          "answer": "是的。我们在西贡按单烘焙，并通过 GHN 配送至越南全境。胡志明市内城区通常在发出后 24 小时内收到；其他省份需 24 至 120 小时。"
+        },
+        {
+          "question": "我可以批发购买你们的咖啡吗？",
+          "answer": "可以。我们为越南各地的咖啡馆、办公室和品牌供货——招牌系列或定制烘焙曲线、私标 OEM 包装、咖啡馆整店开业与咖啡师培训。批发起订量为每月 5 公斤。"
+        }
+      ]
+    },
+    "visit": {
+      "items": [
+        {
+          "question": "Epic 咖啡馆在哪里？",
+          "answer": "咖啡馆位于 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, 胡志明市，位于 District 3 一条安静街道的街角，距市中心不远。"
+        },
+        {
+          "question": "营业时间是？",
+          "answer": "Epic 每天 7:00 至 22:30 营业，含周末。法定假日咖啡馆稍晚开门，8:00 至 22:00。"
+        },
+        {
+          "question": "可以在咖啡馆买咖啡豆吗？",
+          "answer": "可以。你可以在咖啡馆购买我们十个零售系列中的任意一款，整豆或研磨，团队也能帮你按口味挑选咖啡或冲煮方式。"
+        },
+        {
+          "question": "这里适合工作或学习吗？",
+          "answer": "适合。咖啡馆楼下有吧台可看人来人往，楼上有带卡座的休息区，还有 Wi-Fi 和充足插座——安静得足以工作一整天。"
+        },
+        {
+          "question": "咖啡馆有停车位吗？",
+          "answer": "咖啡馆位于 Quận 3 的 Ngô Thời Nhiệm，附近有摩托车路边停车位。最快路线请使用本页的 Google 地图导航链接。"
+        }
+      ]
+    },
+    "roastery": {
+      "items": [
+        {
+          "question": "发货时咖啡有多新鲜？",
+          "answer": "每一批都按单烘焙，而不是从库存取出。烘焙后我们让咖啡静置排气约三天，使其冲煮稳定，然后包装并发货——所以咖啡在烘焙日期后几天内就到你手中。"
+        },
+        {
+          "question": "可以按我自己的配方烘焙和拼配吗？",
+          "answer": "可以。我们按你的口味建立定制烘焙与拼配曲线——烘焙度、拼配比例与醇厚度——然后在每次复购时精确复刻该曲线，让你的招牌风味始终如一。"
+        },
+        {
+          "question": "你们提供以我品牌名义的私标包装吗？",
+          "answer": "提供。我们以你的品牌包装，从小批量到零售量，若你还没有标签，可协助设计。我们也会在各次烘焙之间为你存放和管理标签，让复购更简单。"
+        },
+        {
+          "question": "下单前可以先尝吗？",
+          "answer": "可以。我们在烘焙坊举办免费杯测，你可以尝遍整个系列，按风味挑选你的曲线。对于较远的咖啡馆，我们会改寄样品盒。"
+        },
+        {
+          "question": "你们供应和维修咖啡机吗？",
+          "answer": "是的。我们供应、出租并回收意式咖啡机，并把磨豆机与冲煮设备校准到你在烘焙坊尝过的曲线。由我们供应的客户，其过保设备以优惠费率维修。"
+        },
+        {
+          "question": "如何申请免费咖啡样品，可以选择什么？",
+          "answer": "使用烘焙坊页面上的免费样品表单。提供全名、电话（以 0 开头的 10 位数字）和收件地址——省/市、坊/社和街道；邮箱可选。选择口味：Robusta Natural、Robusta Honey 或越南阿拉比卡。你还可选择冲煮方式（可选）：滴漏、意式浓缩、冷萃或手冲。我们为越南全境每户寄送一份免费样品。"
+        }
+      ]
+    },
+    "wholesale": {
+      "items": [
+        {
+          "question": "批发咖啡的最低订量是多少？",
+          "answer": "批发起订量为每月 5 公斤，我们以 1 公斤至 30 公斤及以上的灵活批量烘焙。较大或混合订单可以合并，以获得每公斤最优价格，长期月度订单免运费。"
+        },
+        {
+          "question": "可以为我的咖啡馆定制烘焙或招牌拼配吗？",
+          "answer": "可以。我们围绕你的菜单建立定制烘焙与招牌拼配——按你的配方设定烘焙度、拼配比例与醇厚度——然后在每一单复刻同样的曲线，让杯中风味始终稳定。"
+        },
+        {
+          "question": "你们提供私标和 OEM 咖啡包装吗？",
+          "answer": "提供。我们提供完整的私标 OEM 咖啡项目——你的品牌、我们的烘焙坊与包装——从小批量到零售量，烘焙曲线匹配你的菜单。我们可以设计标签，并在各批次之间为你存放和管理。"
+        },
+        {
+          "question": "你们帮助开咖啡馆并培训咖啡师吗？",
+          "answer": "是的。我们的 B2B 服务包括咖啡馆整店开业、设备咨询与销售、磨豆机校准、冲煮配方，以及实操咖啡师培训，让团队能复刻同一杯。"
+        },
+        {
+          "question": "你们供应、出租或维修咖啡机吗？",
+          "answer": "是的。我们供应、出租并回收意式咖啡机，并把磨豆机与冲煮设备校准到你在烘焙坊尝过的曲线。由我们供应或为你安装的机器，在过保后以优惠费率维修。"
+        },
+        {
+          "question": "批发咖啡有多新鲜，如何排期？",
+          "answer": "咖啡按单烘焙而非库存存放，静置排气约三天，然后按适合你吧台的排期包装与交付。在你快用完之前提前下单，让每批都以最佳状态送达。"
+        },
+        {
+          "question": "可以拿到 VAT 发票和样品盒吗？",
+          "answer": "可以。我们是一家经营多年、证照齐全的烘焙坊，可为批发订单开具 VAT 发票。分享你的咖啡馆或品牌信息，我们会跟进样品盒、报价与发票方案。"
+        },
+        {
+          "question": "你们供应哪些地区？",
+          "answer": "我们为越南各地的合作伙伴烘焙与配送——从单店咖啡馆到多店品牌与办公室，按适合你吧台的排期新鲜发货。"
+        },
+        {
+          "question": "如何获取批发报价和样品？",
+          "answer": "在本页的批发表单中填写你的公司名称与联系方式，或致电烘焙坊 0528 390 442。我们会跟进样品盒与报价。"
+        }
+      ]
+    }
+  },
+  "account": {
+    "eyebrow": "你的账户",
+    "title": "我的订单",
+    "body": "用 Google 登录，查看与你的邮箱关联的每一笔订单——包括账户功能上线前下的较早订单。",
+    "signInTitle": "用 Google 登录",
+    "signInBody": "用你的 Google 账户登录，查看你的 EPIC Coffee 订单历史。使用同一邮箱的订单会自动关联。",
+    "signIn": "用 Google 登录",
+    "signingIn": "正在跳转到 Google…",
+    "signOut": "退出登录",
+    "profile": "已登录为",
+    "ordersTitle": "订单历史",
+    "noOrders": "暂无订单",
+    "noOrdersBody": "用此邮箱下的订单会显示在这里。有较早的订单？在下方关联它。",
+    "loadError": "无法加载你的订单——请重试。",
+    "claim": "关联较早订单",
+    "claimTitle": "关联较早订单",
+    "claimBody": "如果你用其他邮箱下单（或在拥有账户之前），请输入订单号以及结账时使用的邮箱或电话。",
+    "claimCodeLabel": "订单号",
+    "claimCodePlaceholder": "EPIC-ZPXE57",
+    "claimEmailLabel": "结账时使用的邮箱",
+    "claimEmailPlaceholder": "you@example.com",
+    "claimPhoneLabel": "或结账时使用的电话",
+    "claimPhonePlaceholder": "0901 234 567",
+    "claimSubmit": "关联订单",
+    "claimLinking": "关联中…",
+    "claimSuccess": "订单已关联！",
+    "claimAlready": "该订单已在你的账户中。",
+    "claimNotFound": "未找到该订单号的订单。",
+    "claimNoMatch": "该邮箱或电话与订单不匹配。",
+    "claimError": "无法关联该订单——请重试。",
+    "viewOrder": "查看订单",
+    "backDashboard": "返回我的订单",
+    "orderDetail": "订单详情",
+    "items": "商品",
+    "subtotal": "小计",
+    "shipping": "运费",
+    "discount": "折扣",
+    "total": "合计",
+    "paymentMethod": "支付",
+    "billingAddress": "账单地址",
+    "shippingAddress": "收货地址",
+    "customerNote": "你的备注",
+    "status": "状态",
+    "placed": "下单时间",
+    "codDue": "送达时应付",
+    "trackingCode": "物流单号",
+    "eta": "预计送达",
+    "notShipped": "订单一经发出，我们会提供物流单号。",
+    "noDetail": "我们在你的账户中找不到该订单。",
+    "error": {
+      "cancelled": "登录被取消或中断。请重试。",
+      "token": "无法完成 Google 登录。请重试。",
+      "invalid": "无法验证该 Google 账户。请重试。",
+      "generic": "出了点问题。请重试。"
+    },
+    "statusLabel": {
+      "pending": "待付款",
+      "processing": "处理中",
+      "on-hold": "暂停",
+      "completed": "已完成",
+      "cancelled": "已取消",
+      "refunded": "已退款",
+      "failed": "失败"
+    },
+    "reorder": "再次下单",
+    "reordering": "添加中…",
+    "reorderError": "无法再次下单——请重试。",
+    "reorderUnresolved": "部分商品无法重新加入（缺货或已停售）。",
+    "reorderNothing": "此订单中的商品目前都无法重新加入。",
+    "viewItems": "查看商品",
+    "hideItems": "隐藏商品",
+    "wholesale": {
+      "eyebrow": "批发",
+      "title": "批发下单",
+      "body": "以批发价订购商品。这是与我们团队的定制约定——没有在线支付，也没有配送；我们会确认你的订单并与你商定后续步骤。",
+      "notAvailable": "此账户无法使用批发下单",
+      "notAvailableBody": "批发权限由我们的团队逐一授予。如果你认为这是误判，请联系我们。",
+      "productsTitle": "商品",
+      "noteLabel": "给卖家的备注",
+      "notePlaceholder": "关于此订单我们需要知道的事项（可选）",
+      "total": "合计",
+      "submit": "提交订单",
+      "submitting": "提交中…",
+      "successTitle": "订单已收到",
+      "successBody": "谢谢！我们的团队将确认你的批发订单并尽快联系你。",
+      "error": "无法提交你的订单——请重试。",
+      "emptyOrder": "请至少添加一件商品再提交订单。",
+      "loadError": "无法加载批发目录——请重试。",
+      "ordersTitle": "我的批发订单",
+      "noOrders": "暂无批发订单",
+      "qty": "数量",
+      "unitPrice": "单价",
+      "lineTotal": "合计",
+      "orderNumber": "订单",
+      "placed": "下单时间",
+      "note": "备注",
+      "items": "商品",
+      "totalLabel": "合计",
+      "statusLabel": {
+        "pending": "待处理",
+        "approved": "已批准",
+        "done": "已完成",
+        "unapproved": "未批准",
+        "cancelled": "已取消"
+      },
+      "paymentLabel": {
+        "WAITING_FOR_PAYMENT": "待付款",
+        "PAID": "已付款",
+        "PENDING": "待处理",
+        "CANCELED": "已取消"
+      },
+      "back": "返回我的账户",
+      "cardTitle": "批发订单",
+      "cardBody": "以批发价下单——无支付、无配送。",
+      "levelLabel": "价格级别",
+      "viewInvoice": "查看发票"
+    }
+  },
+  "legal": {
+    "help": {
+      "eyebrow": "需要帮助？",
+      "title": "我们随时为你提供帮助。",
+      "body": "Epic 团队随时为你服务——到访 49 Ngô Thời Nhiệm, District 3（7:00–22:30 营业），或通过 Zalo、Facebook 或 Instagram 联系我们。",
+      "cta": "查看联系方式 →",
+      "ctaHref": "/visit"
+    },
+    "shipping": {
+      "eyebrow": "政策 · 配送",
+      "title": "配送政策",
+      "intro": "每一单都在西贡烘焙坊按单新鲜烘焙、细心包装，然后通过我们的配送伙伴 GHN 送往越南全境。",
+      "updated": "最后更新：01/08/2026",
+      "sections": [
+        {
+          "title": "1. 我们如何配送",
+          "body": [
+            "订单确认后，咖啡按单烘焙、静置并在烘焙坊包装，然后交给 GHN——我们的全国标准服务——送达你提供的地址。",
+            "发货前我们会在营业时间（7:00–22:30）致电确认订单。"
+          ]
+        },
+        {
+          "title": "2. 送达时效",
+          "body": [
+            "胡志明市内城区：发出后 24 小时内收到订单。",
+            "其他所有省市：送达需 24 至 120 小时。",
+            "若订单在周六 18:00 至周日中午 12:00 之间下达，请额外增加 24 小时。"
+          ],
+          "bullets": [
+            "若订单未在承诺时效内送达，请告知我们的客服团队，我们会处理。"
+          ]
+        },
+        {
+          "title": "3. 运费",
+          "body": [
+            "运费遵循 GHN 公布的费率表，依据目的地区域与订单重量计算，并在下单前的结算页面显示。",
+            "任何免运费活动（如有）会在结算时通过优惠码自动应用。"
+          ]
+        },
+        {
+          "title": "4. 收货与验货",
+          "body": [
+            "请在产品送达后立即检查数量与状况——货到付款（COD）时，你可以在付款前查看商品。",
+            "任何运输过程中造成的问题，应在收到订单后 48 小时内反馈。"
+          ]
+        }
+      ]
+    },
+    "returns": {
+      "eyebrow": "政策 · 退换",
+      "title": "退换政策",
+      "intro": "我们支持因缺陷、错发或运输受损商品的退换，以及在未开封冲煮设备上的单纯改变主意。烘焙咖啡是按单制作的食品，因此袋子一旦打开便不可退货。",
+      "updated": "最后更新：01/08/2026",
+      "sections": [
+        {
+          "title": "1. 缺陷或错发商品",
+          "body": [
+            "对于到货即有问题的商品，我们将换货或退货：包装与网站描述不符、与所订商品不同的错发，或破损、损坏或有制造缺陷的商品。",
+            "请在收到订单后 48 小时内联系我们。超过 48 小时，我们无法再受理本节项下的申请。",
+            "此种情况下，你可换购同款商品，或换购等值或更高价值的其他商品。若选择更贵的商品，需补足差价。"
+          ]
+        },
+        {
+          "title": "2. 改变主意",
+          "body": [
+            "由于烘焙咖啡按单生产，如果你只是改变购买意愿，我们无法接受退货。",
+            "仍然密封且未使用的冲煮设备，可在收到后 7 天内换购等值或更高价值的商品。"
+          ]
+        },
+        {
+          "title": "3. 运输途中造成的损坏",
+          "body": [
+            "货到付款时你可以在付款前查看商品，因此我们建议到货时仔细检查。",
+            "请在 48 小时内联系我们安排换货。若已与承运方签署联合检验记录，我们在任何情况下都无法换货。"
+          ]
+        },
+        {
+          "title": "4. 退回商品的状态",
+          "bullets": [
+            "商品无使用痕迹，原封条、标签或厂商包装完好。",
+            "商品附带全部配件、标签、保修卡及随附赠品（如适用）。",
+            "退换申请在成功送达后 7 天内提出。"
+          ]
+        },
+        {
+          "title": "5. 退款",
+          "body": [
+            "我们收到并检查退回商品后，将在 3–7 个工作日内通过你使用的同一支付方式退款（银行转账，或上门取件时付现）。",
+            "已开封的咖啡不符合退款条件，因为它是按单烘焙的食品。"
+          ]
+        }
+      ]
+    },
+    "warranty": {
+      "eyebrow": "政策 · 质保",
+      "title": "质保政策",
+      "intro": "以下质保适用于在 Epic Coffee Roaster 销售的冲煮设备与器具。烘焙咖啡为食品，不在质保范围内。",
+      "updated": "最后更新：01/08/2026",
+      "sections": [
+        {
+          "title": "1. 覆盖范围",
+          "body": [
+            "在 Epic Coffee Roaster 购买（到店或线上）且仍在各产品线规定质保期内的冲煮设备与器具。",
+            "质保期自购买之日起算，取决于你使用的产品线。"
+          ]
+        },
+        {
+          "title": "2. 如何申请",
+          "body": [
+            "质保申请每天 8:00 至 21:00 受理。",
+            "线上订单，请将有问题的商品照片连同订单信息（电话与客户姓名）发给我们，以便尽快处理。",
+            "只有在你提供照片、购买日期和订单信息时，我们才能确认故障。"
+          ]
+        },
+        {
+          "title": "3. 质保条件",
+          "bullets": [
+            "商品仍保留质保封条、收据或订单号。",
+            "故障属于质保期内的制造缺陷。",
+            "商品按说明与规格使用。"
+          ]
+        },
+        {
+          "title": "4. 何时拒绝质保",
+          "bullets": [
+            "质保期已过。",
+            "自然灾害、意外、火灾或雷击造成的损坏。",
+            "用户造成的损坏——跌落、破损、未按说明使用，或进水/液体损坏。"
+          ]
+        },
+        {
+          "title": "5. 质保申请处理之后",
+          "body": [
+            "若损坏由 Epic Coffee Roaster 一方的问题造成，将为你更换新产品。",
+            "换货在收到商品后 7 天内处理；后续质保按各产品线规定的期限执行。"
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "eyebrow": "政策 · 服务条款",
+      "title": "服务条款",
+      "intro": "在浏览本网站、询价、寻求建议或订购产品之前，请阅读并同意以下网站条款。使用本网站上的服务，即视为你已接受这些条款。",
+      "updated": "最后更新：01/08/2026",
+      "sections": [
+        {
+          "title": "1. 网站上发布的信息",
+          "body": [
+            "我们在本网站上发布来自可靠、准确来源的内容与信息。",
+            "网站上的产品图片仅供参考。我们致力于在可能的情况下展示清晰、易读、准确的图片。",
+            "网站上列出的价格是用于下单的零售价，已包含 VAT，全国适用并每日更新。极少数情况下，价格或商品状态可能在我们更新之前变化很快；此时我们会在下单前直接或通过邮件与你联系确认。"
+          ]
+        },
+        {
+          "title": "2. 我们的供货义务",
+          "body": [
+            "本网站负责按时、按订单或我们与客户签署的销售合同中约定的其他条款，供应质量与数量正确的商品。"
+          ]
+        },
+        {
+          "title": "3. 你的责任",
+          "bullets": [
+            "在进行交易时，按网站要求提供完整、准确的信息。",
+            "按订单或已签署销售合同的约定，按时支付订单款项。"
+          ]
+        },
+        {
+          "title": "4. 适用法律",
+          "body": [
+            "因使用本网站上的材料、数据或信息而产生的任何争议或投诉，均适用越南法律。"
+          ]
+        },
+        {
+          "title": "5. 变更与联系",
+          "body": [
+            "我们可能不时更新这些条款，并将在本网站发布最新版本。",
+            "如有任何问题，请通过 Zalo、Facebook 或 Instagram 联系我们，或到访 49 Ngô Thời Nhiệm, District 3（7:00–22:30 营业）。"
+          ]
+        }
+      ]
+    },
+    "payment": {
+      "eyebrow": "政策 · 支付",
+      "title": "支付政策",
+      "intro": "Epic Coffee Roaster 提供三种支付方式：货到付款（COD）、通过 SePay 银行转账，以及在咖啡馆到店支付。",
+      "updated": "最后更新：01/08/2026",
+      "sections": [
+        {
+          "title": "1. 货到付款（COD）——全国",
+          "body": [
+            "下单并向 Epic Coffee Roaster 提供完整信息。订单确认后，我们送货上门，你直接付给快递员并在付款确认上签字。"
+          ]
+        },
+        {
+          "title": "2. 银行转账——SePay",
+          "body": [
+            "结算时选择银行转账，用任意银行 App 扫描二维码即可立即付款。转账确认后订单自动生成。",
+            "你也可以使用结算页面显示的账户信息手动转账，并填写提供的准确转账备注，以便自动匹配你的订单。"
+          ]
+        },
+        {
+          "title": "3. 在咖啡馆到店购买",
+          "body": [
+            "你可以直接在 Epic Coffee Roaster, 49 Ngô Thời Nhiệm, District 3, HCMC 付款（每天 7:00–22:30 营业）。"
+          ]
+        },
+        {
+          "title": "4. 一般说明",
+          "bullets": [
+            "银行转账订单在营业时间（7:00–22:30）确认。",
+            "请使用提供的准确转账备注，以便系统自动匹配你的付款。",
+            "如有任何支付问题，请通过 Zalo、Facebook 或 Instagram 联系我们，或到店咨询。"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "nav": {
+    "coffee": "咖啡",
+    "roastery": "烘焙坊",
+    "shop": "门店",
+    "news": "动态",
+    "wholesale": "批发",
+    "visit": "到访",
+    "shopBtn": "购买咖啡豆",
+    "trackOrder": "查询订单",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单",
+    "cart": "购物袋",
+    "account": "账户",
+    "signIn": "登录"
+  },
+  "footer": {
+    "tagline": "日复一日，做得更好。",
+    "newsletter": {
+      "eyebrow": "电子报",
+      "title": "抢先获取消息。",
+      "body": "新品咖啡豆、烘焙坊动态以及日后的优惠码——直接送到你的收件箱。",
+      "placeholder": "you@email.com",
+      "button": "订阅",
+      "submitting": "正在订阅…",
+      "error": "出了点问题——请重试。",
+      "success": "谢谢——你已加入名单，请留意收件箱。"
+    },
+    "track": "查询订单",
+    "roasteryLabel": "烘焙坊",
+    "cafeLabel": "咖啡馆",
+    "policies": {
+      "title": "政策",
+      "shipping": "配送",
+      "returns": "退换",
+      "warranty": "质保",
+      "terms": "服务条款",
+      "payment": "支付"
+    }
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "找不到该页面",
+    "body": "它可能已被移动，或链接已失效。",
+    "cta": "浏览我们的咖啡 →"
+  },
+  "products": {
+    "robusta-natural": {
+      "notes": "日常罗布斯塔——醇厚、低酸"
+    },
+    "arabica": {
+      "notes": "烘烤、焦糖、柑橘、坚果"
+    },
+    "robusta-honey": {
+      "notes": "焦糖、蜂蜜、坚果、巧克力"
+    },
+    "peru-cajamarca-jaen": {
+      "notes": "红苹果、榛子、巧克力"
+    },
+    "brazil-guima-cafe-rodomunho-32248": {
+      "notes": "黑樱桃、香草、太妃糖"
+    },
+    "ethiopia": {
+      "notes": "杏子、青柠、细腻茶感"
+    },
+    "daily-muse-blend": {
+      "notes": "花生酱、葡萄干、巧克力"
+    },
+    "sweet-love-blend": {
+      "notes": "巧克力、红苹果、榛子"
+    },
+    "cozy-blend": {
+      "notes": "巧克力、樱桃、香草"
+    },
+    "gentle-brew-blend-4": {
+      "notes": "巧克力、红苹果、榛子"
+    }
+  },
+  "pourovers": {
+    "ethiopia-konga": {
+      "notes": "青苹果、香茅"
+    },
+    "kenya-nyeri-aa": {
+      "notes": "番茄、荔枝、明亮"
+    },
+    "ethiopia-yirgacheffe": {
+      "notes": "茉莉、荔枝"
+    },
+    "colombia-pink-bourbon": {
+      "notes": "莓果、菠萝"
+    },
+    "peru-cajamarca": {
+      "notes": "焦糖、红苹果"
+    }
+  },
+  "espressoMenu": {
+    "ca-phe-sua-da": {
+      "notes": "滴漏、炼乳"
+    },
+    "espresso": {
+      "notes": "招牌拼配"
+    },
+    "cappuccino": {
+      "notes": "丝滑奶泡"
+    },
+    "ca-phe-muoi": {
+      "notes": "海盐奶盖"
+    },
+    "cold-brew": {
+      "notes": "18 小时冷萃"
+    },
+    "bac-xiu": {
+      "notes": "奶香浓郁"
+    }
+  }
+}

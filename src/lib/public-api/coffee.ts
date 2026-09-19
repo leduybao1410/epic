@@ -1,6 +1,7 @@
 import "server-only";
 import type { Bean, BeanTag, BrewMethod } from "@/lib/data";
-import { getTranslations, t } from "@/i18n/locales";
+import { getTranslations } from "@/i18n/locales";
+import { localizedProductCopy } from "@/lib/product-copy";
 import type { Locale } from "@/i18n/types";
 import { SITE_URL } from "@/lib/seo";
 import { localizePath } from "@/i18n/paths";
@@ -98,17 +99,17 @@ function toPacks(bean: Bean): PublicPack[] {
 
 export function toPublicCoffee(bean: Bean, lang: Locale): PublicCoffee {
   const dict = getTranslations(lang);
-  // Per-product note overrides live in src/locales/{en,vi}.json under
-  // products.<slug>.notes; the live WooCommerce tags are the fallback.
-  const notes = t(dict, `products.${bean.slug}.notes`, bean.notes);
+  // Per-product copy overrides live in src/locales/*.json under
+  // products.<slug>.*; the live WooCommerce values are the fallback.
+  const copy = localizedProductCopy(bean, dict);
 
   return {
     id: bean.id,
     slug: bean.slug,
-    name: bean.name,
+    name: copy.name,
     tag: bean.tag,
     origin: bean.origin,
-    notes,
+    notes: copy.notes,
     variety: bean.variety,
     country: bean.country,
     region: bean.region,
@@ -137,10 +138,11 @@ export function toPublicCoffeeDetail(
   lang: Locale,
   relatedSlugs: string[],
 ): PublicCoffeeDetail {
+  const copy = localizedProductCopy(bean, getTranslations(lang));
   return {
     ...toPublicCoffee(bean, lang),
-    description: bean.description,
-    excerpt: bean.excerpt,
+    description: copy.description,
+    excerpt: copy.excerpt,
     relatedSlugs,
   };
 }
@@ -210,14 +212,13 @@ function facetMatches(values: string[], query?: string): boolean {
 }
 
 function beanHaystack(bean: Bean, lang: Locale): string {
-  const dict = getTranslations(lang);
-  const notes = t(dict, `products.${bean.slug}.notes`, bean.notes);
+  const copy = localizedProductCopy(bean, getTranslations(lang));
   return [
-    bean.name,
+    copy.name,
     bean.slug,
     bean.origin,
     bean.tag,
-    notes,
+    copy.notes,
     ...bean.variety,
     ...bean.country,
     ...bean.region,

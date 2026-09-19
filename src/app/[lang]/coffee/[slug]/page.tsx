@@ -11,6 +11,7 @@ import { parseVndPrice } from "@/lib/currency";
 import { DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL } from "@/lib/cart";
 import { absoluteUrl, buildAlternates, buildBreadcrumbListJsonLd, buildOpenGraph, buildTwitter, toJsonLdScript, SITE_NAME } from "@/lib/seo";
 import { buildProductFaq } from "@/lib/faq";
+import { localizedProductCopy } from "@/lib/product-copy";
 import { getProductReviews } from "@/lib/reviews";
 import type { ProductReview, ReviewAggregate } from "@/lib/reviews";
 import { FaqSection } from "@/components/FaqSection";
@@ -55,8 +56,10 @@ export async function generateMetadata({
     };
   }
 
-  const title = bean.name;
-  const description = bean.excerpt[0] ?? bean.description[0] ?? bean.notes;
+  const dict = getTranslations(lang);
+  const copy = localizedProductCopy(bean, dict);
+  const title = copy.name;
+  const description = copy.excerpt[0] ?? copy.description[0] ?? copy.notes;
   const image = bean.image ?? bean.images[0] ?? undefined;
 
   return {
@@ -92,7 +95,8 @@ function buildProductJsonLd(
   // comparison-style queries ("which Vietnamese robusta is honey-processed?")
   // from structured facts instead of guessing from prose. Notes come from the
   // same localized string the page displays.
-  const notes = tt(`products.${bean.slug}.notes`, bean.notes);
+  const copy = localizedProductCopy(bean, dict, tt);
+  const notes = copy.notes;
   const properties: { name: string; value: string }[] = [];
   const addProp = (name: string, value: string) => {
     if (value) properties.push({ name, value });
@@ -116,8 +120,8 @@ function buildProductJsonLd(
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: bean.name,
-    description: bean.excerpt[0] ?? bean.description[0] ?? bean.notes,
+    name: copy.name,
+    description: copy.excerpt[0] ?? copy.description[0] ?? copy.notes,
     image: images.map((src) => absoluteUrl(src)),
     brand: { "@type": "Brand", name: SITE_NAME },
     sku: String(bean.id),
@@ -226,6 +230,7 @@ export default async function ProductDetailPage({
   const reviewsData = bean ? await getProductReviews(bean.id) : { reviews: [], aggregate: null };
   const notes = bean ? t(dict, `products.${bean.slug}.notes`, bean.notes) : "";
   const notePills = notesToPills(notes);
+  const copy = bean ? localizedProductCopy(bean, dict, tt) : null;
   const galleryImages = bean ? (bean.images.length > 0 ? bean.images : bean.image ? [bean.image] : []) : [];
   const productFaq = bean ? buildProductFaq(bean, lang) : [];
   const breadcrumbs = bean
@@ -322,9 +327,9 @@ export default async function ProductDetailPage({
 
               <div className="font-mono text-[26px]">{bean.price}</div>
 
-              {bean.excerpt.length > 0 && (
+              {copy && copy.excerpt.length > 0 && (
                 <div className="mt-4 space-y-2 text-[15px] leading-[1.6] text-body-muted">
-                  {bean.excerpt.map((paragraph, i) => (
+                  {copy.excerpt.map((paragraph, i) => (
                     <p key={i}>{paragraph}</p>
                   ))}
                 </div>
@@ -370,13 +375,13 @@ export default async function ProductDetailPage({
                 </div>
               </div>
 
-              {bean.description.length > 0 && (
+              {copy && copy.description.length > 0 && (
                 <div className="mt-8 border-t border-border pt-8">
                   <h2 className="mb-3 font-display text-[20px] font-normal">
                     {tt("productDetail.about", "About this coffee")}
                   </h2>
                   <div className="space-y-3 text-[14px] leading-[1.7] text-body">
-                    {bean.description.map((paragraph, i) => (
+                    {copy.description.map((paragraph, i) => (
                       <p key={i}>{paragraph}</p>
                     ))}
                   </div>

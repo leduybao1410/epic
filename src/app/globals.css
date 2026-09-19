@@ -23,10 +23,18 @@
   --radius-card: 1rem;
   --radius-pill: 999px;
 
-  /* Fonts */
-  --font-display: var(--font-display), "Inter", sans-serif;
-  --font-sans: var(--font-sans), "Inter", sans-serif;
-  --font-mono: var(--font-mono), "JetBrains Mono", monospace;
+  /* Fonts — Inter/JetBrains are loaded with Latin + Latin-Ext + Cyrillic
+     subsets. CJK and Devanagari deliberately use the reader's SYSTEM fonts
+     (webfonts for those scripts are multiple MB). Script-specific families
+     sit after the Latin primary so Latin glyphs always come from Inter. */
+  --font-display: var(--font-display), "Inter", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Malgun Gothic",
+    "Apple SD Gothic Neo", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+  --font-sans: var(--font-sans), "Inter", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Malgun Gothic",
+    "Apple SD Gothic Neo", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, "SFMono-Regular",
+    Menlo, monospace;
 }
 
 html,

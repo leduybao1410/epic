@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES, localizePath } from "@/i18n/paths";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, getLocaleMeta, localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 
 /** Single source of truth for the live production domain — used to build
@@ -111,7 +111,9 @@ export function buildBreadcrumbListJsonLd(crumbs: Breadcrumb[], lang: Locale) {
 export function buildAlternates(pathname: string, lang: Locale): Metadata["alternates"] {
   const languages: Record<string, string> = {};
   for (const locale of SUPPORTED_LOCALES) {
-    languages[locale] = absoluteUrl(localizePath(pathname, locale));
+    // Key by the locale's hreflang value, not its URL segment — Chinese
+    // Simplified is served at /zh but must be advertised as "zh-Hans".
+    languages[getLocaleMeta(locale).hreflang] = absoluteUrl(localizePath(pathname, locale));
   }
   languages["x-default"] = absoluteUrl(localizePath(pathname, DEFAULT_LOCALE));
 
@@ -143,7 +145,7 @@ export function buildOpenGraph({
     description,
     url: absoluteUrl(localizePath(pathname, lang)),
     siteName: SITE_NAME,
-    locale: lang === "vi" ? "vi_VN" : "en_US",
+    locale: getLocaleMeta(lang).ogLocale,
     type: "website",
     images: [{ url: absoluteUrl(image ?? "/assets/hero-latte.jpg"), width: 1200, height: 630 }],
   };

@@ -4,7 +4,8 @@ import Script from "next/script";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
-import { DEFAULT_LOCALE } from "@/i18n/paths";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, getLocaleDirection, isSupportedLocale } from "@/i18n/paths";
+import type { Locale } from "@/i18n/types";
 import {
   SITE_URL,
   SITE_NAME,
@@ -22,21 +23,26 @@ import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 // Minimal Modern direction: one grotesk sans for display + body copy,
 // one mono for numerals/labels — replaces the old Cormorant/Archivo/Space
 // Mono trio from the "Warm Editorial" direction.
+// Cyrillic + Latin-Extended cover the `ru` locale (and accented Latin in the
+// others); CJK and Devanagari are intentionally NOT loaded as webfonts — a
+// full Noto SC/JP/KR/Devanagari set is multiple MB and would wreck mobile
+// performance. Those scripts fall back to the reader's own system fonts via
+// the stacks in globals.css.
 const inter = Inter({
   variable: "--font-display",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext", "cyrillic"],
   weight: ["400", "500", "600", "700"],
 });
 
 const interSans = Inter({
   variable: "--font-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext", "cyrillic"],
   weight: ["400", "500", "600", "700"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
-  subsets: ["latin"],
+  subsets: ["latin", "cyrillic"],
   weight: ["400", "500", "700"],
 });
 
@@ -126,7 +132,7 @@ function buildOrganizationJsonLd(locale: string) {
         telephone: SITE_PHONE,
         contactType: "customer service",
         areaServed: "VN",
-        availableLanguage: ["vi", "en"],
+        availableLanguage: SUPPORTED_LOCALES,
       },
     ],
     knowsAbout: SITE_KNOWS_ABOUT,
@@ -154,7 +160,7 @@ function buildWebSiteJsonLd() {
     "@id": SITE_WEBSITE_ID,
     name: SITE_NAME,
     url: SITE_URL,
-    inLanguage: ["en", "vi"],
+    inLanguage: SUPPORTED_LOCALES,
     publisher: { "@id": SITE_ORG_ID },
   };
 }
@@ -168,11 +174,13 @@ export default async function RootLayout({
   // the [lang] segment where locale is authoritative is a child of this
   // layout, so <html lang> reads it back via a header instead of params.
   const headerList = await headers();
-  const locale = headerList.get("x-locale") ?? DEFAULT_LOCALE;
+  const headerLocale = headerList.get("x-locale");
+  const locale: Locale = isSupportedLocale(headerLocale) ? headerLocale : DEFAULT_LOCALE;
 
   return (
     <html
       lang={locale}
+      dir={getLocaleDirection(locale)}
       className={`${inter.variable} ${interSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-kraft font-sans text-ink antialiased">

@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/types";
+import { getLocaleMeta } from "@/i18n/paths";
 import type { TocItem } from "@/lib/toc";
 
 /**
@@ -95,7 +96,7 @@ export type NewsPost = {
  *  ISO `date` field. */
 export function formatPostDate(dateIso: string, locale: Locale): string {
   const date = new Date(`${dateIso}T00:00:00`);
-  return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-US", {
+  return new Intl.DateTimeFormat(getLocaleMeta(locale).intlTag, {
     year: "numeric",
     month: "short",
     day: "numeric",

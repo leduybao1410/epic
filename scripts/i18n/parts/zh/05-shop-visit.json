@@ -1,0 +1,94 @@
+{
+  "shop": {
+    "hero": {
+      "eyebrow": "咖啡馆 · 49 Ngô Thời Nhiệm, Quận 3",
+      "title": "空间、人、那一杯"
+    },
+    "intro": {
+      "eyebrow": "门店",
+      "title": "三点成就 Epic",
+      "body": "菜单只是一张清单。你真正买到的是：为慢慢度过的清晨打造的空间、由每次出品前都先杯测过的人值守的吧台，以及用我们自己烘焙的豆子按单现做的一杯。"
+    },
+    "mosaic": {
+      "space": "空间",
+      "spaceAlt": "阳光洒在咖啡馆的木桌上",
+      "people": "人",
+      "peopleAlt": "咖啡师在吧台排开手冲滤杯",
+      "drink": "饮品",
+      "drinkAlt": "陶瓷杯中的拉花"
+    },
+    "space": {
+      "eyebrow": "空间",
+      "title": "为久坐而建",
+      "body": "裸露的砖墙、温润的木色，以及朝向 Ngô Thời Nhiệm 的大窗——楼下看人来人往，楼上卡座适合埋头于笔记本的日子。",
+      "point1": "每天 7:00–22:30 营业",
+      "point2": "楼下吧台座位，楼上休息区与卡座",
+      "point3": "Wi-Fi、充足插座、安静得能工作",
+      "leadAlt": "楼上休息区的卡座",
+      "thumb1Alt": "午后光线中的门前庭院",
+      "thumb2Alt": "咖啡馆窗边的一排木桌",
+      "thumb3Alt": "咖啡馆墙上的 Epic 标志",
+      "cta": "查看营业时间与地图",
+      "ctaSecondary": "认识烘焙坊"
+    },
+    "people": {
+      "eyebrow": "人",
+      "title": "最先品尝的人",
+      "body": "每一杯都由在上板前杯测过那批豆子的人出品——同一支团队也在我们的烘焙坊里挑拣、烘焙、装袋。",
+      "point1": "咖啡师在自有烘焙上受训",
+      "point2": "每一批新豆出品前都先杯测",
+      "point3": "批发与 OEM 烘焙背后是同一支团队",
+      "leadAlt": "咖啡师在吧台排开手冲滤杯",
+      "thumb1Alt": "忙碌中的意式吧台",
+      "thumb2Alt": "烘焙师正在封装新一批豆子",
+      "thumb3Alt": "在意式机上萃取浓缩",
+      "cta": "认识烘焙师",
+      "ctaSecondary": "选购咖啡豆"
+    },
+    "drink": {
+      "eyebrow": "饮品",
+      "title": "每次都是按单现做",
+      "body": "手冲与滴漏、意式与奶咖——没有任何一杯在保温盘上等着。在吧台点单，从你开口的那一刻开始制作。",
+      "point1": "五款单品手冲，按季节轮换",
+      "point2": "招牌意式拼配，罗布斯塔 + 阿拉比卡",
+      "point3": "可应要求提供滴漏、冷萃与越南经典",
+      "leadAlt": "吧台上的一杯招牌饮品",
+      "thumb1Alt": "冲煮中的手冲站",
+      "thumb2Alt": "木托盘上的一杯手作咖啡",
+      "thumb3Alt": "陶瓷杯中的拉花",
+      "cta": "选购咖啡豆",
+      "ctaSecondary": "查看营业时间与地图"
+    },
+    "pourover": {
+      "title": "精品手冲",
+      "label": "按单现做 · 每杯"
+    },
+    "espresso": {
+      "title": "意式与招牌",
+      "label": "招牌罗布斯塔 + 阿拉比卡拼配"
+    }
+  },
+  "visit": {
+    "hero": {
+      "eyebrow": "到访 · Quận 3, TP. HCM",
+      "title": "来坐坐吧。"
+    },
+    "address": {
+      "eyebrow": "地址"
+    },
+    "hours": {
+      "weekday": "周一至周五",
+      "weekend": "周六至周日",
+      "holiday": "法定假日"
+    },
+    "map": {
+      "title": "前往 Epic Coffee Roaster, 49 Ngô Thời Nhiệm 的地图"
+    },
+    "directions": "获取路线 →",
+    "roastery": {
+      "eyebrow": "烘焙坊",
+      "address": "54/8 Ao Đôi, Bình Hưng Hòa, 胡志明市",
+      "phone": "0528 390 442 — Bảo"
+    }
+  }
+}

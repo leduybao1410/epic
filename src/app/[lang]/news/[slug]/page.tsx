@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getPostBySlug, getRelatedPosts, formatPostDate } from "@/lib/news";
 import { getRelatedProductsForPost } from "@/lib/products";
 import { getTranslations, t } from "@/i18n/locales";
-import { localizePath } from "@/i18n/paths";
+import { getLocaleMeta, localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import { NewsSidebar } from "@/components/NewsSidebar";
 import { PreferredSourceButton } from "@/components/PreferredSourceButton";
@@ -26,7 +26,7 @@ function buildNewsArticleJsonLd(post: NewsPost, lang: Locale) {
     image,
     datePublished: post.date,
     dateModified: post.modified,
-    inLanguage: lang === "vi" ? "vi" : "en",
+    inLanguage: getLocaleMeta(lang).hreflang,
     author: {
       "@type": "Organization",
       name: SITE_NAME,

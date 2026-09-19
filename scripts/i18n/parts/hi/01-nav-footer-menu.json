@@ -1,0 +1,116 @@
+{
+  "nav": {
+    "coffee": "कॉफ़ी",
+    "roastery": "रोस्ट्री",
+    "shop": "दुकान",
+    "news": "समाचार",
+    "wholesale": "थोक",
+    "visit": "पधारें",
+    "shopBtn": "बीन्स खरीदें",
+    "trackOrder": "ऑर्डर ट्रैक करें",
+    "openMenu": "मेन्यू खोलें",
+    "closeMenu": "मेन्यू बंद करें",
+    "cart": "बैग",
+    "account": "खाता",
+    "signIn": "साइन इन"
+  },
+  "footer": {
+    "tagline": "हर दिन बेहतर।",
+    "newsletter": {
+      "eyebrow": "न्यूज़लेटर",
+      "title": "समाचार, सबसे पहले।",
+      "body": "नई बीन रिलीज़, रोस्ट्री अपडेट और आगे के प्रोमो कूपन — सीधे आपके इनबॉक्स में।",
+      "placeholder": "you@email.com",
+      "button": "सदस्यता लें",
+      "submitting": "साइन अप हो रहा है…",
+      "error": "कुछ गड़बड़ हो गई — कृपया फिर से कोशिश करें।",
+      "success": "धन्यवाद — आप सूची में हैं। अपना इनबॉक्स देखें।"
+    },
+    "track": "ऑर्डर ट्रैक करें",
+    "roasteryLabel": "रोस्ट्री",
+    "cafeLabel": "कैफ़े",
+    "policies": {
+      "title": "नीतियाँ",
+      "shipping": "शिपिंग",
+      "returns": "वापसी",
+      "warranty": "वारंटी",
+      "terms": "सेवा की शर्तें",
+      "payment": "भुगतान"
+    }
+  },
+  "notFound": {
+    "eyebrow": "404",
+    "title": "हमें वह पेज नहीं मिला",
+    "body": "हो सकता है इसे स्थानांतरित कर दिया गया हो, या लिंक पुराना हो।",
+    "cta": "हमारी कॉफ़ी देखें →"
+  },
+  "products": {
+    "robusta-natural": {
+      "notes": "रोज़ाना की रोबस्टा — गाढ़ी, कम अम्लीयता"
+    },
+    "arabica": {
+      "notes": "बेक्ड, कैरामेल, सिट्रस, नटी"
+    },
+    "robusta-honey": {
+      "notes": "कैरामेल, शहद, नटी, चॉकलेट"
+    },
+    "peru-cajamarca-jaen": {
+      "notes": "लाल सेब, हेज़लनट, चॉकलेट"
+    },
+    "brazil-guima-cafe-rodomunho-32248": {
+      "notes": "डार्क चेरी, वनीला, टॉफ़ी"
+    },
+    "ethiopia": {
+      "notes": "खुबानी, नींबू, हल्की चाय जैसी नोट्स"
+    },
+    "daily-muse-blend": {
+      "notes": "पीनट बटर, किशमिश, चॉकलेट"
+    },
+    "sweet-love-blend": {
+      "notes": "चॉकलेट, लाल सेब, हेज़लनट"
+    },
+    "cozy-blend": {
+      "notes": "चॉकलेट, चेरी, वनीला"
+    },
+    "gentle-brew-blend-4": {
+      "notes": "चॉकलेट, लाल सेब, हेज़लनट"
+    }
+  },
+  "pourovers": {
+    "ethiopia-konga": {
+      "notes": "हरी सेब, लेमनग्रास"
+    },
+    "kenya-nyeri-aa": {
+      "notes": "टमाटर, लीची, चमकदार"
+    },
+    "ethiopia-yirgacheffe": {
+      "notes": "चमेली, लीची"
+    },
+    "colombia-pink-bourbon": {
+      "notes": "बेरी, अनानास"
+    },
+    "peru-cajamarca": {
+      "notes": "कैरामेल, लाल सेब"
+    }
+  },
+  "espressoMenu": {
+    "ca-phe-sua-da": {
+      "notes": "फ़िन, कंडेंस्ड मिल्क"
+    },
+    "espresso": {
+      "notes": "हाउस ब्लेंड"
+    },
+    "cappuccino": {
+      "notes": "रेशमी माइक्रोफ़ोम"
+    },
+    "ca-phe-muoi": {
+      "notes": "नमकीन क्रीम"
+    },
+    "cold-brew": {
+      "notes": "18 घंटे का स्टीप"
+    },
+    "bac-xiu": {
+      "notes": "दूध प्रधान"
+    }
+  }
+}

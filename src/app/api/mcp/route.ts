@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isSupportedLocale } from "@/i18n/paths";
+import { SUPPORTED_LOCALES, isSupportedLocale } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import {
   PUBLIC_API_BASE,
@@ -46,12 +46,12 @@ const INSTRUCTIONS =
   `live coffee catalog (prices, stock, origins), read store/services facts, track an order, and ` +
   `submit a free sample request, wholesale/OEM quote request, or newsletter subscription on a ` +
   `user's behalf. Wholesale per-kg pricing is never available — always request a quote instead. ` +
-  `All tools are unauthenticated; write tools are rate-limited. Pass lang:'en'|'vi' for ` +
+  `All tools are unauthenticated; write tools are rate-limited. Pass lang:'en'|'vi'|'ru'|'hi'|'zh'|'ko'|'ja' for ` +
   `descriptions. OpenAPI: ${OPENAPI_URL} · Docs: ${LLM_DOCS}`;
 
 const LANG_SCHEMA = {
   type: "string",
-  enum: ["en", "vi"],
+  enum: SUPPORTED_LOCALES,
   description: "Response language for descriptive copy (default en).",
 } as const;
 

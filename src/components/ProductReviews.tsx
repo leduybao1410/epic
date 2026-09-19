@@ -3,6 +3,8 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/i18n/use-locale";
+import { getLocaleMeta } from "@/i18n/paths";
+import type { Locale } from "@/i18n/types";
 import { Turnstile } from "@/components/Turnstile";
 import { trackLead } from "@/lib/analytics";
 import type { ProductReview, ReviewAggregate } from "@/lib/reviews";
@@ -12,10 +14,10 @@ const MAX_NAME_LENGTH = 255;
 const MAX_TITLE_LENGTH = 255;
 
 /** "2026-08-23 14:30:00" (site-local, from the reviews plugin) → a readable date for the current locale. */
-function formatDate(value: string, locale: string): string {
+function formatDate(value: string, locale: Locale): string {
   const date = new Date(value.replace(" ", "T"));
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US", {
+  return date.toLocaleDateString(getLocaleMeta(locale).intlTag, {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -89,7 +91,7 @@ function Stars({
   );
 }
 
-function ReviewCard({ review, locale }: { review: ProductReview; locale: string }) {
+function ReviewCard({ review, locale }: { review: ProductReview; locale: Locale }) {
   return (
     <li className="rounded-2xl bg-alt px-6 py-6">
       <div className="flex items-start gap-4">

@@ -10,6 +10,7 @@ import {
   SITE_KNOWS_ABOUT,
 } from "@/lib/seo";
 import { getTranslations, t } from "@/i18n/locales";
+import { SUPPORTED_LOCALES } from "@/i18n/paths";
 import { hours, services as serviceIds } from "@/lib/data";
 
 /**
@@ -19,7 +20,7 @@ import { hours, services as serviceIds } from "@/lib/data";
  * that disagrees with the visible site.
  */
 
-type Bilingual = { en: string; vi: string };
+type Bilingual = { en: string; vi: string; [key: string]: string };
 const pick = (value: Bilingual, lang: Locale): string => value[lang] ?? value.en;
 
 const FACTS = {
@@ -79,7 +80,7 @@ export function buildStoreInfo(lang: Locale) {
     founded: SITE_FOUNDING_DATE,
     phone: SITE_PHONE,
     sameAs: SITE_SAME_AS,
-    languages: ["en", "vi"],
+    languages: SUPPORTED_LOCALES,
     cafe: {
       address: {
         streetAddress: SITE_ADDRESS.streetAddress,

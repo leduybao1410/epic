@@ -53,7 +53,18 @@ export type CatalogProduct = {
 export type CatalogIndex = {
   generatedAt: string;
   site: { name: string; url: string; defaultLocale: Locale; locales: Locale[] };
-  endpoints: { catalog: string; coffee: string; search: string; store: string; openapi: string; mcp: string; sitemap: string };
+  endpoints: {
+    catalog: string;
+    coffee: string;
+    search: string;
+    store: string;
+    menu: string;
+    faqs: string;
+    news: string;
+    openapi: string;
+    mcp: string;
+    sitemap: string;
+  };
   counts: { products: number; articles: number; pages: number };
   products: CatalogProduct[];
   articles: {
@@ -149,6 +160,9 @@ export async function buildCatalogIndex(): Promise<CatalogIndex> {
       coffee: `${SITE_URL}${PUBLIC_API_BASE}/coffee/{slug}`,
       search: `${SITE_URL}${PUBLIC_API_BASE}/search?q={query}`,
       store: `${SITE_URL}${PUBLIC_API_BASE}/store`,
+      menu: `${SITE_URL}${PUBLIC_API_BASE}/menu`,
+      faqs: `${SITE_URL}${PUBLIC_API_BASE}/faqs`,
+      news: `${SITE_URL}${PUBLIC_API_BASE}/news`,
       openapi: `${SITE_URL}${PUBLIC_API_BASE}/openapi.json`,
       mcp: `${SITE_URL}/api/mcp`,
       sitemap: `${SITE_URL}/sitemap.xml`,

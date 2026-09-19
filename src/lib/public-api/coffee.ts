@@ -66,6 +66,12 @@ export type PublicCoffeeDetail = PublicCoffee & {
   description: string[];
   excerpt: string[];
   relatedSlugs: string[];
+  /** Approved-review aggregate — null when the product has no reviews yet. */
+  rating: { value: number; count: number } | null;
+  /** Latest approved reviews (capped), matching the page + JSON-LD. */
+  reviews: { author: string; rating: number; title: string; body: string; date: string }[];
+  /** Product FAQ from src/lib/faq.ts — the same Q&A the page marks up. */
+  faq: { question: string; answer: string }[];
 };
 
 function weightLabel(grams: number): string {
@@ -137,6 +143,11 @@ export function toPublicCoffeeDetail(
   bean: Bean,
   lang: Locale,
   relatedSlugs: string[],
+  extras?: {
+    rating?: PublicCoffeeDetail["rating"];
+    reviews?: PublicCoffeeDetail["reviews"];
+    faq?: PublicCoffeeDetail["faq"];
+  },
 ): PublicCoffeeDetail {
   const copy = localizedProductCopy(bean, getTranslations(lang));
   return {
@@ -144,6 +155,9 @@ export function toPublicCoffeeDetail(
     description: copy.description,
     excerpt: copy.excerpt,
     relatedSlugs,
+    rating: extras?.rating ?? null,
+    reviews: extras?.reviews ?? [],
+    faq: extras?.faq ?? [],
   };
 }
 

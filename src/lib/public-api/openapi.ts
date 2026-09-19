@@ -83,6 +83,32 @@ const coffeeDetailSchema = {
         description: { type: "array", items: { type: "string" } },
         excerpt: { type: "array", items: { type: "string" } },
         relatedSlugs: { type: "array", items: { type: "string" } },
+        rating: {
+          type: ["object", "null"],
+          properties: { value: { type: "number" }, count: { type: "integer" } },
+          description: "Approved-review aggregate, or null when the product has no reviews.",
+        },
+        reviews: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              author: { type: "string" },
+              rating: { type: "integer", minimum: 1, maximum: 5 },
+              title: { type: "string" },
+              body: { type: "string" },
+              date: { type: "string" },
+            },
+          },
+        },
+        faq: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: { question: { type: "string" }, answer: { type: "string" } },
+          },
+          description: "Product FAQ — the same Q&A the product page marks up.",
+        },
       },
     },
   ],

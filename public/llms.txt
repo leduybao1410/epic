@@ -1,6 +1,6 @@
 # Epic Coffee Roaster
 
-> Epic Coffee Roaster is a specialty coffee roastery, café and robusta farm based in Ho Chi Minh City (Sài Gòn), Việt Nam. Since 2014 we have grown robusta on red basalt soil at Cầu Đất (Đà Lạt, Lâm Đồng), roasted it in-house at our own drum roastery in Bình Hưng Hòa, and brewed it to order at our café at 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3 (open daily 7:00–22:30). We roast ten retail coffee labels — from the everyday Robusta Natural to washed single-origin arabica from Ethiopia, Peru and Brazil and house espresso blends — plus B2B custom roasting, private-label OEM packaging, turnkey café setup, barista training and equipment support. Coffee is roasted to order and shipped across Việt Nam via GHN. This site is bilingual: English under /en and Vietnamese under /vi.
+> Epic Coffee Roaster is a specialty coffee roastery, café and robusta farm based in Ho Chi Minh City (Sài Gòn), Việt Nam. Since 2014 we have grown robusta on red basalt soil at Cầu Đất (Đà Lạt, Lâm Đồng), roasted it in-house at our own drum roastery in Bình Hưng Hòa, and brewed it to order at our café at 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3 (open daily 7:00–22:30). We roast a range of retail coffee labels — from the everyday Robusta Natural to washed single-origin arabica from Ethiopia, Kenya, Colombia and Peru, and house espresso blends — plus B2B custom roasting, private-label OEM packaging, turnkey café setup, barista training and equipment support. Coffee is roasted to order and shipped across Việt Nam via GHN. This site is bilingual: English under /en and Vietnamese under /vi.
 
 Core facts:
 - Founded: 2014, roasting in Sài Gòn
@@ -8,7 +8,7 @@ Core facts:
 - Roastery: 54/8 Ao Đôi, Bình Hưng Hòa, Hồ Chí Minh
 - Phone: 0528 390 442
 - Farm: robusta at Cầu Đất, Đà Lạt, Lâm Đồng (red basalt soil; sun-dried, honey and fully washed lots)
-- Products: 10 retail labels, whole bean or ground; roasted to order
+- Products: retail coffee labels, whole bean or ground; roasted to order. The live catalog and current list is always at https://www.epicroastery.coffee/api/public/v1/coffee
 - Shipping: nationwide via GHN; HCMC inner districts within 24h of dispatch, other provinces 24–120h
 - Wholesale: roasted-to-spec, OEM private label, café setup and barista training; minimums start at 5kg/month
 - Payments: cash on delivery (COD), bank transfer via SePay (VietQR/NAPAS/card), or in person at the café
@@ -16,13 +16,16 @@ Core facts:
 
 ## Coffee
 
-- [Our coffee (shop)](https://www.epicroastery.coffee/en/coffee): The full catalog of ten in-house roasted labels, with live prices, tasting notes, origin, variety, elevation and process.
+- [Our coffee (shop)](https://www.epicroastery.coffee/en/coffee): The full catalog of in-house roasted labels, with live prices, tasting notes, origin, variety, elevation and process. Machine-readable: https://www.epicroastery.coffee/api/public/v1/coffee
 - [Robusta Natural](https://www.epicroastery.coffee/en/coffee/robusta-natural): Everyday Vietnamese robusta — bold with low acidity.
 - [Robusta Honey](https://www.epicroastery.coffee/en/coffee/robusta-honey): Honey-processed robusta with caramel, honey, nutty and chocolate notes.
 - [Arabica](https://www.epicroastery.coffee/en/coffee/arabica): Baked, caramel, citrus and nutty arabica.
 - [Ethiopia](https://www.epicroastery.coffee/en/coffee/ethiopia): Apricot, lime and delicate tea notes.
 - [Peru Cajamarca Jaén](https://www.epicroastery.coffee/en/coffee/peru-cajamarca-jaen): Red apple, hazelnut and chocolate.
+- [Peru Cajamarca Gesha Honey](https://www.epicroastery.coffee/en/coffee/peru-cajamarca-gesha-honey): Bergamot, frangipani, lemon peel, lychee, peach and strawberry.
 - [Brazil Guima Café Rodomunho 32248](https://www.epicroastery.coffee/en/coffee/brazil-guima-cafe-rodomunho-32248): Dark cherry, vanilla and toffee.
+- [Colombia Paraiso Ultrasound Anaerobic](https://www.epicroastery.coffee/en/coffee/colombia-paraiso-ultrasound-anaerobic): Blackcurrant, blueberry jam, peach, purple grapes and raspberry.
+- [Kenya Nyeri Nyeshun](https://www.epicroastery.coffee/en/coffee/kenya-nyeri-nyeshun): Berries, blackcurrant, hawthorn, hibiscus and plum.
 - [Daily Muse Blend](https://www.epicroastery.coffee/en/coffee/daily-muse-blend): Peanut butter, raisin and chocolate.
 - [Sweet Love Blend](https://www.epicroastery.coffee/en/coffee/sweet-love-blend): Chocolate, red apple and hazelnut.
 - [Cozy Blend](https://www.epicroastery.coffee/en/coffee/cozy-blend): Chocolate, cherry and vanilla.

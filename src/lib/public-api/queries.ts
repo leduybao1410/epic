@@ -34,6 +34,8 @@ import {
 import { buildStoreInfo } from "@/lib/public-api/store";
 import { buildCafeMenu } from "@/lib/public-api/menu";
 import { buildFaqs } from "@/lib/public-api/faqs";
+import { getProductReviews } from "@/lib/reviews";
+import { buildProductFaq } from "@/lib/faq";
 import {
   filterNews,
   loadNews,
@@ -116,14 +118,32 @@ export async function getCoffeeDetail(
     throw new PublicApiError(404, "coffee_not_found", `No coffee found with slug "${slug}".`);
   }
 
-  let relatedSlugs: string[] = [];
-  try {
-    relatedSlugs = (await getRelatedProducts(bean, 4)).map((r) => r.slug);
-  } catch {
-    relatedSlugs = [];
-  }
+  // Related slugs, approved-review aggregate, and the product FAQ the page
+  // renders — all best-effort, so a reviews/upstream hiccup can't fail the
+  // whole product response.
+  const [relatedSlugs, reviewsData] = await Promise.all([
+    getRelatedProducts(bean, 4)
+      .then((related) => related.map((r) => r.slug))
+      .catch(() => [] as string[]),
+    getProductReviews(bean.id).catch(() => ({ reviews: [], aggregate: null })),
+  ]);
 
-  return toPublicCoffeeDetail(bean, lang, relatedSlugs);
+  const rating =
+    reviewsData.aggregate && reviewsData.aggregate.reviewCount > 0
+      ? { value: reviewsData.aggregate.ratingValue, count: reviewsData.aggregate.reviewCount }
+      : null;
+
+  const reviews = reviewsData.reviews.slice(0, 10).map((review) => ({
+    author: review.author,
+    rating: review.rating,
+    title: review.title,
+    body: review.content,
+    date: review.createdAt.replace(" ", "T"),
+  }));
+
+  const faq = buildProductFaq(bean, lang);
+
+  return toPublicCoffeeDetail(bean, lang, relatedSlugs, { rating, reviews, faq });
 }
 
 export function getStoreInfo(lang: Locale) {

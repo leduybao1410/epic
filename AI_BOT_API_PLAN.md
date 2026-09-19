@@ -510,6 +510,13 @@ the direct WordPress check is the definitive one.
   one article with its HTML body and table of contents (`src/lib/public-api/
   news.ts`), reusing `src/lib/news.ts`. Added a `Journal` OpenAPI tag and
   bumped `verify-public-api.sh` to 23 checks / MCP to 13 tools.
+- `GET /coffee/{slug}` now also returns `rating` (approved-review aggregate),
+  `reviews` (up to 10 latest) and `faq` (from `buildProductFaq`) — the same
+  facts the product page renders and marks up. List endpoint stays lean.
+- `/catalog.json` `endpoints` now advertises `/menu`, `/faqs` and `/news`; the
+  `llms.txt` label count was corrected and the three unlisted single origins
+  (Peru Gesha Honey, Colombia Paraiso, Kenya Nyeri) added, so the doc no
+  longer under-states the live catalog.
 
 ## 12. Open questions / risks
 

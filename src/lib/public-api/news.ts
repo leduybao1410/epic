@@ -25,6 +25,11 @@ export type PublicNews = {
   modified: string;
   image: string | null;
   url: string;
+  /** Locales this article is actually translated into. `url` above is always
+   *  the URL for the requested `lang`; a locale missing here serves the
+   *  Vietnamese master as a noindexed fallback, so prefer building language
+   *  links only from this list. */
+  availableLocales: Locale[];
   tags: string[];
 };
 
@@ -47,6 +52,7 @@ export function toPublicNews(post: NewsPost, lang: Locale): PublicNews {
     modified: post.modified,
     image: post.imageUrl ?? null,
     url: `${SITE_URL}${localizePath(`/news/${post.slug}`, lang)}`,
+    availableLocales: post.availableLocales,
     tags: post.tags,
   };
 }

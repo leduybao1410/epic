@@ -183,6 +183,12 @@ const newsSchema = {
     modified: { type: "string", description: "ISO last-modified date (YYYY-MM-DD)." },
     image: { type: ["string", "null"] },
     url: { type: "string" },
+    availableLocales: {
+      type: "array",
+      items: { type: "string" },
+      description:
+        "Locales this article is translated into. A locale absent here serves the Vietnamese master as a noindexed fallback.",
+    },
     tags: { type: "array", items: { type: "string" } },
   },
 } as const;

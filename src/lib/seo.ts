@@ -138,6 +138,44 @@ export function buildAlternates(pathname: string, lang: Locale): Metadata["alter
   };
 }
 
+/**
+ * Canonical + hreflang alternates restricted to the locales that actually have
+ * content for this page. Use for pages that only exist in a subset of
+ * SUPPORTED_LOCALES — today the journal, where a topic may be translated into
+ * only some languages (src/lib/news.ts). Advertising a locale whose page would
+ * fall back to another language's content mislabels it and duplicates the
+ * source page under the wrong URL, which can make Google discard the whole
+ * hreflang cluster.
+ *
+ *  - `languages` lists only `availableLocales`, in the order given.
+ *  - `canonical` self-references when `lang` is available, otherwise points at
+ *    `sourceLocale` — the locale whose content is actually being served.
+ *  - `x-default` prefers `DEFAULT_LOCALE` when it is available, else the
+ *    source locale. (Unprefixed requests fold to DEFAULT_LOCALE — see
+ *    proxy.ts — so this keeps x-default consistent with that.)
+ */
+export function buildAlternatesForLocales(
+  pathname: string,
+  lang: Locale,
+  availableLocales: Locale[],
+  sourceLocale: Locale = DEFAULT_LOCALE,
+): Metadata["alternates"] {
+  const available = availableLocales.length > 0 ? availableLocales : [sourceLocale];
+
+  const languages: Record<string, string> = {};
+  for (const locale of available) {
+    languages[getLocaleMeta(locale).hreflang] = absoluteUrl(localizePath(pathname, locale));
+  }
+  const xDefault = available.includes(DEFAULT_LOCALE) ? DEFAULT_LOCALE : sourceLocale;
+  languages["x-default"] = absoluteUrl(localizePath(pathname, xDefault));
+
+  const canonicalLocale = available.includes(lang) ? lang : sourceLocale;
+  return {
+    canonical: absoluteUrl(localizePath(pathname, canonicalLocale)),
+    languages,
+  };
+}
+
 type OpenGraphInput = {
   title: string;
   description: string;

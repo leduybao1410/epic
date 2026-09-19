@@ -78,6 +78,22 @@ export type NewsPost = {
    *  posts that share a topic, on top of matching category. Not rendered
    *  anywhere as visible chips today. */
   tags: string[];
+  /** Every locale this topic actually has journal content for — the
+   *  Vietnamese master plus each `{slug}-{locale}` sibling that exists in
+   *  WordPress (see the module comment in src/lib/news.ts). A locale missing
+   *  from this list is rendered the master's content as a fallback and must
+   *  NOT be advertised as a translation in hreflang/canonical/sitemap, or
+   *  search engines see a same-URL duplicate of the source language. */
+  availableLocales: Locale[];
+  /** True when this NewsPost was resolved to the master because the requested
+   *  locale has no `{slug}-{locale}` sibling. The page still renders (so the
+   *  URL keeps working and the language switcher can link to it), but its
+   *  metadata noindexes it and points the canonical at `sourceLocale`. */
+  fallback: boolean;
+  /** Locale of the master post's own content — Vietnamese for every journal
+   *  topic today (see MASTER_LOCALE in src/lib/news.ts). The canonical target
+   *  for a fallback page. */
+  sourceLocale: Locale;
   /** "Linked Coffee" set by an editor on this post via the WordPress post
    *  editor's meta box (see the epic-news-product-link plugin) — feeds the
    *  article page's related-coffee sidebar. Undefined when the editor

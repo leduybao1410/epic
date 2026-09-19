@@ -75,7 +75,11 @@ export type CatalogIndex = {
     excerpt: string;
     category: string;
     date: string;
-    urls: LocalizedUrls;
+    /** Only the locales this topic is actually translated into — a locale
+     *  absent here serves the Vietnamese master and is noindexed, so it is
+     *  deliberately left out of `urls` to match the sitemap. */
+    locales: Locale[];
+    urls: Partial<LocalizedUrls>;
   }[];
   pages: { path: string; urls: LocalizedUrls }[];
   menu: CafeMenu;
@@ -138,7 +142,13 @@ export async function buildCatalogIndex(): Promise<CatalogIndex> {
     excerpt: post.excerpt,
     category: post.category,
     date: post.date,
-    urls: localizedUrls(`/news/${post.slug}`),
+    locales: post.availableLocales,
+    urls: Object.fromEntries(
+      post.availableLocales.map((locale) => [
+        locale,
+        absoluteUrl(localizePath(`/news/${post.slug}`, locale)),
+      ]),
+    ) as Partial<LocalizedUrls>,
   }));
   const pages = STATIC_PATHS.map(({ path }) => ({
     path: path || "/",

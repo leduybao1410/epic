@@ -10,11 +10,16 @@ import { NewsSidebar } from "@/components/NewsSidebar";
 import { PreferredSourceButton } from "@/components/PreferredSourceButton";
 import { PostServicesFooter } from "@/components/PostServicesFooter";
 import { AuthorByline, AuthorBioCard } from "@/components/AuthorByline";
-import { buildAlternates, buildOpenGraph, buildTwitter, absoluteUrl, SITE_URL, SITE_NAME } from "@/lib/seo";
+import { buildAlternates, buildAlternatesForLocales, buildOpenGraph, buildTwitter, absoluteUrl, SITE_URL, SITE_NAME } from "@/lib/seo";
 import { AUTHOR_AVATAR_PATH, AUTHOR_PROFILE_PATH, AUTHOR_SOCIAL_URL } from "@/lib/author";
 import type { NewsPost } from "@/lib/news-shared";
 
 function buildNewsArticleJsonLd(post: NewsPost, lang: Locale) {
+  // A fallback page serves the master's content under a different locale
+  // route — describe it as the language it is actually written in, and point
+  // mainEntityOfPage at the canonical URL, so the markup agrees with the
+  // noindex/canonical the metadata already sets.
+  const contentLocale = post.fallback ? post.sourceLocale : lang;
   const image = post.imageUrl?.startsWith("http")
     ? post.imageUrl
     : absoluteUrl(post.imageUrl ?? "/assets/hero-latte.jpg");
@@ -26,7 +31,7 @@ function buildNewsArticleJsonLd(post: NewsPost, lang: Locale) {
     image,
     datePublished: post.date,
     dateModified: post.modified,
-    inLanguage: getLocaleMeta(lang).hreflang,
+    inLanguage: getLocaleMeta(contentLocale).hreflang,
     author: {
       "@type": "Organization",
       name: SITE_NAME,
@@ -34,7 +39,7 @@ function buildNewsArticleJsonLd(post: NewsPost, lang: Locale) {
       // guidance wants a URL that "uniquely identifies the author"; the
       // homepage is already `publisher.url` above, so reusing it here told
       // Google nothing extra about who wrote the post.
-      url: absoluteUrl(localizePath(AUTHOR_PROFILE_PATH, lang)),
+      url: absoluteUrl(localizePath(AUTHOR_PROFILE_PATH, contentLocale)),
       image: absoluteUrl(AUTHOR_AVATAR_PATH),
       sameAs: [AUTHOR_SOCIAL_URL],
     },
@@ -46,7 +51,7 @@ function buildNewsArticleJsonLd(post: NewsPost, lang: Locale) {
     },
     mainEntityOfPage: {
       "@type": "WebPage",
-      "@id": absoluteUrl(localizePath(`/news/${post.slug}`, lang)),
+      "@id": absoluteUrl(localizePath(`/news/${post.slug}`, contentLocale)),
     },
   };
 }
@@ -68,15 +73,22 @@ export async function generateMetadata({
     };
   }
 
+  // Locales with a real translation get their own indexable URL; a locale
+  // without one serves the master (Vietnamese) content, so it is noindexed
+  // and canonicalised to the source locale instead of self-referencing —
+  // otherwise five near-identical URLs compete with the master and the
+  // hreflang cluster is invalid (see buildAlternatesForLocales).
+  const metaLocale = post.fallback ? post.sourceLocale : lang;
   return {
     title: post.title,
     description: post.excerpt,
-    alternates: buildAlternates(pathname, lang),
+    alternates: buildAlternatesForLocales(pathname, lang, post.availableLocales, post.sourceLocale),
+    ...(post.fallback ? { robots: { index: false, follow: true } } : {}),
     openGraph: buildOpenGraph({
       title: post.title,
       description: post.excerpt,
       pathname,
-      lang,
+      lang: metaLocale,
       image: post.imageUrl,
     }),
     twitter: buildTwitter({ title: post.title, description: post.excerpt, image: post.imageUrl }),

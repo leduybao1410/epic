@@ -35,6 +35,12 @@ export { formatPostDate, newsCategories };
 
 const WP_BASE = (process.env.WC_URL ?? "").replace(/\/$/, "");
 
+/** The language the journal is written in first: every `{slug}` master post's
+ *  own content is Vietnamese, and `{slug}-{locale}` siblings are translations
+ *  of it. Used as the canonical target for a locale that has no translation
+ *  (see `availableLocales`/`fallback` on NewsPost). */
+const MASTER_LOCALE: Locale = "vi";
+
 const CATEGORY_MAP: Record<string, NewsCategory> = {
   "roastery-update": "roastery-update",
   "bean-release": "bean-release",
@@ -130,6 +136,11 @@ type Topic = {
   /** Per-locale overrides, keyed by locale code, when a `{slug}-{locale}`
    *  sibling exists. A missing locale falls back to `master`. */
   variants: Partial<Record<Locale, WpPost>>;
+  /** Locales with real content for this topic — the Vietnamese master plus
+   *  every locale that has a `{slug}-{locale}` sibling, in SUPPORTED_LOCALES
+   *  order. Drives hreflang/canonical/sitemap so an untranslated locale is
+   *  never advertised as a translation. */
+  availableLocales: Locale[];
   /** WordPress post-tag slugs off the master post — see NewsPost.tags. The
    *  per-locale siblings aren't consulted here; a topic's tags are a
    *  property of the topic, not the per-locale content. */
@@ -164,6 +175,9 @@ function partitionPosts(raw: WpPost[], categoryById: Map<number, string>, tagByI
       const sibling = bySlug.get(`${post.slug}-${locale}`);
       if (sibling && variantSlugs.has(sibling.slug)) variants[locale] = sibling;
     }
+    const availableLocales = SUPPORTED_LOCALES.filter(
+      (locale) => locale === MASTER_LOCALE || Boolean(variants[locale]),
+    );
 
     const tagSlugs = (post.tags ?? [])
       .map((id) => tagById.get(id))
@@ -184,6 +198,7 @@ function partitionPosts(raw: WpPost[], categoryById: Map<number, string>, tagByI
       category,
       master: post,
       variants,
+      availableLocales,
       tagSlugs,
       linkedProduct: hasLinkedProduct ? linkedProduct : undefined,
     });
@@ -205,6 +220,9 @@ function resolveContent(topic: Topic, locale: Locale): NewsPost {
     toc,
     imageUrl: firstImageSrc(bodyHtml),
     tags: topic.tagSlugs,
+    availableLocales: topic.availableLocales,
+    fallback: !topic.availableLocales.includes(locale),
+    sourceLocale: MASTER_LOCALE,
     linkedProduct: topic.linkedProduct,
   };
 }
@@ -290,10 +308,11 @@ export async function getRelatedPosts(locale: Locale, post: NewsPost, n = 3): Pr
   return ranked.slice(0, n).map(({ topic }) => resolveContent(topic, locale));
 }
 
-/** Every published journal slug — used by the sitemap, one entry per topic
- *  regardless of locale (route slugs are locale-invariant). */
-export async function getAllPostSlugs(): Promise<{ slug: string; date: string }[]> {
+/** Every published journal slug plus the locales it actually exists in — used
+ *  by the sitemap and /catalog.json, one entry per topic regardless of locale
+ *  (route slugs are locale-invariant) but one URL per *available* locale. */
+export async function getAllPostSlugs(): Promise<{ slug: string; date: string; locales: Locale[] }[]> {
   const topics = await getTopics();
-  return topics.map((t) => ({ slug: t.slug, date: t.date }));
+  return topics.map((t) => ({ slug: t.slug, date: t.date, locales: t.availableLocales }));
 }
 

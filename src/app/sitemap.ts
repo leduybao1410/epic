@@ -38,11 +38,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Live journal posts — fetched from WordPress (see src/lib/news.ts);
   // skipped entirely if it's unreachable, same as the product catalog
-  // above. Route slugs are locale-invariant, so each post gets one entry
-  // per locale, same as products.
+  // above. Route slugs are locale-invariant, but a topic only exists in the
+  // locales it has a translation for, so list one URL per *available* locale
+  // rather than all seven (an untranslated locale serves the master and is
+  // noindexed — see buildAlternatesForLocales).
   const posts = await getAllPostSlugs().catch(() => []);
   for (const post of posts) {
-    for (const locale of SUPPORTED_LOCALES) {
+    for (const locale of post.locales) {
       entries.push({
         url: `${SITE_URL}/${locale}/news/${post.slug}`,
         lastModified: new Date(`${post.date}T00:00:00`),

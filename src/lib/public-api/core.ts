@@ -37,6 +37,8 @@ export class PublicApiError extends Error {
     public readonly code: string,
     message: string,
     public readonly retryAfterSeconds?: number,
+    /** Guard budget left after this call, when the route consulted the guard. */
+    public readonly rateLimitRemaining?: number,
   ) {
     super(message);
     this.name = "PublicApiError";
@@ -45,6 +47,16 @@ export class PublicApiError extends Error {
 
 export function corsHeaders(): Record<string, string> {
   return { ...CORS_HEADERS };
+}
+
+/**
+ * Rate-limit budget headers for a guarded response. `remaining` is `-1` (or
+ * undefined) when the guard is not configured/unreachable, in which case no
+ * headers are emitted — callers must never see a fictitious budget.
+ */
+export function rateLimitHeaders(remaining?: number): Record<string, string> {
+  if (typeof remaining !== "number" || remaining < 0) return {};
+  return { "X-RateLimit-Remaining": String(remaining) };
 }
 
 export function jsonResponse(
@@ -66,8 +78,9 @@ export function apiError(
   code: string,
   status: number,
   retryAfterSeconds?: number,
+  extraHeaders?: Record<string, string>,
 ): NextResponse {
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...(extraHeaders ?? {}) };
   if (retryAfterSeconds && retryAfterSeconds > 0) {
     headers["Retry-After"] = String(retryAfterSeconds);
   }
@@ -86,7 +99,13 @@ export async function run(handler: () => Promise<NextResponse>): Promise<NextRes
     return await handler();
   } catch (err) {
     if (err instanceof PublicApiError) {
-      return apiError(err.message, err.code, err.status, err.retryAfterSeconds);
+      return apiError(
+        err.message,
+        err.code,
+        err.status,
+        err.retryAfterSeconds,
+        rateLimitHeaders(err.rateLimitRemaining),
+      );
     }
     console.error("[public-api] unhandled error", err);
     return apiError("Internal server error.", "internal_error", 500);
@@ -111,6 +130,23 @@ export function resolveLang(request: Request): Locale {
     }
   }
   return DEFAULT_LOCALE;
+}
+
+/** Re-throws a PublicApiError carrying the guard's remaining budget, so that
+ *  a validation failure *after* the guard ran still reports
+ *  `X-RateLimit-Remaining` (instead of silently dropping the budget). Returns
+ *  `never`, so it is safe to call from a `catch` block. */
+export function withRateLimit(err: unknown, remaining: number): never {
+  if (err instanceof PublicApiError && typeof remaining === "number" && remaining >= 0) {
+    throw new PublicApiError(
+      err.status,
+      err.code,
+      err.message,
+      err.retryAfterSeconds,
+      remaining,
+    );
+  }
+  throw err;
 }
 
 export function withMeta<T>(data: T, meta?: ApiMeta): ApiEnvelope<T> {

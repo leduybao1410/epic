@@ -216,6 +216,15 @@ const newsDetailSchema = {
   ],
 } as const;
 
+/** One `/search` hit when `type=all`: coffee and news share the array, so each
+ *  item carries a `type` discriminator. */
+const searchResultSchema = {
+  oneOf: [
+    { allOf: [{ type: "object", properties: { type: { const: "coffee" } }, required: ["type"] }, coffeeSchema] },
+    { allOf: [{ type: "object", properties: { type: { const: "news" } }, required: ["type"] }, newsSchema] },
+  ],
+} as const;
+
 const metaSchema = {
   type: "object",
   properties: {
@@ -285,7 +294,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
       summary:
         "Bot-friendly, no-auth read + limited-write API for Epic Coffee Roaster (specialty coffee, wholesale, OEM).",
       description:
-        "Unauthenticated JSON API intended for AI agents and answer engines. Reads expose the live WooCommerce catalog (prices, stock, origins). Writes submit sample requests, wholesale/OEM quote requests and newsletter subscriptions; they are rate-limited and honeypot-protected, not captcha-gated. Wholesale per-kg pricing is never published — request a quote instead. Bilingual via `lang` or `Accept-Language`.",
+        "Unauthenticated JSON API intended for AI agents and answer engines. Reads expose the live WooCommerce catalog (prices, stock, origins). Writes submit sample requests, wholesale/OEM quote requests and newsletter subscriptions; they are rate-limited and honeypot-protected, not captcha-gated. Wholesale per-kg pricing is never published — request a quote instead. Localized via `lang` or `Accept-Language` (en, vi, ru, hi, zh, ko, ja).",
       contact: { url: SITE_URL },
       license: { name: "See site terms", url: `${SITE_URL}/en/terms` },
     },
@@ -337,15 +346,42 @@ export function buildOpenApiDocument(): Record<string, unknown> {
       },
       "/search": {
         get: {
-          tags: ["Coffee"],
-          operationId: "searchCoffee",
-          summary: "Relevance-ranked coffee search (EN/VI synonyms).",
+          tags: ["Coffee", "Journal"],
+          operationId: "search",
+          summary: "Unified relevance search across coffee and the journal.",
+          description:
+            "`type=coffee` (default) returns the relevance-ranked catalog; `type=news` searches journal articles; `type=all` returns both, each item carrying a `type` discriminator. Coffee matching expands EN/VI synonyms.",
           parameters: [
             { name: "q", in: "query", required: true, schema: { type: "string" } },
+            {
+              name: "type",
+              in: "query",
+              required: false,
+              schema: { type: "string", enum: ["coffee", "news", "all"], default: "coffee" },
+              description: "Which corpus to search. Defaults to `coffee` (historical shape).",
+            },
             langParam,
             { name: "limit", in: "query", schema: { type: "integer", default: 10, maximum: 50 } },
+            { name: "offset", in: "query", schema: { type: "integer", default: 0 } },
           ],
-          responses: { "200": listResponse(coffeeSchema), ...errorResponses },
+          responses: {
+            "200": {
+              description:
+                "OK — `data` is coffee items when `type=coffee`, news items when `type=news`, or a mixed list tagged with `type` when `type=all`. `meta.counts` reports matches per corpus.",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      data: { type: "array", items: searchResultSchema },
+                      meta: metaSchema,
+                    },
+                  },
+                },
+              },
+            },
+            ...errorResponses,
+          },
         },
       },
       "/store": {
@@ -445,8 +481,17 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           tags: ["Orders"],
           operationId: "trackOrder",
           summary: "Track an order by its EPIC- code.",
-          description: "PII-free: returns status and shipping only, never customer details.",
-          parameters: [{ name: "code", in: "path", required: true, schema: { type: "string" }, examples: ["EPIC-ZPXE57"] }],
+          description:
+            "PII-free: returns status and shipping only, never customer details. Code format is `EPIC-` plus 6 characters from the alphabet `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (no I, O, 0 or 1); anything else returns 400 `invalid_order_code` before any lookup. `X-RateLimit-Remaining` reports the budget left.",
+          parameters: [
+            {
+              name: "code",
+              in: "path",
+              required: true,
+              schema: { type: "string", pattern: "^EPIC-[A-HJ-NP-Z2-9]{6}$" },
+              examples: ["EPIC-7K3M9X"],
+            },
+          ],
           responses: { "200": objectResponse({ type: "object", additionalProperties: true }), ...errorResponses },
         },
       },

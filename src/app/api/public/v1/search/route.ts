@@ -7,17 +7,23 @@ import {
   run,
   withMeta,
 } from "@/lib/public-api/core";
-import { queryCoffee } from "@/lib/public-api/queries";
+import { querySearch } from "@/lib/public-api/queries";
 
 export function OPTIONS() {
   return preflightResponse();
 }
 
 /**
- * Convenience search alias over /coffee — same filters, but `q` is required
- * and results are relevance-ranked (EN/VI synonym expansion, see
- * src/lib/public-api/synonyms.ts). This is the endpoint an answer engine
- * calls for "specialty coffee roaster" style queries.
+ * Convenience search alias over the catalog and the journal. `q` is required
+ * and results are relevance-ranked for coffee (EN/VI synonym expansion, see
+ * src/lib/public-api/synonyms.ts). `type` selects the corpus:
+ *
+ *   - `coffee` (default) — the historical coffee-only search
+ *   - `news`             — journal articles (title/summary/category)
+ *   - `all`              — both, each item tagged with its `type`
+ *
+ * This is the endpoint an answer engine calls for "specialty coffee roaster"
+ * style queries without having to know which corpus to query.
  */
 export async function GET(request: Request) {
   return run(async () => {
@@ -31,15 +37,17 @@ export async function GET(request: Request) {
       );
     }
 
-    const result = await queryCoffee(url, lang, { defaultLimit: 10, maxLimit: 50 });
+    const result = await querySearch(url, lang, { defaultLimit: 10, maxLimit: 50 });
 
     return jsonResponse(
       withMeta(result.items, {
         lang,
+        type: result.type,
         total: result.total,
         limit: result.limit,
         offset: result.offset,
-        q: result.filters.q,
+        counts: result.counts,
+        q: url.searchParams.get("q")?.trim(),
         apiVersion: PUBLIC_API_VERSION,
       }),
       { lang },

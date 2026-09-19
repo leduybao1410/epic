@@ -196,6 +196,93 @@ export async function getNewsDetail(slug: string, lang: Locale): Promise<PublicN
   return toPublicNewsDetail(post, lang);
 }
 
+export type SearchType = "coffee" | "news" | "all";
+
+/** A `/search` result. `type` discriminates the two content kinds when
+ *  `type=all`; it is omitted for the coffee-only default so the historical
+ *  shape is preserved for existing callers. */
+export type SearchItem =
+  | ({ type: "coffee" } & PublicCoffee)
+  | ({ type: "news" } & PublicNews);
+
+export type SearchQueryResult = {
+  type: SearchType;
+  items: SearchItem[] | PublicCoffee[] | PublicNews[];
+  total: number;
+  limit: number;
+  offset: number;
+  counts: { coffee: number; news: number };
+};
+
+export function parseSearchType(url: URL): SearchType {
+  const raw = (url.searchParams.get("type") ?? "").trim().toLowerCase();
+  if (raw === "" || raw === "coffee") return "coffee";
+  if (raw === "news") return "news";
+  if (raw === "all") return "all";
+  throw new PublicApiError(400, "invalid_type", "`type` must be one of: coffee, news, all.");
+}
+
+/**
+ * Unified search over the catalog and the journal. `type=coffee` (the
+ * default) is exactly the old coffee-only search; `type=news` searches
+ * articles; `type=all` returns both, each item tagged with its `type`, so an
+ * answer engine no longer has to know which corpus to query.
+ */
+export async function querySearch(
+  url: URL,
+  lang: Locale,
+  opts?: { defaultLimit?: number; maxLimit?: number },
+): Promise<SearchQueryResult> {
+  const type = parseSearchType(url);
+  const { limit, offset } = parsePagination(url, opts);
+
+  if (type === "coffee") {
+    const result = await queryCoffee(url, lang, opts);
+    return {
+      type,
+      items: result.items,
+      total: result.total,
+      limit,
+      offset,
+      counts: { coffee: result.total, news: 0 },
+    };
+  }
+
+  if (type === "news") {
+    const result = await queryNews(url, lang, opts);
+    return {
+      type,
+      items: result.items,
+      total: result.total,
+      limit,
+      offset,
+      counts: { coffee: 0, news: result.total },
+    };
+  }
+
+  // type === "all" — fetch both corpora unpaginated, merge, then window the
+  // combined list so one `offset`/`limit` spans coffee and news together.
+  const fullUrl = new URL(url);
+  fullUrl.searchParams.set("limit", "100");
+  fullUrl.searchParams.set("offset", "0");
+  const [coffee, news] = await Promise.all([
+    queryCoffee(fullUrl, lang, { defaultLimit: 100, maxLimit: 100 }),
+    queryNews(fullUrl, lang, { defaultLimit: 100, maxLimit: 100 }),
+  ]);
+  const combined: SearchItem[] = [
+    ...coffee.items.map((item) => ({ type: "coffee" as const, ...item })),
+    ...news.items.map((item) => ({ type: "news" as const, ...item })),
+  ];
+  return {
+    type,
+    items: combined.slice(offset, offset + limit),
+    total: combined.length,
+    limit,
+    offset,
+    counts: { coffee: coffee.total, news: news.total },
+  };
+}
+
 export function getSampleOptions(lang: Locale) {
   const dict = getTranslations(lang);
   return {
@@ -215,7 +302,17 @@ export function getSampleOptions(lang: Locale) {
   };
 }
 
-export async function trackOrderByCode(code: string, request: Request) {
+/** Order codes are `EPIC-` + 6 chars from a 32-symbol alphabet that omits
+ *  look-alikes (I, O, 0, 1) — see wordpress-plugins/epic-order-codes. Gating
+ *  on the exact shape rejects junk at the edge instead of spending a
+ *  WordPress round-trip + rate-limit token on it. */
+const ORDER_CODE_RE = /^EPIC-[A-HJ-NP-Z2-9]{6}$/;
+
+export async function trackOrderByCode(
+  code: string,
+  request: Request,
+  opts?: { onGuard?: (remaining: number) => void },
+) {
   // Tolerate a leading "#" (people/agents often type "#EPIC-XXXXXX").
   const normalized = decodeURIComponent(code ?? "")
     .trim()
@@ -225,17 +322,26 @@ export async function trackOrderByCode(code: string, request: Request) {
     throw new PublicApiError(
       400,
       "invalid_order_code",
-      "Enter an order code starting with EPIC- (e.g. EPIC-ZPXE57).",
+      "Enter an order code starting with EPIC- (e.g. EPIC-7K3M9X).",
+    );
+  }
+  if (!ORDER_CODE_RE.test(normalized)) {
+    throw new PublicApiError(
+      400,
+      "invalid_order_code",
+      `"${normalized}" is not a valid order code. Codes are "EPIC-" plus 6 letters/digits, e.g. EPIC-7K3M9X.`,
     );
   }
 
   const guard = await checkAgentGuard({ route: "GET /orders/{code}", request });
+  opts?.onGuard?.(guard.remaining);
   if (!guard.allow) {
     throw new PublicApiError(
       429,
       "rate_limited",
       "Too many lookups. Please slow down.",
       guard.retryAfterSeconds || 60,
+      guard.remaining,
     );
   }
 
@@ -248,6 +354,8 @@ export async function trackOrderByCode(code: string, request: Request) {
         503,
         "order_lookup_unavailable",
         "Order tracking is temporarily unavailable.",
+        undefined,
+        guard.remaining,
       );
     }
     if (err instanceof OrderLookupApiError) {
@@ -255,13 +363,21 @@ export async function trackOrderByCode(code: string, request: Request) {
         502,
         "order_lookup_failed",
         "Could not look up this order right now. Please try again shortly.",
+        undefined,
+        guard.remaining,
       );
     }
     throw err;
   }
 
   if (!result.found) {
-    throw new PublicApiError(404, "order_not_found", `No order found for code ${normalized}.`);
+    throw new PublicApiError(
+      404,
+      "order_not_found",
+      `No order found for code ${normalized}.`,
+      undefined,
+      guard.remaining,
+    );
   }
 
   // Explicit mapping — never spread the upstream object, so a future field

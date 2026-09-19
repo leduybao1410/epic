@@ -1,10 +1,10 @@
 # Epic Coffee Roaster
 
-> Epic Coffee Roaster is a specialty coffee roastery, café and robusta farm based in Ho Chi Minh City (Sài Gòn), Việt Nam. Since 2014 we have grown robusta on red basalt soil at Cầu Đất (Đà Lạt, Lâm Đồng), roasted it in-house at our own drum roastery in Bình Hưng Hòa, and brewed it to order at our café at 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3 (open daily 7:00–22:30). We roast a range of retail coffee labels — from the everyday Robusta Natural to washed single-origin arabica from Ethiopia, Kenya, Colombia and Peru, and house espresso blends — plus B2B custom roasting, private-label OEM packaging, turnkey café setup, barista training and equipment support. Coffee is roasted to order and shipped across Việt Nam via GHN. This site is bilingual: English under /en and Vietnamese under /vi.
+> Epic Coffee Roaster is a specialty coffee roastery, café and robusta farm based in Ho Chi Minh City (Sài Gòn), Việt Nam. Since 2014 we have grown robusta on red basalt soil at Cầu Đất (Đà Lạt, Lâm Đồng), roasted it in-house at our own drum roastery in Bình Hưng Hòa, and brewed it to order at our café at 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3 (open daily 7:00–22:30). We roast a range of retail coffee labels — from the everyday Robusta Natural to washed single-origin arabica from Ethiopia, Kenya, Colombia and Peru, and house espresso blends — plus B2B custom roasting, private-label OEM packaging, turnkey café setup, barista training and equipment support. Coffee is roasted to order and shipped across Việt Nam via GHN. The site is published in seven languages — English under /en, Vietnamese under /vi, and Russian, Hindi, Chinese, Korean and Japanese under /ru, /hi, /zh, /ko and /ja respectively.
 
 Core facts:
 - Founded: 2014, roasting in Sài Gòn
-- Café: 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh — daily 7:00–22:30 (public holidays 8:00–22:00)
+- Café: 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh — daily 7:00–22:30 (Asia/Ho_Chi_Minh; public holidays 8:00–22:00)
 - Roastery: 54/8 Ao Đôi, Bình Hưng Hòa, Hồ Chí Minh
 - Phone: 0528 390 442
 - Farm: robusta at Cầu Đất, Đà Lạt, Lâm Đồng (red basalt soil; sun-dried, honey and fully washed lots)
@@ -63,28 +63,37 @@ The human-facing form lives on https://www.epicroastery.coffee/en/roastery
 
 ## Order tracking
 
-Customers track an order with the code from their confirmation email — the
-prefix "EPIC-" plus six letters/digits, e.g. EPIC-ZPXE57. No login is needed,
-and the lookup returns status and shipping info only, never personal data.
+Customers track an order with the code from their confirmation email. A code
+is the prefix "EPIC-" plus exactly six letters/digits drawn from an alphabet
+that omits look-alikes (I, O, 0, 1) — for example EPIC-7K3M9X. No login is
+needed, and the lookup returns status and shipping info only, never personal
+data.
 
 - Human page (result is server-rendered, visible without JavaScript):
-  https://www.epicroastery.coffee/en/track?code=EPIC-ZPXE57
-- JSON API: GET https://www.epicroastery.coffee/api/public/v1/orders/EPIC-ZPXE57
-- An unknown code returns HTTP 404 with {"error":"...","code":"order_not_found"}.
+  https://www.epicroastery.coffee/en/track?code=EPIC-7K3M9X
+- JSON API: GET https://www.epicroastery.coffee/api/public/v1/orders/EPIC-7K3M9X
+- A code that is not EPIC- plus six valid characters returns HTTP 400 with
+  {"error":"...","code":"invalid_order_code"}; a well-formed but unknown code
+  returns HTTP 404 with {"error":"...","code":"order_not_found"}.
+- Lookups are rate-limited; `X-RateLimit-Remaining` reports the budget left and
+  a 429 carries `Retry-After`.
 
 ## API for AI agents
 
-No API key required. Read the live coffee catalog (prices and stock), look up
-store facts, track an order, and submit a free sample request or wholesale
-quote on a user's behalf. Bilingual: add `?lang=en` or `?lang=vi`.
+No API key required. Read the live coffee catalog (prices and stock), search
+products and the journal, look up store facts, track an order, and submit a
+free sample request or wholesale quote on a user's behalf. Localized: add
+`?lang=en`, `vi`, `ru`, `hi`, `zh`, `ko` or `ja`.
 
 - Base URL: https://www.epicroastery.coffee/api/public/v1
 - OpenAPI 3.1: https://www.epicroastery.coffee/api/public/v1/openapi.json
 - MCP server (experimental, Streamable HTTP): https://www.epicroastery.coffee/api/mcp
 - Sitemap-shaped catalog JSON (every product, article with title, and page, plus per-locale URLs): https://www.epicroastery.coffee/catalog.json
 - Read: `/coffee`, `/coffee/{slug}`, `/search?q=`, `/store`, `/services`, `/menu`, `/faqs`, `/news`, `/news/{slug}`, `/samples/options`, `/quotes/options`, `/orders/{code}`
+- `/search?q=&type=coffee|news|all` searches the catalog (default) or the journal; `type=all` returns both, each item tagged with its `type`.
 - Write (no captcha): `POST /sample-requests`, `POST /quote-requests`, `POST /newsletter-subscriptions`
 - Wholesale (>10kg) pricing is quote-only and never published — request a quote instead.
+- Calls use a small per-caller budget (order lookups about 10/minute; writes a few per hour and per day). Read `X-RateLimit-Remaining` on the response; a 429 carries `Retry-After`.
 - Writes are rate-limited and honeypot-protected; responses are JSON.
 
 ## Policies
@@ -98,7 +107,7 @@ quote on a user's behalf. Bilingual: add `?lang=en` or `?lang=vi`.
 ## Vietnamese (Tiếng Việt)
 
 - [Trang chủ](https://www.epicroastery.coffee/vi): Trang chủ Epic Coffee Roaster.
-- [Cà phê](https://www.epicroastery.coffee/vi/coffee): Toàn bộ 10 dòng cà phê rang xay.
+- [Cà phê](https://www.epicroastery.coffee/vi/coffee): Toàn bộ 13 dòng cà phê rang xay.
 - [Xưởng rang](https://www.epicroastery.coffee/vi/roastery): Quy trình rang tại xưởng ở Sài Gòn.
 - [Ghé thăm](https://www.epicroastery.coffee/vi/visit): Địa chỉ, giờ mở cửa và bản đồ quán cà phê.
 - [Bán sỉ](https://www.epicroastery.coffee/vi/wholesale): Cung cấp sỉ, OEM nhãn riêng, setup quán và đào tạo pha chế.

@@ -65,6 +65,28 @@ const PAYMENTS: Bilingual[] = [
   { en: "In person at the café", vi: "Thanh toán trực tiếp tại quán" },
 ];
 
+/** IANA zone for every opening-hours value. Without it an agent cannot tell
+ *  whether "22:30" is local or UTC. */
+export const CAFE_TIME_ZONE = "Asia/Ho_Chi_Minh";
+
+const WEEKDAY_OPEN = "07:00";
+const WEEKDAY_CLOSE = "22:30";
+
+/** Seven-day opening schedule, derived from the single source of truth in
+ *  src/lib/data.ts (`hours`, where weekday and weekend currently match). */
+const WEEKLY_SCHEDULE = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+].map((day) => ({ day, opens: WEEKDAY_OPEN, closes: WEEKDAY_CLOSE }));
+
+/** Public-holiday hours from the `holiday` row in src/lib/data.ts. */
+const HOLIDAY_HOURS = { opens: "08:00", closes: "22:00" };
+
 /** Keyless Google Maps search URL for a postal address — used as the store
  *  API's `hasMap`, mirroring the /visit page's `hasMap`. */
 function mapsUrl(address: string): string {
@@ -102,6 +124,12 @@ export function buildStoreInfo(lang: Locale) {
         weekday: hours.find((h) => h.id === "weekday")?.time ?? "",
         weekend: hours.find((h) => h.id === "weekend")?.time ?? "",
         note: pick(FACTS.publicHolidays, lang),
+        timeZone: CAFE_TIME_ZONE,
+        schedule: WEEKLY_SCHEDULE,
+        holidayHours: {
+          ...HOLIDAY_HOURS,
+          note: pick(FACTS.publicHolidays, lang),
+        },
       },
       mapUrl: `${SITE_URL}/${lang}/visit`,
       hasMap: mapsUrl(

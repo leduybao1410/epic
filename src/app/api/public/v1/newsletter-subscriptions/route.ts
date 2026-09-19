@@ -3,10 +3,12 @@ import {
   isHoneypotTripped,
   jsonResponse,
   preflightResponse,
+  rateLimitHeaders,
   readJsonBody,
   resolveLang,
   run,
   withMeta,
+  withRateLimit,
 } from "@/lib/public-api/core";
 import { checkAgentGuard } from "@/lib/public-api/guard";
 import { submitPublicNewsletter } from "@/lib/public-api/forms";
@@ -38,17 +40,20 @@ export async function POST(request: Request) {
         "rate_limited",
         "Too many subscription attempts. Please try again later.",
         guard.retryAfterSeconds || 60,
+        guard.remaining,
       );
     }
 
     if (honeypot || guard.silent) {
       return jsonResponse(
         withMeta({ status: "subscribed" }, { lang }),
-        { status: 201, lang },
+        { status: 201, lang, headers: rateLimitHeaders(guard.remaining) },
       );
     }
 
-    const result = await submitPublicNewsletter(body, lang);
+    const result = await submitPublicNewsletter(body, lang).catch((err) =>
+      withRateLimit(err, guard.remaining),
+    );
     return jsonResponse(
       withMeta(
         {
@@ -56,7 +61,7 @@ export async function POST(request: Request) {
         },
         { lang },
       ),
-      { status: 201, lang },
+      { status: 201, lang, headers: rateLimitHeaders(guard.remaining) },
     );
   });
 }

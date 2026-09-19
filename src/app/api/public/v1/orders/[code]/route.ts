@@ -1,6 +1,7 @@
 import {
   jsonResponse,
   preflightResponse,
+  rateLimitHeaders,
   resolveLang,
   run,
   withMeta,
@@ -24,7 +25,15 @@ export async function GET(
   return run(async () => {
     const lang = resolveLang(request);
     const { code } = await ctx.params;
-    const order = await trackOrderByCode(code, request);
-    return jsonResponse(withMeta(order, { lang }), { lang });
+    let remaining: number | undefined;
+    const order = await trackOrderByCode(code, request, {
+      onGuard: (r) => {
+        remaining = r;
+      },
+    });
+    return jsonResponse(withMeta(order, { lang }), {
+      lang,
+      headers: rateLimitHeaders(remaining),
+    });
   });
 }

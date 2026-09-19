@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { Locale } from "@/i18n/types";
 import { SUPPORTED_LOCALES } from "@/i18n/paths";
 import { buildTableOfContents } from "@/lib/toc";
@@ -208,30 +209,22 @@ function resolveContent(topic: Topic, locale: Locale): NewsPost {
   };
 }
 
-let topicsCache: Promise<Topic[]> | null = null;
-
-/** Fetches + partitions every journal post once per request cycle (Next.js
- *  dedupes identical `fetch()` calls within a render pass automatically,
- *  but the partitioning work itself is also memoized here since several
- *  page/helpers below all need the full topic list). */
-function getTopics(): Promise<Topic[]> {
-  if (!topicsCache) {
-    topicsCache = (async () => {
-      const [posts, categories, tags] = await Promise.all([
-        fetchJson<WpPost[]>("/wp-json/wp/v2/posts?per_page=100&status=publish&orderby=date&order=desc"),
-        fetchJson<WpCategory[]>("/wp-json/wp/v2/categories?per_page=100"),
-        fetchJson<WpTag[]>("/wp-json/wp/v2/tags?per_page=100"),
-      ]);
-      const categoryById = new Map(categories.map((c) => [c.id, c.slug] as const));
-      const tagById = new Map(tags.map((t) => [t.id, t.slug] as const));
-      return partitionPosts(posts, categoryById, tagById);
-    })().catch((err) => {
-      topicsCache = null; // don't cache a failed fetch — retry next call
-      throw err;
-    });
-  }
-  return topicsCache;
-}
+/** Fetches + partitions every journal post, memoized per-REQUEST via React's
+ *  `cache()` — deliberately NOT a module-level promise. A module-level cache
+ *  survives between requests on a warm serverless instance, so a post (or a
+ *  `{slug}-{locale}` translation sibling) published after the instance warmed
+ *  would never show until that instance recycled. The underlying fetch is
+ *  `cache: "no-store"`, so every request still reads live WordPress. */
+const getTopics = cache(async (): Promise<Topic[]> => {
+  const [posts, categories, tags] = await Promise.all([
+    fetchJson<WpPost[]>("/wp-json/wp/v2/posts?per_page=100&status=publish&orderby=date&order=desc"),
+    fetchJson<WpCategory[]>("/wp-json/wp/v2/categories?per_page=100"),
+    fetchJson<WpTag[]>("/wp-json/wp/v2/tags?per_page=100"),
+  ]);
+  const categoryById = new Map(categories.map((c) => [c.id, c.slug] as const));
+  const tagById = new Map(tags.map((t) => [t.id, t.slug] as const));
+  return partitionPosts(posts, categoryById, tagById);
+});
 
 /** The single latest post — used for the news page's featured banner. */
 export async function getFeaturedPost(locale: Locale): Promise<NewsPost | null> {

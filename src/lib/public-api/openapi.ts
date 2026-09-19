@@ -119,6 +119,32 @@ const menuSchema = {
   },
 } as const;
 
+const faqSchema = {
+  type: "object",
+  properties: {
+    count: { type: "integer" },
+    groups: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          id: { type: "string", enum: ["general", "coffee", "visit", "roastery", "wholesale"] },
+          items: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                question: { type: "string" },
+                answer: { type: "string" },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+} as const;
+
 const metaSchema = {
   type: "object",
   properties: {
@@ -279,6 +305,17 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           responses: { "200": objectResponse(menuSchema), ...errorResponses },
         },
       },
+      "/faqs": {
+        get: {
+          tags: ["Store"],
+          operationId: "getFaqs",
+          summary: "FAQ answers (general, coffee, visit, roastery, wholesale).",
+          description:
+            "The same question/answer sets the site renders and marks up with FAQPage, grouped by topic.",
+          parameters: [langParam],
+          responses: { "200": objectResponse(faqSchema), ...errorResponses },
+        },
+      },
       "/samples/options": {
         get: {
           tags: ["Forms"],
@@ -392,6 +429,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         CoffeeDetail: coffeeDetailSchema,
         Pack: packSchema,
         Menu: menuSchema,
+        Faqs: faqSchema,
         Error: errorSchema,
         Meta: metaSchema,
       },

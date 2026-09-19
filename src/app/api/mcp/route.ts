@@ -13,6 +13,7 @@ import { checkAgentGuard } from "@/lib/public-api/guard";
 import {
   getCafeMenu,
   getCoffeeDetail,
+  getFaqs,
   getSampleOptions,
   getServicesInfo,
   getStoreInfo,
@@ -44,7 +45,7 @@ const OPENAPI_URL = `https://www.epicroastery.coffee${PUBLIC_API_BASE}/openapi.j
 
 const INSTRUCTIONS =
   `${PUBLIC_API_NAME} (v${PUBLIC_API_VERSION}). Use these tools to search Epic Coffee Roaster's ` +
-  `live coffee catalog (prices, stock, origins), read store/services facts and the café drink menu, track an order, and ` +
+  `live coffee catalog (prices, stock, origins), read store/services facts, the café drink menu and FAQ answers, track an order, and ` +
   `submit a free sample request, wholesale/OEM quote request, or newsletter subscription on a ` +
   `user's behalf. Wholesale per-kg pricing is never available — always request a quote instead. ` +
   `All tools are unauthenticated; write tools are rate-limited. Pass lang:'en'|'vi'|'ru'|'hi'|'zh'|'ko'|'ja' for ` +
@@ -100,6 +101,12 @@ const TOOLS = [
     name: "get_menu",
     description:
       "Get the café drink menu — the pour-over board and espresso bar with tasting notes. Prices are shown in-café only and are not published.",
+    inputSchema: { type: "object", properties: { lang: LANG_SCHEMA } },
+  },
+  {
+    name: "get_faqs",
+    description:
+      "Get the site's FAQ answers (general, coffee, visit, roastery, wholesale) as structured question/answer pairs.",
     inputSchema: { type: "object", properties: { lang: LANG_SCHEMA } },
   },
   {
@@ -247,6 +254,8 @@ async function callTool(
       return getServicesInfo(lang);
     case "get_menu":
       return getCafeMenu(lang);
+    case "get_faqs":
+      return getFaqs(lang);
     case "get_sample_options":
       return getSampleOptions(lang);
     case "track_order": {

@@ -127,6 +127,7 @@ Base: `https://www.epicroastery.coffee/api/public/v1`
 | GET | `/store` | NAP, café + roastery, hours, phone, socials, payments, shipping summary | `lang` |
 | GET | `/services` | Wholesale, OEM/private label, café setup, training, machine service, cupping | `lang` |
 | GET | `/menu` | Café drink menu (pour-over board + espresso bar, tasting notes; no prices) | `lang` |
+| GET | `/faqs` | FAQ answers (general/coffee/visit/roastery/wholesale) as structured Q&A | `lang` |
 | GET | `/samples/options` | Valid taste + brew values with EN/VI labels | `lang` |
 | GET | `/quotes/options` | Valid wholesale topic values with EN/VI labels | `lang` |
 | GET | `/orders/{code}` | Track by `EPIC-` code | — |
@@ -226,6 +227,7 @@ Bots fill it; humans don't. Response includes a reference id so callers can quot
   | `get_store_info` | read | `GET /store` |
   | `get_service_info` | read | `GET /services` |
   | `get_menu` | read | `GET /menu` |
+  | `get_faqs` | read | `GET /faqs` |
   | `get_sample_options` | read | `GET /samples/options` |
   | `track_order` | read | `GET /orders/{code}` |
   | `submit_sample_request` | write | `POST /sample-requests` |
@@ -493,6 +495,12 @@ the direct WordPress check is the definitive one.
   `category` (via new `getAllPosts(locale)`), and `[lang]/news` emits a `Blog`
   + `BlogPosting` list built from the same featured + grid posts the page
   renders — so the journal index is enumerable without fetching each article.
+- `/store` now exposes `cafe.phone`, `cafe.geo`, `cafe.hasMap`, `roastery.geo`
+  and `roastery.hasMap`; coordinates moved to shared `CAFE_GEO` / `ROASTERY_GEO`
+  constants in `src/lib/seo.ts` so the API and the `/visit` JSON-LD agree.
+- `GET /api/public/v1/faqs` (+ MCP `get_faqs`): the five FAQ sets the site
+  renders, as structured Q&A. Wired into the API index, OpenAPI, `llms.txt`,
+  `verify-public-api.sh` (now 21 checks) and `MCP_CLIENT_SETUP.md`.
 
 ## 12. Open questions / risks
 

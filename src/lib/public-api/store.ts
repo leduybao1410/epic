@@ -8,6 +8,9 @@ import {
   SITE_SAME_AS,
   SITE_FOUNDING_DATE,
   SITE_KNOWS_ABOUT,
+  CAFE_GEO,
+  ROASTERY_ADDRESS,
+  ROASTERY_GEO,
 } from "@/lib/seo";
 import { getTranslations, t } from "@/i18n/locales";
 import { SUPPORTED_LOCALES } from "@/i18n/paths";
@@ -62,6 +65,12 @@ const PAYMENTS: Bilingual[] = [
   { en: "In person at the café", vi: "Thanh toán trực tiếp tại quán" },
 ];
 
+/** Keyless Google Maps search URL for a postal address — used as the store
+ *  API's `hasMap`, mirroring the /visit page's `hasMap`. */
+function mapsUrl(address: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+}
+
 export function buildStoreInfo(lang: Locale) {
   const dict = getTranslations(lang);
 
@@ -88,16 +97,25 @@ export function buildStoreInfo(lang: Locale) {
         addressRegion: SITE_ADDRESS.addressRegion,
         addressCountry: SITE_ADDRESS.addressCountry,
       },
+      phone: SITE_PHONE,
       hours: {
         weekday: hours.find((h) => h.id === "weekday")?.time ?? "",
         weekend: hours.find((h) => h.id === "weekend")?.time ?? "",
         note: pick(FACTS.publicHolidays, lang),
       },
       mapUrl: `${SITE_URL}/${lang}/visit`,
+      hasMap: mapsUrl(
+        `${SITE_ADDRESS.streetAddress}, ${SITE_ADDRESS.addressLocality}, ${SITE_ADDRESS.addressRegion}`,
+      ),
+      geo: { latitude: CAFE_GEO.latitude, longitude: CAFE_GEO.longitude },
     },
     roastery: {
       address: pick(FACTS.roasteryAddress, lang),
       phone: pick(FACTS.roasteryPhone, lang),
+      hasMap: mapsUrl(
+        `${ROASTERY_ADDRESS.streetAddress}, ${ROASTERY_ADDRESS.addressLocality}, ${ROASTERY_ADDRESS.addressRegion}`,
+      ),
+      geo: { latitude: ROASTERY_GEO.latitude, longitude: ROASTERY_GEO.longitude },
     },
     farm: pick(FACTS.farm, lang),
     services,

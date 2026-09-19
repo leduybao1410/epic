@@ -37,6 +37,21 @@ export const SITE_ADDRESS = {
 export const SITE_PHONE = "+84-528-390-442";
 export const SITE_FOUNDING_DATE = "2014";
 
+/** Café coordinates — single source for the /visit LocalBusiness `geo` and the
+ *  public /store API, so the two can never disagree about where the café is.
+ *  Taken from the Google Maps place pin. */
+export const CAFE_GEO = { latitude: 10.7787483, longitude: 106.6856555 } as const;
+
+/** The working roastery's postal address + coordinates (Bình Hưng Hòa) —
+ *  shared by the /visit structured data and the public /store API. */
+export const ROASTERY_ADDRESS = {
+  streetAddress: "54/8 Ao Đôi",
+  addressLocality: "Bình Hưng Hòa",
+  addressRegion: "Thành phố Hồ Chí Minh",
+  addressCountry: "VN",
+} as const;
+export const ROASTERY_GEO = { latitude: 10.777816, longitude: 106.5975882 } as const;
+
 /** Topics the brand is demonstrably expert in — feeds Organization.knowsAbout,
  *  a topical-authority signal AI systems use to decide whether the brand is
  *  credible enough to cite for a given query. */

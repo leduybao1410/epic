@@ -4,7 +4,7 @@ import { hours } from "@/lib/data";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
-import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, toJsonLdScript, SITE_NAME, SITE_ORG_ID, SITE_ADDRESS, SITE_PHONE, SITE_FOUNDING_DATE, SITE_SAME_AS } from "@/lib/seo";
+import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, toJsonLdScript, SITE_NAME, SITE_ORG_ID, SITE_ADDRESS, SITE_PHONE, SITE_FOUNDING_DATE, SITE_SAME_AS, CAFE_GEO, ROASTERY_GEO, ROASTERY_ADDRESS as ROASTERY_NAP } from "@/lib/seo";
 import { PostServicesFooter } from "@/components/PostServicesFooter";
 import { FaqSection } from "@/components/FaqSection";
 import { WholesaleForm } from "@/components/WholesaleForm";
@@ -24,7 +24,7 @@ const MAP_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=$
   CAFE_ADDRESS
 )}`;
 
-const ROASTERY_ADDRESS = "54/8 Ao Đôi, Bình Hưng Hòa, Hồ Chí Minh";
+const ROASTERY_ADDRESS = `${ROASTERY_NAP.streetAddress}, ${ROASTERY_NAP.addressLocality}, Hồ Chí Minh`;
 const ROASTERY_DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
   ROASTERY_ADDRESS
 )}`;
@@ -92,8 +92,8 @@ function buildLocalBusinessJsonLd(lang: Locale) {
         },
         geo: {
           "@type": "GeoCoordinates",
-          latitude: 10.7787483,
-          longitude: 106.6856555,
+          latitude: CAFE_GEO.latitude,
+          longitude: CAFE_GEO.longitude,
         },
         hasMap: CAFE_MAP_URL,
         openingHoursSpecification: [
@@ -128,15 +128,12 @@ function buildLocalBusinessJsonLd(lang: Locale) {
         telephone: SITE_PHONE,
         address: {
           "@type": "PostalAddress",
-          streetAddress: "54/8 Ao Đôi",
-          addressLocality: "Bình Hưng Hòa",
-          addressRegion: "Thành phố Hồ Chí Minh",
-          addressCountry: "VN",
+          ...ROASTERY_NAP,
         },
         geo: {
           "@type": "GeoCoordinates",
-          latitude: 10.777816,
-          longitude: 106.5975882,
+          latitude: ROASTERY_GEO.latitude,
+          longitude: ROASTERY_GEO.longitude,
         },
         hasMap: ROASTERY_MAP_URL,
         areaServed: { "@type": "Country", name: "Việt Nam" },

@@ -19,6 +19,7 @@ rate-limited and submit real leads.
 | `get_store_info` | read | Addresses, hours, services, shipping, payments |
 | `get_service_info` | read | Wholesale / OEM / café setup / machines / cupping |
 | `get_menu` | read | Café drink menu (pour-over board, espresso bar; no prices) |
+| `get_faqs` | read | FAQ answers (general, coffee, visit, roastery, wholesale) |
 | `get_sample_options` | read | Valid taste/brew values + required fields |
 | `track_order` | read | Order status by `EPIC-` code (PII-free) |
 | `submit_sample_request` | write | Submit a free sample request |
@@ -70,7 +71,7 @@ bridge. Edit `~/Library/Application Support/Claude/claude_desktop_config.json`
 }
 ```
 
-Restart Claude Desktop. The ten tools appear under the tools icon.
+Restart Claude Desktop. The eleven tools appear under the tools icon.
 
 ## Generic client config
 

@@ -52,6 +52,17 @@ export const ROASTERY_ADDRESS = {
 } as const;
 export const ROASTERY_GEO = { latitude: 10.777816, longitude: 106.5975882 } as const;
 
+/** Google Product Taxonomy — the code set Google validates `Product.category`
+ *  against for Merchant listings. An arbitrary localized label ("Signature",
+ *  "招牌") is rejected with `Invalid value in field "category"`; a CategoryCode
+ *  pointing at a real taxonomy entry is what Google accepts. The human-facing
+ *  label still ships as a PropertyValue in `additionalProperty`. */
+export const GOOGLE_PRODUCT_TAXONOMY_URL =
+  "https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt";
+/** 1868 = Food, Beverages & Tobacco > Beverages > Coffee — every product on
+ *  the /coffee route is roasted bean coffee. */
+export const GOOGLE_PRODUCT_CATEGORY_COFFEE = "1868";
+
 /** Topics the brand is demonstrably expert in — feeds Organization.knowsAbout,
  *  a topical-authority signal AI systems use to decide whether the brand is
  *  credible enough to cite for a given query. */

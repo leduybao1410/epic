@@ -9,7 +9,7 @@ import type { Locale } from "@/i18n/types";
 import type { Bean } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
 import { DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL } from "@/lib/cart";
-import { absoluteUrl, buildAlternates, buildBreadcrumbListJsonLd, buildOpenGraph, buildTwitter, toJsonLdScript, SITE_NAME } from "@/lib/seo";
+import { absoluteUrl, buildAlternates, buildBreadcrumbListJsonLd, buildOpenGraph, buildTwitter, toJsonLdScript, SITE_NAME, GOOGLE_PRODUCT_TAXONOMY_URL, GOOGLE_PRODUCT_CATEGORY_COFFEE } from "@/lib/seo";
 import { buildProductFaq } from "@/lib/faq";
 import { localizedProductCopy } from "@/lib/product-copy";
 import { getProductReviews } from "@/lib/reviews";
@@ -128,7 +128,15 @@ function buildProductJsonLd(
     image: images.map((src) => absoluteUrl(src)),
     brand: { "@type": "Brand", name: SITE_NAME },
     sku: String(bean.id),
-    category: tt(`coffee.filters.${bean.tag}`, bean.tag),
+    // Google Merchant listings validates `category` against the Google Product
+    // Taxonomy — a localized label ("招牌", "Đặc trưng") is reported as an
+    // invalid value. Emit the real taxonomy code and keep the localized label
+    // where it belongs: the PropertyValue list below.
+    category: {
+      "@type": "CategoryCode",
+      inCodeSet: GOOGLE_PRODUCT_TAXONOMY_URL,
+      codeValue: GOOGLE_PRODUCT_CATEGORY_COFFEE,
+    },
     // The related products the page renders below — machine-readable so an
     // answer engine can traverse the "you may also like" graph instead of
     // inferring it from markup order.

@@ -7,6 +7,7 @@ import { CartProvider } from "@/components/CartContext";
 import { NavBar } from "@/components/NavBar";
 import { CartSidebar } from "@/components/CartSidebar";
 import { Footer } from "@/components/Footer";
+import { HashScroll } from "@/components/HashScroll";
 
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((lang) => ({ lang }));
@@ -34,6 +35,7 @@ export default async function LangLayout({
       <AuthProvider>
         <CartProvider>
           <NavBar />
+          <HashScroll />
           {children}
           <Footer />
           <CartSidebar />

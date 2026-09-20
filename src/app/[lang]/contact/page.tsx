@@ -169,7 +169,9 @@ export default async function ContactPage({
           <PostServicesFooter dict={dict} />
         </div>
 
-        <div>
+        {/* #tu-van-truc-tiep is the QR target printed on the wholesale leaflet
+            — a scan jumps straight to the form, on every breakpoint. */}
+        <div id="tu-van-truc-tiep" className="scroll-mt-24">
           <ContactForm />
         </div>
       </div>

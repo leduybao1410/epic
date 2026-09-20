@@ -6,6 +6,7 @@
     "news": "Tin Tức",
     "wholesale": "Bán Sỉ",
     "visit": "Ghé Thăm",
+    "contact": "Liên Hệ",
     "shopBtn": "Mua Cà Phê",
     "trackOrder": "Tra cứu đơn hàng",
     "openMenu": "Mở menu",
@@ -533,6 +534,48 @@
       "phone": "0528 390 442 — Bảo"
     }
   },
+  "contact": {
+    "hero": {
+      "eyebrow": "Liên hệ · TP. Hồ Chí Minh",
+      "title": "Trò chuyện với chúng tôi."
+    },
+    "intro": {
+      "title": "Cần hỏi, góp ý hay hẹn gặp?",
+      "body": "Gửi tin nhắn cho chúng tôi và đội ngũ sẽ phản hồi sớm. Nếu bạn muốn gặp trực tiếp, hãy tick ô tư vấn trực tiếp và để lại địa chỉ tại TP. Hồ Chí Minh — chúng tôi sẽ sắp xếp thời gian."
+    },
+    "details": {
+      "cafeLabel": "Quán",
+      "roasteryLabel": "Xưởng rang",
+      "phoneLabel": "Điện thoại"
+    },
+    "form": {
+      "name": "Họ tên",
+      "namePlaceholder": "Nguyễn Văn A",
+      "email": "Email",
+      "emailPlaceholder": "ban@email.com",
+      "phone": "Số điện thoại",
+      "phonePlaceholder": "0901234567",
+      "directConsult": "Tôi muốn được tư vấn trực tiếp tại TP. Hồ Chí Minh",
+      "directConsultHint": "Tick để gặp trực tiếp. Chỉ áp dụng tại TP. Hồ Chí Minh — chúng tôi sẽ hỏi địa chỉ.",
+      "province": "Tỉnh / Thành phố (chỉ TP. Hồ Chí Minh)",
+      "selectProvince": "Chọn tỉnh/thành phố",
+      "ward": "Phường / Xã",
+      "selectWardFirst": "Chọn tỉnh/thành phố trước",
+      "searchWard": "Nhập để tìm phường/xã…",
+      "street": "Địa chỉ đường",
+      "streetPlaceholder": "Số nhà, tên đường",
+      "message": "Nội dung",
+      "messagePlaceholder": "Chúng tôi có thể giúp gì cho bạn?",
+      "optional": "(không bắt buộc)",
+      "submit": "Gửi tin nhắn",
+      "submitting": "Đang gửi…",
+      "error": "Gửi không thành công — vui lòng thử lại, hoặc liên hệ trực tiếp với chúng tôi.",
+      "errorPhone": "Vui lòng nhập số điện thoại di động Việt Nam hợp lệ — 10 số, bắt đầu bằng 0.",
+      "errorEmail": "Vui lòng nhập email hợp lệ, hoặc để trống.",
+      "errorAddress": "Tư vấn trực tiếp cần địa chỉ đầy đủ tại TP. Hồ Chí Minh.",
+      "success": "Cảm ơn bạn — chúng tôi đã nhận được tin nhắn và sẽ phản hồi sớm."
+    }
+  },
   "products": {
     "robusta-natural": {
       "notes": "Robusta hàng ngày — đậm, ít chua"
@@ -801,6 +844,26 @@
         }
       ]
     },
+    "contact": {
+      "items": [
+        {
+          "question": "Làm sao để liên hệ Epic Coffee Roaster?",
+          "answer": "Gửi tin nhắn bằng biểu mẫu trên trang này, gọi 0528 390 442, hoặc ghé quán tại 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh. Chúng tôi thường phản hồi trong vòng một ngày làm việc."
+        },
+        {
+          "question": "Tôi có thể hẹn tư vấn trực tiếp không?",
+          "answer": "Có. Hãy tick ô \"Tôi muốn được tư vấn trực tiếp\" trên biểu mẫu và để lại địa chỉ tại TP. Hồ Chí Minh. Tư vấn trực tiếp chỉ áp dụng tại TP. Hồ Chí Minh; với các tỉnh thành khác, chúng tôi hỗ trợ qua điện thoại, email hoặc Zalo."
+        },
+        {
+          "question": "Epic Coffee Roaster ở đâu?",
+          "answer": "Quán của chúng tôi ở Quận 3, TP. Hồ Chí Minh, và xưởng rang ở 54/8 Ao Đôi, Bình Hưng Hòa, Hồ Chí Minh. Cả hai địa chỉ đều có trên trang này kèm chỉ đường."
+        },
+        {
+          "question": "Tôi có thể hỏi về bán sỉ hoặc OEM ở đây không?",
+          "answer": "Có. Bạn có thể dùng biểu mẫu này, hoặc để nhận báo giá và chương trình nhãn hàng riêng OEM, hãy vào trang bán sỉ để yêu cầu bộ mẫu và báo giá."
+        }
+      ]
+    },
     "roastery": {
       "items": [
         {
@@ -894,6 +957,10 @@
     "visit": {
       "title": "Ghé Thăm Quán Tại Quận 3",
       "description": "Ghé thăm Epic Coffee Roaster tại 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. HCM — mở cửa hàng ngày 7:00–22:30 (8:00–22:00 vào ngày lễ)."
+    },
+    "contact": {
+      "title": "Liên Hệ Epic Coffee Roaster",
+      "description": "Liên hệ Epic Coffee Roaster — gửi tin nhắn, gọi 0528 390 442, hoặc hẹn tư vấn trực tiếp tại TP. Hồ Chí Minh. Quán ở Quận 3, xưởng rang ở Bình Hưng Hòa."
     },
     "wholesale": {
       "title": "Bán Sỉ & Rang OEM",

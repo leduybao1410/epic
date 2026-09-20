@@ -6,6 +6,7 @@
     "news": "Tin Tức",
     "wholesale": "Bán Sỉ",
     "visit": "Ghé Thăm",
+    "contact": "Liên Hệ",
     "shopBtn": "Shop Beans",
     "trackOrder": "Track order",
     "openMenu": "Open menu",
@@ -533,6 +534,48 @@
       "phone": "0528 390 442 — Bảo"
     }
   },
+  "contact": {
+    "hero": {
+      "eyebrow": "Contact · TP. Hồ Chí Minh",
+      "title": "Talk to us."
+    },
+    "intro": {
+      "title": "Questions, feedback or a visit?",
+      "body": "Send us a message and the team will get back to you. If you'd like to sit down with us in person, tick the direct consultation box and leave an address in Ho Chi Minh City — we'll arrange a time."
+    },
+    "details": {
+      "cafeLabel": "Café",
+      "roasteryLabel": "Roastery",
+      "phoneLabel": "Phone"
+    },
+    "form": {
+      "name": "Full name",
+      "namePlaceholder": "Nguyễn Văn A",
+      "email": "Email",
+      "emailPlaceholder": "you@email.com",
+      "phone": "Phone number",
+      "phonePlaceholder": "0901234567",
+      "directConsult": "I'd like a direct consultation in Ho Chi Minh City",
+      "directConsultHint": "Tick this to meet us in person. Available in Ho Chi Minh City only — we'll ask for an address.",
+      "province": "Province / City (Ho Chi Minh City only)",
+      "selectProvince": "Select province/city",
+      "ward": "Ward / Commune",
+      "selectWardFirst": "Select a province first",
+      "searchWard": "Type to search ward…",
+      "street": "Street address",
+      "streetPlaceholder": "House number, street",
+      "message": "Message",
+      "messagePlaceholder": "How can we help?",
+      "optional": "(optional)",
+      "submit": "Send message",
+      "submitting": "Sending…",
+      "error": "Something went wrong sending that — please try again, or reach us directly.",
+      "errorPhone": "Enter a valid Vietnam mobile number — 10 digits starting with 0.",
+      "errorEmail": "Enter a valid email address, or leave it blank.",
+      "errorAddress": "A direct consultation needs a full address in Ho Chi Minh City.",
+      "success": "Thanks — we've got your message and will get back to you shortly."
+    }
+  },
   "products": {
     "robusta-natural": {
       "notes": "Everyday robusta — bold, low acidity"
@@ -801,6 +844,26 @@
         }
       ]
     },
+    "contact": {
+      "items": [
+        {
+          "question": "How do I contact Epic Coffee Roaster?",
+          "answer": "Send us a message with the form on this page, call 0528 390 442, or visit the café at 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, Thành phố Hồ Chí Minh. We usually reply within one working day."
+        },
+        {
+          "question": "Can I book a direct consultation?",
+          "answer": "Yes. Tick \"I'd like a direct consultation\" on the form and leave an address in Ho Chi Minh City. Direct, in-person consultations are offered in HCMC only; for other provinces we'll help by phone, email or Zalo."
+        },
+        {
+          "question": "Where is Epic Coffee Roaster based?",
+          "answer": "Our café is in Quận 3, Ho Chi Minh City, and our roastery is at 54/8 Ao Đôi, Bình Hưng Hòa, Hồ Chí Minh. Both addresses are listed on this page with directions."
+        },
+        {
+          "question": "Do you take wholesale or OEM enquiries here?",
+          "answer": "Yes. You can use this form, or for pricing and private-label OEM programmes head to the wholesale page and request a sample kit and pricing."
+        }
+      ]
+    },
     "roastery": {
       "items": [
         {
@@ -894,6 +957,10 @@
     "visit": {
       "title": "Visit Our Café in Quận 3",
       "description": "Visit Epic Coffee Roaster at 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. HCM — open daily 7:00–22:30 (8:00–22:00 on public holidays)."
+    },
+    "contact": {
+      "title": "Contact Epic Coffee Roaster",
+      "description": "Contact Epic Coffee Roaster — send a message, call 0528 390 442, or request a direct consultation in Ho Chi Minh City. Café in Quận 3, roastery in Bình Hưng Hòa."
     },
     "wholesale": {
       "title": "Wholesale & OEM Coffee Roasting",

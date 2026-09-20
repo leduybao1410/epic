@@ -513,4 +513,24 @@ export const navItems: NavItem[] = [
   { href: "/shop", key: "shop" },
   { href: "/news", key: "news" },
   { href: "/visit", key: "visit" },
+  { href: "/contact", key: "contact" },
 ];
+
+/**
+ * Direct (in-person) consultations are offered in Ho Chi Minh City only, so
+ * the /contact form's optional address block is validated against this.
+ * Matched accent/case-insensitively against the post-merger province name
+ * ("Thành phố Hồ Chí Minh"), mirroring the WordPress-side check in
+ * epic-contact-requests/includes/class-rest-api.php::is_ho_chi_minh().
+ */
+export const HCMC_PROVINCE_NAME = "Thành phố Hồ Chí Minh";
+
+export function isHoChiMinhProvince(name: string): boolean {
+  const normalized = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase();
+  return normalized.includes("ho chi minh");
+}

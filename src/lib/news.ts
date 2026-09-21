@@ -121,7 +121,12 @@ type WpPost = {
 
 async function fetchJson<T>(path: string): Promise<T> {
   const base = requireConfig();
-  const res = await fetch(`${base}${path}`, { cache: "no-store" });
+  // Cached in Next's Data Cache for 60s instead of a live `no-store` read:
+  // the journal is read-mostly, and a fresh publish showing up within a
+  // minute is fine — whereas fetching WordPress on every request was part of
+  // what pinned homepage TTFB at 2–4s (see PAGESPEED_PLAN.md). Tagged so a
+  // future WP webhook can bust it on publish with revalidateTag("news").
+  const res = await fetch(`${base}${path}`, { next: { revalidate: 60, tags: ["news"] } });
   if (!res.ok) {
     throw new NewsUnavailableError(`WordPress request failed (HTTP ${res.status}) for ${path}`);
   }
@@ -231,8 +236,9 @@ function resolveContent(topic: Topic, locale: Locale): NewsPost {
  *  `cache()` — deliberately NOT a module-level promise. A module-level cache
  *  survives between requests on a warm serverless instance, so a post (or a
  *  `{slug}-{locale}` translation sibling) published after the instance warmed
- *  would never show until that instance recycled. The underlying fetch is
- *  `cache: "no-store"`, so every request still reads live WordPress. */
+ *  would never show until that instance recycled. The underlying fetch now
+ *  uses Next's Data Cache with a 60s revalidate (see `fetchJson`), so a
+ *  publish surfaces within a minute without hitting WordPress every request. */
 const getTopics = cache(async (): Promise<Topic[]> => {
   const [posts, categories, tags] = await Promise.all([
     fetchJson<WpPost[]>("/wp-json/wp/v2/posts?per_page=100&status=publish&orderby=date&order=desc"),

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LuChevronDown, LuPackageSearch, LuShoppingBag } from "react-icons/lu";
@@ -11,6 +11,19 @@ import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { stripLocaleSegment } from "@/i18n/paths";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { AccountButton } from "@/components/AccountButton";
+
+/** Space-reserving placeholder for <LanguageSwitcher>, which reads
+ *  `useSearchParams()` and so must sit inside a Suspense boundary for the
+ *  layout to stay statically prerenderable. Invisible but sized to the real
+ *  control, so the header doesn't shift when it fills in. */
+function LanguageSwitcherFallback() {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-block h-[31px] w-[74px] rounded-full border border-border-strong opacity-0"
+    />
+  );
+}
 
 export function NavBar() {
   const pathname = usePathname();
@@ -121,7 +134,12 @@ export function NavBar() {
         </div>
 
         <div className="hidden items-center gap-5 md:flex">
-          <LanguageSwitcher />
+          {/* LanguageSwitcher reads useSearchParams; Suspense keeps it from
+              forcing the (now statically prerendered) routes to bail out to
+              client rendering at the boundary. */}
+          <Suspense fallback={<LanguageSwitcherFallback />}>
+            <LanguageSwitcher />
+          </Suspense>
           <Link
             href={localizedPath("/track")}
             className="relative flex items-center gap-2 rounded-full border-[1.5px] border-ink px-[22px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:border-orange hover:text-orange"
@@ -306,7 +324,9 @@ export function NavBar() {
           <div className="mt-auto flex flex-col gap-5">
             <div className="flex items-center justify-between">
               <AccountButton />
-              <LanguageSwitcher />
+              <Suspense fallback={<LanguageSwitcherFallback />}>
+                <LanguageSwitcher />
+              </Suspense>
             </div>
             <Link
               href={localizedPath("/track")}

@@ -14,12 +14,11 @@ export function proxy(request: NextRequest) {
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
   );
   if (prefixLocale) {
-    // Forward the locale as a header so the root layout (outside the [lang]
-    // segment, where <html>/<body> live) can set <html lang> without a
-    // second params source.
-    const requestHeaders = new Headers(request.headers);
-    requestHeaders.set("x-locale", prefixLocale);
-    return NextResponse.next({ request: { headers: requestHeaders } });
+    // Already localized — nothing to rewrite. The [lang] segment carries the
+    // authoritative locale into the root layout (now nested at
+    // app/[lang]/layout.tsx) via route params, so there is no proxy-set
+    // header to forward here.
+    return NextResponse.next();
   }
 
   const cookieLocale = request.cookies.get("preferred-locale")?.value;

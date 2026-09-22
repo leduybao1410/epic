@@ -84,6 +84,16 @@ export default function CheckoutPage() {
 
   const [fee, setFee] = useState<FeeState>({ status: "idle" });
 
+  // Debounce the street text so the fee quote only fires ~2s after the
+  // customer stops typing — otherwise every keystroke would trigger a
+  // ViettelPost round-trip through /api/shipping/fee. The province/ward
+  // pickers only change on a deliberate selection, so they don't need this.
+  const [debouncedStreet, setDebouncedStreet] = useState(streetAddress);
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedStreet(streetAddress), 2000);
+    return () => clearTimeout(id);
+  }, [streetAddress]);
+
   // Coupon code/quote itself lives in CartContext (shared with the cart
   // sidebar's own code input — applying or removing it in either place
   // updates both). `couponInput` here is just this page's own draft text
@@ -162,7 +172,7 @@ export default function CheckoutPage() {
   // its address-detail (NLP) fee API.
   useEffect(() => {
     if (cartLines.length === 0) return;
-    if (!newProvinceId || !newWardId || !streetAddress.trim()) return;
+    if (!newProvinceId || !newWardId || !debouncedStreet.trim()) return;
 
     let cancelled = false;
     // Standard fetch-in-effect loading indicator: this is the "notify React
@@ -176,7 +186,7 @@ export default function CheckoutPage() {
       newProvinceName,
       newWardCode: newWardId,
       newWardName,
-      streetAddress,
+      streetAddress: debouncedStreet,
       items: cartLines,
     };
 
@@ -206,7 +216,7 @@ export default function CheckoutPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [newProvinceId, newProvinceName, newWardId, newWardName, streetAddress, cartKey]);
+  }, [newProvinceId, newProvinceName, newWardId, newWardName, debouncedStreet, cartKey]);
 
   // Coupon quoting itself (fetch, debounce, auto-apply/typed-code state)
   // lives in CartContext, shared with the cart sidebar. This page only
@@ -714,10 +724,12 @@ type NewProvince = { code: string; name: string };
 type NewWard = { code: string; name: string };
 
 /**
- * Post-2025-merger (new format) province picker — the government's 34-province
- * list, served from bundled data by /api/viettelpost/new-provinces. Codes are
- * the government's own (ViettelPost resolves the province name against its
- * live master data server-side).
+ * Post-2025-merger (new format) province picker — a searchable combobox over
+ * the government's 34-province list, served from bundled data by
+ * /api/viettelpost/new-provinces. Type to filter (accent-insensitive), or
+ * pick from the full list shown on focus. Codes are the government's own
+ * (ViettelPost resolves the province name against its live master data
+ * server-side).
  */
 function NewProvinceSelect({
   value,
@@ -729,6 +741,12 @@ function NewProvinceSelect({
   placeholder: string;
 }) {
   const [provinces, setProvinces] = useState<NewProvince[]>([]);
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const blurTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const queryRef = useRef("");
+  const listboxId = useId();
 
   useEffect(() => {
     let cancelled = false;
@@ -745,24 +763,110 @@ function NewProvinceSelect({
     };
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (blurTimeout.current) clearTimeout(blurTimeout.current);
+    };
+  }, []);
+
+  // With only 34 provinces, show the whole list until the user starts typing.
+  const suggestions = useMemo(
+    () => (query.trim() ? filterWards(provinces, query) : provinces),
+    [provinces, query],
+  );
+
+  function selectProvince(p: NewProvince) {
+    onChange(p.code, p.name);
+    queryRef.current = p.name;
+    setQuery(p.name);
+    setOpen(false);
+    setActiveIndex(-1);
+  }
+
+  function handleInputChange(text: string) {
+    queryRef.current = text;
+    setQuery(text);
+    setOpen(true);
+    setActiveIndex(filterWards(provinces, text).length > 0 ? 0 : -1);
+    const exact = provinces.find((p) => normalizeVN(p.name) === normalizeVN(text));
+    if (exact) {
+      onChange(exact.code, exact.name);
+    } else if (value) {
+      onChange("", "");
+    }
+  }
+
+  function handleBlur() {
+    blurTimeout.current = setTimeout(() => {
+      const exact = provinces.find((p) => normalizeVN(p.name) === normalizeVN(query));
+      if (!exact && value) onChange("", "");
+      setOpen(false);
+    }, 150);
+  }
+
   return (
-    <select
-      required
-      value={value}
-      onChange={(e) => {
-        const id = e.target.value;
-        const p = provinces.find((x) => x.code === id);
-        onChange(id, p?.name ?? "");
-      }}
-      className={selectClassName}
-    >
-      <option value="">{placeholder}</option>
-      {provinces.map((p) => (
-        <option key={p.code} value={p.code}>
-          {p.name}
-        </option>
-      ))}
-    </select>
+    <span className="relative block">
+      <input
+        type="text"
+        required
+        autoComplete="off"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={open && suggestions.length > 0}
+        aria-controls={listboxId}
+        value={query}
+        placeholder={placeholder}
+        onChange={(e) => handleInputChange(e.target.value)}
+        onFocus={() => {
+          if (blurTimeout.current) clearTimeout(blurTimeout.current);
+          setOpen(true);
+        }}
+        onBlur={handleBlur}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setOpen(true);
+            setActiveIndex((i) => Math.min(i + 1, suggestions.length - 1));
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setActiveIndex((i) => Math.max(i - 1, 0));
+          } else if (e.key === "Enter") {
+            if (open && activeIndex >= 0 && suggestions[activeIndex]) {
+              e.preventDefault();
+              selectProvince(suggestions[activeIndex]);
+            }
+          } else if (e.key === "Escape") {
+            setOpen(false);
+          }
+        }}
+        className={selectClassName}
+      />
+      {open && suggestions.length > 0 && (
+        <ul
+          id={listboxId}
+          role="listbox"
+          className="absolute inset-x-0 top-full z-10 mt-1 max-h-[260px] overflow-y-auto rounded-xl border border-border-strong bg-kraft shadow-lg"
+        >
+          {suggestions.map((p, i) => (
+            <li
+              key={p.code}
+              role="option"
+              aria-selected={i === activeIndex}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                selectProvince(p);
+              }}
+              onMouseEnter={() => setActiveIndex(i)}
+              className={`cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2 text-[14px] ${
+                i === activeIndex ? "bg-ink text-kraft" : "text-ink"
+              }`}
+            >
+              {p.name}
+            </li>
+          ))}
+        </ul>
+      )}
+    </span>
   );
 }
 

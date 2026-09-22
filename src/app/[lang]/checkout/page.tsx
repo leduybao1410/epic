@@ -10,6 +10,7 @@ import { useI18n } from "@/i18n/use-locale";
 import { useLocale } from "@/context/LocaleContext";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
+import { isValidVnPhone } from "@/lib/phone";
 import { GRIND_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
 import { Turnstile } from "@/components/Turnstile";
 import { cartValue, trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout } from "@/lib/analytics";
@@ -57,6 +58,9 @@ export default function CheckoutPage() {
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  // Show the phone-format error only after the field has been left once, so a
+  // half-typed number doesn't flash an error on every keystroke.
+  const [phoneBlurred, setPhoneBlurred] = useState(false);
   const [email, setEmail] = useState("");
   const [streetAddress, setStreetAddress] = useState("");
 
@@ -239,11 +243,12 @@ export default function CheckoutPage() {
     coupon.status === "ready" ? coupon.items.filter((i) => i.autoApplied) : [];
 
   const addressComplete = !!newProvinceId && !!newWardId;
+  const phoneValid = isValidVnPhone(phone);
 
   const canSubmit =
     items.length > 0 &&
     name.trim() &&
-    phone.trim() &&
+    phoneValid &&
     streetAddress.trim() &&
     addressComplete &&
     fee.status === "ready" &&
@@ -408,10 +413,17 @@ export default function CheckoutPage() {
               <input
                 required
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                onBlur={() => setPhoneBlurred(true)}
+                aria-invalid={phoneBlurred && !phoneValid}
                 className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
               />
+              {phoneBlurred && phone.trim() !== "" && !phoneValid && (
+                <p className="mt-1.5 text-[12px] text-orange-dark">{t("checkout.phoneInvalid")}</p>
+              )}
             </Field>
             <Field label={t("checkout.email")}>
               <input

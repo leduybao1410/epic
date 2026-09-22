@@ -28,6 +28,7 @@ import { verifyTurnstileForRequest } from "@/lib/turnstile";
 import { CouponQuoteApiError, CouponQuoteConfigError, couponLinesFromQuote, feeLinesFromQuote, quoteCoupon } from "@/lib/coupon";
 import { DEFAULT_LOCALE, isSupportedLocale } from "@/i18n/paths";
 import { readSessionCookie } from "@/lib/auth";
+import { isValidVnPhone } from "@/lib/phone";
 
 /**
  * Starts a SePay-paid checkout. Unlike `/api/checkout` (COD), this route
@@ -70,8 +71,11 @@ export async function POST(request: Request) {
   }
 
   const { customer } = body ?? {};
-  if (!customer || !isNonEmptyString(customer.name) || !isNonEmptyString(customer.phone)) {
-    return NextResponse.json({ error: "Customer name and phone are required" }, { status: 400 });
+  if (!customer || !isNonEmptyString(customer.name) || !isNonEmptyString(customer.phone) || !isValidVnPhone(customer.phone)) {
+    return NextResponse.json(
+      { error: "Customer name and a valid phone number (10 digits, starting with 0) are required" },
+      { status: 400 },
+    );
   }
 
   // Normalize the customer's post-merger 2-tier address (province + ward),

@@ -153,15 +153,15 @@ export type PendingOrderCoupon = {
   codes: string[];
 };
 
-/** Everything the webhook needs to create the WooCommerce order + GHN shipment, captured at checkout time. */
+/** Everything the webhook needs to create the WooCommerce order + ViettelPost shipment, captured at checkout time. */
 export type PendingOrder = {
   orderId: string;
   amount: number;
   subtotal: number;
   shippingFee: number;
   /**
-   * The real GHN-quoted fee before any free-shipping waiver, kept only so
-   * the webhook's order note has it for staff reference. Optional so a
+   * The real ViettelPost-quoted fee before any free-shipping waiver, kept
+   * only so the webhook's order note has it for staff reference. Optional so a
    * pending record written just before a deploy (during the TTL window)
    * that predates this field doesn't break parsing.
    */
@@ -175,9 +175,10 @@ export type PendingOrder = {
    *  set when the customer was signed in at checkout. Optional for legacy
    *  pending records written before accounts existed. */
   customerId?: number;
-  ghn: {
-    toDistrictId: number;
-    toWardCode: string;
+  /** Receiver details staff use to book the ViettelPost shipment from wp-admin. */
+  vtp: {
+    receiverProvinceName: string;
+    receiverAddress: string;
     items: { name: string; quantity: number; weightGrams: number }[];
   };
   createdAt: number;

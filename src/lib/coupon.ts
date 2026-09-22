@@ -18,7 +18,7 @@ import { fetchWithRetry } from "@/lib/httpRetry";
  * `/api/coupon/quote`, which keeps this file's shared secret server-side)
  * to preview a discount live, and once more from inside the checkout API
  * routes themselves right before an order is actually created — never trust
- * an earlier quote as the final amount, same rule as the GHN shipping fee.
+ * an earlier quote as the final amount, same rule as the ViettelPost shipping fee.
  *
  * Setup: install/update the `epic-advanced-coupons` plugin (v1.2.0+), set a
  * shared secret in **WooCommerce → Coupon Quote API**, and put that same
@@ -54,7 +54,7 @@ export type CouponQuoteItem = {
   product_id: number;
   variation_id?: number;
   quantity: number;
-  /** VND, trusted from the caller — same trust boundary already used for GHN's insuranceValue. Always call this with server-resolved prices (resolveCartLines()), never client-supplied ones. */
+  /** VND, trusted from the caller — same trust boundary already used for ViettelPost's insuranceValue. Always call this with server-resolved prices (resolveCartLines()), never client-supplied ones. */
   unit_price: number;
 };
 

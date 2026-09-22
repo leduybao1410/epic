@@ -5,7 +5,7 @@ import "server-only";
  * failures — specifically `TypeError: fetch failed` with an ECONNRESET/
  * ETIMEDOUT/EPIPE cause, which is a known pattern on Vercel's Node runtime
  * (undici reusing a pooled keep-alive connection the remote server already
- * closed). Every outbound call this site makes (GHN, WooCommerce, SePay,
+ * closed). Every outbound call this site makes (ViettelPost, WooCommerce, SePay,
  * the epic-payment-store plugin) goes through this so a single dropped
  * connection doesn't surface as an opaque, unretried 500 to the customer.
  *

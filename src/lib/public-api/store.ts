@@ -38,8 +38,8 @@ const FACTS = {
   } as Bilingual,
   publicHolidays: { en: "8:00–22:00 on public holidays", vi: "8:00–22:00 ngày lễ" } as Bilingual,
   shippingScope: {
-    en: "Nationwide across Việt Nam via GHN.",
-    vi: "Toàn quốc qua GHN.",
+    en: "Nationwide across Việt Nam via ViettelPost.",
+    vi: "Toàn quốc qua ViettelPost.",
   } as Bilingual,
   shippingHcmc: {
     en: "HCMC inner districts within 24h of dispatch.",
@@ -149,7 +149,7 @@ export function buildStoreInfo(lang: Locale) {
     services,
     payments: PAYMENTS.map((p) => pick(p, lang)),
     shipping: {
-      carrier: "GHN",
+      carrier: "ViettelPost",
       scope: pick(FACTS.shippingScope, lang),
       windows: [pick(FACTS.shippingHcmc, lang), pick(FACTS.shippingProvinces, lang)],
       wholesale: pick(FACTS.wholesaleDelivery, lang),

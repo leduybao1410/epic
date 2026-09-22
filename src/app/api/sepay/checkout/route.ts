@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { calculateFee, GhnApiError, GhnConfigError } from "@/lib/ghn";
+import { calculateFee, VtpApiError, VtpConfigError } from "@/lib/viettelpost";
 import {
   cartSubtotal,
   cartWeightGrams,
@@ -11,11 +11,12 @@ import {
 import { getFreeShippingMinSubtotal } from "@/lib/woocommerce";
 import { ProductsUnavailableError } from "@/lib/products";
 import {
+  formatDeliveryAddress,
   InvalidAddressError,
   normalizeCheckoutAddress,
   UnresolvableAddressError,
   type CheckoutAddressInput,
-} from "@/lib/ghn-address";
+} from "@/lib/viettelpost-address";
 import { buildCheckoutForm, generateSepayOrderId, getCallbackBaseUrl, SepayConfigError } from "@/lib/sepay";
 import {
   PENDING_ORDER_TTL_SECONDS,
@@ -73,9 +74,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Customer name and phone are required" }, { status: 400 });
   }
 
-  // Normalize the customer's address (old 3-tier or new 2-tier structure) to
-  // GHN's old numeric codes, same as the COD route. This is what gets stashed
-  // on the pending order and later becomes the WooCommerce order + shipment.
+  // Normalize the customer's post-merger 2-tier address (province + ward),
+  // same as the COD route. This is what gets stashed on the pending order and
+  // later becomes the WooCommerce order + shipment.
   let address;
   try {
     address = await normalizeCheckoutAddress(body?.address);
@@ -114,14 +115,14 @@ export async function POST(request: Request) {
   // FREE_SHIPPING_MIN_WEIGHT_GRAMS in src/lib/cart.ts).
   const freeShipping = isFreeShippingEligible(subtotal, weightGrams, freeShippingThreshold);
 
-  // The real GHN-quoted fee is still stashed on the pending order (when GHN
-  // could quote one) so the webhook's order note has it for staff
-  // reference.
+  // The real ViettelPost-quoted fee is still stashed on the pending order
+  // (when ViettelPost could quote one) so the webhook's order note has it for
+  // staff reference.
   let realShippingFee: number | undefined;
   try {
     const fee = await calculateFee({
-      toDistrictId: address.districtId,
-      toWardCode: address.wardCode,
+      receiverProvinceName: address.provinceName,
+      receiverAddress: formatDeliveryAddress(address),
       insuranceValue: subtotal,
       items: lines.map((l) => ({
         name: l.bean.name,
@@ -131,10 +132,10 @@ export async function POST(request: Request) {
     });
     realShippingFee = fee.total;
   } catch (err) {
-    if (err instanceof GhnConfigError) {
+    if (err instanceof VtpConfigError) {
       return NextResponse.json({ error: err.message }, { status: 500 });
     }
-    if (err instanceof GhnApiError) {
+    if (err instanceof VtpApiError) {
       if (!freeShipping) {
         return NextResponse.json(
           { error: `Could not calculate shipping for this address: ${err.message}` },
@@ -142,9 +143,10 @@ export async function POST(request: Request) {
         );
       }
       // Order already qualifies for free shipping either way — same
-      // tolerance as the COD checkout route: a GHN quote failure (most
-      // likely a bulk order's weight exceeding GHN's standard parcel
-      // limits) doesn't need to block it. realShippingFee stays undefined.
+      // tolerance as the COD checkout route: a ViettelPost quote failure
+      // (most likely a bulk order's weight exceeding ViettelPost's standard
+      // parcel limits) doesn't need to block it. realShippingFee stays
+      // undefined.
     } else {
       throw err;
     }
@@ -259,7 +261,7 @@ export async function POST(request: Request) {
         email: customer.email,
         address_1: address.streetAddress,
         address_2: address.wardName,
-        city: address.districtName,
+        city: address.wardName,
         state: address.provinceName,
         country: "VN",
       },
@@ -268,14 +270,14 @@ export async function POST(request: Request) {
         phone: customer.phone,
         address_1: address.streetAddress,
         address_2: address.wardName,
-        city: address.districtName,
+        city: address.wardName,
         state: address.provinceName,
         country: "VN",
       },
       customerId: session?.wcCustomerId ?? undefined,
-      ghn: {
-        toDistrictId: address.districtId,
-        toWardCode: address.wardCode,
+      vtp: {
+        receiverProvinceName: address.provinceName,
+        receiverAddress: formatDeliveryAddress(address),
         items: lines.map((l) => ({
           name: l.bean.name,
           quantity: l.quantity,

@@ -557,8 +557,10 @@
       "phonePlaceholder": "0901234567",
       "directConsult": "I'd like a direct consultation in Ho Chi Minh City",
       "directConsultHint": "Tick this to meet us in person. Available in Ho Chi Minh City only — we'll ask for an address.",
-      "province": "Province / City (Ho Chi Minh City only)",
+      "province": "Province / City",
       "selectProvince": "Select province/city",
+      "loadingProvince": "Loading…",
+      "errorProvince": "Couldn't load Ho Chi Minh City's wards — please try again.",
       "ward": "Ward / Commune",
       "selectWardFirst": "Select a province first",
       "searchWard": "Type to search ward…",
@@ -736,7 +738,7 @@
       "paymentMethod": "Payment method",
       "paymentCod": "Cash on delivery (COD)",
       "paymentSepay": "Bank transfer (SePay)",
-      "tracking": "GHN tracking code",
+      "tracking": "ViettelPost tracking code",
       "eta": "Estimated delivery",
       "etaPending": "We'll share your tracking code and estimated delivery time as soon as your order ships.",
       "orderDetails": "Order details",
@@ -758,7 +760,7 @@
       "step2Title": "Roast & pack",
       "step2Body": "Your coffee is roasted to order and carefully packed at the roastery.",
       "step3Title": "Delivery",
-      "step3Body": "Your order ships via GHN — you'll receive a tracking code with an estimated delivery window.",
+      "step3Body": "Your order ships via ViettelPost — you'll receive a tracking code with an estimated delivery window.",
       "manualFollowUp": "We'll confirm shipping details with you shortly.",
       "needHelp": "Need a hand?",
       "needHelpBody": "The Epic team is here to help — drop by 49 Ngô Thời Nhiệm, District 3 (open 7:00–22:30) or reach us on Zalo, Facebook or Instagram.",
@@ -784,7 +786,7 @@
         },
         {
           "question": "Does Epic ship coffee nationwide?",
-          "answer": "Yes. Every order is roasted to order in Sài Gòn and shipped across Việt Nam via GHN. HCMC inner districts usually arrive within 24 hours of dispatch; all other provinces and cities take 24 to 120 hours."
+          "answer": "Yes. Every order is roasted to order in Sài Gòn and shipped across Việt Nam via ViettelPost. HCMC inner districts usually arrive within 24 hours of dispatch; all other provinces and cities take 24 to 120 hours."
         },
         {
           "question": "What kind of coffee does Epic specialize in?",
@@ -812,7 +814,7 @@
         },
         {
           "question": "Do you ship coffee nationwide in Việt Nam?",
-          "answer": "Yes. We roast to order in Sài Gòn and ship across Việt Nam with GHN. HCMC inner districts usually receive orders within 24 hours of dispatch; other provinces take 24 to 120 hours."
+          "answer": "Yes. We roast to order in Sài Gòn and ship across Việt Nam with ViettelPost. HCMC inner districts usually receive orders within 24 hours of dispatch; other provinces take 24 to 120 hours."
         },
         {
           "question": "Can I buy your coffee wholesale?",
@@ -980,7 +982,7 @@
     },
     "shipping": {
       "title": "Shipping Policy",
-      "description": "Epic coffee is roasted to order in Sài Gòn and shipped across Việt Nam via GHN — delivery windows, shipping fees and how to receive your order."
+      "description": "Epic coffee is roasted to order in Sài Gòn and shipped across Việt Nam via ViettelPost — delivery windows, shipping fees and how to receive your order."
     },
     "returns": {
       "title": "Return & Exchange Policy",
@@ -1016,7 +1018,7 @@
     "payment": "Payment",
     "cod": "Cash on delivery (COD)",
     "paid": "Paid",
-    "tracking": "GHN tracking",
+    "tracking": "ViettelPost tracking",
     "eta": "Estimated delivery",
     "codDue": "Due on delivery",
     "notShipped": "We'll share your tracking code and estimated delivery time as soon as your order ships.",
@@ -1158,13 +1160,13 @@
     "shipping": {
       "eyebrow": "Policies · Shipping",
       "title": "Shipping Policy",
-      "intro": "Every order is roasted fresh to order at the roastery in Sài Gòn, carefully packed, then shipped across Việt Nam with our delivery partner GHN.",
+      "intro": "Every order is roasted fresh to order at the roastery in Sài Gòn, carefully packed, then shipped across Việt Nam with our delivery partner ViettelPost.",
       "updated": "Last updated: 01/08/2026",
       "sections": [
         {
           "title": "1. How we ship",
           "body": [
-            "Once an order is confirmed, the coffee is roasted to order, rested and packed at the roastery, then handed to GHN — our standard nationwide service — for delivery to the address you provided.",
+            "Once an order is confirmed, the coffee is roasted to order, rested and packed at the roastery, then handed to ViettelPost — our standard nationwide service — for delivery to the address you provided.",
             "We'll call to confirm your order during opening hours (7:00–22:30) before it ships."
           ]
         },
@@ -1182,7 +1184,7 @@
         {
           "title": "3. Shipping fees",
           "body": [
-            "Shipping fees follow GHN's published rate card, based on the destination region and order weight, and are shown at checkout before you place your order.",
+            "Shipping fees follow ViettelPost's published rate card, based on the destination region and order weight, and are shown at checkout before you place your order.",
             "Any free-shipping promotions (when available) are applied automatically via coupon at checkout."
           ]
         },

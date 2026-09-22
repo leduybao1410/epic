@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { calculateFee, GhnApiError, GhnConfigError } from "@/lib/ghn";
+import { calculateFee, VtpApiError, VtpConfigError } from "@/lib/viettelpost";
 import {
   createOrder,
   getFreeShippingMinSubtotal,
@@ -17,11 +17,12 @@ import {
   type CartLine,
 } from "@/lib/cart";
 import {
+  formatDeliveryAddress,
   InvalidAddressError,
   normalizeCheckoutAddress,
   UnresolvableAddressError,
   type CheckoutAddressInput,
-} from "@/lib/ghn-address";
+} from "@/lib/viettelpost-address";
 import { ProductsUnavailableError } from "@/lib/products";
 import { formatVnd } from "@/lib/currency";
 import { verifyTurnstileForRequest } from "@/lib/turnstile";
@@ -75,9 +76,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Customer name and phone are required" }, { status: 400 });
   }
 
-  // Normalize the customer's address (old 3-tier or new 2-tier structure) to
-  // GHN's old numeric codes — every step below (fee quote, order fields)
-  // works on the normalized result.
+  // Normalize the customer's post-merger 2-tier address (province + ward) and
+  // resolve it against ViettelPost's master data — every step below (fee
+  // quote, order fields) works on the normalized result.
   let address;
   try {
     address = await normalizeCheckoutAddress(body?.address);
@@ -123,8 +124,8 @@ export async function POST(request: Request) {
   let realShippingFee: number | undefined;
   try {
     const fee = await calculateFee({
-      toDistrictId: address.districtId,
-      toWardCode: address.wardCode,
+      receiverProvinceName: address.provinceName,
+      receiverAddress: formatDeliveryAddress(address),
       insuranceValue: subtotal,
       items: lines.map((l) => ({
         name: l.bean.name,
@@ -134,10 +135,10 @@ export async function POST(request: Request) {
     });
     realShippingFee = fee.total;
   } catch (err) {
-    if (err instanceof GhnConfigError) {
+    if (err instanceof VtpConfigError) {
       return NextResponse.json({ error: err.message }, { status: 500 });
     }
-    if (err instanceof GhnApiError) {
+    if (err instanceof VtpApiError) {
       if (!freeShipping) {
         return NextResponse.json(
           { error: `Could not calculate shipping for this address: ${err.message}` },
@@ -145,17 +146,17 @@ export async function POST(request: Request) {
         );
       }
       // Order already qualifies for free shipping either way (subtotal or
-      // the >=10kg bulk-weight rule) — a GHN quote failure here (most
-      // likely this order's weight exceeding GHN's standard parcel-size
-      // limits, for a genuinely large wholesale order) doesn't need to
-      // block it. realShippingFee stays undefined; the order note below
-      // flags that staff need to arrange/cost the shipment manually.
+      // the >=10kg bulk-weight rule) — a ViettelPost quote failure here
+      // (most likely this order's weight exceeding ViettelPost's standard
+      // parcel-size limits, for a genuinely large wholesale order) doesn't
+      // need to block it. realShippingFee stays undefined; the order note
+      // below flags that staff need to arrange/cost the shipment manually.
     } else {
       throw err;
     }
   }
 
-  // Coupon quoting is handled separately from the GHN/threshold block above
+  // Coupon quoting is handled separately from the ViettelPost/threshold block above
   // so a coupon-infra failure never blocks a checkout that isn't even using
   // one — the overwhelming majority of orders. Only a customer-typed code
   // that we then can't verify fails the request; if no code was typed, an
@@ -197,20 +198,20 @@ export async function POST(request: Request) {
   const discountAmount = couponResult.discountAmount;
 
   // Free shipping (by subtotal or bulk weight): the customer pays 0
-  // shipping, but the real GHN-quoted fee (what staff will actually book/
-  // pay for the shipment), when GHN could quote one, is still recorded in
-  // the order note below so it isn't lost.
+  // shipping, but the real ViettelPost-quoted fee (what staff will actually
+  // book/pay for the shipment), when ViettelPost could quote one, is still
+  // recorded in the order note below so it isn't lost.
   const shippingFee = freeShipping ? 0 : (realShippingFee as number);
 
   const total = subtotal + shippingFee - discountAmount;
 
-  // Create the WooCommerce order — this is the order-of-record. GHN
+  // Create the WooCommerce order — this is the order-of-record. ViettelPost
   // shipment booking is deliberately NOT done here: it used to fire
   // automatically right after order creation, but shipments (COD amount,
   // recipient, weight) now always get a staff review first — see the
-  // "Create GHN shipment(s)" bulk action and the per-order "Ship via GHN"
-  // button in the epic-ghn-shipping wp-admin plugin. This route's whole job
-  // ends at placing the order.
+  // "Create ViettelPost shipment(s)" bulk action and the per-order "Ship via
+  // ViettelPost" button in the epic-viettelpost-shipping wp-admin plugin.
+  // This route's whole job ends at placing the order.
   const session = await readSessionCookie();
   let order;
   try {
@@ -238,7 +239,7 @@ export async function POST(request: Request) {
         email: customer.email,
         address_1: address.streetAddress,
         address_2: address.wardName,
-        city: address.districtName,
+        city: address.wardName,
         state: address.provinceName,
         country: "VN",
       },
@@ -247,7 +248,7 @@ export async function POST(request: Request) {
         phone: customer.phone,
         address_1: address.streetAddress,
         address_2: address.wardName,
-        city: address.districtName,
+        city: address.wardName,
         state: address.provinceName,
         country: "VN",
       },
@@ -257,10 +258,7 @@ export async function POST(request: Request) {
       // the language they shopped in.
       metaData: [{ key: "_epic_locale", value: locale }],
       internalNote:
-        `GHN address codes — province:${address.provinceId} district:${address.districtId} ward:${address.wardCode}.` +
-        (address.structure === "new" && address.newProvinceName && address.newWardName
-          ? ` Address entered in new (post-merger) format — ${address.newProvinceName}, ${address.newWardName}; converted to pre-merger GHN codes.`
-          : "") +
+        `ViettelPost — receiver province:${address.provinceName} (VTP id ${address.vtpProvinceId}), ward:${address.wardName}, address:${formatDeliveryAddress(address)}.` +
         ` COD total ${formatVnd(total)}.` +
         (freeShipping
           ? ` Free shipping applied (${
@@ -269,8 +267,8 @@ export async function POST(request: Request) {
                 : `subtotal ${formatVnd(subtotal)} ≥ ${formatVnd(freeShippingThreshold)}`
             })` +
             (realShippingFee !== undefined
-              ? ` — real GHN quote was ${formatVnd(realShippingFee)}, waived for the customer.`
-              : ` — GHN could not quote this order (likely its weight exceeds GHN's standard parcel limits); arrange and cost shipping manually.`)
+              ? ` — real ViettelPost quote was ${formatVnd(realShippingFee)}, waived for the customer.`
+              : ` — ViettelPost could not quote this order (likely its weight exceeds ViettelPost's standard parcel limits); arrange and cost shipping manually.`)
           : "") +
         (discountAmount > 0
           ? ` Coupon(s) applied: ${couponResult.items.map((i) => i.code).join(", ")} — ${formatVnd(discountAmount)} off.`
@@ -291,8 +289,8 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     orderNumber: order.number,
-    // No GHN shipment exists yet at this point, by design — see the comment
-    // above. trackingCode/eta stay null until staff book it from wp-admin;
+    // No ViettelPost shipment exists yet at this point, by design — see the
+    // comment above. trackingCode/eta stay null until staff book it from wp-admin;
     // the success page already renders the tracking row conditionally, so
     // it just quietly doesn't show one yet.
     trackingCode: null,

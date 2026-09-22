@@ -42,7 +42,7 @@
     },
     "shipping": {
       "title": "배송 정책",
-      "description": "Epic 커피는 사이공에서 주문 시 로스팅되어 GHN으로 베트남 전역에 배송됩니다 — 배송 기간, 배송비, 수령 방법."
+      "description": "Epic 커피는 사이공에서 주문 시 로스팅되어 ViettelPost으로 베트남 전역에 배송됩니다 — 배송 기간, 배송비, 수령 방법."
     },
     "returns": {
       "title": "반품 & 교환 정책",
@@ -78,7 +78,7 @@
     "payment": "결제",
     "cod": "착불 (COD)",
     "paid": "결제 완료",
-    "tracking": "GHN 운송장",
+    "tracking": "ViettelPost 운송장",
     "eta": "예상 배송",
     "codDue": "배송 시 결제",
     "notShipped": "발송되는 즉시 운송장 번호와 예상 배송 시간을 알려드릴게요.",

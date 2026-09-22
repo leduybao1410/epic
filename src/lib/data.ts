@@ -63,7 +63,7 @@ export type Bean = {
    */
   brewMethods: BrewMethod[];
   /**
-   * Shipping weight in grams, used for GHN fee calculation and shipment
+   * Shipping weight in grams, used for ViettelPost fee calculation and shipment
    * creation. Defaults to 250 (a standard retail bag) — replace with the
    * real per-product weight once known.
    */

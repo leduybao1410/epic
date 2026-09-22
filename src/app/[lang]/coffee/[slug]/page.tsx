@@ -161,7 +161,7 @@ function buildProductJsonLd(
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
       // Merchant listings (Google) requires shipping + return-policy markup
-      // on the offer. Values mirror the actual policies: GHN standard
+      // on the offer. Values mirror the actual policies: ViettelPost standard
       // nationwide shipping with a free-shipping threshold (admin-editable
       // in WooCommerce, see lib/cart.ts), and a 7-day finite return window
       // (see the /returns policy page). merchantReturnLink points at the

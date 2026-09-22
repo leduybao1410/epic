@@ -42,7 +42,7 @@
     },
     "shipping": {
       "title": "配送政策",
-      "description": "Epic 咖啡在西贡按单烘焙，并通过 GHN 配送至越南全境——送达时效、运费以及如何收货。"
+      "description": "Epic 咖啡在西贡按单烘焙，并通过 ViettelPost 配送至越南全境——送达时效、运费以及如何收货。"
     },
     "returns": {
       "title": "退换政策",
@@ -78,7 +78,7 @@
     "payment": "支付",
     "cod": "货到付款（COD）",
     "paid": "已付款",
-    "tracking": "GHN 物流",
+    "tracking": "ViettelPost 物流",
     "eta": "预计送达",
     "codDue": "送达时应付",
     "notShipped": "订单一经发出，我们会立即提供快递单号与预计送达时间。",

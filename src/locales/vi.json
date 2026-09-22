@@ -557,8 +557,10 @@
       "phonePlaceholder": "0901234567",
       "directConsult": "Tôi muốn được tư vấn trực tiếp tại TP. Hồ Chí Minh",
       "directConsultHint": "Tick để gặp trực tiếp. Chỉ áp dụng tại TP. Hồ Chí Minh — chúng tôi sẽ hỏi địa chỉ.",
-      "province": "Tỉnh / Thành phố (chỉ TP. Hồ Chí Minh)",
+      "province": "Tỉnh / Thành phố",
       "selectProvince": "Chọn tỉnh/thành phố",
+      "loadingProvince": "Đang tải…",
+      "errorProvince": "Không tải được phường/xã của TP. Hồ Chí Minh — vui lòng thử lại.",
       "ward": "Phường / Xã",
       "selectWardFirst": "Chọn tỉnh/thành phố trước",
       "searchWard": "Nhập để tìm phường/xã…",
@@ -736,7 +738,7 @@
       "paymentMethod": "Phương thức thanh toán",
       "paymentCod": "Thanh toán khi nhận hàng (COD)",
       "paymentSepay": "Chuyển khoản ngân hàng (SePay)",
-      "tracking": "Mã vận đơn GHN",
+      "tracking": "Mã vận đơn ViettelPost",
       "eta": "Dự kiến giao hàng",
       "etaPending": "Chúng tôi sẽ thông báo mã vận đơn và thời gian giao dự kiến ngay khi hàng được gửi đi.",
       "orderDetails": "Thông tin đơn hàng",
@@ -758,7 +760,7 @@
       "step2Title": "Rang & đóng gói",
       "step2Body": "Cà phê được rang mới theo đơn và đóng gói kỹ lưỡng ngay tại xưởng.",
       "step3Title": "Giao hàng",
-      "step3Body": "Đơn hàng được gửi qua GHN — bạn sẽ nhận được mã vận đơn kèm thời gian giao dự kiến.",
+      "step3Body": "Đơn hàng được gửi qua ViettelPost — bạn sẽ nhận được mã vận đơn kèm thời gian giao dự kiến.",
       "manualFollowUp": "Chúng tôi sẽ liên hệ xác nhận thông tin vận chuyển với bạn sớm nhất.",
       "needHelp": "Cần hỗ trợ?",
       "needHelpBody": "Đội ngũ Epic sẵn sàng giúp bạn — hãy ghé quầy tại 49 Ngô Thời Nhiệm, Quận 3 (mở cửa 7:00–22:30) hoặc nhắn chúng tôi qua Zalo, Facebook hoặc Instagram.",
@@ -784,7 +786,7 @@
         },
         {
           "question": "Epic có giao cà phê toàn quốc không?",
-          "answer": "Có. Mỗi đơn đều được rang theo yêu cầu tại Sài Gòn và giao đi khắp Việt Nam qua GHN. Nội thành TP. HCM thường nhận trong 24 giờ sau khi gửi hàng; các tỉnh thành khác mất từ 24 đến 120 giờ."
+          "answer": "Có. Mỗi đơn đều được rang theo yêu cầu tại Sài Gòn và giao đi khắp Việt Nam qua ViettelPost. Nội thành TP. HCM thường nhận trong 24 giờ sau khi gửi hàng; các tỉnh thành khác mất từ 24 đến 120 giờ."
         },
         {
           "question": "Epic chuyên về loại cà phê nào?",
@@ -812,7 +814,7 @@
         },
         {
           "question": "Có giao cà phê toàn quốc tại Việt Nam không?",
-          "answer": "Có. Chúng tôi rang theo đơn tại Sài Gòn và giao đi khắp Việt Nam qua GHN. Nội thành TP. HCM thường nhận trong 24 giờ sau khi gửi; các tỉnh khác mất 24 đến 120 giờ."
+          "answer": "Có. Chúng tôi rang theo đơn tại Sài Gòn và giao đi khắp Việt Nam qua ViettelPost. Nội thành TP. HCM thường nhận trong 24 giờ sau khi gửi; các tỉnh khác mất 24 đến 120 giờ."
         },
         {
           "question": "Tôi có thể mua cà phê sỉ không?",
@@ -980,7 +982,7 @@
     },
     "shipping": {
       "title": "Chính Sách Vận Chuyển",
-      "description": "Cà phê Epic được rang theo đơn tại Sài Gòn và giao đi khắp Việt Nam qua GHN — thời gian giao, phí vận chuyển và cách nhận hàng."
+      "description": "Cà phê Epic được rang theo đơn tại Sài Gòn và giao đi khắp Việt Nam qua ViettelPost — thời gian giao, phí vận chuyển và cách nhận hàng."
     },
     "returns": {
       "title": "Chính Sách Đổi Trả",
@@ -1016,7 +1018,7 @@
     "payment": "Thanh toán",
     "cod": "Thanh toán khi nhận hàng (COD)",
     "paid": "Đã thanh toán",
-    "tracking": "Mã vận đơn GHN",
+    "tracking": "Mã vận đơn ViettelPost",
     "eta": "Dự kiến giao hàng",
     "codDue": "Số tiền thu hộ",
     "notShipped": "Chúng tôi sẽ thông báo mã vận đơn và thời gian giao dự kiến ngay khi hàng được gửi đi.",
@@ -1158,13 +1160,13 @@
     "shipping": {
       "eyebrow": "Chính sách · Vận chuyển",
       "title": "Chính sách vận chuyển",
-      "intro": "Mỗi đơn cà phê được rang mới theo yêu cầu tại xưởng rang Sài Gòn, sau đó đóng gói cẩn thận và giao đi khắp Việt Nam qua đối tác vận chuyển GHN.",
+      "intro": "Mỗi đơn cà phê được rang mới theo yêu cầu tại xưởng rang Sài Gòn, sau đó đóng gói cẩn thận và giao đi khắp Việt Nam qua đối tác vận chuyển ViettelPost.",
       "updated": "Cập nhật lần cuối: 01/08/2026",
       "sections": [
         {
           "title": "1. Phương thức vận chuyển",
           "body": [
-            "Sau khi đơn hàng được xác nhận, cà phê được rang mới, ủ nghỉ và đóng gói ngay tại xưởng, sau đó bàn giao cho GHN — dịch vụ tiêu chuẩn trên toàn quốc — để giao đến địa chỉ Quý khách đã đăng ký.",
+            "Sau khi đơn hàng được xác nhận, cà phê được rang mới, ủ nghỉ và đóng gói ngay tại xưởng, sau đó bàn giao cho ViettelPost — dịch vụ tiêu chuẩn trên toàn quốc — để giao đến địa chỉ Quý khách đã đăng ký.",
             "Chúng tôi sẽ gọi điện xác nhận đơn hàng trong giờ mở cửa (7:00–22:30) trước khi gửi hàng."
           ]
         },
@@ -1182,7 +1184,7 @@
         {
           "title": "3. Phí vận chuyển",
           "body": [
-            "Phí vận chuyển được tính theo biểu phí công khai của GHN, phụ thuộc vào từng vùng địa lý và trọng lượng đơn hàng, và được hiển thị trực tiếp tại bước thanh toán trước khi Quý khách đặt hàng.",
+            "Phí vận chuyển được tính theo biểu phí công khai của ViettelPost, phụ thuộc vào từng vùng địa lý và trọng lượng đơn hàng, và được hiển thị trực tiếp tại bước thanh toán trước khi Quý khách đặt hàng.",
             "Các chương trình miễn phí vận chuyển (nếu có) sẽ được áp dụng tự động qua mã giảm giá tại bước thanh toán."
           ]
         },

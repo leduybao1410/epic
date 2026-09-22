@@ -1,7 +1,7 @@
 /**
  * Prices in `src/lib/data.ts` are stored as pre-formatted Vietnamese-dong
- * strings, e.g. "95.000₫" (dot as thousands separator, ₫ suffix). GHN and
- * WooCommerce both need plain numeric VND amounts, so this module is the
+ * strings, e.g. "95.000₫" (dot as thousands separator, ₫ suffix). ViettelPost
+ * and WooCommerce both need plain numeric VND amounts, so this module is the
  * single place that converts between the two.
  */
 

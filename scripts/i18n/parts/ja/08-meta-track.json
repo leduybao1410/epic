@@ -42,7 +42,7 @@
     },
     "shipping": {
       "title": "配送ポリシー",
-      "description": "Epicのコーヒーはサイゴンで注文ごとに焙煎し、GHNでベトナム全土へお届け — お届け期間、送料、受け取り方法。"
+      "description": "Epicのコーヒーはサイゴンで注文ごとに焙煎し、ViettelPostでベトナム全土へお届け — お届け期間、送料、受け取り方法。"
     },
     "returns": {
       "title": "返品 & 交換ポリシー",
@@ -78,7 +78,7 @@
     "payment": "支払い",
     "cod": "代金引換（COD）",
     "paid": "支払い済み",
-    "tracking": "GHN追跡",
+    "tracking": "ViettelPost追跡",
     "eta": "お届け予定",
     "codDue": "受け取り時にお支払い",
     "notShipped": "発送され次第、追跡番号とお届け予定時間をお知らせします。",

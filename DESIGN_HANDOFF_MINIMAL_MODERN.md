@@ -68,4 +68,4 @@ All defined in `website/src/app/globals.css` under `@theme`, using the **same to
 - No hardcoded hex colors remain outside `globals.css` (`grep -rE '#[0-9a-fA-F]{6}' src/**/*.tsx` → 0 results).
 
 ## Not Changed
-Copy, product/menu data, WooCommerce/GHN/SePay integration, cart and checkout logic, i18n strings and routing, image assets. This was scoped to visual pattern only, per the brief: keep existing photography and copy, change the design language around them.
+Copy, product/menu data, WooCommerce/ViettelPost/SePay integration, cart and checkout logic, i18n strings and routing, image assets. This was scoped to visual pattern only, per the brief: keep existing photography and copy, change the design language around them.

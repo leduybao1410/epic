@@ -116,10 +116,10 @@ export type WcAddress = {
   first_name: string;
   phone: string;
   address_1: string;
-  /** GHN ward name */
+  /** ViettelPost ward name */
   address_2?: string;
-  city: string; // GHN district name
-  state: string; // GHN province name
+  city: string; // ViettelPost ward name (post-merger 2-tier address has no district)
+  state: string; // ViettelPost province name
   country: "VN";
 };
 
@@ -181,7 +181,7 @@ export type CreateWcOrderInput = {
    * Omitted (guest) for anonymous checkouts.
    */
   customerId?: number;
-  /** Private note visible only in wp-admin, e.g. GHN address codes for debugging. */
+  /** Private note visible only in wp-admin, e.g. ViettelPost address details for debugging. */
   customerNote?: string;
   internalNote: string;
   /** Defaults to COD, unpaid — pass an explicit prepaid method (e.g. SePay) to override. */
@@ -217,8 +217,8 @@ export function createOrder(input: CreateWcOrderInput) {
       line_items: input.lineItems,
       shipping_lines: [
         {
-          method_id: "ghn",
-          method_title: "GHN — Giao Hàng Nhanh",
+          method_id: "viettelpost",
+          method_title: "ViettelPost",
           total: String(Math.round(input.shippingFee)),
         },
       ],
@@ -244,15 +244,15 @@ export function createOrder(input: CreateWcOrderInput) {
 
 export function attachShipmentToOrder(
   orderId: number,
-  ghnOrderCode: string,
+  vtpOrderNumber: string,
   expectedDeliveryTime?: string,
 ) {
   return wcFetch<WcOrder>(`/orders/${orderId}`, {
     method: "PUT",
     body: {
       meta_data: [
-        { key: "_ghn_order_code", value: ghnOrderCode },
-        { key: "_ghn_expected_delivery", value: expectedDeliveryTime ?? "" },
+        { key: "_vtp_order_number", value: vtpOrderNumber },
+        { key: "_vtp_expected_delivery", value: expectedDeliveryTime ?? "" },
       ],
     },
   });
@@ -260,9 +260,9 @@ export function attachShipmentToOrder(
 
 /**
  * Reads the free-shipping minimum order subtotal from WooCommerce → Settings
- * → GHN Shipping → "Free shipping minimum order amount" (added by the
- * `epic-ghn-shipping` plugin as setting id
- * `epic_ghn_free_shipping_min_subtotal` in the `epic_ghn_shipping` settings
+ * → ViettelPost Shipping → "Free shipping minimum order amount" (added by
+ * the `epic-viettelpost-shipping` plugin as setting id
+ * `epic_vtp_free_shipping_min_subtotal` in the `epic_vtp_shipping` settings
  * group) via WooCommerce's own Settings REST endpoint. This is what makes
  * the threshold admin-editable without a site deploy: an admin changes the
  * number in wp-admin, and the next checkout — once the short cache below
@@ -281,7 +281,7 @@ export function attachShipmentToOrder(
 export async function getFreeShippingMinSubtotal(): Promise<number> {
   try {
     const setting = await wcFetch<{ value?: unknown }>(
-      "/settings/epic_ghn_shipping/epic_ghn_free_shipping_min_subtotal",
+      "/settings/epic_vtp_shipping/epic_vtp_free_shipping_min_subtotal",
       { revalidateSeconds: 120 },
     );
     const parsed = Number(setting?.value);
@@ -295,7 +295,7 @@ export async function getFreeShippingMinSubtotal(): Promise<number> {
   return DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL;
 }
 
-/** Marks an order as needing manual follow-up when GHN shipment creation fails. */
+/** Marks an order as needing manual follow-up when ViettelPost shipment creation fails. */
 export function flagOrderForManualShipping(orderId: number, reason: string) {
   return wcFetch<WcOrder>(`/orders/${orderId}`, {
     method: "PUT",
@@ -305,7 +305,7 @@ export function flagOrderForManualShipping(orderId: number, reason: string) {
       await wcFetch(`/orders/${orderId}/notes`, {
         method: "POST",
         body: {
-          note: `GHN shipment creation failed — needs manual booking. Reason: ${reason}`,
+          note: `ViettelPost shipment creation failed — needs manual booking. Reason: ${reason}`,
           customer_note: false,
         },
       });

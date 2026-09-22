@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useI18n } from "@/i18n/use-locale";
-import { isHoChiMinhProvince } from "@/lib/data";
+import { HCMC_PROVINCE_NAME, isHoChiMinhProvince } from "@/lib/data";
 import { Turnstile } from "@/components/Turnstile";
 import {
-  NewProvinceSelect,
   NewWardSelect,
   addressSelectClassName,
 } from "@/components/VietnamNewAddressSelect";
@@ -52,18 +51,44 @@ export function ContactForm() {
   const [wardName, setWardName] = useState("");
   const [street, setStreet] = useState("");
   const [message, setMessage] = useState("");
+  const [provinceError, setProvinceError] = useState(false);
   const { t } = useI18n();
 
   // Suffix for the optional fields, e.g. "Email (optional)".
   const optional = t("contact.form.optional", "(optional)");
 
-  function handleProvinceChange(code: string, province: string) {
-    setProvinceCode(code);
-    setProvinceName(province);
-    setWardCode("");
-    setWardName("");
-    if (addressError) setAddressError(false);
-  }
+  // Direct consultations are HCMC-only, so the city is fixed — resolve its
+  // province code from the same bundled list the ward picker uses (needed to
+  // load HCMC's wards) and lock the field, rather than asking the visitor to
+  // pick a city that could only ever be one value.
+  useEffect(() => {
+    if (!directConsult || provinceCode) return;
+    let cancelled = false;
+    fetch("/api/viettelpost/new-provinces")
+      .then((r) => r.json())
+      .then((data: { code: string; name: string }[]) => {
+        if (cancelled) return;
+        const hcmc = Array.isArray(data)
+          ? data.find((p) => isHoChiMinhProvince(p.name))
+          : undefined;
+        if (hcmc) {
+          setProvinceCode(hcmc.code);
+          setProvinceName(hcmc.name);
+          setProvinceError(false);
+        } else {
+          setProvinceError(true);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setProvinceError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [directConsult, provinceCode]);
+
+  // Derived (not stored) so no setState fires synchronously in the effect.
+  const provinceLoading = directConsult && provinceCode === "" && !provinceError;
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -220,17 +245,28 @@ export function ContactForm() {
       {directConsult && (
         <div className="grid gap-[14px] rounded-lg border border-border-strong bg-alt/50 p-[14px]">
           <Field label={t("contact.form.province")}>
-            <NewProvinceSelect
-              value={provinceCode}
-              onChange={handleProvinceChange}
-              placeholder={t("contact.form.selectProvince")}
+            <input
+              type="text"
+              value={provinceName || HCMC_PROVINCE_NAME}
+              readOnly
+              aria-readonly="true"
+              className={`${addressSelectClassName} cursor-not-allowed bg-alt/60`}
             />
           </Field>
+          {provinceError && (
+            <span role="alert" className="block text-[12px] leading-[1.5] text-orange-dark">
+              {t("contact.form.errorProvince")}
+            </span>
+          )}
 
           <Field label={t("contact.form.ward")}>
             {provinceCode === "" ? (
               <select disabled value="" className={addressSelectClassName}>
-                <option value="">{t("contact.form.selectWardFirst")}</option>
+                <option value="">
+                  {provinceLoading
+                    ? t("contact.form.loadingProvince", "Loading…")
+                    : t("contact.form.selectWardFirst")}
+                </option>
               </select>
             ) : (
               <NewWardSelect

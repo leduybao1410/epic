@@ -51,8 +51,8 @@ export function requireGatewayConfig() {
 /**
  * The form action for the hosted checkout — the browser POSTs the signed
  * form here and SePay redirects to its payment page. Selected by
- * `IS_PRODUCTION` (the same flag that picks GHN's dev/prod credentials), so
- * a sandbox checkout never touches the live SePay gateway.
+ * `IS_PRODUCTION`, so a sandbox checkout never touches the live SePay
+ * gateway.
  */
 export function getCheckoutInitUrl(): string {
   return Boolean(process.env.IS_PRODUCTION)

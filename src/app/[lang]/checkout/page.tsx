@@ -19,10 +19,6 @@ import {
   saveOrderSnapshot,
 } from "@/lib/orderReceipt";
 
-type GhnProvince = { ProvinceID: number; ProvinceName: string };
-type GhnDistrict = { DistrictID: number; ProvinceID: number; DistrictName: string };
-type GhnWard = { WardCode: string; DistrictID: number; WardName: string };
-
 type FeeState =
   | { status: "idle" }
   | { status: "loading" }
@@ -32,8 +28,8 @@ type FeeState =
 /**
  * Line-item pack weight for the order summary, e.g. "250g" or "1kg" — grams
  * below 1000 render as-is, 1000+ switches to kg (trimmed of a trailing
- * ".0"). Computed from `bean.weightGrams × quantity`, the same figure GHN
- * shipping fees are already based on (see `cartWeightGrams` in
+ * ".0"). Computed from `bean.weightGrams × quantity`, the same figure
+ * ViettelPost shipping fees are already based on (see `cartWeightGrams` in
  * src/lib/cart.ts), so it always matches what's actually being shipped
  * even when quantity doesn't line up with a PACK_OPTIONS value.
  */
@@ -78,25 +74,13 @@ export default function CheckoutPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionLoading, session]);
 
-  const [provinceId, setProvinceId] = useState<number | "">("");
-  const [provinceName, setProvinceName] = useState("");
-  const [districtId, setDistrictId] = useState<number | "">("");
-  const [districtName, setDistrictName] = useState("");
-  const [wardCode, setWardCode] = useState("");
-  const [wardName, setWardName] = useState("");
-
-  // Address structure: "old" is the pre-merger 3-tier layout GHN's API still
-  // speaks (province/district/ward); "new" is the post-2025-merger 2-tier
-  // layout (province/ward, no district) which gets converted back to old GHN
-  // codes server-side before fee/order/booking. Mirrors the
-  // epic-ghn-shipping wp-admin plugin's new/old address pickers.
-  const [addressStructure, setAddressStructure] = useState<"old" | "new">("old");
+  // The post-2025-merger 2-tier structure (province + ward, no district) —
+  // the only address layout the storefront collects. The server resolves the
+  // province against ViettelPost's master data before quoting/booking.
   const [newProvinceId, setNewProvinceId] = useState("");
   const [newProvinceName, setNewProvinceName] = useState("");
   const [newWardId, setNewWardId] = useState("");
   const [newWardName, setNewWardName] = useState("");
-  const [legacyChoices, setLegacyChoices] = useState<{ index: number; label: string }[] | null>(null);
-  const [legacyCandidateIndex, setLegacyCandidateIndex] = useState<number | "">("");
 
   const [fee, setFee] = useState<FeeState>({ status: "idle" });
 
@@ -157,91 +141,44 @@ export default function CheckoutPage() {
     trackAddPaymentInfo(items, value, method);
   }
 
-  function handleProvinceChange(id: number | "", province: string) {
-    setProvinceId(id);
-    setProvinceName(province);
-    setDistrictId("");
-    setDistrictName("");
-    setWardCode("");
-    setWardName("");
-    setFee({ status: "idle" });
-  }
-
-  function handleDistrictChange(id: number | "", district: string) {
-    setDistrictId(id);
-    setDistrictName(district);
-    setWardCode("");
-    setWardName("");
-    setFee({ status: "idle" });
-  }
-
-  function handleWardChange(code: string, ward: string) {
-    setWardCode(code);
-    setWardName(ward);
-  }
-
-  function handleStructureChange(structure: "old" | "new") {
-    setAddressStructure(structure);
-    setLegacyChoices(null);
-    setLegacyCandidateIndex("");
-    setFee({ status: "idle" });
-  }
-
   function handleNewProvinceChange(id: string, name: string) {
     setNewProvinceId(id);
     setNewProvinceName(name);
     setNewWardId("");
     setNewWardName("");
-    setLegacyChoices(null);
-    setLegacyCandidateIndex("");
     setFee({ status: "idle" });
   }
 
   function handleNewWardChange(id: string, name: string) {
     setNewWardId(id);
     setNewWardName(name);
-    setLegacyChoices(null);
-    setLegacyCandidateIndex("");
     setFee({ status: "idle" });
   }
 
   // Live shipping fee — only runs once a full address + non-empty cart are
   // in place; resetting to "idle" when the address is incomplete happens in
-  // the onChange handlers above (user interaction), not here. Handles both
-  // address structures: the old 3-tier (district/ward codes sent directly)
-  // and the new 2-tier (province/ward codes, converted server-side to old
-  // GHN codes; when the conversion is ambiguous the API returns a choice
-  // list instead of a fee until the customer picks one).
+  // the onChange handlers above (user interaction), not here. The server
+  // resolves the province against ViettelPost's master data and quotes via
+  // its address-detail (NLP) fee API.
   useEffect(() => {
     if (cartLines.length === 0) return;
-    if (addressStructure === "old") {
-      if (districtId === "" || !wardCode) return;
-    } else {
-      if (!newProvinceId || !newWardId) return;
-    }
+    if (!newProvinceId || !newWardId || !streetAddress.trim()) return;
 
     let cancelled = false;
     // Standard fetch-in-effect loading indicator: this is the "notify React
     // a request has started" half of synchronizing with an external system
-    // (the GHN fee API); the result is applied asynchronously below.
+    // (the ViettelPost fee API); the result is applied asynchronously below.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFee({ status: "loading" });
 
-    const payload =
-      addressStructure === "old"
-        ? {
-            toDistrictId: districtId,
-            toWardCode: wardCode,
-            items: cartLines,
-          }
-        : {
-            newProvinceCode: newProvinceId,
-            newWardCode: newWardId,
-            ...(legacyCandidateIndex === ""
-              ? {}
-              : { legacyCandidateIndex: Number(legacyCandidateIndex) }),
-            items: cartLines,
-          };
+    const payload = {
+      newProvinceCode: newProvinceId,
+      newProvinceName,
+      newWardCode: newWardId,
+      newWardName,
+      streetAddress,
+      items: cartLines,
+    };
 
     fetch("/api/shipping/fee", {
       method: "POST",
@@ -255,14 +192,6 @@ export default function CheckoutPage() {
           setFee({ status: "error", message: data?.error ?? t("checkout.errorAddress") });
           return;
         }
-        if (data.ambiguous) {
-          // New-format ward spans multiple pre-merger districts — hold the
-          // fee until the customer picks one below.
-          setLegacyChoices(Array.isArray(data.choices) ? data.choices : []);
-          setFee({ status: "idle" });
-          return;
-        }
-        setLegacyChoices(null);
         setFee({
           status: "ready",
           subtotal: data.subtotal,
@@ -277,7 +206,7 @@ export default function CheckoutPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [addressStructure, districtId, wardCode, newProvinceId, newWardId, legacyCandidateIndex, cartKey]);
+  }, [newProvinceId, newProvinceName, newWardId, newWardName, streetAddress, cartKey]);
 
   // Coupon quoting itself (fetch, debounce, auto-apply/typed-code state)
   // lives in CartContext, shared with the cart sidebar. This page only
@@ -299,14 +228,7 @@ export default function CheckoutPage() {
   const autoAppliedCoupons =
     coupon.status === "ready" ? coupon.items.filter((i) => i.autoApplied) : [];
 
-  const addressComplete =
-    addressStructure === "old"
-      ? provinceId !== "" && districtId !== "" && !!wardCode
-      : !!newProvinceId &&
-        !!newWardId &&
-        // A district_confident new ward needs no disambiguation; an ambiguous
-        // one is only shippable once a pre-merger district is picked.
-        (legacyChoices === null || legacyCandidateIndex !== "");
+  const addressComplete = !!newProvinceId && !!newWardId;
 
   const canSubmit =
     items.length > 0 &&
@@ -333,26 +255,11 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           customer: { name, phone, email: email || undefined },
           address: {
-            structure: addressStructure,
-            ...(addressStructure === "old"
-              ? {
-                  provinceId,
-                  provinceName,
-                  districtId,
-                  districtName,
-                  wardCode,
-                  wardName,
-                }
-              : {
-                  newProvinceCode: newProvinceId,
-                  newProvinceName,
-                  newWardCode: newWardId,
-                  newWardName,
-                  ...(legacyCandidateIndex === ""
-                    ? {}
-                    : { legacyCandidateIndex: Number(legacyCandidateIndex) }),
-                }),
             streetAddress,
+            newProvinceCode: newProvinceId,
+            newProvinceName,
+            newWardCode: newWardId,
+            newWardName,
           },
           items: cartLines,
           couponCode: appliedCouponCode || undefined,
@@ -397,9 +304,9 @@ export default function CheckoutPage() {
           customer: { name, phone, email: email || undefined },
           address: {
             street: streetAddress,
-            ward: addressStructure === "old" ? wardName : newWardName,
-            district: addressStructure === "old" ? districtName : "",
-            province: addressStructure === "old" ? provinceName : newProvinceName,
+            ward: newWardName,
+            district: "",
+            province: newProvinceName,
           },
           items: buildReceiptItems(items),
         });
@@ -423,9 +330,9 @@ export default function CheckoutPage() {
         customer: { name, phone, email: email || undefined },
         address: {
           street: streetAddress,
-          ward: addressStructure === "old" ? wardName : newWardName,
-          district: addressStructure === "old" ? districtName : "",
-          province: addressStructure === "old" ? provinceName : newProvinceName,
+          ward: newWardName,
+          district: "",
+          province: newProvinceName,
         },
         items: buildReceiptItems(items),
         warning: data.warning ? true : undefined,
@@ -515,127 +422,27 @@ export default function CheckoutPage() {
               {t("checkout.vietnamNotice")}
             </p>
 
-            <div className="space-y-1">
-              <span className="block text-[12px] text-body-muted">{t("checkout.structure")}</span>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleStructureChange("old")}
-                  aria-pressed={addressStructure === "old"}
-                  className={`rounded-full border-[1.5px] px-[16px] py-[8px] text-[12px] tracking-[0.04em] uppercase transition-colors ${
-                    addressStructure === "old"
-                      ? "border-ink bg-ink text-kraft"
-                      : "border-border-strong text-body-muted hover:border-ink hover:text-ink"
-                  }`}
-                >
-                  {t("checkout.structureOld")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleStructureChange("new")}
-                  aria-pressed={addressStructure === "new"}
-                  className={`rounded-full border-[1.5px] px-[16px] py-[8px] text-[12px] tracking-[0.04em] uppercase transition-colors ${
-                    addressStructure === "new"
-                      ? "border-ink bg-ink text-kraft"
-                      : "border-border-strong text-body-muted hover:border-ink hover:text-ink"
-                  }`}
-                >
-                  {t("checkout.structureNew")}
-                </button>
-              </div>
-              <p className="text-[12px] leading-[1.5] text-body-muted">
-                {addressStructure === "old"
-                  ? t("checkout.structureOldHint")
-                  : t("checkout.structureNewHint")}
-              </p>
-            </div>
+            <Field label={t("checkout.newProvince")}>
+              <NewProvinceSelect
+                value={newProvinceId}
+                onChange={handleNewProvinceChange}
+                placeholder={t("checkout.selectNewProvince")}
+              />
+            </Field>
 
-            {addressStructure === "old" ? (
-              <>
-                <Field label={t("checkout.province")}>
-                  <ProvinceSelect
-                    value={provinceId}
-                    onChange={handleProvinceChange}
-                    placeholder={t("checkout.selectProvince")}
-                  />
-                </Field>
-
-                <Field label={t("checkout.district")}>
-                  {provinceId === "" ? (
-                    <DisabledSelect placeholder={t("checkout.selectDistrictFirst")} />
-                  ) : (
-                    <DistrictSelect
-                      key={provinceId}
-                      provinceId={provinceId}
-                      value={districtId}
-                      onChange={handleDistrictChange}
-                      placeholder={t("checkout.selectDistrict")}
-                    />
-                  )}
-                </Field>
-
-                <Field label={t("checkout.ward")}>
-                  {districtId === "" ? (
-                    <DisabledSelect placeholder={t("checkout.selectWardFirst")} />
-                  ) : (
-                    <WardSelect
-                      key={districtId}
-                      districtId={districtId}
-                      value={wardCode}
-                      onChange={handleWardChange}
-                      placeholder={t("checkout.searchWard")}
-                    />
-                  )}
-                </Field>
-              </>
-            ) : (
-              <>
-                <Field label={t("checkout.newProvince")}>
-                  <NewProvinceSelect
-                    value={newProvinceId}
-                    onChange={handleNewProvinceChange}
-                    placeholder={t("checkout.selectNewProvince")}
-                  />
-                </Field>
-
-                <Field label={t("checkout.newWard")}>
-                  {newProvinceId === "" ? (
-                    <DisabledSelect placeholder={t("checkout.selectNewProvinceFirst")} />
-                  ) : (
-                    <NewWardSelect
-                      key={newProvinceId}
-                      provinceId={newProvinceId}
-                      value={newWardId}
-                      onChange={handleNewWardChange}
-                      placeholder={t("checkout.searchNewWard")}
-                    />
-                  )}
-                </Field>
-
-                {legacyChoices && legacyChoices.length > 0 && (
-                  <Field label={t("checkout.legacyDistrict")}>
-                    <select
-                      required
-                      value={legacyCandidateIndex}
-                      onChange={(e) =>
-                        setLegacyCandidateIndex(e.target.value ? Number(e.target.value) : "")
-                      }
-                      className={selectClassName}
-                    >
-                      <option value="">{t("checkout.selectLegacyDistrict")}</option>
-                      {legacyChoices.map((c) => (
-                        <option key={c.index} value={c.index}>
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
-                    <p className="mt-1 text-[12px] leading-[1.5] text-body-muted">
-                      {t("checkout.legacyDistrictHint")}
-                    </p>
-                  </Field>
-                )}
-              </>
-            )}
+            <Field label={t("checkout.newWard")}>
+              {newProvinceId === "" ? (
+                <DisabledSelect placeholder={t("checkout.selectNewProvinceFirst")} />
+              ) : (
+                <NewWardSelect
+                  key={newProvinceId}
+                  provinceId={newProvinceId}
+                  value={newWardId}
+                  onChange={handleNewWardChange}
+                  placeholder={t("checkout.searchNewWard")}
+                />
+              )}
+            </Field>
 
             <Field label={t("checkout.street")}>
               <input
@@ -903,66 +710,14 @@ function DisabledSelect({ placeholder }: { placeholder: string }) {
   );
 }
 
-/**
- * Each cascading select owns its own fetched list. The parent renders a
- * fresh instance (via `key`) whenever the value it depends on changes, so
- * there's no need to imperatively reset list state in an effect — a new
- * mount already starts empty.
- */
-function ProvinceSelect({
-  value,
-  onChange,
-  placeholder,
-}: {
-  value: number | "";
-  onChange: (id: number | "", name: string) => void;
-  placeholder: string;
-}) {
-  const [provinces, setProvinces] = useState<GhnProvince[]>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/ghn/provinces")
-      .then((r) => r.json())
-      .then((data) => {
-        if (!cancelled) setProvinces(Array.isArray(data) ? data : []);
-      })
-      .catch(() => {
-        if (!cancelled) setProvinces([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return (
-    <select
-      required
-      value={value}
-      onChange={(e) => {
-        const id = e.target.value ? Number(e.target.value) : "";
-        const p = provinces.find((x) => x.ProvinceID === id);
-        onChange(id, p?.ProvinceName ?? "");
-      }}
-      className={selectClassName}
-    >
-      <option value="">{placeholder}</option>
-      {provinces.map((p) => (
-        <option key={p.ProvinceID} value={p.ProvinceID}>
-          {p.ProvinceName}
-        </option>
-      ))}
-    </select>
-  );
-}
-
 type NewProvince = { code: string; name: string };
 type NewWard = { code: string; name: string };
 
 /**
  * Post-2025-merger (new format) province picker — the government's 34-province
- * list, served from bundled data by /api/ghn/new-provinces. Codes are the
- * government's own (distinct from GHN's still-old numeric ProvinceIDs).
+ * list, served from bundled data by /api/viettelpost/new-provinces. Codes are
+ * the government's own (ViettelPost resolves the province name against its
+ * live master data server-side).
  */
 function NewProvinceSelect({
   value,
@@ -977,7 +732,7 @@ function NewProvinceSelect({
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/ghn/new-provinces")
+    fetch("/api/viettelpost/new-provinces")
       .then((r) => r.json())
       .then((data) => {
         if (!cancelled) setProvinces(Array.isArray(data) ? data : []);
@@ -1013,8 +768,8 @@ function NewProvinceSelect({
 
 /**
  * Post-2025-merger (new format) ward picker — searchable combobox over the
- * new-format wards of the chosen province (2-tier: no district tier). Same
- * ranking/UX as WardSelect, but fed by /api/ghn/new-wards.
+ * new-format wards of the chosen province (2-tier: no district tier), fed by
+ * /api/viettelpost/new-wards.
  */
 function NewWardSelect({
   provinceId,
@@ -1037,7 +792,7 @@ function NewWardSelect({
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/ghn/new-wards?provinceId=${provinceId}`)
+    fetch(`/api/viettelpost/new-wards?provinceId=${provinceId}`)
       .then((r) => r.json())
       .then((data) => {
         if (cancelled) return;
@@ -1156,55 +911,6 @@ function NewWardSelect({
   );
 }
 
-function DistrictSelect({
-  provinceId,
-  value,
-  onChange,
-  placeholder,
-}: {
-  provinceId: number;
-  value: number | "";
-  onChange: (id: number | "", name: string) => void;
-  placeholder: string;
-}) {
-  const [districts, setDistricts] = useState<GhnDistrict[]>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`/api/ghn/districts?provinceId=${provinceId}`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (!cancelled) setDistricts(Array.isArray(data) ? data : []);
-      })
-      .catch(() => {
-        if (!cancelled) setDistricts([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [provinceId]);
-
-  return (
-    <select
-      required
-      value={value}
-      onChange={(e) => {
-        const id = e.target.value ? Number(e.target.value) : "";
-        const d = districts.find((x) => x.DistrictID === id);
-        onChange(id, d?.DistrictName ?? "");
-      }}
-      className={selectClassName}
-    >
-      <option value="">{placeholder}</option>
-      {districts.map((d) => (
-        <option key={d.DistrictID} value={d.DistrictID}>
-          {d.DistrictName}
-        </option>
-      ))}
-    </select>
-  );
-}
-
 /**
  * Accent-insensitive normalization for matching/ranking Vietnamese ward
  * names as the user types — mirrors the `normalizeVN()` used by the WP
@@ -1225,16 +931,12 @@ function normalizeVN(value: string): string {
  * Ranks wards for a live suggestion list: prefix matches first, then by
  * where the match falls, then shorter names, then alphabetically. Capped
  * at 30 results so a 100+ ward province list (e.g. Hà Nội post-merger)
- * doesn't render an unbounded dropdown. Works for both the GHN master-data
- * shape ({ WardName }) and the new-format shape ({ name }).
+ * doesn't render an unbounded dropdown.
  */
-function filterWards<T extends { WardName?: string; name?: string }>(
-  wards: T[],
-  query: string,
-): T[] {
+function filterWards<T extends { name: string }>(wards: T[], query: string): T[] {
   const q = normalizeVN(query);
   if (!q) return [];
-  const nameOf = (item: T): string => (item.WardName ? item.WardName : item.name ?? "");
+  const nameOf = (item: T): string => item.name;
   const scored: { item: T; rank: number; index: number; length: number }[] = [];
   for (const item of wards) {
     const normName = normalizeVN(nameOf(item));
@@ -1251,155 +953,3 @@ function filterWards<T extends { WardName?: string; name?: string }>(
   return scored.slice(0, 30).map((s) => s.item);
 }
 
-/**
- * A district can have dozens of wards, and scrolling a plain <select> to
- * find one is painful — this is the same searchable-combobox treatment
- * applied to the WordPress admin plugin's ward fields: a text input with a
- * live, ranked, accent-insensitive suggestion list (not a native
- * <datalist>, which can't match "Dien Bien" against "Phường Điện Biên").
- * Only an exact match — typed or picked — is ever committed via onChange,
- * so a half-typed search can't silently submit the wrong ward.
- */
-function WardSelect({
-  districtId,
-  value,
-  onChange,
-  placeholder,
-}: {
-  districtId: number;
-  value: string;
-  onChange: (code: string, name: string) => void;
-  placeholder: string;
-}) {
-  const [wards, setWards] = useState<GhnWard[]>([]);
-  const [query, setQuery] = useState("");
-  const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(-1);
-  const blurTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const queryRef = useRef("");
-  const listboxId = useId();
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`/api/ghn/wards?districtId=${districtId}`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (cancelled) return;
-        const list = Array.isArray(data) ? data : [];
-        setWards(list);
-        setActiveIndex(filterWards(list, queryRef.current).length > 0 ? 0 : -1);
-      })
-      .catch(() => {
-        if (!cancelled) setWards([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [districtId]);
-
-  useEffect(() => {
-    return () => {
-      if (blurTimeout.current) clearTimeout(blurTimeout.current);
-    };
-  }, []);
-
-  const suggestions = useMemo(() => filterWards(wards, query), [wards, query]);
-
-  function selectWard(w: GhnWard) {
-    onChange(w.WardCode, w.WardName);
-    queryRef.current = w.WardName;
-    setQuery(w.WardName);
-    setOpen(false);
-    setActiveIndex(-1);
-  }
-
-  function handleInputChange(text: string) {
-    queryRef.current = text;
-    setQuery(text);
-    setOpen(true);
-    setActiveIndex(filterWards(wards, text).length > 0 ? 0 : -1);
-    const exact = wards.find((w) => normalizeVN(w.WardName) === normalizeVN(text));
-    if (exact) {
-      onChange(exact.WardCode, exact.WardName);
-    } else if (value) {
-      onChange("", "");
-    }
-  }
-
-  function handleBlur() {
-    blurTimeout.current = setTimeout(() => {
-      // If what's left in the box isn't an exact ward name, don't leave a
-      // stale code committed — canSubmit already gates on `value`/wardCode.
-      const exact = wards.find((w) => normalizeVN(w.WardName) === normalizeVN(query));
-      if (!exact && value) onChange("", "");
-      setOpen(false);
-    }, 150);
-  }
-
-  return (
-    <span className="relative block">
-      <input
-        type="text"
-        required
-        autoComplete="off"
-        role="combobox"
-        aria-autocomplete="list"
-        aria-expanded={open && suggestions.length > 0}
-        aria-controls={listboxId}
-        value={query}
-        placeholder={placeholder}
-        onChange={(e) => handleInputChange(e.target.value)}
-        onFocus={() => {
-          if (blurTimeout.current) clearTimeout(blurTimeout.current);
-          if (query) setOpen(true);
-        }}
-        onBlur={handleBlur}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown") {
-            e.preventDefault();
-            setOpen(true);
-            setActiveIndex((i) => Math.min(i + 1, suggestions.length - 1));
-          } else if (e.key === "ArrowUp") {
-            e.preventDefault();
-            setActiveIndex((i) => Math.max(i - 1, 0));
-          } else if (e.key === "Enter") {
-            if (open && activeIndex >= 0 && suggestions[activeIndex]) {
-              e.preventDefault();
-              selectWard(suggestions[activeIndex]);
-            }
-          } else if (e.key === "Escape") {
-            setOpen(false);
-          }
-        }}
-        className={selectClassName}
-      />
-      {open && suggestions.length > 0 && (
-        <ul
-          id={listboxId}
-          role="listbox"
-          className="absolute inset-x-0 top-full z-10 mt-1 max-h-[260px] overflow-y-auto rounded-xl border border-border-strong bg-kraft shadow-lg"
-        >
-          {suggestions.map((w, i) => (
-            <li
-              key={w.WardCode}
-              role="option"
-              aria-selected={i === activeIndex}
-              onMouseDown={(e) => {
-                // Fires before the input's onBlur — prevents blur from
-                // closing/clearing the list before the click registers.
-                e.preventDefault();
-                selectWard(w);
-              }}
-              onMouseEnter={() => setActiveIndex(i)}
-              className={`cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap px-3 py-2 text-[14px] ${
-                i === activeIndex ? "bg-ink text-kraft" : "text-ink"
-              }`}
-            >
-              {w.WardName}
-            </li>
-          ))}
-        </ul>
-      )}
-    </span>
-  );
-}

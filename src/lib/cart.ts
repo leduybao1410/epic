@@ -173,8 +173,8 @@ export function cartSubtotal(lines: ResolvedCartLine[]): number {
 /**
  * Fallback only, used when the live, admin-editable threshold can't be read
  * (see `getFreeShippingMinSubtotal()` in `lib/woocommerce.ts` — backed by
- * WooCommerce → Settings → GHN Shipping → "Free shipping minimum order
- * amount", so an admin can change 500,000 to 300,000 without a deploy).
+ * WooCommerce → Settings → ViettelPost Shipping → "Free shipping minimum
+ * order amount", so an admin can change 500,000 to 300,000 without a deploy).
  * Callers should always pass the live value through to
  * `isFreeShippingEligible()` below; this constant is only its default.
  */
@@ -183,8 +183,8 @@ export const DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL = 500_000;
 /**
  * A cart also qualifies for free shipping once its total weight reaches
  * this many grams (10kg), regardless of subtotal — a wholesale/bulk order
- * that GHN's standard parcel-size quote isn't really
- * built to price anyway (see the checkout routes' handling of a GHN
+ * that ViettelPost's standard parcel-size quote isn't really
+ * built to price anyway (see the checkout routes' handling of a ViettelPost
  * failure on a bulk-weight order). Unlike DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL
  * this isn't currently admin-editable in wp-admin — it's a fixed rule.
  */

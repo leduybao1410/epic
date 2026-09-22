@@ -49,7 +49,7 @@ const nextConfig: NextConfig = {
         // Baseline hardening headers, site-wide. Deliberately NOT including
         // a Content-Security-Policy or Cross-Origin-Opener-Policy here: the
         // site talks to Google OAuth (popup-based sign-in), Cloudflare
-        // Turnstile, SePay, and the GHN shipping gateway from the client,
+        // Turnstile, SePay, and the ViettelPost shipping gateway from the client,
         // and a wrong CSP/COOP value can silently break a payment or login
         // flow rather than fail loudly — that needs its own careful,
         // staging-tested pass, not a blind addition here.

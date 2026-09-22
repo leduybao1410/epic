@@ -7,7 +7,7 @@ set +a
 
 BASE_URL="${1:-http://localhost:3000}"
 echo "=== SePay round-trip test against $BASE_URL ==="
-echo "WC_URL=$WC_URL  GHN_API_BASE=$GHN_API_BASE"
+echo "WC_URL=$WC_URL  VTP_API_BASE=$VTP_API_BASE"
 echo
 
 pass() { echo "  [OK] $1"; }
@@ -34,45 +34,36 @@ PRODUCT_NAME=$(echo "$PRODUCTS" | jq -r '.[0].name')
 [ "$PRODUCT_SLUG" != "null" ] && [ -n "$PRODUCT_SLUG" ] || fail "no in-stock product found in WooCommerce"
 pass "using product: $PRODUCT_NAME ($PRODUCT_SLUG)"
 
-# --- 2) Find a valid GHN sandbox address (Ho Chi Minh City, first district/ward) ---
-# Source: src/lib/ghn.ts getProvinces/getDistricts/getWards, proxied via
-# src/app/api/ghn/{provinces,districts,wards}/route.ts. These hit
-# GHN_API_BASE (the sandbox host from .env) via the LOCAL dev server, whose
-# machine IP GHN already trusts — that's why this must run locally, not from
-# a cloud sandbox (GHN 401s untrusted IPs).
-PROVINCES=$(curl -s "$BASE_URL/api/ghn/provinces")
-PROVINCE_ID=$(echo "$PROVINCES" | jq -r '[.[] | select(.ProvinceName | test("Ho Chi Minh|Hồ Chí Minh"; "i"))][0].ProvinceID')
-PROVINCE_NAME=$(echo "$PROVINCES" | jq -r --arg id "$PROVINCE_ID" '[.[] | select(.ProvinceID == ($id|tonumber))][0].ProvinceName')
-[ "$PROVINCE_ID" != "null" ] || fail "could not find Ho Chi Minh City in GHN sandbox province list"
+# --- 2) Find a valid ViettelPost address (Ho Chi Minh City, first ward) ---
+# Source: src/lib/viettelpost-address/ (bundled post-merger data), proxied via
+# src/app/api/viettelpost/new-provinces|new-wards/route.ts. ViettelPost's
+# address-detail (NLP) fee API only needs the province + full address text.
+PROVINCES=$(curl -s "$BASE_URL/api/viettelpost/new-provinces")
+PROVINCE_CODE=$(echo "$PROVINCES" | jq -r '[.[] | select(.name | test("Ho Chi Minh|Hồ Chí Minh"; "i"))][0].code')
+PROVINCE_NAME=$(echo "$PROVINCES" | jq -r --arg code "$PROVINCE_CODE" '[.[] | select(.code == $code)][0].name')
+[ "$PROVINCE_CODE" != "null" ] || fail "could not find Ho Chi Minh City in the province list"
 
-DISTRICTS=$(curl -s "$BASE_URL/api/ghn/districts?provinceId=$PROVINCE_ID")
-DISTRICT_ID=$(echo "$DISTRICTS" | jq -r '.[0].DistrictID')
-DISTRICT_NAME=$(echo "$DISTRICTS" | jq -r '.[0].DistrictName')
-[ "$DISTRICT_ID" != "null" ] || fail "no districts returned for province $PROVINCE_ID"
+WARDS=$(curl -s "$BASE_URL/api/viettelpost/new-wards?provinceId=$PROVINCE_CODE")
+WARD_CODE=$(echo "$WARDS" | jq -r '.[0].code')
+WARD_NAME=$(echo "$WARDS" | jq -r '.[0].name')
+[ "$WARD_CODE" != "null" ] || fail "no wards returned for province $PROVINCE_CODE"
 
-WARDS=$(curl -s "$BASE_URL/api/ghn/wards?districtId=$DISTRICT_ID")
-WARD_CODE=$(echo "$WARDS" | jq -r '.[0].WardCode')
-WARD_NAME=$(echo "$WARDS" | jq -r '.[0].WardName')
-[ "$WARD_CODE" != "null" ] || fail "no wards returned for district $DISTRICT_ID"
-
-pass "address: $WARD_NAME, $DISTRICT_NAME, $PROVINCE_NAME"
+pass "address: $WARD_NAME, $PROVINCE_NAME"
 
 # --- 3) Create the pending SePay order (this is /checkout/sepay's QR step) ---
-# Source: src/app/api/sepay/checkout/route.ts — computes GHN fee, generates
+# Source: src/app/api/sepay/checkout/route.ts — computes ViettelPost fee, generates
 # orderId, stashes payload in the epic-payment-store plugin. Does NOT touch
 # WooCommerce yet.
 CHECKOUT_BODY=$(jq -n \
   --arg slug "$PRODUCT_SLUG" \
-  --argjson provinceId "$PROVINCE_ID" --arg provinceName "$PROVINCE_NAME" \
-  --argjson districtId "$DISTRICT_ID" --arg districtName "$DISTRICT_NAME" \
+  --arg provinceCode "$PROVINCE_CODE" --arg provinceName "$PROVINCE_NAME" \
   --arg wardCode "$WARD_CODE" --arg wardName "$WARD_NAME" \
   '{
     customer: {name: "Test Buyer", phone: "0900000000", email: "test@example.com"},
     address: {
-      provinceId: $provinceId, provinceName: $provinceName,
-      districtId: $districtId, districtName: $districtName,
-      wardCode: $wardCode, wardName: $wardName,
-      streetAddress: "123 Test Street"
+      streetAddress: "123 Test Street",
+      newProvinceCode: $provinceCode, newProvinceName: $provinceName,
+      newWardCode: $wardCode, newWardName: $wardName
     },
     items: [{slug: $slug, quantity: 1}]
   }')
@@ -87,7 +78,7 @@ pass "pending order created: $ORDER_ID (total ₫$TOTAL)"
 # --- 4) Trigger the dev-only test-payment (simulates the SePay webhook in-process) ---
 # Source: src/app/api/sepay/test-payment/route.ts calls
 # src/app/api/sepay/webhook/route.ts's POST handler directly — this is the
-# ONLY place a WooCommerce order + GHN shipment get created.
+# ONLY place a WooCommerce order + ViettelPost shipment get created.
 TEST_PAY_RES=$(curl -s -X POST "$BASE_URL/api/sepay/test-payment" \
   -H "Content-Type: application/json" \
   -d "{\"orderId\": \"$ORDER_ID\", \"amount\": $TOTAL}")
@@ -109,14 +100,14 @@ echo "$STATUS_RES" | jq .
 ORDER_NUMBER=$(echo "$STATUS_RES" | jq -r '.orderNumber')
 TRACKING=$(echo "$STATUS_RES" | jq -r '.trackingCode')
 WARNING=$(echo "$STATUS_RES" | jq -r '.warning // empty')
-pass "paid — WooCommerce order #$ORDER_NUMBER, GHN tracking ${TRACKING:-<none>}"
-[ -n "$WARNING" ] && echo "  [NOTE] warning present: $WARNING (this means GHN shipment creation failed but the order was still created — check the order's notes in wp-admin)"
+pass "paid — WooCommerce order #$ORDER_NUMBER, ViettelPost tracking ${TRACKING:-<none>}"
+[ -n "$WARNING" ] && echo "  [NOTE] warning present: $WARNING (this means ViettelPost shipment creation failed but the order was still created — check the order's notes in wp-admin)"
 
 # --- 6) Verify the real order in WooCommerce directly (don't just trust step 5) ---
 RECENT_ORDERS=$(curl -s "$WC_URL/wp-json/wc/v3/orders?consumer_key=$WC_CONSUMER_KEY&consumer_secret=$WC_CONSUMER_SECRET&per_page=20&orderby=date&order=desc")
 WC_ORDER=$(echo "$RECENT_ORDERS" | jq --arg oid "$ORDER_ID" '[.[] | select(any(.meta_data[]?; .key == "_sepay_order_id" and .value == $oid))][0]')
 [ "$(echo "$WC_ORDER" | jq -r '.id // empty')" != "" ] || fail "could not find a WooCommerce order tagged with _sepay_order_id=$ORDER_ID"
-echo "$WC_ORDER" | jq '{id, number, status, date_paid, payment_method, payment_method_title, total, meta_data: [.meta_data[] | select(.key | startswith("_sepay") or startswith("_ghn"))]}'
+echo "$WC_ORDER" | jq '{id, number, status, date_paid, payment_method, payment_method_title, total, meta_data: [.meta_data[] | select(.key | startswith("_sepay") or startswith("_vtp"))]}'
 WC_ORDER_ID=$(echo "$WC_ORDER" | jq -r '.id')
 WC_STATUS=$(echo "$WC_ORDER" | jq -r '.status')
 DATE_PAID=$(echo "$WC_ORDER" | jq -r '.date_paid')
@@ -164,7 +155,7 @@ MATCH_COUNT_2=$(echo "$RECENT_ORDERS_3" | jq --arg oid "$ORDER_ID2" '[.[] | sele
 echo
 echo "=== SUMMARY ==="
 echo "Real order created in production WooCommerce: #$WC_ORDER_ID (order number $ORDER_NUMBER)."
-echo "GHN tracking (sandbox, no real cost): ${TRACKING:-<none>}"
+echo "ViettelPost tracking (sandbox, no real cost): ${TRACKING:-<none>}"
 echo
 echo "Cleanup — delete the test order from production WooCommerce when you're satisfied:"
 echo "  curl -X DELETE \"\$WC_URL/wp-json/wc/v3/orders/$WC_ORDER_ID?force=true&consumer_key=\$WC_CONSUMER_KEY&consumer_secret=\$WC_CONSUMER_SECRET\""

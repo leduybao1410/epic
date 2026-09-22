@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 /**
  * Hand-rolled Google OAuth 2.0 (authorization-code + PKCE) + JWT session, the
  * same zero-framework style as the rest of this site's integrations (SePay
- * HMAC, GHN, the shared-secret plugin calls). Only external dependency is
+ * HMAC, ViettelPost, the shared-secret plugin calls). Only external dependency is
  * `jose` for JWT signing/verification (including Google's RS256 JWKS).
  *
  * Flow:

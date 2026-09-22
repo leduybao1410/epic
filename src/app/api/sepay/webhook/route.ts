@@ -102,14 +102,14 @@ export async function POST(request: Request) {
     return failureResponse("AMOUNT_MISMATCH");
   }
 
-  // Create the WooCommerce order — paid, unlike the COD flow. GHN shipment
-  // booking is deliberately NOT done here: it used to fire automatically
-  // the moment payment was confirmed, but every shipment now gets a staff
-  // review first (see the matching comment in /api/checkout/route.ts and
-  // the epic-ghn-shipping wp-admin plugin's "Ship via GHN" / "Create GHN
-  // shipment(s)" actions) — including this route's own prepaid ones, since
-  // "already paid" isn't the same guarantee as "address/weight/recipient
-  // checked out".
+  // Create the WooCommerce order — paid, unlike the COD flow. ViettelPost
+  // shipment booking is deliberately NOT done here: it used to fire
+  // automatically the moment payment was confirmed, but every shipment now
+  // gets a staff review first (see the matching comment in
+  // /api/checkout/route.ts and the epic-viettelpost-shipping wp-admin
+  // plugin's "Ship via ViettelPost" / "Create ViettelPost shipment(s)"
+  // actions) — including this route's own prepaid ones, since "already paid"
+  // isn't the same guarantee as "address/weight/recipient checked out".
   let orderResponse;
   try {
     orderResponse = await createOrder({
@@ -134,7 +134,7 @@ export async function POST(request: Request) {
       internalNote:
         `Paid via SePay — orderId ${orderId}, reference ${referenceCode || "n/a"}, amount ${amount}.` +
         (pending.realShippingFee !== undefined && pending.realShippingFee !== pending.shippingFee
-          ? ` Free shipping applied — real GHN quote was ${formatVnd(pending.realShippingFee)}, waived for the customer.`
+          ? ` Free shipping applied — real ViettelPost quote was ${formatVnd(pending.realShippingFee)}, waived for the customer.`
           : "") +
         (pending.coupon
           ? ` Coupon(s) applied: ${pending.coupon.codes.join(", ")} — ${formatVnd(pending.coupon.discountAmount)} off.`
@@ -160,8 +160,11 @@ export async function POST(request: Request) {
     throw err;
   }
 
-  // No GHN shipment exists yet at this point, by design — see the comment
-  // above. trackingCode/eta stay null until staff book it from wp-admin.
+  // No ViettelPost shipment exists yet at this point, by design — see the
+  // comment above. trackingCode/eta stay null until staff book it from
+  // wp-admin. The pending order's own `vtp` receiver details (see
+  // /api/sepay/checkout + PendingOrder in lib/pendingOrders.ts) are what
+  // staff use to book it there.
   await putCompletedOrder(orderId, {
     status: "paid",
     orderNumber: orderResponse.number,

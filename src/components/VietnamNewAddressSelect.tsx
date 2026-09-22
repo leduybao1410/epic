@@ -5,7 +5,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 /**
  * Post-2025-merger (new format) Vietnam address pickers — the government's
  * 34-province, 2-tier structure (province + ward, no district), served from
- * bundled data by /api/ghn/new-provinces and /api/ghn/new-wards.
+ * bundled data by /api/viettelpost/new-provinces and
+ * /api/viettelpost/new-wards.
  *
  * Both the province and the ward use the same searchable,
  * accent-insensitive combobox (SearchableSelect) — a plain <select> is
@@ -17,7 +18,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
  * form on /roastery) can reuse the same behaviour. Only an exact match —
  * typed or picked — is ever committed via onChange, so a half-typed search
  * can't silently submit the wrong value. Codes are the government's own
- * (distinct from GHN's still-old numeric ProvinceIDs).
+ * (ViettelPost resolves the province name against its live master data
+ * server-side).
  */
 
 export type NewProvince = { code: string; name: string };
@@ -47,8 +49,8 @@ export function normalizeVN(value: string): string {
  * Ranks options for a live suggestion list: prefix matches first, then by
  * where the match falls, then shorter names, then alphabetically. Capped at
  * 30 results so a long list (e.g. Hà Nội post-merger wards) doesn't render an
- * unbounded dropdown. Works for both the province/ward new-format shape
- * ({ name }) and GHN's master-data shape ({ WardName }).
+ * unbounded dropdown. Works with the province/ward new-format shape
+ * ({ name }), plus an optional legacy { WardName } alias.
  */
 export function filterOptions<T extends { WardName?: string; name?: string }>(
   options: T[],
@@ -215,7 +217,7 @@ export function NewProvinceSelect({
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/ghn/new-provinces")
+    fetch("/api/viettelpost/new-provinces")
       .then((r) => r.json())
       .then((data) => {
         if (!cancelled) setProvinces(Array.isArray(data) ? data : []);
@@ -254,7 +256,7 @@ export function NewWardSelect({
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`/api/ghn/new-wards?provinceId=${provinceId}`)
+    fetch(`/api/viettelpost/new-wards?provinceId=${provinceId}`)
       .then((r) => r.json())
       .then((data) => {
         if (!cancelled) setWards(Array.isArray(data) ? data : []);

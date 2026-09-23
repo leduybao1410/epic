@@ -644,7 +644,10 @@
     "quantity": "मात्रा",
     "remove": "हटाएँ",
     "subtotal": "उप-योग",
-    "checkoutBtn": "चेकआउट पर जाएँ →"
+    "checkoutBtn": "चेकआउट पर जाएँ →",
+    "viewProduct": "उत्पाद देखें",
+    "decreaseQty": "मात्रा घटाएँ",
+    "increaseQty": "मात्रा बढ़ाएँ"
   },
   "checkout": {
     "title": "चेकआउट",

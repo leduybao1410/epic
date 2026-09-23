@@ -644,7 +644,10 @@
     "quantity": "数量",
     "remove": "削除",
     "subtotal": "小計",
-    "checkoutBtn": "レジへ進む →"
+    "checkoutBtn": "レジへ進む →",
+    "viewProduct": "商品を見る",
+    "decreaseQty": "数量を減らす",
+    "increaseQty": "数量を増やす"
   },
   "checkout": {
     "title": "お会計",

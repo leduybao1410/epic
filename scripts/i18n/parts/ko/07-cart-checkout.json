@@ -6,7 +6,10 @@
     "quantity": "수량",
     "remove": "삭제",
     "subtotal": "소계",
-    "checkoutBtn": "결제하기 →"
+    "checkoutBtn": "결제하기 →",
+    "viewProduct": "상품 보기",
+    "decreaseQty": "수량 줄이기",
+    "increaseQty": "수량 늘리기"
   },
   "checkout": {
     "title": "결제",

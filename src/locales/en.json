@@ -654,7 +654,10 @@
     "quantity": "Qty",
     "remove": "Remove",
     "subtotal": "Subtotal",
-    "checkoutBtn": "Go to checkout →"
+    "checkoutBtn": "Go to checkout →",
+    "viewProduct": "View product",
+    "decreaseQty": "Decrease quantity",
+    "increaseQty": "Increase quantity"
   },
   "checkout": {
     "title": "Checkout",

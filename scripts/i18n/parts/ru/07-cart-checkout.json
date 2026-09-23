@@ -6,7 +6,10 @@
     "quantity": "Кол-во",
     "remove": "Удалить",
     "subtotal": "Подытог",
-    "checkoutBtn": "Перейти к оформлению →"
+    "checkoutBtn": "Перейти к оформлению →",
+    "viewProduct": "Посмотреть товар",
+    "decreaseQty": "Уменьшить количество",
+    "increaseQty": "Увеличить количество"
   },
   "checkout": {
     "title": "Оформление заказа",

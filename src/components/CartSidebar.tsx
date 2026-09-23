@@ -416,7 +416,7 @@ export function CartSidebar() {
                         <button
                           type="button"
                           onClick={() => updateQuantity(bean.slug, grind, roasting, variationId, quantity - 1)}
-                          aria-label="Decrease quantity"
+                          aria-label={t("cart.decreaseQty")}
                           className="w-7 cursor-pointer py-1 text-[14px] leading-none"
                         >
                           –
@@ -427,7 +427,7 @@ export function CartSidebar() {
                         <button
                           type="button"
                           onClick={() => updateQuantity(bean.slug, grind, roasting, variationId, quantity + 1)}
-                          aria-label="Increase quantity"
+                          aria-label={t("cart.increaseQty")}
                           className="w-7 cursor-pointer py-1 text-[14px] leading-none"
                         >
                           +

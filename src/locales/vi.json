@@ -654,7 +654,10 @@
     "quantity": "SL",
     "remove": "Xoá",
     "subtotal": "Tạm tính",
-    "checkoutBtn": "Tiến hành thanh toán →"
+    "checkoutBtn": "Tiến hành thanh toán →",
+    "viewProduct": "Xem sản phẩm",
+    "decreaseQty": "Giảm số lượng",
+    "increaseQty": "Tăng số lượng"
   },
   "checkout": {
     "title": "Thanh toán",

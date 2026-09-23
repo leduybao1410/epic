@@ -6,7 +6,10 @@
     "quantity": "数量",
     "remove": "移除",
     "subtotal": "小计",
-    "checkoutBtn": "去结算 →"
+    "checkoutBtn": "去结算 →",
+    "viewProduct": "查看商品",
+    "decreaseQty": "减少数量",
+    "increaseQty": "增加数量"
   },
   "checkout": {
     "title": "结算",

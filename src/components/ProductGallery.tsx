@@ -29,7 +29,7 @@ export function ProductGallery({
   return (
     <div>
       <div
-        className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-alt font-mono text-[13px] text-muted"
+        className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-black font-mono text-[13px] text-muted"
         style={{ opacity: dimmed ? 0.5 : 1 }}
       >
         {activeSrc ? (
@@ -41,7 +41,7 @@ export function ProductGallery({
             fill
             priority
             sizes="(max-width: 768px) 100vw, 35vw"
-            className="object-cover"
+            className="object-contain"
           />
         ) : (
           <span>[ bag — {name} ]</span>

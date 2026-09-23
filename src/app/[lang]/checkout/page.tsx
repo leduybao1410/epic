@@ -401,7 +401,7 @@ export default function CheckoutPage() {
                 {t("checkout.signedInAs")} {session.email}
               </p>
             )}
-            <Field label={t("checkout.name")}>
+            <Field label={t("checkout.name")} required>
               <input
                 required
                 value={name}
@@ -409,7 +409,7 @@ export default function CheckoutPage() {
                 className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
               />
             </Field>
-            <Field label={t("checkout.phone")}>
+            <Field label={t("checkout.phone")} required>
               <input
                 required
                 type="tel"
@@ -444,7 +444,7 @@ export default function CheckoutPage() {
               {t("checkout.vietnamNotice")}
             </p>
 
-            <Field label={t("checkout.newProvince")}>
+            <Field label={t("checkout.newProvince")} required>
               <NewProvinceSelect
                 value={newProvinceId}
                 onChange={handleNewProvinceChange}
@@ -452,7 +452,7 @@ export default function CheckoutPage() {
               />
             </Field>
 
-            <Field label={t("checkout.newWard")}>
+            <Field label={t("checkout.newWard")} required>
               {newProvinceId === "" ? (
                 <DisabledSelect placeholder={t("checkout.selectNewProvinceFirst")} />
               ) : (
@@ -466,7 +466,7 @@ export default function CheckoutPage() {
               )}
             </Field>
 
-            <Field label={t("checkout.street")}>
+            <Field label={t("checkout.street")} required>
               <input
                 required
                 value={streetAddress}
@@ -703,10 +703,25 @@ export default function CheckoutPage() {
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  required,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[12px] text-body-muted">{label}</span>
+      <span className="mb-1 block text-[12px] text-body-muted">
+        {label}
+        {required && (
+          <span className="ml-0.5 text-orange-dark" aria-hidden="true">
+            *
+          </span>
+        )}
+      </span>
       {children}
     </label>
   );

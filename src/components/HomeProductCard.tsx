@@ -68,8 +68,8 @@ export function HomeProductCard({
         className="group flex h-full flex-col"
       >
         <div
-          className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
-            bean.image ? "" : "bg-alt"
+          className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
+            bean.image ? "bg-black" : "bg-alt"
           } ${justAdded ? "animate-add-flash-ring" : ""}`}
           style={{ opacity: bean.inStock ? 1 : 0.5 }}
         >
@@ -84,7 +84,7 @@ export function HomeProductCard({
               alt={bean.name}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
             <span>[ bag — {bean.name} ]</span>

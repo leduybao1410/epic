@@ -402,8 +402,8 @@ function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
       className="group flex h-full flex-col"
     >
       <div
-        className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
-          bean.image ? "" : "bg-alt"
+        className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
+          bean.image ? "bg-black" : "bg-alt"
         } ${justAdded ? "animate-add-flash-ring" : ""}`}
         style={{ opacity: bean.inStock ? 1 : 0.5 }}
       >
@@ -413,7 +413,7 @@ function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
             alt={bean.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
           <span>[ bag — {bean.name} ]</span>

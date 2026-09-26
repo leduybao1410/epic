@@ -55,7 +55,7 @@ export function HomeStoryBand({
   const dark = tone === "dark";
 
   return (
-    <section className={dark ? "bg-panel text-kraft" : "bg-alt/60"}>
+    <section className={`reveal ${dark ? "bg-panel text-kraft" : "bg-alt/60"}`}>
       <div className="grid grid-cols-1 items-center gap-10 px-14 py-[88px] lg:grid-cols-2 lg:gap-[72px]">
         {/* Media column. On mobile it always stacks first (the photos are
             the point of the section); the left/right swap only kicks in at

@@ -12,6 +12,7 @@ import { FaqSection } from "@/components/FaqSection";
 import { HomeBrewVideo } from "@/components/HomeBrewVideo";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { HomeStoryBand } from "@/components/HomeStoryBand";
+import { Marquee } from "@/components/Marquee";
 import { NewsCard } from "@/components/NewsCard";
 import { ProductListAnalytics } from "@/components/ProductListAnalytics";
 import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
@@ -55,6 +56,21 @@ export default async function HomePage({
     getRecentPosts(lang, 3).catch(() => []),
   ]);
 
+  // The hero's signature ticker: the origins actually in the catalog right
+  // now (data-driven, so it stays honest), or the three story words when the
+  // catalog couldn't be reached.
+  const origins = Array.from(
+    new Set(allBeans.map((b) => b.origin).filter(Boolean)),
+  ).slice(0, 8);
+  const ticker =
+    origins.length >= 3
+      ? origins
+      : [
+          tt("home.intro.mosaic.farm", "Farm"),
+          tt("home.intro.mosaic.roastery", "Roastery"),
+          tt("home.intro.mosaic.cup", "Cup"),
+        ];
+
   // The three chapters of the "farm → roastery → cup" story, shown right
   // under the intro copy that names them. Photographs only — each chapter
   // gets its own full band with a CTA further down the page.
@@ -78,8 +94,10 @@ export default async function HomePage({
 
   return (
     <div>
-      {/* Hero */}
-      <div className="relative h-[660px]">
+      {/* Hero — full-bleed and cinematic, with the origins ticker fused to
+          its bottom edge so the first two things a visitor sees are the
+          promise and the proof. */}
+      <section className="relative flex min-h-[88svh] flex-col justify-end overflow-hidden">
         <Image
           src="/assets/hero-latte.jpg"
           alt="Barista pouring latte art"
@@ -91,20 +109,19 @@ export default async function HomePage({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(90deg, rgba(26,21,18,0.72) 0%, rgba(26,21,18,0.22) 55%, transparent 100%)",
+              "linear-gradient(180deg, rgba(26,21,18,0.4) 0%, rgba(26,21,18,0.12) 36%, rgba(26,21,18,0.88) 100%)",
           }}
         />
-        <div className="absolute bottom-16 left-14 max-w-[640px] text-kraft">
-          <div className="eyebrow mb-5 text-orange-light">{tt("home.hero.eyebrow")}</div>
-          <h1 className="font-display text-[80px] leading-[1.0] tracking-[-0.02em] font-semibold">
-            {tt("home.hero.titleLine1")}
-            <br />
+        <div className="relative z-10 px-6 pb-12 text-kraft md:px-14 md:pb-16">
+          <div className="eyebrow text-orange-light">{tt("home.hero.eyebrow")}</div>
+          <h1 className="mt-5 max-w-[16ch] font-display text-[clamp(3.25rem,8.5vw,7.5rem)] leading-[0.94] tracking-[-0.03em] font-semibold text-balance">
+            {tt("home.hero.titleLine1")}{" "}
             <span className="text-orange-light">{tt("home.hero.titleLine2")}</span>
           </h1>
-          <p className="my-[26px] max-w-[460px] text-[17px] leading-[1.6] text-panel-body">
+          <p className="mt-6 max-w-[52ch] text-[17px] leading-[1.7] text-panel-body">
             {tt("home.hero.body")}
           </p>
-          <div className="flex flex-wrap gap-[14px]">
+          <div className="mt-8 flex flex-wrap gap-[14px]">
             <Link href={path("/coffee")} className="btn btn-primary btn-lg">
               {tt("home.hero.ctaShop")}
             </Link>
@@ -117,10 +134,31 @@ export default async function HomePage({
             </Link>
           </div>
         </div>
-      </div>
+        <div className="relative z-10 border-t border-kraft/15 bg-ink/30 backdrop-blur-sm">
+          <Marquee
+            items={ticker}
+            className="py-4 font-mono text-[11px] tracking-[0.2em] text-kraft/85 uppercase md:text-[12px]"
+            durationSeconds={48}
+          />
+        </div>
+      </section>
+
+      {/* Manifesto — the farm → roastery → cup story as one oversized
+          editorial statement. The page's loudest typographic moment, and the
+          bridge between the hero and the quieter intro below it. */}
+      <section className="reveal overflow-hidden bg-ink text-kraft">
+        <div className="px-6 py-24 md:px-14 md:py-32">
+          <div className="h-px w-full bg-gradient-to-r from-orange via-orange/30 to-transparent" />
+          <div className="mt-12 flex flex-col font-display text-[clamp(3rem,13vw,11rem)] leading-[0.88] tracking-[-0.035em]">
+            <span>{tt("home.intro.mosaic.farm", "Farm")}</span>
+            <span className="text-orange">{tt("home.intro.mosaic.roastery", "Roastery")}</span>
+            <span>{tt("home.intro.mosaic.cup", "Cup")}</span>
+          </div>
+        </div>
+      </section>
 
       {/* Intro */}
-      <div className="grid grid-cols-1 gap-12 px-14 pt-[88px] pb-12 md:grid-cols-2 md:gap-[72px]">
+      <div className="reveal grid grid-cols-1 gap-12 px-14 pt-[88px] pb-12 md:grid-cols-2 md:gap-[72px]">
         <div>
           <div className="eyebrow text-orange-dark">{tt("home.intro.eyebrow")}</div>
           <h2 className="mt-4 font-display text-[52px] leading-[1.08] font-normal">
@@ -136,7 +174,7 @@ export default async function HomePage({
       </div>
 
       {/* Farm · Roastery · Cup — the intro's three words, as three photos. */}
-      <div className="grid grid-cols-1 gap-5 px-14 pb-[88px] sm:grid-cols-3">
+      <div className="reveal grid grid-cols-1 gap-5 px-14 pb-[88px] sm:grid-cols-3">
         {introMosaic.map((item) => (
           <figure key={item.src} className="m-0">
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
@@ -204,7 +242,7 @@ export default async function HomePage({
       {/* Featured beans — live from WooCommerce; section is skipped entirely
           if the catalog couldn't be reached rather than showing an empty grid. */}
       {featuredBeans.length > 0 && (
-        <div className="px-14 pb-[90px]">
+        <div className="reveal px-14 pb-[90px]">
           <div className="mb-9 flex items-baseline justify-between border-t border-border pt-[30px]">
             <h2 className="font-display text-[40px] font-normal">{tt("home.featured.title")}</h2>
             <Link
@@ -262,7 +300,7 @@ export default async function HomePage({
           entirely if WordPress couldn't be reached, same as the WooCommerce
           sections above. */}
       {recentPosts.length > 0 && (
-        <div className="px-14 py-[90px]">
+        <div className="reveal px-14 py-[90px]">
           <div className="mb-9 flex items-baseline justify-between border-t border-border pt-[30px]">
             <h2 className="font-display text-[40px] font-normal">{tt("home.news.title")}</h2>
             <Link

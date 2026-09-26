@@ -134,7 +134,26 @@ components share them without a React boundary.
 See `DESIGN_HANDOFF_MINIMAL_MODERN.md` §"Screens" for the page-level map;
 V2 replaces those CTAs with the classes above and swaps the display face.
 
-## 4. Accessibility checklist (pre-delivery)
+## 4. Signature elements (the parts people remember)
+
+Three devices carry the V2 personality and are reused deliberately:
+
+1. **Cinematic hero.** Full-bleed and `min-h-[88svh]`, with the headline set in
+   Fraunces at `clamp(3.25rem, 8.5vw, 7.5rem)`. Replaces the old fixed 660px
+   band so the brand owns the first screen on any device.
+2. **Origins ticker (`.marquee-track`).** An endless, seamless band fused to the
+   bottom of the hero, populated from the **live catalog origins** (data-driven,
+   so it never advertises coffee that isn't sold). Pauses on hover; stops under
+   reduced motion. See `src/components/Marquee.tsx`.
+3. **Manifesto band.** A dark full-bleed section where "Farm / Roastery / Cup"
+   is set at `clamp(3rem, 13vw, 11rem)` with an orange gradient rule — the
+   page's loudest typographic moment and the bridge into the quieter intro.
+
+Sections also carry a **progressive scroll-reveal** (`.reveal`): visible by
+default, rising + fading where CSS scroll-driven animations are supported and
+motion is allowed. No JS, no layout shift, no hidden content in older browsers.
+
+## 5. Accessibility checklist (pre-delivery)
 
 - [x] Visible `:focus-visible` ring on every interactive element (brand orange).
 - [x] `prefers-reduced-motion` reduces all animation/transition to ~0ms.
@@ -144,27 +163,28 @@ V2 replaces those CTAs with the classes above and swaps the display face.
 - [x] Responsive check at 375 / 768 / 1024 / 1440.
 - [ ] Verify runtime in a real browser against the above before shipping.
 
-## 5. What changed (file map)
+## 6. What changed (file map)
 
 | File | Change |
 | --- | --- |
-| `src/app/globals.css` | Full V2 token system, base layer (focus/selection/reduced-motion), `.btn`/`.eyebrow` component layer, warm shadows + motion tokens |
+| `src/app/globals.css` | Full V2 token system, base layer (focus/selection/reduced-motion), `.btn`/`.eyebrow` component layer, warm shadows + motion tokens, marquee + `.reveal` scroll-driven animation |
 | `src/app/[lang]/layout.tsx` | Added Fraunces (`--font-serif`); Inter/JetBrains now include `vietnamese`; display font swapped from Inter to Fraunces; theme-color → espresso |
 | `src/components/NavBar.tsx` | Track/Shop CTAs use `.btn .btn-outline` |
 | `src/components/CartSidebar.tsx` | Checkout CTA uses `.btn .btn-primary` (orange = primary everywhere) |
-| `src/app/[lang]/page.tsx` | Hero CTAs → `.btn-*`; warmer hero gradient; eyebrow → `.eyebrow` |
-| `src/components/HomeStoryBand.tsx` | CTAs → `.btn-*`; eyebrow → `.eyebrow` |
+| `src/components/Marquee.tsx` | **New** — endless origins ticker (server component) |
+| `src/app/[lang]/page.tsx` | Cinematic `88svh` hero + origins ticker; new manifesto band; CTAs → `.btn-*`; `.reveal` on intro/mosaic/featured/news |
+| `src/components/HomeStoryBand.tsx` | CTAs → `.btn-*`; eyebrow → `.eyebrow`; `.reveal` |
 | `src/components/HomeProductCard.tsx`, `src/components/CoffeeShop.tsx` | Cards get `group-hover:shadow-lift`; filter accents moved to brand tokens; eyebrow → `.eyebrow` |
 | `src/app/[lang]/coffee/[slug]/page.tsx` | Origin eyebrow → `.eyebrow` |
 | `src/components/ProductPurchase.tsx` | Primary CTA hover → `bg-orange-dark` (matches `.btn-primary`) |
 
-## 6. Verification
+## 7. Verification
 
 - `npm run build` — clean (all routes compile, Fraunces/Inter/JetBrains fetch OK).
 - `npm run lint` — no new errors; the 2 `react-hooks/set-state-in-effect`
   errors in `QuickViewModal.tsx` are pre-existing and unrelated.
 
-## 7. Not changed
+## 8. Not changed
 
 Copy, product/menu data, cart/checkout logic, WooCommerce/ViettelPost/SePay
 integration, i18n strings and routing, image assets. V2 is a visual/system

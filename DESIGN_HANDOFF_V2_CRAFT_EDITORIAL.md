@@ -170,12 +170,12 @@ motion is allowed. No JS, no layout shift, no hidden content in older browsers.
 | `src/app/globals.css` | Full V2 token system, base layer (focus/selection/reduced-motion), `.btn`/`.eyebrow` component layer, warm shadows + motion tokens, marquee + `.reveal` scroll-driven animation |
 | `src/app/[lang]/layout.tsx` | Added Fraunces (`--font-serif`); Inter/JetBrains now include `vietnamese`; display font swapped from Inter to Fraunces; theme-color → espresso |
 | `src/components/NavBar.tsx` | Track/Shop CTAs use `.btn .btn-outline` |
-| `src/components/CartSidebar.tsx` | Checkout CTA uses `.btn .btn-primary` (orange = primary everywhere) |
+| `src/components/CartSidebar.tsx` | Line items restructured: thumbnail/title/price + dismiss top-right, labelled **Grind / Roasting / Pack size** rows (`ChipButton` + `OptionRow`), quantity + line total on a bottom rule; item count in the header; empty-state icon + outline CTA; checkout `.btn-primary` |
 | `src/components/Marquee.tsx` | **New** — endless origins ticker (server component) |
 | `src/app/[lang]/page.tsx` | Cinematic `88svh` hero + origins ticker; new manifesto band; CTAs → `.btn-*`; `.reveal` on intro/mosaic/featured/news |
 | `src/components/HomeStoryBand.tsx` | CTAs → `.btn-*`; eyebrow → `.eyebrow`; `.reveal` |
 | `src/components/HomeProductCard.tsx`, `src/components/CoffeeShop.tsx` | Cards get `group-hover:shadow-lift`; filter accents moved to brand tokens; eyebrow → `.eyebrow` |
-| `src/app/[lang]/coffee/[slug]/page.tsx` | Origin eyebrow → `.eyebrow` |
+| `src/app/[lang]/coffee/[slug]/page.tsx` | Origin eyebrow → `.eyebrow`; gallery pinned `lg:sticky lg:top-24` while the description scrolls; related-product cards aligned to the catalog (square, `object-contain` on black, hover lift) |
 | `src/components/ProductPurchase.tsx` | Primary CTA hover → `bg-orange-dark` (matches `.btn-primary`) |
 
 ## 7. Verification

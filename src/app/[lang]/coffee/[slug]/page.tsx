@@ -317,13 +317,18 @@ export default async function ProductDetailPage({
         <>
           {/* Product */}
           <div className="grid grid-cols-1 gap-12 px-14 pt-8 pb-20 md:grid-cols-[40%_1fr] md:gap-[56px] lg:grid-cols-[35%_1fr]">
-            <ProductGallery
-              images={galleryImages}
-              name={bean.name}
-              badge={tt(`coffee.filters.${bean.tag}`)}
-              outOfStockLabel={bean.inStock ? null : tt("coffee.outOfStock")}
-              dimmed={!bean.inStock}
-            />
+            {/* Gallery pins on desktop so the photo stays in view while the
+                description scrolls — `self-start` keeps the grid item from
+                stretching, which is what lets `sticky` have room to travel. */}
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <ProductGallery
+                images={galleryImages}
+                name={bean.name}
+                badge={tt(`coffee.filters.${bean.tag}`)}
+                outOfStockLabel={bean.inStock ? null : tt("coffee.outOfStock")}
+                dimmed={!bean.inStock}
+              />
+            </div>
 
             <div className="self-start">
               <div className="eyebrow text-orange-dark">{bean.origin}</div>
@@ -426,8 +431,8 @@ export default async function ProductDetailPage({
                 {related.map((r) => (
                   <Link key={r.slug} href={path(`/coffee/${r.slug}`)} className="group block">
                     <div
-                      className={`relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
-                        r.image ? "" : "bg-alt"
+                      className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted transition-shadow duration-300 group-hover:shadow-lift ${
+                        r.image ? "bg-black" : "bg-alt ring-1 ring-border"
                       }`}
                       style={{ opacity: r.inStock ? 1 : 0.5 }}
                     >
@@ -437,7 +442,7 @@ export default async function ProductDetailPage({
                           alt={r.name}
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
-                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       ) : (
                         <span>[ bag — {r.name} ]</span>

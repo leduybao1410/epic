@@ -85,7 +85,7 @@ function TrackOrderContent({
   }
 
   return (
-    <div className="px-14 pt-[76px] pb-24">
+    <div className="px-5 md:px-14 pt-[76px] pb-24">
       <div className="mx-auto max-w-[720px]">
         <header>
           <p className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">

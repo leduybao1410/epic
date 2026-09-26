@@ -185,7 +185,7 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
 
   return (
     <div>
-      <div className="border-b border-border px-14 pt-[76px] pb-10">
+      <div className="border-b border-border px-5 md:px-14 pt-[76px] pb-10">
         <div className="eyebrow text-orange-dark">{t("coffee.eyebrow")}</div>
         <h1 className="my-[14px] font-display text-[68px] leading-[1.02] font-normal">
           {t("coffee.title")}
@@ -292,9 +292,9 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
       </div>
 
       {loadError && beans.length === 0 ? (
-        <p className="px-14 py-16 text-[15px] text-orange-dark">{t("coffee.loadError")}</p>
+        <p className="px-5 md:px-14 py-16 text-[15px] text-orange-dark">{t("coffee.loadError")}</p>
       ) : visibleBeans.length === 0 ? (
-        <div className="px-14 py-16 text-[15px] text-body-muted">
+        <div className="px-5 md:px-14 py-16 text-[15px] text-body-muted">
           {t("coffee.noResults", "No coffees match these filters.")}{" "}
           <button
             type="button"
@@ -305,7 +305,7 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-x-7 gap-y-8 px-14 pt-12 pb-24 sm:grid-cols-2 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-x-7 gap-y-8 px-5 md:px-14 pt-12 pb-24 sm:grid-cols-2 md:grid-cols-4">
           {visibleBeans.map((b) => (
             <BeanCard key={b.slug} bean={b} onAdd={() => addToBag(b)} />
           ))}

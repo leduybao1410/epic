@@ -292,7 +292,7 @@ export function ProductReviews({
   return (
     <section
       aria-labelledby="reviews-title"
-      className="border-t border-border px-6 py-16 sm:px-14"
+      className="border-t border-border px-5 py-16 sm:px-14"
     >
       <div className="mb-10">
         <div className="font-mono text-[12px] tracking-[0.16em] text-orange-dark uppercase">

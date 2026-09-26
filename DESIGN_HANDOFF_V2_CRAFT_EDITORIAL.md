@@ -92,6 +92,14 @@ Scale guidance (existing sizes kept, now in the new faces):
 - Body: 15–17px / 1.6–1.8, Inter.
 - Eyebrow / label: 12px, 0.16em tracking, uppercase mono.
 
+### Page gutter
+
+Every full-width section uses the same horizontal gutter: **`px-5` (20px) on
+mobile → `md:px-14` (56px) from 768px up** (matching the nav). Previously
+sections were a flat `px-14`, which left only ~278px of content on a 390px
+phone. Drawer/panel padding (cart sidebar, mobile menu) is a separate concern
+and stays at `px-6`/`px-7`.
+
 ### Radius
 
 | Token | Value | Use |

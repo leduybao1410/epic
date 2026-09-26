@@ -56,7 +56,7 @@ export function HomeStoryBand({
 
   return (
     <section className={`reveal ${dark ? "bg-panel text-kraft" : "bg-alt/60"}`}>
-      <div className="grid grid-cols-1 items-center gap-10 px-14 py-[88px] lg:grid-cols-2 lg:gap-[72px]">
+      <div className="grid grid-cols-1 items-center gap-10 px-5 md:px-14 py-[88px] lg:grid-cols-2 lg:gap-[72px]">
         {/* Media column. On mobile it always stacks first (the photos are
             the point of the section); the left/right swap only kicks in at
             lg, which is why the order class is lg-scoped. */}

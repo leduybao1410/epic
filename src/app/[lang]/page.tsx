@@ -112,7 +112,7 @@ export default async function HomePage({
               "linear-gradient(180deg, rgba(26,21,18,0.4) 0%, rgba(26,21,18,0.12) 36%, rgba(26,21,18,0.88) 100%)",
           }}
         />
-        <div className="relative z-10 px-6 pb-12 text-kraft md:px-14 md:pb-16">
+        <div className="relative z-10 px-5 pb-12 text-kraft md:px-14 md:pb-16">
           <div className="eyebrow text-orange-light">{tt("home.hero.eyebrow")}</div>
           <h1 className="mt-5 max-w-[16ch] font-display text-[clamp(3.25rem,8.5vw,7.5rem)] leading-[0.94] tracking-[-0.03em] font-semibold text-balance">
             {tt("home.hero.titleLine1")}{" "}
@@ -147,7 +147,7 @@ export default async function HomePage({
           editorial statement. The page's loudest typographic moment, and the
           bridge between the hero and the quieter intro below it. */}
       <section className="reveal overflow-hidden bg-ink text-kraft">
-        <div className="px-6 py-24 md:px-14 md:py-32">
+        <div className="px-5 py-24 md:px-14 md:py-32">
           <div className="h-px w-full bg-gradient-to-r from-orange via-orange/30 to-transparent" />
           <div className="mt-12 flex flex-col font-display text-[clamp(3rem,13vw,11rem)] leading-[0.88] tracking-[-0.035em]">
             <span>{tt("home.intro.mosaic.farm", "Farm")}</span>
@@ -158,7 +158,7 @@ export default async function HomePage({
       </section>
 
       {/* Intro */}
-      <div className="reveal grid grid-cols-1 gap-12 px-14 pt-[88px] pb-12 md:grid-cols-2 md:gap-[72px]">
+      <div className="reveal grid grid-cols-1 gap-12 px-5 md:px-14 pt-[88px] pb-12 md:grid-cols-2 md:gap-[72px]">
         <div>
           <div className="eyebrow text-orange-dark">{tt("home.intro.eyebrow")}</div>
           <h2 className="mt-4 font-display text-[52px] leading-[1.08] font-normal">
@@ -174,7 +174,7 @@ export default async function HomePage({
       </div>
 
       {/* Farm · Roastery · Cup — the intro's three words, as three photos. */}
-      <div className="reveal grid grid-cols-1 gap-5 px-14 pb-[88px] sm:grid-cols-3">
+      <div className="reveal grid grid-cols-1 gap-5 px-5 md:px-14 pb-[88px] sm:grid-cols-3">
         {introMosaic.map((item) => (
           <figure key={item.src} className="m-0">
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
@@ -242,7 +242,7 @@ export default async function HomePage({
       {/* Featured beans — live from WooCommerce; section is skipped entirely
           if the catalog couldn't be reached rather than showing an empty grid. */}
       {featuredBeans.length > 0 && (
-        <div className="reveal px-14 pb-[90px]">
+        <div className="reveal px-5 md:px-14 pb-[90px]">
           <div className="mb-9 flex items-baseline justify-between border-t border-border pt-[30px]">
             <h2 className="font-display text-[40px] font-normal">{tt("home.featured.title")}</h2>
             <Link
@@ -300,7 +300,7 @@ export default async function HomePage({
           entirely if WordPress couldn't be reached, same as the WooCommerce
           sections above. */}
       {recentPosts.length > 0 && (
-        <div className="reveal px-14 py-[90px]">
+        <div className="reveal px-5 md:px-14 py-[90px]">
           <div className="mb-9 flex items-baseline justify-between border-t border-border pt-[30px]">
             <h2 className="font-display text-[40px] font-normal">{tt("home.news.title")}</h2>
             <Link

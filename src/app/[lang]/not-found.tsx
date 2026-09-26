@@ -14,7 +14,7 @@ export default function LangNotFound() {
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
 
   return (
-    <div className="flex flex-col items-center px-14 py-32 text-center">
+    <div className="flex flex-col items-center px-5 md:px-14 py-32 text-center">
       <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
         {tt("notFound.eyebrow", "404")}
       </div>

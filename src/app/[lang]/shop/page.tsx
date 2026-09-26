@@ -114,7 +114,7 @@ export default async function ShopPage({
       </div>
 
       {/* Intro */}
-      <div className="grid grid-cols-1 gap-12 px-14 pt-[88px] pb-12 md:grid-cols-2 md:gap-[72px]">
+      <div className="grid grid-cols-1 gap-12 px-5 md:px-14 pt-[88px] pb-12 md:grid-cols-2 md:gap-[72px]">
         <div>
           <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
             {tt("shop.intro.eyebrow")}
@@ -129,7 +129,7 @@ export default async function ShopPage({
       </div>
 
       {/* Space · People · Drink — the intro's three words, as three photos. */}
-      <div className="grid grid-cols-1 gap-5 px-14 pb-[88px] sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 px-5 md:px-14 pb-[88px] sm:grid-cols-3">
         {mosaic.map((item) => (
           <figure key={item.src} className="m-0">
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
@@ -224,7 +224,7 @@ export default async function ShopPage({
       />
 
       {/* On the board today — no prices, just what's on offer. */}
-      <div className="grid grid-cols-1 gap-12 px-14 py-20 md:grid-cols-2 md:gap-[72px]">
+      <div className="grid grid-cols-1 gap-12 px-5 md:px-14 py-20 md:grid-cols-2 md:gap-[72px]">
         <div>
           <h2 className="mb-2 font-display text-[34px] font-normal">
             {tt("shop.pourover.title")}

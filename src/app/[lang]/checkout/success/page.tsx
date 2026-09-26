@@ -69,7 +69,7 @@ function CheckoutSuccessContent() {
 
   if (!orderNumber) {
     return (
-      <div className="px-14 pt-[76px] pb-24">
+      <div className="px-5 md:px-14 pt-[76px] pb-24">
         <Link
           href={localizedPath("/")}
           className="text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
@@ -87,7 +87,7 @@ function CheckoutSuccessContent() {
   const itemsList = receipt?.items ?? [];
 
   return (
-    <div className="px-14 pt-[76px] pb-24">
+    <div className="px-5 md:px-14 pt-[76px] pb-24">
       <div className="mx-auto max-w-[960px]">
         <header className="flex items-start gap-5">
           <div className="mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink">

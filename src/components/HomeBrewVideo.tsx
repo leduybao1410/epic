@@ -18,7 +18,7 @@ export function HomeBrewVideo({ lang }: { lang: Locale }) {
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
 
   return (
-    <div className="grid grid-cols-1 items-center gap-12 border-t border-border px-14 py-[88px] md:grid-cols-2 md:gap-[72px]">
+    <div className="grid grid-cols-1 items-center gap-12 border-t border-border px-5 md:px-14 py-[88px] md:grid-cols-2 md:gap-[72px]">
       <div className="order-2 flex justify-center md:order-1 md:justify-start">
         <div
           className="relative w-full max-w-[560px] overflow-hidden rounded-2xl bg-alt shadow-lg"

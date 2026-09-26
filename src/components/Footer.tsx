@@ -19,7 +19,7 @@ export function Footer() {
   const localizedPath = useLocalizedPath();
 
   return (
-    <footer className="border-t border-border bg-alt px-14 py-14">
+    <footer className="border-t border-border bg-alt px-5 md:px-14 py-14">
       <div className="flex flex-col gap-16">
         <div className="flex flex-wrap items-start justify-between gap-10">
           <p className="font-display text-[44px] leading-[1.05] text-ink">

@@ -186,7 +186,7 @@ export default async function VisitPage({
       </div>
 
       {/* Address + map */}
-      <div className="grid grid-cols-1 gap-12 px-14 py-20 md:grid-cols-2 md:gap-[72px]">
+      <div className="grid grid-cols-1 gap-12 px-5 md:px-14 py-20 md:grid-cols-2 md:gap-[72px]">
         <div>
           <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
             {tt("visit.address.eyebrow")}
@@ -255,7 +255,7 @@ export default async function VisitPage({
       </div>
 
       {/* Contact form + roastery info */}
-      <div className="grid grid-cols-1 items-start gap-12 bg-panel px-14 py-20 text-kraft md:grid-cols-2 md:gap-[72px]">
+      <div className="grid grid-cols-1 items-start gap-12 bg-panel px-5 md:px-14 py-20 text-kraft md:grid-cols-2 md:gap-[72px]">
         <div>
           <h2 className="mb-4 font-display text-[46px] leading-[1.1] font-normal">
             {tt("wholesale.contact.title")}

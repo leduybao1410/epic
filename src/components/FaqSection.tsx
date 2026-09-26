@@ -23,7 +23,7 @@ export function FaqSection({
   if (items.length === 0) return null;
 
   return (
-    <section className={`border-t border-border px-14 py-16 ${className}`}>
+    <section className={`border-t border-border px-5 md:px-14 py-16 ${className}`}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLdScript(buildFaqJsonLd(items)) }}

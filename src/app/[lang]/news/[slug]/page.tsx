@@ -118,7 +118,7 @@ export default async function NewsPostPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildNewsArticleJsonLd(post, lang)) }}
       />
       {/* Back link */}
-      <div className="px-14 pt-8">
+      <div className="px-5 md:px-14 pt-8">
         <Link
           href={path("/news")}
           className="inline-flex items-center gap-2 font-mono text-[12px] tracking-[0.06em] text-body-muted uppercase transition-colors hover:text-orange"
@@ -128,7 +128,7 @@ export default async function NewsPostPage({
       </div>
 
       {/* Header */}
-      <div className="px-14 pt-6 pb-10">
+      <div className="px-5 md:px-14 pt-6 pb-10">
         <div className="flex items-center gap-3">
           <span className="w-fit rounded-full border border-border-strong px-[10px] py-1 font-mono text-[10px] tracking-[0.1em] text-body uppercase">
             {tt(`news.filters.${post.category}`)}
@@ -144,7 +144,7 @@ export default async function NewsPostPage({
       </div>
 
       {/* Banner */}
-      <div className="px-14 pb-14">
+      <div className="px-5 md:px-14 pb-14">
         <div className="relative flex aspect-[21/9] items-center justify-center overflow-hidden rounded-2xl bg-alt font-mono text-[12px] text-muted">
           {post.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- external CMS-hosted photo, not part of the local asset pipeline
@@ -161,7 +161,7 @@ export default async function NewsPostPage({
           the viewport). Below the `lg` breakpoint there's no room beside
           the text, so the grid collapses to one column and the rail simply
           drops below the article as a normal, non-sticky section. */}
-      <div className="mx-auto max-w-[1180px] px-14 pb-20">
+      <div className="mx-auto max-w-[1180px] px-5 md:px-14 pb-20">
         <div className="grid grid-cols-1 gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,720px)_320px] lg:justify-center">
           {/* Raw HTML from WordPress (our own CMS content, not user input),
               so this renders headings/links/images the editor added instead

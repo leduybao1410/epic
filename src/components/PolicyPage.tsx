@@ -42,7 +42,7 @@ export function PolicyPage({ lang, section }: { lang: Locale; section: string })
   return (
     <div>
       {/* Header */}
-      <div className="border-b border-border px-14 pt-[76px] pb-14">
+      <div className="border-b border-border px-5 md:px-14 pt-[76px] pb-14">
         <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
           {content.eyebrow}
         </div>
@@ -60,7 +60,7 @@ export function PolicyPage({ lang, section }: { lang: Locale; section: string })
       </div>
 
       {/* Sections */}
-      <div className="px-14 py-16">
+      <div className="px-5 md:px-14 py-16">
         <div className="max-w-[720px]">
           {content.sections?.map((s, i) => (
             <section

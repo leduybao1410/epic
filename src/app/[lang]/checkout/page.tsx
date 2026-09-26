@@ -369,7 +369,7 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="px-14 pt-[76px] pb-24">
+      <div className="px-5 md:px-14 pt-[76px] pb-24">
         <h1 className="mb-6 font-display text-[52px] leading-[1.02] font-normal">
           {t("checkout.title")}
         </h1>
@@ -385,7 +385,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="px-14 pt-[76px] pb-24">
+    <div className="px-5 md:px-14 pt-[76px] pb-24">
       <h1 className="mb-10 font-display text-[52px] leading-[1.02] font-normal">
         {t("checkout.title")}
       </h1>

@@ -187,7 +187,7 @@ function SepayCheckoutContent() {
 
   if (!orderId) {
     return (
-      <div className="px-14 pt-[76px] pb-24">
+      <div className="px-5 md:px-14 pt-[76px] pb-24">
         <Link
           href={localizedPath("/checkout")}
           className="text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
@@ -199,7 +199,7 @@ function SepayCheckoutContent() {
   }
 
   return (
-    <div className="px-14 pt-[76px] pb-24">
+    <div className="px-5 md:px-14 pt-[76px] pb-24">
       <h1 className="mb-3 font-display text-[52px] leading-[1.02] font-normal">
         {t("checkout.sepay.title")}
       </h1>

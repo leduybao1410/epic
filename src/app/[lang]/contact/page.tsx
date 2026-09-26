@@ -117,7 +117,7 @@ export default async function ContactPage({
       </div>
 
       {/* Intro + form */}
-      <div className="grid grid-cols-1 items-start gap-12 px-14 py-20 md:grid-cols-2 md:gap-[72px]">
+      <div className="grid grid-cols-1 items-start gap-12 px-5 md:px-14 py-20 md:grid-cols-2 md:gap-[72px]">
         <div>
           <h2 className="mb-4 font-display text-[46px] leading-[1.1] font-normal">
             {tt("contact.intro.title")}

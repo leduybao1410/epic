@@ -285,7 +285,7 @@ export default async function ProductDetailPage({
         </>
       )}
       {/* Breadcrumb */}
-      <div className="px-14 pt-8">
+      <div className="px-5 md:px-14 pt-8">
         <nav
           aria-label={tt("productDetail.breadcrumbLabel", "Breadcrumb")}
           className="flex flex-wrap items-center gap-x-2 font-mono text-[12px] tracking-[0.04em] text-body-muted"
@@ -310,13 +310,13 @@ export default async function ProductDetailPage({
       </div>
 
       {loadError && (
-        <p className="px-14 py-16 text-[15px] text-orange-dark">{tt("coffee.loadError")}</p>
+        <p className="px-5 md:px-14 py-16 text-[15px] text-orange-dark">{tt("coffee.loadError")}</p>
       )}
 
       {bean && (
         <>
           {/* Product */}
-          <div className="grid grid-cols-1 gap-12 px-14 pt-8 pb-20 md:grid-cols-[40%_1fr] md:gap-[56px] lg:grid-cols-[35%_1fr]">
+          <div className="grid grid-cols-1 gap-12 px-5 md:px-14 pt-8 pb-20 md:grid-cols-[40%_1fr] md:gap-[56px] lg:grid-cols-[35%_1fr]">
             {/* Gallery pins on desktop so the photo stays in view while the
                 description scrolls — `self-start` keeps the grid item from
                 stretching, which is what lets `sticky` have room to travel. */}
@@ -423,7 +423,7 @@ export default async function ProductDetailPage({
 
           {/* Related */}
           {related.length > 0 && (
-            <div className="border-t border-border px-14 py-16">
+            <div className="border-t border-border px-5 md:px-14 py-16">
               <h2 className="mb-8 font-display text-[30px] font-normal">
                 {tt("productDetail.related", "You might also like")}
               </h2>

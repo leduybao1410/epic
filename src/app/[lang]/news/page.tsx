@@ -84,7 +84,7 @@ export default async function NewsPage({
         />
       )}
       {/* Intro */}
-      <div className="border-b border-border px-14 pt-[76px] pb-14">
+      <div className="border-b border-border px-5 md:px-14 pt-[76px] pb-14">
         <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
           {tt("news.eyebrow")}
         </div>
@@ -95,13 +95,13 @@ export default async function NewsPage({
       </div>
 
       {!featured ? (
-        <div className="px-14 py-24 text-center text-[15px] text-body-muted">
+        <div className="px-5 md:px-14 py-24 text-center text-[15px] text-body-muted">
           {tt("news.unavailable", "The journal couldn't be loaded right now — please check back shortly.")}
         </div>
       ) : (
         <>
           {/* Featured banner — the latest post, full width */}
-          <div className="px-14 pt-14 pb-4">
+          <div className="px-5 md:px-14 pt-14 pb-4">
             <Link
               href={path(`/news/${featured.slug}`)}
               className="group grid grid-cols-1 overflow-hidden rounded-2xl border border-border md:grid-cols-2"
@@ -139,7 +139,7 @@ export default async function NewsPage({
           </div>
 
           {/* Category filter + grid */}
-          <div className="px-14 pt-10 pb-24">
+          <div className="px-5 md:px-14 pt-10 pb-24">
             <NewsGrid posts={otherPosts} />
           </div>
         </>

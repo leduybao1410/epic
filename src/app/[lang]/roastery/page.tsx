@@ -135,7 +135,7 @@ export default async function RoasteryPage({
       </div>
 
       {/* Intro */}
-      <div className="grid grid-cols-1 gap-12 px-14 py-[88px] md:grid-cols-2 md:gap-[72px]">
+      <div className="grid grid-cols-1 gap-12 px-5 md:px-14 py-[88px] md:grid-cols-2 md:gap-[72px]">
         <div>
           <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
             {tt("roastery.intro.eyebrow")}
@@ -151,7 +151,7 @@ export default async function RoasteryPage({
       </div>
 
       {/* Process steps */}
-      <div className="grid grid-cols-1 gap-6 px-14 pb-10 sm:grid-cols-2 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 px-5 md:px-14 pb-10 sm:grid-cols-2 md:grid-cols-4">
         {roastSteps.map((s) => (
           <div key={s.id} className="rounded-2xl border border-border bg-alt/60 p-6 pt-5">
             <div className="font-display text-[56px] leading-[0.9] text-orange">
@@ -169,7 +169,7 @@ export default async function RoasteryPage({
 
       {/* Capabilities — custom roasting, private label and cupping, the
           service-led positioning that differentiates the roastery. */}
-      <div className="border-t border-border px-14 py-[88px]">
+      <div className="border-t border-border px-5 md:px-14 py-[88px]">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-[72px]">
           <div>
             <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
@@ -198,7 +198,7 @@ export default async function RoasteryPage({
       </div>
 
       {/* Gallery */}
-      <div className="grid grid-cols-1 gap-4 px-14 py-14 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 px-5 md:px-14 py-14 sm:grid-cols-3">
         <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
           <Image
             src="/assets/roaster-passion.jpg"
@@ -230,7 +230,7 @@ export default async function RoasteryPage({
       <HomeBrewVideo lang={lang} />
 
       {/* Free coffee sample request — name, phone, Vietnam address, favourite taste. */}
-      <div className="grid grid-cols-1 items-center gap-12 bg-alt px-14 py-20 md:grid-cols-2 md:gap-[72px]">
+      <div className="grid grid-cols-1 items-center gap-12 bg-alt px-5 md:px-14 py-20 md:grid-cols-2 md:gap-[72px]">
         <div>
           <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
             {tt("roastery.sample.eyebrow")}
@@ -265,7 +265,7 @@ export default async function RoasteryPage({
       </div>
 
       {/* Wholesale CTA band */}
-      <div className="flex flex-wrap items-center justify-between gap-10 bg-panel px-14 py-20 text-kraft">
+      <div className="flex flex-wrap items-center justify-between gap-10 bg-panel px-5 md:px-14 py-20 text-kraft">
         <div className="max-w-[620px]">
           <div className="font-mono text-[13px] tracking-[0.16em] text-orange-light uppercase">
             {tt("roastery.cta.eyebrow")}

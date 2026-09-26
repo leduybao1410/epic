@@ -64,7 +64,7 @@ export function NavBar() {
       <nav className="sticky top-0 z-[100] flex items-center justify-between gap-4 border-b border-border bg-kraft/92 px-5 py-4 backdrop-blur-md md:gap-6 md:px-14 md:py-[22px]">
         <Link
           href={localizedPath("/")}
-          className="font-display text-2xl font-semibold tracking-[0.02em] text-ink md:text-[28px]"
+          className="shrink-0 font-display text-2xl font-semibold tracking-[0.02em] whitespace-nowrap text-ink md:text-[28px]"
         >
           EPIC{" "}
           <span className="hidden font-sans text-[13px] font-medium tracking-[0.32em] text-muted sm:inline">
@@ -72,7 +72,7 @@ export function NavBar() {
           </span>
         </Link>
 
-        <div className="hidden items-center gap-8 text-sm tracking-[0.05em] md:flex">
+        <div className="hidden items-center gap-6 text-sm tracking-[0.05em] whitespace-nowrap md:flex xl:gap-8">
           {navItems.map((item) => {
             const active = activePath === item.href;
             const childActive = item.children?.some(

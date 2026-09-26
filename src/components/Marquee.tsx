@@ -35,7 +35,27 @@ export function Marquee({
             className="flex shrink-0 items-center gap-5 pr-5 whitespace-nowrap md:gap-8 md:pr-8"
           >
             {item}
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-orange" />
+            {/* A coffee-bean mark, deliberately not a dot — the origin strings
+                already contain a middle dot ("CẦU ĐẤT · NATURAL"), so a dot
+                separator would read as part of the data. */}
+            <svg
+              viewBox="0 0 24 24"
+              width="12"
+              height="12"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0 text-orange"
+            >
+              <ellipse
+                cx="12"
+                cy="12"
+                rx="6.5"
+                ry="9"
+                transform="rotate(25 12 12)"
+                stroke="currentColor"
+                strokeWidth="2.4"
+              />
+            </svg>
           </span>
         ))}
       </div>

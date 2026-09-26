@@ -92,11 +92,7 @@ export function HomeStoryBand({
 
         {/* Text column */}
         <div className={mediaSide === "right" ? "lg:order-1" : undefined}>
-          <div
-            className={`font-mono text-[13px] tracking-[0.16em] uppercase ${
-              dark ? "text-orange-light" : "text-orange-dark"
-            }`}
-          >
+          <div className={`eyebrow ${dark ? "text-orange-light" : "text-orange-dark"}`}>
             {eyebrow}
           </div>
           <h2 className="mt-4 font-display text-[42px] leading-[1.1] font-normal md:text-[48px]">
@@ -136,20 +132,13 @@ export function HomeStoryBand({
           )}
 
           <div className="mt-9 flex flex-wrap gap-[14px]">
-            <Link
-              href={primaryCta.href}
-              className="rounded-full bg-orange px-[30px] py-[15px] text-[14px] tracking-[0.06em] text-white uppercase transition-opacity hover:opacity-90"
-            >
+            <Link href={primaryCta.href} className="btn btn-primary btn-lg">
               {primaryCta.label}
             </Link>
             {secondaryCta && (
               <Link
                 href={secondaryCta.href}
-                className={`rounded-full border-[1.5px] px-[30px] py-[15px] text-[14px] tracking-[0.06em] uppercase transition-colors ${
-                  dark
-                    ? "border-kraft text-kraft hover:bg-kraft hover:text-ink"
-                    : "border-ink text-ink hover:bg-ink hover:text-kraft"
-                }`}
+                className={`btn btn-lg ${dark ? "btn-outline-light" : "btn-outline"}`}
               >
                 {secondaryCta.label}
               </Link>

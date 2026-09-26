@@ -552,7 +552,7 @@ export function CartSidebar() {
               <Link
                 href={localizedPath("/checkout")}
                 onClick={closeSidebar}
-                className="flex w-full cursor-pointer items-center justify-center rounded-full bg-ink px-[26px] py-[14px] text-[13px] tracking-[0.08em] !text-white uppercase transition-colors hover:bg-orange-dark"
+                className="btn btn-primary btn-lg w-full"
               >
                 {t("cart.checkoutBtn")}
               </Link>

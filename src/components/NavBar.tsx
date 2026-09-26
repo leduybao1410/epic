@@ -140,17 +140,11 @@ export function NavBar() {
           <Suspense fallback={<LanguageSwitcherFallback />}>
             <LanguageSwitcher />
           </Suspense>
-          <Link
-            href={localizedPath("/track")}
-            className="relative flex items-center gap-2 rounded-full border-[1.5px] border-ink px-[22px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:border-orange hover:text-orange"
-          >
+          <Link href={localizedPath("/track")} className="btn btn-outline btn-sm">
             <LuPackageSearch size={16} strokeWidth={1.5} />
             {t("nav.trackOrder")}
           </Link>
-          <Link
-            href={localizedPath("/coffee")}
-            className="relative rounded-full border-[1.5px] border-ink px-[22px] py-[10px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft"
-          >
+          <Link href={localizedPath("/coffee")} className="btn btn-outline btn-sm">
             {t("nav.shopBtn")}
           </Link>
           <AccountButton />
@@ -331,7 +325,7 @@ export function NavBar() {
             <Link
               href={localizedPath("/track")}
               onClick={closeMenu}
-              className="relative flex items-center justify-center gap-2 rounded-full border-[1.5px] border-ink px-[22px] py-[12px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:border-orange hover:text-orange"
+              className="btn btn-outline btn-md"
             >
               <LuPackageSearch size={18} strokeWidth={1.5} />
               {t("nav.trackOrder")}
@@ -344,7 +338,7 @@ export function NavBar() {
               }}
               aria-label={t("nav.cart")}
               title={t("nav.cart")}
-              className="relative flex cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-ink px-[22px] py-[12px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:border-orange hover:text-orange"
+              className="btn btn-outline btn-md relative"
             >
               <LuShoppingBag size={20} strokeWidth={1.5} />
               {t("nav.cart")}
@@ -361,7 +355,7 @@ export function NavBar() {
             <Link
               href={localizedPath("/coffee")}
               onClick={closeMenu}
-              className="relative flex items-center justify-center rounded-full border-[1.5px] border-ink px-[22px] py-[12px] text-[13px] tracking-[0.08em] text-ink uppercase transition-colors hover:bg-ink hover:text-kraft"
+              className="btn btn-outline btn-md"
             >
               {t("nav.shopBtn")}
             </Link>

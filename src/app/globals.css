@@ -1,35 +1,78 @@
 @import "tailwindcss";
 
+/*
+ * EPIC Coffee Roaster — V2 "Craft Editorial" design system.
+ *
+ * Evolution of the previous "Minimal Modern" direction. Same token NAMES are
+ * kept so every existing `bg-kraft` / `text-ink` / `text-orange` / `font-display`
+ * className keeps working — only the underlying values, plus a warmer palette,
+ * an editorial display serif, and explicit depth/motion tokens, are new.
+ *
+ * Source of truth for the brand lives in DESIGN_HANDOFF_V2_CRAFT_EDITORIAL.md.
+ */
 @theme {
-  /* Colors — Epic Coffee Roaster design tokens (Minimal Modern direction) */
-  --color-kraft: #fafaf8;
-  --color-alt: #f1f0ec;
-  --color-ink: #121212;
-  --color-body: #46453f;
-  --color-body-muted: #6e6d64;
-  --color-muted: #9b9a8e;
-  --color-border: #e7e5de;
-  --color-border-strong: #d3d1c6;
-  --color-orange: #c2410c;
-  --color-orange-dark: #9a330a;
-  --color-orange-light: #ffd9b8;
-  --color-panel: #121212;
-  --color-panel-alt: #1c1c1c;
-  --color-panel-border: #333333;
-  --color-panel-body: #c9c7be;
-  --color-cream: #fafaf8;
+  /* ---------------------------------------------------------------------
+   * Color — warm craft palette (paper canvas, espresso ink, roast accent)
+   * ------------------------------------------------------------------- */
+  --color-kraft: #faf7f2; /* page canvas — warm paper */
+  --color-alt: #f2ede4; /* card / section alt bg — crema */
+  --color-crema: #f2ede4; /* alias of alt, semantic name */
+  --color-foam: #efe7d8; /* subtle raised surface on alt */
+  --color-ink: #1a1512; /* primary text / dark elements — espresso */
+  --color-espresso: #2a211c; /* deep warm brown, secondary dark */
+  --color-body: #4a423a; /* body copy */
+  --color-body-muted: #6f6659; /* secondary copy */
+  --color-muted: #9c9184; /* labels, placeholder text */
+  --color-border: #e8e1d5; /* hairline */
+  --color-border-strong: #d6cbb9; /* emphasised hairline / input */
+  --color-orange: #c2410c; /* primary accent — CTAs, prices, links (roast) */
+  --color-orange-dark: #9a330a; /* eyebrow labels on light bg, hover */
+  --color-orange-light: #f6c9a4; /* accent on dark / photo bg */
+  --color-gold: #8a6d3b; /* secondary craft accent — coffee gold */
+  --color-panel: #1a1512; /* dark section bg */
+  --color-panel-alt: #262020; /* dark input / raised surface */
+  --color-panel-border: #3a322c; /* dark hairline */
+  --color-panel-body: #cfc6b8; /* muted text on dark */
+  --color-cream: #faf7f2; /* legacy alias of kraft */
 
-  /* Radius */
+  /* ---------------------------------------------------------------------
+   * Radius
+   * ------------------------------------------------------------------- */
+  --radius-field: 0.75rem;
   --radius-card: 1rem;
+  --radius-panel: 1.25rem;
   --radius-pill: 999px;
 
-  /* Fonts — Inter/JetBrains are loaded with Latin + Latin-Ext + Cyrillic
-     subsets. CJK and Devanagari deliberately use the reader's SYSTEM fonts
-     (webfonts for those scripts are multiple MB). Script-specific families
-     sit after the Latin primary so Latin glyphs always come from Inter. */
-  --font-display: var(--font-display), "Inter", "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Malgun Gothic",
-    "Apple SD Gothic Neo", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+  /* ---------------------------------------------------------------------
+   * Depth — soft, warm-tinted elevation (never hard grey shadows)
+   * ------------------------------------------------------------------- */
+  --shadow-soft: 0 1px 2px rgba(26, 21, 18, 0.04),
+    0 10px 28px -16px rgba(26, 21, 18, 0.2);
+  --shadow-lift: 0 2px 4px rgba(26, 21, 18, 0.05),
+    0 22px 48px -20px rgba(26, 21, 18, 0.3);
+
+  /* ---------------------------------------------------------------------
+   * Motion — one shared easing language; every transition opts out under
+   * prefers-reduced-motion (see the base layer below).
+   * ------------------------------------------------------------------- */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-duration-fast: 150ms;
+  --transition-duration-base: 200ms;
+  --transition-duration-slow: 320ms;
+
+  /* ---------------------------------------------------------------------
+   * Fonts — Fraunces (editorial display serif) + Inter (UI/body) +
+   * JetBrains Mono (labels/numerals). All three are loaded with the
+   * Latin + Latin-Ext + Cyrillic (+ Vietnamese for Fraunces/Inter) subsets.
+   * CJK and Devanagari deliberately use the reader's SYSTEM fonts — webfonts
+   * for those scripts are multiple MB. Script-specific families sit after
+   * the Latin primary so Latin glyphs always come from the loaded webfont.
+   * ------------------------------------------------------------------- */
+  --font-display: var(--font-serif), "Fraunces", "Georgia", "Times New Roman",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Hiragino Kaku Gothic ProN",
+    "Yu Gothic", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans Devanagari",
+    "Nirmala UI", serif;
   --font-sans: var(--font-sans), "Inter", "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Malgun Gothic",
     "Apple SD Gothic Neo", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
@@ -37,14 +80,28 @@
     Menlo, monospace;
 }
 
+/* -------------------------------------------------------------------------
+ * Base
+ * ----------------------------------------------------------------------- */
 html,
 body {
   margin: 0;
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--color-kraft);
+  background-color: var(--color-kraft);
+  /* A single, faint warm wash from the top of the page — enough to read as
+     paper rather than flat white, subtle enough to disappear behind the hero. */
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-alt) 60%, transparent) 0,
+    transparent 32rem
+  );
 }
 
 img {
@@ -57,8 +114,124 @@ a {
   text-decoration: none;
 }
 
-/* Cart feedback — bump the header cart badge whenever an item is added,
-   and flash a confirmation ring on the product card that triggered it. */
+::selection {
+  background: var(--color-orange-light);
+  color: var(--color-ink);
+}
+
+/* One visible, brand-coloured focus ring for every keyboard user. Pointer
+   users never see it, so it costs nothing visually. */
+:focus-visible {
+  outline: 2px solid var(--color-orange);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* -------------------------------------------------------------------------
+ * Components — the shared vocabulary the core surfaces are built from.
+ * Kept as CSS (not React) so both server and client components can use them
+ * without crossing a boundary.
+ * ----------------------------------------------------------------------- */
+@layer components {
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-pill);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color var(--transition-duration-base) var(--ease-out-soft),
+      border-color var(--transition-duration-base) var(--ease-out-soft),
+      color var(--transition-duration-base) var(--ease-out-soft),
+      transform var(--transition-duration-fast) var(--ease-out-soft);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-sm {
+    padding: 0.6rem 1.35rem;
+  }
+
+  .btn-md {
+    padding: 0.75rem 1.6rem;
+  }
+
+  .btn-lg {
+    padding: 0.95rem 1.85rem;
+    font-size: 14px;
+  }
+
+  .btn-primary {
+    background: var(--color-orange);
+    color: #fff;
+  }
+
+  .btn-primary:hover {
+    background: var(--color-orange-dark);
+  }
+
+  .btn-outline {
+    border: 1.5px solid var(--color-ink);
+    background: transparent;
+    color: var(--color-ink);
+  }
+
+  .btn-outline:hover {
+    background: var(--color-ink);
+    color: var(--color-kraft);
+  }
+
+  .btn-outline-light {
+    border: 1.5px solid var(--color-kraft);
+    background: transparent;
+    color: var(--color-kraft);
+  }
+
+  .btn-outline-light:hover {
+    background: var(--color-kraft);
+    color: var(--color-ink);
+  }
+
+  .btn-quiet {
+    border: 1.5px solid color-mix(in srgb, var(--color-kraft) 60%, transparent);
+    background: transparent;
+    color: var(--color-kraft);
+  }
+
+  .btn-quiet:hover {
+    border-color: var(--color-kraft);
+    background: color-mix(in srgb, var(--color-kraft) 12%, transparent);
+  }
+}
+
+/* -------------------------------------------------------------------------
+ * Cart feedback — bump the header cart badge whenever an item is added,
+ * and flash a confirmation ring on the product card that triggered it.
+ * ----------------------------------------------------------------------- */
 @keyframes cart-bump {
   0% {
     transform: scale(1) rotate(0deg);
@@ -99,13 +272,33 @@ a {
 }
 
 .animate-cart-bump {
-  animation: cart-bump 550ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: cart-bump 550ms var(--ease-spring);
 }
 
 .animate-add-flash-ring {
-  animation: add-flash-ring 700ms ease-out;
+  animation: add-flash-ring 700ms var(--ease-out-soft);
 }
 
 .animate-add-pop {
-  animation: add-pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: add-pop 260ms var(--ease-spring);
+}
+
+/* -------------------------------------------------------------------------
+ * Accessibility — respect the user's motion preference. Animations are
+ * reduced to a near-instant, single iteration rather than removed, so any
+ * state a transition communicates still lands.
+ * ----------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

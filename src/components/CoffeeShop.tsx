@@ -11,15 +11,15 @@ import { beanToGaItem, trackSelectItem, trackViewItemList } from "@/lib/analytic
 
 const ALL = "All";
 
-/** One accent color per secondary filter row — sourced from the site's own
- *  palette (globals.css / the existing BeanTag color set in data.ts), just
- *  applied per taxonomy axis instead of per tag, so each row reads as its
- *  own thing at a glance. */
+/** One accent per secondary filter row, drawn only from the V2 coffee-family
+ *  brand palette (roast orange, coffee gold, espresso) via CSS tokens — no
+ *  stray hex. Rows still read apart, but as one brand rather than the old
+ *  teal/green tag-color leftovers. */
 const FILTER_COLORS = {
-  variety: "#2C9E93", // teal
-  country: "#3E7248", // green
-  process: "#c2410c", // brand orange
-  elevation: "#8a7c63", // kraft brown
+  variety: "var(--color-orange-dark)", // roast
+  country: "var(--color-gold)", // coffee gold
+  process: "var(--color-orange)", // brand roast orange
+  elevation: "var(--color-body-muted)", // espresso muted
 } as const;
 
 /** Elevation terms sort numerically on their first number (e.g. "800–1300m"
@@ -186,9 +186,7 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
   return (
     <div>
       <div className="border-b border-border px-14 pt-[76px] pb-10">
-        <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
-          {t("coffee.eyebrow")}
-        </div>
+        <div className="eyebrow text-orange-dark">{t("coffee.eyebrow")}</div>
         <h1 className="my-[14px] font-display text-[68px] leading-[1.02] font-normal">
           {t("coffee.title")}
         </h1>
@@ -402,7 +400,7 @@ function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
       className="group flex h-full flex-col"
     >
       <div
-        className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
+        className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted transition-shadow duration-300 group-hover:shadow-lift ${
           bean.image ? "bg-black" : "bg-alt"
         } ${justAdded ? "animate-add-flash-ring" : ""}`}
         style={{ opacity: bean.inStock ? 1 : 0.5 }}

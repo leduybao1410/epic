@@ -91,13 +91,11 @@ export default async function HomePage({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(90deg, rgba(10,10,10,0.66) 0%, rgba(10,10,10,0.18) 55%, transparent 100%)",
+              "linear-gradient(90deg, rgba(26,21,18,0.72) 0%, rgba(26,21,18,0.22) 55%, transparent 100%)",
           }}
         />
         <div className="absolute bottom-16 left-14 max-w-[640px] text-kraft">
-          <div className="mb-5 font-mono text-[13px] tracking-[0.2em] text-orange-light uppercase">
-            {tt("home.hero.eyebrow")}
-          </div>
+          <div className="eyebrow mb-5 text-orange-light">{tt("home.hero.eyebrow")}</div>
           <h1 className="font-display text-[80px] leading-[1.0] tracking-[-0.02em] font-semibold">
             {tt("home.hero.titleLine1")}
             <br />
@@ -107,22 +105,13 @@ export default async function HomePage({
             {tt("home.hero.body")}
           </p>
           <div className="flex flex-wrap gap-[14px]">
-            <Link
-              href={path("/coffee")}
-              className="rounded-full bg-orange px-[30px] py-[15px] text-[14px] tracking-[0.06em] text-white uppercase transition-opacity hover:opacity-90"
-            >
+            <Link href={path("/coffee")} className="btn btn-primary btn-lg">
               {tt("home.hero.ctaShop")}
             </Link>
-            <Link
-              href={path("/visit")}
-              className="rounded-full border-[1.5px] border-kraft px-[30px] py-[15px] text-[14px] tracking-[0.06em] text-kraft uppercase transition-colors hover:bg-kraft hover:text-ink"
-            >
+            <Link href={path("/visit")} className="btn btn-outline-light btn-lg">
               {tt("home.hero.ctaVisit")}
             </Link>
-            <Link
-              href={path("/track")}
-              className="flex items-center gap-2 rounded-full border-[1.5px] border-kraft/60 px-[26px] py-[15px] text-[14px] tracking-[0.06em] text-kraft uppercase transition-colors hover:border-kraft hover:bg-kraft/10"
-            >
+            <Link href={path("/track")} className="btn btn-quiet btn-lg">
               <LuPackageSearch size={16} strokeWidth={1.5} />
               {tt("home.hero.ctaTrack")}
             </Link>
@@ -133,9 +122,7 @@ export default async function HomePage({
       {/* Intro */}
       <div className="grid grid-cols-1 gap-12 px-14 pt-[88px] pb-12 md:grid-cols-2 md:gap-[72px]">
         <div>
-          <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
-            {tt("home.intro.eyebrow")}
-          </div>
+          <div className="eyebrow text-orange-dark">{tt("home.intro.eyebrow")}</div>
           <h2 className="mt-4 font-display text-[52px] leading-[1.08] font-normal">
             {tt("home.intro.title")}
           </h2>

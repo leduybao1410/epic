@@ -283,7 +283,7 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
         disabled={!canAdd}
         aria-live="polite"
         className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-8 py-[16px] text-[13px] tracking-[0.08em] uppercase transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:bg-alt disabled:text-body-muted ${
-          justAdded ? "bg-ink text-kraft" : "bg-orange text-white hover:opacity-90"
+          justAdded ? "bg-ink text-kraft" : "bg-orange text-white hover:bg-orange-dark"
         }`}
       >
         {label}

@@ -68,7 +68,7 @@ export function HomeProductCard({
         className="group flex h-full flex-col"
       >
         <div
-          className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted ${
+          className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted transition-shadow duration-300 group-hover:shadow-lift ${
             bean.image ? "bg-black" : "bg-alt"
           } ${justAdded ? "animate-add-flash-ring" : ""}`}
           style={{ opacity: bean.inStock ? 1 : 0.5 }}

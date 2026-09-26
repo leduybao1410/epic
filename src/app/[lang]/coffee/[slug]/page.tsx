@@ -326,9 +326,7 @@ export default async function ProductDetailPage({
             />
 
             <div className="self-start">
-              <div className="font-mono text-[12px] tracking-[0.14em] text-orange-dark uppercase">
-                {bean.origin}
-              </div>
+              <div className="eyebrow text-orange-dark">{bean.origin}</div>
               <h1 className="mt-3 mb-4 font-display text-[44px] leading-[1.05] font-normal">
                 {bean.name}
               </h1>

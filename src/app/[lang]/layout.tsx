@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { permanentRedirect } from "next/navigation";
 import Script from "next/script";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../globals.css";
 import {
@@ -32,29 +32,31 @@ import {
 } from "@/lib/seo";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 
-// Minimal Modern direction: one grotesk sans for display + body copy,
-// one mono for numerals/labels — replaces the old Cormorant/Archivo/Space
-// Mono trio from the "Warm Editorial" direction.
-// Cyrillic + Latin-Extended cover the `ru` locale (and accented Latin in the
-// others); CJK and Devanagari are intentionally NOT loaded as webfonts — a
-// full Noto SC/JP/KR/Devanagari set is multiple MB and would wreck mobile
-// performance. Those scripts fall back to the reader's own system fonts via
-// the stacks in globals.css.
-const inter = Inter({
-  variable: "--font-display",
-  subsets: ["latin", "latin-ext", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
+// V2 "Craft Editorial" direction: an editorial display serif (Fraunces, with
+// its optical-size axis) for headings, Inter for UI/body copy, JetBrains Mono
+// for numerals/labels. Replaces the all-Inter "Minimal Modern" pairing.
+// Latin + Latin-Ext + Cyrillic + Vietnamese are loaded so every supported
+// locale's own script renders from the webfont — `vi` (the primary content
+// language) included, which the previous Inter setup omitted. CJK and
+// Devanagari are intentionally NOT loaded as webfonts — a full Noto
+// SC/JP/KR/Devanagari set is multiple MB and would wreck mobile performance.
+// Those scripts fall back to the reader's own system fonts via the stacks in
+// globals.css.
+const fraunces = Fraunces({
+  variable: "--font-serif",
+  subsets: ["latin", "latin-ext", "vietnamese"],
+  display: "swap",
 });
 
 const interSans = Inter({
   variable: "--font-sans",
-  subsets: ["latin", "latin-ext", "cyrillic"],
+  subsets: ["latin", "latin-ext", "cyrillic", "vietnamese"],
   weight: ["400", "500", "600", "700"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin", "cyrillic", "vietnamese"],
   weight: ["400", "500", "700"],
 });
 
@@ -103,7 +105,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#121212",
+  themeColor: "#1a1512",
 };
 
 // Site-wide Organization entity — gives search engines a canonical brand
@@ -216,7 +218,7 @@ export default async function RootLayout({
     <html
       lang={lang}
       dir={getLocaleDirection(lang)}
-      className={`${inter.variable} ${interSans.variable} ${jetbrainsMono.variable}`}
+      className={`${fraunces.variable} ${interSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-kraft font-sans text-ink antialiased">
         <script

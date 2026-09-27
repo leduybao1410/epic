@@ -349,6 +349,16 @@ a {
   contain-intrinsic-size: auto 800px;
 }
 
+/* Same containment for heavy below-fold sections that don't use the reveal
+   animation (video embed, brew-method grid, the three story bands, FAQ).
+   Kept as a separate opt-in class so `.reveal` stays purely about motion.
+   `contain-intrinsic-size: auto <h>` uses the remembered size once rendered,
+   so scroll anchors stay stable after the first pass. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
 /* -------------------------------------------------------------------------
  * Accessibility — respect the user's motion preference. Animations are
  * reduced to a near-instant, single iteration rather than removed, so any

@@ -76,6 +76,24 @@ const jetbrainsMono = JetBrains_Mono({
   preload: false,
 });
 
+/**
+ * Origins the critical path touches. `admin.epicroastery.coffee` serves every
+ * product/news image (allowlisted in next.config.ts) — Lighthouse measured
+ * ~310ms of wasted LCP time waiting on its connection, so establish it in the
+ * <head> before the hero's image request fires. Hand-rolled <link> tags are
+ * deliberate: `next/font` already emits its own font preloads, and these are
+ * external origins React 19 can't infer.
+ */
+function ResourceHints({ mediaHost }: { mediaHost: string | null }) {
+  if (!mediaHost) return null;
+  return (
+    <>
+      <link rel="preconnect" href={mediaHost} crossOrigin="" />
+      <link rel="dns-prefetch" href={mediaHost} />
+    </>
+  );
+}
+
 const DEFAULT_DESCRIPTION =
   "A single specialty roastery, green coffee sourced from a real, catalogued network, and a neighbourhood café on Ngô Thời Nhiệm — all three, real.";
 
@@ -230,12 +248,26 @@ export default async function RootLayout({
 
   const translations = getTranslations(lang);
 
+  // Where the shop's own media lives (WC_URL) — every product/news photo is
+  // served from here. Only preconnect when it's a real remote origin (skip in
+  // local dev where it may be unset).
+  const mediaHost = (() => {
+    try {
+      return process.env.WC_URL ? new URL(process.env.WC_URL).origin : null;
+    } catch {
+      return null;
+    }
+  })();
+
   return (
     <html
       lang={lang}
       dir={getLocaleDirection(lang)}
       className={`${fraunces.variable} ${interSans.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <ResourceHints mediaHost={mediaHost} />
+      </head>
       <body className="min-h-screen bg-kraft font-sans text-ink antialiased">
         <script
           type="application/ld+json"

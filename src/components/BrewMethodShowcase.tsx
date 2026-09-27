@@ -49,7 +49,7 @@ export function BrewMethodShowcase({ beans }: { beans: Bean[] }) {
   if (beans.length === 0) return null;
 
   return (
-    <div className="px-5 md:px-14 pb-[90px]">
+    <div className="cv-auto px-5 md:px-14 pb-[90px]">
       <div className="mb-4 flex items-baseline justify-between border-t border-border pt-[30px]">
         <h2 className="font-display text-[40px] font-normal">
           {t("home.brewShowcase.title", "Shop by how you brew")}

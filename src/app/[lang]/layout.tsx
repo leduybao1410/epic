@@ -35,22 +35,24 @@ import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 // V2 "Craft Editorial" direction: an editorial display serif (Fraunces, with
 // its optical-size axis) for headings, Inter for UI/body copy, JetBrains Mono
 // for numerals/labels. Replaces the all-Inter "Minimal Modern" pairing.
-// Latin + Latin-Ext + Cyrillic + Vietnamese are loaded so every supported
-// locale's own script renders from the webfont — `vi` (the primary content
-// language) included, which the previous Inter setup omitted. CJK and
-// Devanagari are intentionally NOT loaded as webfonts — a full Noto
+// Latin + Cyrillic + Vietnamese are loaded so every supported locale's own
+// script renders from the webfont — `vi` (the primary content language)
+// included. `latin-ext` is deliberately NOT requested: none of the supported
+// locales (en/vi/hi/ja/ko/ru/zh) uses Latin Extended, and its Inter file alone
+// was ~85KB of high-priority preload competing with the LCP hero (see
+// PAGESPEED_PLAN.md). CJK and Devanagari are likewise not loaded — a full Noto
 // SC/JP/KR/Devanagari set is multiple MB and would wreck mobile performance.
-// Those scripts fall back to the reader's own system fonts via the stacks in
-// globals.css.
+// Those scripts (and any stray Latin-Extended codepoint) fall back to the
+// reader's own system fonts via the stacks in globals.css.
 const fraunces = Fraunces({
   variable: "--font-serif",
-  subsets: ["latin", "latin-ext", "vietnamese"],
+  subsets: ["latin", "vietnamese"],
   display: "swap",
 });
 
 const interSans = Inter({
   variable: "--font-sans",
-  subsets: ["latin", "latin-ext", "cyrillic", "vietnamese"],
+  subsets: ["latin", "cyrillic", "vietnamese"],
   weight: ["400", "500", "600", "700"],
 });
 
@@ -242,7 +244,12 @@ export default async function RootLayout({
         </LocaleProvider>
         <GoogleAnalytics />
         <SpeedInsights />
-        <Script src="https://news.google.com/swg/js/v1/publisher.js" strategy="afterInteractive" />
+        {/* Subscribe-with-Google publisher SDK — only powers the
+            PreferredSourceButton in the footer/article pages, never anything
+            above the fold. `lazyOnload` keeps its ~120KB off the critical
+            path (it loads once the browser is idle) while still being ready
+            by the time a visitor could click the button. */}
+        <Script src="https://news.google.com/swg/js/v1/publisher.js" strategy="lazyOnload" />
       </body>
     </html>
   );

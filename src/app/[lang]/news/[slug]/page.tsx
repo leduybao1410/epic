@@ -7,6 +7,7 @@ import { getTranslations, t } from "@/i18n/locales";
 import { getLocaleMeta, localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import { NewsSidebar } from "@/components/NewsSidebar";
+import { CmsImage } from "@/components/CmsImage";
 import { PreferredSourceButton } from "@/components/PreferredSourceButton";
 import { PostServicesFooter } from "@/components/PostServicesFooter";
 import { AuthorByline, AuthorBioCard } from "@/components/AuthorByline";
@@ -147,8 +148,12 @@ export default async function NewsPostPage({
       <div className="px-5 md:px-14 pb-14">
         <div className="relative flex aspect-[21/9] items-center justify-center overflow-hidden rounded-2xl bg-alt font-mono text-[12px] text-muted">
           {post.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- external CMS-hosted photo, not part of the local asset pipeline
-            <img src={post.imageUrl} alt={post.title} className="h-full w-full object-cover" />
+            <CmsImage
+              src={post.imageUrl}
+              alt={post.title}
+              sizes="(min-width: 1180px) 1180px, 92vw"
+              className="h-full w-full object-cover"
+            />
           ) : (
             <span>[ photo — {post.title} ]</span>
           )}

@@ -202,5 +202,30 @@ Mobile perf regressed vs. the Aug 28 PSI baseline (89). The waterfall showed the
 
 Verified: `npm run lint` (only the 2 pre-existing `QuickViewModal` errors), `tsc --noEmit` clean, `next build` succeeds, and the locally-served homepage HTML shows a single hero image preload with `fetchPriority="high"`, lazy `/_next/image` news images, and no YouTube iframe or Turnstile script in the initial HTML.
 
-**Still open:** re-run PSI/Lighthouse against a deployed preview to confirm live score movement (nothing committed/deployed yet); `logo.png` schema-only image still 764 KB; bundle-analyzer pass for the remaining "reduce unused JS."
+**Still open:** `logo.png` schema-only image still 764 KB; bundle-analyzer pass for the remaining "reduce unused JS."
+
+### Post-deploy measurement (Sep 27, 2026)
+
+Deployed (commit `5f3824e`) and re-measured live. Local Lighthouse is very noisy on this machine (observed FCP swings 0.75s↔2.44s run-to-run), so treat the range, not a single number. Server TTFB is steady at ~0.27s (`x-vercel-cache: HIT`).
+
+| | Before | After |
+|---|---|---|
+| Mobile Performance | 56 | 62–98 (median 62) |
+| Mobile LCP | 16.8–23.0 s | 2.3–10.3 s |
+| Desktop Performance | 83 | 96 |
+| Desktop LCP | 2.9 s | 0.9 s |
+| Total weight | 4,270 KiB | 2,036 KiB |
+| SEO | 100 | 100 |
+
+### Round 2 — fonts + third-party deferral (Sep 27, 2026)
+
+Second pass on the remaining critical-path items:
+
+1. **Fonts** (`app/[lang]/layout.tsx`): dropped the `latin-ext` subset from all three families — no supported locale (en/vi/hi/ja/ko/ru/zh) uses Latin Extended, and Inter's latin-ext file alone was **~85 KB** of high-priority preload (Fraunces' another ~34 KB). Preloaded font files drop 10 → 8 and ~119 KB leaves the critical path. Cyrillic is intentionally kept (needed for `ru`), as is `vietnamese`.
+2. **GTM/gtag.js** (`GoogleAnalytics.tsx`): external `gtag.js` moved `afterInteractive` → `lazyOnload` (~170 KB leaves the hydration path); the inline consent init stays `afterInteractive` and events queue in `dataLayer`.
+3. **Subscribe-with-Google** (`layout.tsx`): `publisher.js` moved `afterInteractive` → `lazyOnload` (~120 KB); it only powers the below-the-fold PreferredSourceButton.
+4. **Article banner** (`news/[slug]/page.tsx`): the raw WP hero `<img>` is now `CmsImage` (lazy `/_next/image`) — this was the source of the 183 KB raw image that React was preloading whenever the homepage prefetched a linked article.
+
+Verified: lint (2 pre-existing errors only), `tsc --noEmit` clean, `next build` succeeds; locally-served HTML shows 8 font preloads (the ~85 KB Inter latin-ext file gone) and the article banner lazy via `/_next/image`.
+
 

@@ -35,31 +35,45 @@ import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 // V2 "Craft Editorial" direction: an editorial display serif (Fraunces, with
 // its optical-size axis) for headings, Inter for UI/body copy, JetBrains Mono
 // for numerals/labels. Replaces the all-Inter "Minimal Modern" pairing.
-// Latin + Cyrillic + Vietnamese are loaded so every supported locale's own
-// script renders from the webfont — `vi` (the primary content language)
-// included. `latin-ext` is deliberately NOT requested: none of the supported
-// locales (en/vi/hi/ja/ko/ru/zh) uses Latin Extended, and its Inter file alone
-// was ~85KB of high-priority preload competing with the LCP hero (see
-// PAGESPEED_PLAN.md). CJK and Devanagari are likewise not loaded — a full Noto
-// SC/JP/KR/Devanagari set is multiple MB and would wreck mobile performance.
-// Those scripts (and any stray Latin-Extended codepoint) fall back to the
-// reader's own system fonts via the stacks in globals.css.
+// -----
+// Performance-tuned (see PAGESPEED_PLAN.md): only the weights actually used in
+// the UI are loaded, and only the fonts the hero's first paint depends on are
+// preloaded. Every loaded face is a separate render-blocking request, and on
+// the long mobile homepage that was one of the biggest remaining costs.
+//   - Fraunces: 400 (headings) + 600 (the hero H1 and a few display numerals).
+//   - Inter: 400 + 500 + 600 (body, and the few font-medium/semibold UI bits).
+//   - JetBrains Mono: 400 + 600 (labels/mono numerals), NOT preloaded — it's
+//     used only below the fold (footer, eyebrow labels), so it can stream in
+//     after first paint instead of competing with the LCP hero.
+// `latin-ext` is deliberately NOT requested: none of the supported locales
+// (en/vi/hi/ja/ko/ru/zh) uses Latin Extended, and its Inter file alone was
+// ~85KB of high-priority preload. CJK and Devanagari are likewise not loaded
+// — a full Noto set is multiple MB and would wreck mobile performance. Those
+// scripts fall back to the reader's own system fonts (see globals.css).
 const fraunces = Fraunces({
   variable: "--font-serif",
   subsets: ["latin", "vietnamese"],
+  weight: ["400", "600"],
   display: "swap",
+  preload: true,
 });
 
 const interSans = Inter({
   variable: "--font-sans",
   subsets: ["latin", "cyrillic", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  preload: true,
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   subsets: ["latin", "cyrillic", "vietnamese"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "600"],
+  display: "swap",
+  // Not preloaded: mono is used only below the fold (labels, footer), so it
+  // must not sit in the first-paint queue next to the hero.
+  preload: false,
 });
 
 const DEFAULT_DESCRIPTION =
@@ -132,7 +146,7 @@ function buildOrganizationJsonLd(locale: string) {
     name: SITE_NAME,
     legalName: SITE_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/assets/logo.png`,
+    logo: `${SITE_URL}/assets/logo.webp`,
     image: `${SITE_URL}/assets/hero-latte.jpg`,
     description: DEFAULT_DESCRIPTION,
     slogan: "Doing better, each day.",

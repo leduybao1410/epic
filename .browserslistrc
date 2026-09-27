@@ -1,0 +1,9 @@
+# Modern browsers only — drops the legacy-transpile polyfills/helpers that
+# Lighthouse flagged as ~14KB of "legacy JavaScript". All of these have shipped
+# since 2020, so the site's baseline (Evergreen Chrome/Edge/Firefox/Safari,
+# including iOS Safari) is comfortably covered. See PAGESPEED_PLAN.md.
+chrome >= 100
+edge >= 100
+firefox >= 100
+safari >= 15.4
+ios_saf >= 15.4

@@ -332,6 +332,24 @@ a {
 }
 
 /* -------------------------------------------------------------------------
+ * Below-the-fold paint containment. The homepage is very long; marking the
+ * big reveal sections as `content-visibility: auto` lets the browser skip
+ * their layout + paint until they scroll near the viewport, which drops the
+ * initial Style/Layout cost and Speed Index on mobile. `contain-intrinsic-
+ * size` supplies a placeholder height so the scrollbar and scroll anchors
+ * stay stable (verified CLS-safe via `auto` keyword that remembers the last
+ * rendered size). Only the `reveal` sections use it — layout is NOT
+ * contained (`contain-intrinsic-size` alone implies size containment, so we
+ * deliberately do not add `contain: layout`), keeping sticky/fixed children
+ * and the scroll-driven reveal animation working as before. Browsers without
+ * support simply render the sections normally.
+ * ----------------------------------------------------------------------- */
+.reveal {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}
+
+/* -------------------------------------------------------------------------
  * Accessibility — respect the user's motion preference. Animations are
  * reduced to a near-instant, single iteration rather than removed, so any
  * state a transition communicates still lands.

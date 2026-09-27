@@ -10,6 +10,17 @@ import { HomeProductCard } from "@/components/HomeProductCard";
 import { ProductListAnalytics } from "@/components/ProductListAnalytics";
 
 /**
+ * How many cards the fallback (untagged) grid shows at most. When a tab has
+ * no tagged matches we previously fell back to the ENTIRE catalog — every
+ * bean rendered as a full HomeProductCard (image + quick-view modal), which
+ * on a ~30-product catalog added hundreds of DOM nodes and heavy below-fold
+ * work to the homepage (see PAGESPEED_PLAN.md). The section's job is to show
+ * *enough* to be useful and then hand off to /coffee, which is what the
+ * "view all" link already does.
+ */
+const FALLBACK_LIMIT = 10;
+
+/**
  * Homepage "shop by how you brew" section — replaces the old sales-ranked
  * Best Sellers grid with a customer-experience-first pick: three tabs
  * (Pour Over / Phin / Cold Brew) that filter the catalog by each bean's
@@ -18,10 +29,10 @@ import { ProductListAnalytics } from "@/components/ProductListAnalytics";
  *
  * Fallback behaviour: whenever the ACTIVE tab's filtered result is empty
  * (either because nothing has been tagged for it yet, or a tag is still
- * sparsely assigned), the grid falls back to the full `beans` list rather
- * than rendering an empty section — a homepage should never look broken
- * while tagging is in progress. Once products are tagged for real, a tab
- * with genuine matches shows only those.
+ * sparsely assigned), the grid falls back to the first `FALLBACK_LIMIT`
+ * beans of the catalog rather than rendering an empty section — a homepage
+ * should never look broken while tagging is in progress. Once products are
+ * tagged for real, a tab with genuine matches shows only those.
  */
 export function BrewMethodShowcase({ beans }: { beans: Bean[] }) {
   const [active, setActive] = useState<BrewMethod>(BREW_METHOD_OPTIONS[0].value);
@@ -32,7 +43,7 @@ export function BrewMethodShowcase({ beans }: { beans: Bean[] }) {
     beans,
     active,
   ]);
-  const visible = filtered.length > 0 ? filtered : beans;
+  const visible = filtered.length > 0 ? filtered : beans.slice(0, FALLBACK_LIMIT);
   const activeOption = BREW_METHOD_OPTIONS.find((o) => o.value === active)!;
 
   if (beans.length === 0) return null;

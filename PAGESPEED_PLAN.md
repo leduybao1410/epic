@@ -251,5 +251,19 @@ Measured the homepage's own client chunks from the production build (Turbopack; 
 
 **Still open (accepting as-is / low value):** image delivery ~349 KB (would need `images.formats` AVIF → slower cold transforms); legacy JS ~14 KB (would need a modern `browserslist`, marginal); `logo.png` schema-only 764 KB.
 
+### Round 3 — client-side paint/DOM (Sep 27, 2026)
+
+The homepage is prerendered + ISR (60s) with ~0.27s TTFB, so the remaining mobile cost is client-side: a very long page (≈1,500 DOM nodes) and LCP bound by `elementRenderDelay` (paint), not server/network. Changes:
+
+1. **Cap the brew-method fallback grid** (`components/BrewMethodShowcase.tsx`): when a tab has no tagged matches it now falls back to the first **10** beans instead of the entire ~30-bean catalog. Removes ~17 full `HomeProductCard` + `QuickViewModal` subtrees from the homepage DOM. Tagged tabs are unaffected.
+2. **Paint containment for below-fold sections** (`app/globals.css`): `.reveal` gets `content-visibility: auto; contain-intrinsic-size: auto 800px`, so the browser skips layout/paint of off-screen sections. No `contain: layout` — sticky/fixed children and the scroll-driven reveal animation keep working; unsupported browsers render normally.
+3. **Fonts** (`app/[lang]/layout.tsx`): only actually-used weights are loaded — Fraunces 400/600 and Inter 400/500/600 are `preload: true`; JetBrains Mono 400/600 is `preload: false` (mono is used only below the fold). Preloaded font files **8 → 5** (~93 KB less competing with the LCP hero). Dropped Inter-700 (unused) and Fraunces' variable optical-size axis.
+4. **AVIF/WebP** (`next.config.ts`): `images.formats: ["image/avif","image/webp"]`.
+5. **Modern `browserslist`** (`.browserslistrc`): evergreen-only → removes the ~14 KB legacy-JS finding.
+6. **`logo.png` → `logo.webp`** (782 KB → 180 KB), still 906×1314; the schema.org Organization/Article `logo` fields now point at the WebP.
+
+Verified locally: 5 font preloads (no JetBrains Mono), 13 distinct product links (was ~30+), `content-visibility:auto` in the emitted CSS, all 86 images via `next/image`.
+
+
 
 

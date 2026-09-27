@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
+    // Serve AVIF first (typically 30–50% smaller than the JPEG q75 baseline on
+    // these photos), then WebP, then the original. Trade-off: AVIF/WebP
+    // transforms are slower to generate on a cold cache miss — mitigated by
+    // the long minimumCacheTTL below. See PAGESPEED_PLAN.md.
+    formats: ["image/avif", "image/webp"],
     // WooCommerce product photos are served straight from the shop's own
     // WordPress media library — the host is fixed by WC_URL in production
     // (see .env), so it's safe to allowlist here even though the value

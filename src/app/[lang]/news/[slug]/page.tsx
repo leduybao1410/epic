@@ -48,7 +48,7 @@ function buildNewsArticleJsonLd(post: NewsPost, lang: Locale) {
       "@type": "Organization",
       name: SITE_NAME,
       url: SITE_URL,
-      logo: { "@type": "ImageObject", url: `${SITE_URL}/assets/logo.png` },
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/assets/logo.webp` },
     },
     mainEntityOfPage: {
       "@type": "WebPage",

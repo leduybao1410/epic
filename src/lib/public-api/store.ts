@@ -32,9 +32,9 @@ const FACTS = {
     vi: "54/8 Ao Đôi, Bình Hưng Hòa, Hồ Chí Minh",
   } as Bilingual,
   roasteryPhone: { en: "0528 390 442", vi: "0528 390 442" } as Bilingual,
-  farm: {
-    en: "Robusta farm at Cầu Đất, Đà Lạt, Lâm Đồng — red basalt soil; sun-dried, honey and fully washed lots.",
-    vi: "Vùng trồng robusta tại Cầu Đất, Đà Lạt, Lâm Đồng — đất đỏ bazan; sơ chế sấy nắng, honey và rửa ướt.",
+  sourcing: {
+    en: "Green coffee sourced from Việt Nam's highland growing regions — sun-dried, honey and fully washed lots.",
+    vi: "Cà phê nhân nguồn từ các vùng trồng cao nguyên Việt Nam — sơ chế sấy nắng, honey và rửa ướt.",
   } as Bilingual,
   publicHolidays: { en: "8:00–22:00 on public holidays", vi: "8:00–22:00 ngày lễ" } as Bilingual,
   shippingScope: {
@@ -145,7 +145,7 @@ export function buildStoreInfo(lang: Locale) {
       ),
       geo: { latitude: ROASTERY_GEO.latitude, longitude: ROASTERY_GEO.longitude },
     },
-    farm: pick(FACTS.farm, lang),
+    sourcing: pick(FACTS.sourcing, lang),
     services,
     payments: PAYMENTS.map((p) => pick(p, lang)),
     shipping: {

@@ -1,13 +1,13 @@
 # Epic Coffee Roaster
 
-> Epic Coffee Roaster is a specialty coffee roastery, café and robusta farm based in Ho Chi Minh City (Sài Gòn), Việt Nam. Since 2014 we have grown robusta on red basalt soil at Cầu Đất (Đà Lạt, Lâm Đồng), roasted it in-house at our own drum roastery in Bình Hưng Hòa, and brewed it to order at our café at 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3 (open daily 7:00–22:30). We roast a range of retail coffee labels — from the everyday Robusta Natural to washed single-origin arabica from Ethiopia, Kenya, Colombia and Peru, and house espresso blends — plus B2B custom roasting, private-label OEM packaging, turnkey café setup, barista training and equipment support. Coffee is roasted to order and shipped across Việt Nam via ViettelPost. The site is published in seven languages — English under /en, Vietnamese under /vi, and Russian, Hindi, Chinese, Korean and Japanese under /ru, /hi, /zh, /ko and /ja respectively.
+> Epic Coffee Roaster is a specialty coffee roastery and café based in Ho Chi Minh City (Sài Gòn), Việt Nam. Since 2014 we have sourced green coffee from Việt Nam's highland growing regions and a catalogued single-origin network, roasted it in-house at our own drum roastery in Bình Hưng Hòa, and brewed it to order at our café at 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3 (open daily 7:00–22:30). We roast a range of retail coffee labels — from the everyday Robusta Natural to washed single-origin arabica from Ethiopia, Kenya, Colombia and Peru, and house espresso blends — plus B2B custom roasting, private-label OEM packaging, turnkey café setup, barista training and equipment support. Coffee is roasted to order and shipped across Việt Nam via ViettelPost. The site is published in seven languages — English under /en, Vietnamese under /vi, and Russian, Hindi, Chinese, Korean and Japanese under /ru, /hi, /zh, /ko and /ja respectively.
 
 Core facts:
 - Founded: 2014, roasting in Sài Gòn
 - Café: 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh — daily 7:00–22:30 (Asia/Ho_Chi_Minh; public holidays 8:00–22:00)
 - Roastery: 54/8 Ao Đôi, Bình Hưng Hòa, Hồ Chí Minh
 - Phone: 0528 390 442
-- Farm: robusta at Cầu Đất, Đà Lạt, Lâm Đồng (red basalt soil; sun-dried, honey and fully washed lots)
+- Sourcing: green coffee from Việt Nam's highland growing regions (sun-dried, honey and fully washed lots) plus a catalogued single-origin network
 - Products: retail coffee labels, whole bean or ground; roasted to order. The live catalog and current list is always at https://www.epicroastery.coffee/api/public/v1/coffee
 - Shipping: nationwide via ViettelPost; HCMC inner districts within 24h of dispatch, other provinces 24–120h
 - Wholesale: roasted-to-spec, OEM private label, café setup and barista training; minimums start at 5kg/month

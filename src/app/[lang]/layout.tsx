@@ -61,7 +61,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 const DEFAULT_DESCRIPTION =
-  "A single specialty roastery, a robusta farm in Đà Lạt, and a neighbourhood café on Ngô Thời Nhiệm — all three, real.";
+  "A single specialty roastery, green coffee sourced from a real, catalogued network, and a neighbourhood café on Ngô Thời Nhiệm — all three, real.";
 
 // Site-wide fallback metadata — every route under [lang] overrides title +
 // description (and adds canonical/hreflang/OG) via its own generateMetadata,

@@ -41,10 +41,10 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "From Cầu Đất to your cup · Since 2014",
+      "eyebrow": "From green bean to your cup · Since 2014",
       "titleLine1": "Doing better,",
       "titleLine2": "each day.",
-      "body": "A single specialty roastery, a robusta farm in Đà Lạt, and a neighbourhood café on Ngô Thời Nhiệm — all three, real.",
+      "body": "A single specialty roastery, green coffee sourced from a real, catalogued network, and a neighbourhood café on Ngô Thời Nhiệm — all three, real.",
       "ctaShop": "Explore our coffee",
       "ctaVisit": "Visit the café",
       "ctaTrack": "Track order"
@@ -52,7 +52,7 @@
     "intro": {
       "eyebrow": "Farm · Roastery · Cup",
       "title": "One story, told honestly from cherry to cup.",
-      "body1": "Epic grows robusta on red basalt soil at Cầu Đất, roasts it in a working Sài Gòn roastery running since 2014, and brews it to order at the bar. We source single origins from a real, catalogued network — no “direct trade” theatre.",
+      "body1": "Epic has been roasting at its Sài Gòn roastery since 2014 and brews to order at the bar. We source single origins from a real, catalogued network — no “direct trade” theatre.",
       "quote": "“Four single-origin lots, ten retail labels, five pour-overs on the board.”",
       "mosaic": {
         "farm": "Farm",
@@ -106,7 +106,7 @@
     "roasteryBand": {
       "eyebrow": "The roastery · Bình Hưng Hòa",
       "title": "A working roastery, not a backdrop.",
-      "body": "Green coffee arrives here from Cầu Đất and from our sourcing catalogue, gets profiled on the drum, cupped, then bagged in the same week it is roasted. Epic has been roasting in Sài Gòn since 2014.",
+      "body": "Green coffee arrives here from Việt Nam's highland growing regions and from our sourcing catalogue, gets profiled on the drum, cupped, then bagged in the same week it is roasted. Epic has been roasting in Sài Gòn since 2014.",
       "point1": "Roasting in Sài Gòn since 2014",
       "point2": "Profiled on the drum, batch by batch",
       "point3": "Cupped before a bag leaves the floor",
@@ -118,9 +118,9 @@
       "thumb3Alt": "Espresso machine at the bar"
     },
     "farmBand": {
-      "eyebrow": "The farm · Cầu Đất, Lâm Đồng",
-      "title": "Red basalt soil, picked ripe, dried slow.",
-      "body": "Cầu Đất's red basalt soil is where our Vietnamese lots begin. Cherries are hand-picked at ripeness, then dried slowly under a greenhouse dryer — sun-dried, honey or fully washed, depending on the lot.",
+      "eyebrow": "The source · Việt Nam & beyond",
+      "title": "Picked ripe, dried slow, sourced with care.",
+      "body": "Our Vietnamese lots begin in the highland growing regions we source from. Cherries are hand-picked at ripeness, then dried slowly under a greenhouse dryer — sun-dried, honey or fully washed, depending on the lot.",
       "point1": "Hand-picked at ripeness",
       "point2": "Slow-dried under a greenhouse dryer",
       "point3": "Sun-dried · Honey · Fully washed",
@@ -259,7 +259,7 @@
     "steps": {
       "source": {
         "title": "Source",
-        "body": "Green coffee from our Cầu Đất farm and a catalogued single-origin network — Ethiopia, Peru, Brazil and beyond."
+        "body": "Green coffee from Vietnamese highland farms and a catalogued single-origin network — Ethiopia, Peru, Brazil and beyond."
       },
       "sort": {
         "title": "Sort",
@@ -608,6 +608,26 @@
     },
     "gentle-brew-blend-4": {
       "notes": "Chocolate, red apple, hazelnut"
+    },
+    "colombia-cauca-jelly-lychee": {
+      "notes": "Lychee, peach jelly, bergamot, lemon peel, white florals",
+      "excerpt": "A washed Colombia from Cauca at 1,800–2,000m — 50% Gesha blended with Castillo. Sweet lychee and peach jelly, bright bergamot and a clean white-floral finish.",
+      "description": "COLOMBIA CAUCA JELLY LYCHEE — WASHED\n\nFrom Colombia's Cauca region at 1,800–2,000m, Jelly Lychee combines 50% Gesha with Castillo and is fully washed. The cup is sweet and fruit-forward: ripe lychee, peach jelly and a lift of bergamot over lemon peel, closing on clean white florals.\n\nTasting notes: Lychee, Peach Jelly, Bergamot, Lemon Peel, White Florals.\n\nBest brewed as: Cold Brew, Pour Over, Espresso.\n\nPackaging: one-way valve zip bag — 250g / 500g / 1kg."
+    },
+    "kenya-kiambu-kiratina": {
+      "notes": "Berries, blackcurrant, plum, orange peel, hawthorn, dark chocolate",
+      "excerpt": "Washed Kenya from Kiambu at 1,650–1,800m, the legendary SL28 & SL34 varieties. Bright berry acidity, blackcurrant and plum, hints of orange peel and a dark-chocolate finish.",
+      "description": "KENYA KIAMBU KIRATINA — WASHED\n\nGrown in Kiambu at 1,650–1,800m, Kiambu Kiratina carries the legendary Kenyan genetics of SL28 and SL34, fully washed to highlight its bright acidity and layered aroma.\n\nTasting notes: Berries, Blackcurrant, Plum, Orange Peel, Hawthorn, Dark Chocolate.\n\nBest brewed as: Cold Brew, Pour Over, Espresso.\n\nPackaging: one-way valve zip bag — 250g / 500g / 1kg."
+    },
+    "ethiopia-yirgacheffe": {
+      "notes": "Jasmine, apricot, caramel, honey green tea",
+      "excerpt": "Washed Ethiopia Yirgacheffe at 1,700–2,000m, the Heirloom varieties. Jasmine and apricot, soft caramel and a honeyed green-tea finish — delicate with bright fruit acidity.",
+      "description": "ETHIOPIA YIRGACHEFFE — WASHED\n\nYirgacheffe is Africa's most famous coffee region. Grown at 1,700–2,000m from native Heirloom varieties and washed, it delivers a delicate, fruit-forward cup with bright acidity and a clean finish.\n\nTasting notes: Jasmine, Apricot, Caramel, Honey Green Tea.\n\nBest brewed as: Cold Brew, Pour Over, Espresso.\n\nPackaging: one-way valve zip bag — 250g / 500g / 1kg."
+    },
+    "cascara-tra-vo-qua-ca-phe": {
+      "notes": "Dried fruit, dried tamarind, dried strawberry, honey",
+      "excerpt": "Cascara tea from hand-picked ripe Arabica coffee cherries, Cầu Đất, naturally processed. Amber in the cup with dried-fruit, honey and berry aroma — light acidity and a long natural sweetness.",
+      "description": "CASCARA — COFFEE CHERRY TEA (CẦU ĐẤT ARABICA)\n\nCascara is selected from hand-picked, ripe-red Arabica coffee cherries and processed naturally to preserve the fruit's aroma and natural sweetness.\n\nBrewed, the tea has a beautiful amber colour, lifted by the aroma of dried fruit, honey and berries. A gentle, bright acidity meets a long sweet finish — a drink that suits any time of day.\n\nHighlights\n• Ingredient: 100% Arabica coffee cherry husk\n• Source: Cầu Đất\n• Process: Natural\n• Characteristic flavour: dried fruit, dried tamarind, dried strawberry, honey\n• Impression: light bright acidity, natural sweetness, rich aroma\n• How to use: hot brew or cold brew.\n\nPackaging: one-way valve zip bag — 50g / 100g."
     }
   },
   "pourovers": {
@@ -782,7 +802,7 @@
       "items": [
         {
           "question": "What is Epic Coffee Roaster?",
-          "answer": "Epic Coffee Roaster is a specialty coffee roastery, café and robusta farm based in Sài Gòn (Ho Chi Minh City), Việt Nam. We grow robusta at Cầu Đất in Đà Lạt, roast in-house at our own drum roastery since 2014, and brew to order at our café on Ngô Thời Nhiệm, District 3."
+          "answer": "Epic Coffee Roaster is a specialty coffee roastery and café based in Sài Gòn (Ho Chi Minh City), Việt Nam. We source green coffee from Vietnamese highland farms and a catalogued single-origin network, roast in-house at our own drum roastery since 2014, and brew to order at our café on Ngô Thời Nhiệm, District 3."
         },
         {
           "question": "Where is Epic Coffee Roaster located?",
@@ -942,7 +962,7 @@
   "meta": {
     "home": {
       "title": "Specialty Coffee, Roasted in Sài Gòn",
-      "description": "A single specialty roastery, a robusta farm in Đà Lạt, and a neighbourhood café on Ngô Thời Nhiệm, Sài Gòn — real coffee, roasted and brewed in-house since 2014."
+      "description": "A single specialty roastery, green coffee sourced from Vietnamese highland farms, and a neighbourhood café on Ngô Thời Nhiệm, Sài Gòn — real coffee, roasted and brewed in-house since 2014."
     },
     "coffee": {
       "title": "Our Coffee",

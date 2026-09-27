@@ -165,7 +165,8 @@ export default async function VisitPage({
           src="/assets/patio.jpg"
           alt="Café patio"
           fill
-          priority
+          loading="eager"
+          fetchPriority="high"
           className="object-cover"
         />
         <div

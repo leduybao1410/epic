@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
         hostname: "admin.epicroastery.coffee",
         pathname: "/wp-content/uploads/**",
       },
+      {
+        // Poster frame for the homepage's click-to-play YouTube facade — the
+        // iframe itself only mounts on click (see HomeBrewVideo.tsx).
+        protocol: "https",
+        hostname: "i.ytimg.com",
+        pathname: "/vi/**",
+      },
     ],
     // A remote WooCommerce photo is optimized on demand — Vercel has to
     // fetch the (currently ~370KB, being trimmed separately via the

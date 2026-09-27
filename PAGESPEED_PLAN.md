@@ -176,3 +176,31 @@ All of the above is implemented on `main`, uncommitted, verified with `next lint
 - Bundle-analyzer pass for the "Reduce unused JavaScript: 299 KiB" finding.
 - CSP/COOP hardening for the Best Practices score, once the OAuth/Turnstile/SePay/ViettelPost call surface can be tested against it on staging.
 - A `_to_delete/.next_stale_<timestamp>` folder was created during the build verification (stale `.next/` moved aside rather than deleted, since this sandbox can't delete without your approval) — safe to delete along with anything else already in that folder.
+
+---
+
+## Speed-test follow-up (Sep 27, 2026)
+
+Re-measured the live site with Lighthouse 12.8.2 (`https://www.epicroastery.coffee/en`):
+
+| Category | Mobile | Desktop |
+|---|---|---|
+| Performance | **56** | 83 |
+| FCP | 9.2–9.4 s | 0.9 s |
+| LCP | **16.8–23.0 s** (simulated) | 2.8–2.9 s |
+| Speed Index | 9.2–9.4 s | 0.9 s |
+| TBT | 54–55 ms | 0 ms |
+| CLS | 0 | ~0 |
+| SEO | 100 | 100 |
+
+Mobile perf regressed vs. the Aug 28 PSI baseline (89). The waterfall showed the cause was not server latency (TTFB ~0.2–0.7 s) but third-party JS and misplaced image priority. Fixes applied (uncommitted, on `main`):
+
+1. **Hero priority hints restored.** Next 16.2 deprecated `next/image`'s `priority` prop — it emits a preload link but no `fetchpriority` on the `<img>`. Every hero (`[lang]/page.tsx`, `visit`, `shop`, `roastery`, `contact`, `ProductGallery.tsx`) now uses `loading="eager" fetchPriority="high"`.
+2. **News images no longer hijack the preload queue.** React 19 auto-preloads every eager `<img>`; the three homepage news photos (raw WP `-scaled.jpg`) were being preloaded at high priority next to the hero. New `src/components/CmsImage.tsx` routes allowlisted WP images through `next/image` (optimized) and lazy-loads the rest; wired into `NewsCard.tsx` + `NewsSidebar.tsx`.
+3. **YouTube embed → click-to-play facade** (`HomeBrewVideo.tsx`): removes ~850 KB of player JS from initial load; poster via `next/image` from `i.ytimg.com` (new `remotePatterns` entry).
+4. **Turnstile deferred** (`Turnstile.tsx`): the Cloudflare challenge script now loads on approach to the widget (`IntersectionObserver`), not on mount — removes ~750 KB from the homepage critical path.
+
+Verified: `npm run lint` (only the 2 pre-existing `QuickViewModal` errors), `tsc --noEmit` clean, `next build` succeeds, and the locally-served homepage HTML shows a single hero image preload with `fetchPriority="high"`, lazy `/_next/image` news images, and no YouTube iframe or Turnstile script in the initial HTML.
+
+**Still open:** re-run PSI/Lighthouse against a deployed preview to confirm live score movement (nothing committed/deployed yet); `logo.png` schema-only image still 764 KB; bundle-analyzer pass for the remaining "reduce unused JS."
+

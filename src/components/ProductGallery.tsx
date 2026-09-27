@@ -33,13 +33,16 @@ export function ProductGallery({
         style={{ opacity: dimmed ? 0.5 : 1 }}
       >
         {activeSrc ? (
-          // Above-the-fold on the product page (often the LCP element), so
-          // this one gets `priority` instead of the default lazy loading.
+          // Above-the-fold on the product page (often the LCP element).
+          // Next 16 deprecated `priority`; `loading="eager"` +
+          // `fetchPriority="high"` is the documented replacement and makes
+          // React 19 emit the `<link rel="preload" as="image">` hint.
           <Image
             src={activeSrc}
             alt={name}
             fill
-            priority
+            loading="eager"
+            fetchPriority="high"
             sizes="(max-width: 768px) 100vw, 35vw"
             className="object-contain"
           />

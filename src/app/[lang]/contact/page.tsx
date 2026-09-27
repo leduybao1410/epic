@@ -96,7 +96,8 @@ export default async function ContactPage({
           src="/assets/bar-counter.jpg"
           alt="Epic Coffee Roaster bar"
           fill
-          priority
+          loading="eager"
+          fetchPriority="high"
           className="object-cover"
         />
         <div

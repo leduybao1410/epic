@@ -102,7 +102,8 @@ export default async function HomePage({
           src="/assets/hero-latte.jpg"
           alt="Barista pouring latte art"
           fill
-          priority
+          loading="eager"
+          fetchPriority="high"
           className="object-cover"
         />
         <div
@@ -229,7 +230,7 @@ export default async function HomePage({
 
       {/* From the roastery — a short vertical clip, its own section rather
           than tucked inside another one. */}
-      <HomeBrewVideo lang={lang} />
+      <HomeBrewVideo />
 
       {/* Shop by how you brew — replaces the old sales-ranked Best Sellers
           grid with a customer-experience-first pick: tabs for Pour Over /

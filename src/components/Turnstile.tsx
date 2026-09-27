@@ -94,31 +94,59 @@ export function Turnstile({
     // Clear any stale token from a previous instance of this widget.
     callbacksRef.current.onVerify("");
 
-    loadTurnstileScript()
-      .then(() => {
-        if (cancelled || !window.turnstile || !containerRef.current) return;
-        widgetIdRef.current = window.turnstile.render(containerRef.current, {
-          sitekey: SITE_KEY,
-          ...(action ? { action } : {}),
-          appearance: "execute",
-          "refresh-expired": "auto",
-          theme: "light",
-          callback: (token) => callbacksRef.current.onVerify(token),
-          "expired-callback": () => callbacksRef.current.onVerify(""),
-          "error-callback": () => {
-            callbacksRef.current.onVerify("");
-            callbacksRef.current.onError?.();
-          },
+    const container = containerRef.current;
+    if (!container) return;
+
+    const start = () => {
+      loadTurnstileScript()
+        .then(() => {
+          if (cancelled || !window.turnstile || !containerRef.current) return;
+          widgetIdRef.current = window.turnstile.render(containerRef.current, {
+            sitekey: SITE_KEY,
+            ...(action ? { action } : {}),
+            appearance: "execute",
+            "refresh-expired": "auto",
+            theme: "light",
+            callback: (token) => callbacksRef.current.onVerify(token),
+            "expired-callback": () => callbacksRef.current.onVerify(""),
+            "error-callback": () => {
+              callbacksRef.current.onVerify("");
+              callbacksRef.current.onError?.();
+            },
+          });
+        })
+        .catch((err) => {
+          console.error("Turnstile failed to initialise", err);
+          callbacksRef.current.onVerify("");
+          callbacksRef.current.onError?.();
         });
-      })
-      .catch((err) => {
-        console.error("Turnstile failed to initialise", err);
-        callbacksRef.current.onVerify("");
-        callbacksRef.current.onError?.();
-      });
+    };
+
+    // Defer the Cloudflare challenge script (and the ~700KB+ of challenge
+    // resources it pulls in) until the widget actually approaches the
+    // viewport. Loading it eagerly on mount put that third-party work on the
+    // homepage's critical path even though the form sits far below the fold
+    // (see PAGESPEED_PLAN.md). Falls back to loading immediately where
+    // IntersectionObserver is unavailable.
+    let observer: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver === "undefined") {
+      start();
+    } else {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            observer?.disconnect();
+            start();
+          }
+        },
+        { rootMargin: "300px" },
+      );
+      observer.observe(container);
+    }
 
     return () => {
       cancelled = true;
+      observer?.disconnect();
       if (widgetIdRef.current && window.turnstile) {
         try {
           window.turnstile.remove(widgetIdRef.current);

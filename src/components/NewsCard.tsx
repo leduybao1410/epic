@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CmsImage } from "@/components/CmsImage";
 import type { NewsPost } from "@/lib/news-shared";
 import { formatPostDate } from "@/lib/news-shared";
 import { useI18n } from "@/i18n/use-locale";
@@ -25,10 +26,10 @@ export function NewsCard({ post }: { post: NewsPost }) {
     <Link href={localizedPath(`/news/${post.slug}`)} className="group block">
       <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-alt font-mono text-[12px] text-muted">
         {post.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- external CMS-hosted photo, not part of the local asset pipeline
-          <img
+          <CmsImage
             src={post.imageUrl}
             alt={t(`news.posts.${post.slug}.title`, post.title)}
+            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (

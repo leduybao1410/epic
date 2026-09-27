@@ -93,7 +93,8 @@ export default async function ShopPage({
           src="/assets/interior-overhead.jpg"
           alt="Café overhead"
           fill
-          priority
+          loading="eager"
+          fetchPriority="high"
           className="object-cover"
         />
         <div

@@ -111,7 +111,8 @@ export default async function RoasteryPage({
           src="/assets/roaster-finest.jpg"
           alt="Drum roaster"
           fill
-          priority
+          loading="eager"
+          fetchPriority="high"
           className="object-cover"
           style={{ objectPosition: "center 70%" }}
         />
@@ -227,7 +228,7 @@ export default async function RoasteryPage({
       </div>
 
       {/* From the roastery — the same short clip as the home page. */}
-      <HomeBrewVideo lang={lang} />
+      <HomeBrewVideo />
 
       {/* Free coffee sample request — name, phone, Vietnam address, favourite taste. */}
       <div className="grid grid-cols-1 items-center gap-12 bg-alt px-5 md:px-14 py-20 md:grid-cols-2 md:gap-[72px]">

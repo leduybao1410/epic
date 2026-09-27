@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { CmsImage } from "@/components/CmsImage";
 import type { NewsPost } from "@/lib/news-shared";
 import { formatPostDate } from "@/lib/news-shared";
 import type { TocItem } from "@/lib/toc";
@@ -63,10 +64,10 @@ export function NewsSidebar({
               >
                 <div className="relative aspect-[4/3] w-[92px] shrink-0 overflow-hidden rounded-xl bg-alt font-mono text-[9px] text-muted">
                   {post.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- external CMS-hosted photo, not part of the local asset pipeline
-                    <img
+                    <CmsImage
                       src={post.imageUrl}
                       alt={t(`news.posts.${post.slug}.title`, post.title)}
+                      sizes="92px"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (

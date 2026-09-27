@@ -228,4 +228,28 @@ Second pass on the remaining critical-path items:
 
 Verified: lint (2 pre-existing errors only), `tsc --noEmit` clean, `next build` succeeds; locally-served HTML shows 8 font preloads (the ~85 KB Inter latin-ext file gone) and the article banner lazy via `/_next/image`.
 
+**Deployed (`6b42bc4`) and re-measured** (3× mobile + 1× desktop, sequential). Mobile is now tighter and better; desktop nearly perfect:
+
+| Metric | Baseline | Round 1 | Round 2 |
+|---|---|---|---|
+| Mobile Performance | 56 | 62 (median) | **75** (74 / 75 / 87) |
+| Mobile LCP | 16.8–23.0 s | 2.3–10.3 s | **3.2–5.8 s** |
+| Desktop Performance | 83 | 96 | **99** |
+| Desktop LCP | 2.9 s | 0.9 s | **0.99 s** |
+| Total weight | 4,270 KiB | 2,036 KiB | 2,002 KiB |
+| SEO / A11y / Best-Practices | 100 / 92 / 96 | 100 / 92 / 96 | 100 / 96 / 96 |
+
+### Bundle analysis (Sep 27, 2026)
+
+Measured the homepage's own client chunks from the production build (Turbopack; no source maps in prod, so via chunk bytes + string signatures):
+
+- Total homepage JS ≈ **660 KB raw / ~197 KB gzip** across 10 chunks. The three biggest are 221 KB (`react-dom`), 142 KB and 109 KB (Next client runtime/router) — i.e. **React 19 + Next 16 framework baseline, not app code**.
+- No `react-icons` bloat: the single icon import (`LuPackageSearch`) is tree-shaken (the package string doesn't appear in any client chunk). No accidentally-bundled server deps (`jose`, `zod`, SePay/ViettelPost) either.
+- App code is confined to small chunks (e.g. the ~40 KB chrome chunk with NavBar/cart/footer/Turnstile).
+
+**Conclusion:** the "unused JS" Lighthouse finding is essentially framework baseline; there is no oversized app dependency to trim without an architectural change. Not pursuing further JS cuts.
+
+**Still open (accepting as-is / low value):** image delivery ~349 KB (would need `images.formats` AVIF → slower cold transforms); legacy JS ~14 KB (would need a modern `browserslist`, marginal); `logo.png` schema-only 764 KB.
+
+
 

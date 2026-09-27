@@ -38,7 +38,7 @@ const AUTHOR_ROLE: Record<Locale, string> = {
 
 const AUTHOR_BIO: Record<Locale, string> = {
   en: "We roast in-house at our own drum roastery in Sài Gòn — sourcing single-origin lots from a real, catalogued network and dialling profiles cup by cup for our own bar and for partners across Việt Nam.",
-  vi: "Chúng tôi tự rang cà phê tại xưởng rang ở Sài Gòn — tìm nguồn cà phê đơn vùng từ một mạng lưới có thật, có danh mục rõ ràng, và tinh chỉnh công thức rang từng mẻ cho quầy của mình cùng các đối tác khắp Việt Nam.",
+  vi: "Chúng tôi tự rang cà phê tại xưởng rang ở Sài Gòn — tìm nguồn cà phê single origin từ một mạng lưới có thật, có danh mục rõ ràng, và tinh chỉnh công thức rang từng mẻ cho quầy của mình cùng các đối tác khắp Việt Nam.",
   ru: "Мы обжариваем кофе в собственном барабанном роастере в Сайгоне: закупаем лоты single origin из реальной, каталогизированной сети и настраиваем профили обжарки чашка за чашкой — для собственного бара и для партнёров по всему Вьетнаму.",
   hi: "हम साइगॉन की अपनी ड्रम रोस्ट्री में इन-हाउस रोस्टिंग करते हैं — एक वास्तविक, सूचीबद्ध नेटवर्क से सिंगल-ओरिजिन लॉट खरीदते हैं और अपने बार तथा पूरे वियतनाम के साझेदारों के लिए कप-दर-कप रोस्ट प्रोफ़ाइल तैयार करते हैं।",
   zh: "我们在西贡自家的滚筒烘焙厂中烘焙——从真实可溯的单一产地网络采购生豆，为自家吧台以及越南各地的合作伙伴一杯一杯地调整烘焙曲线。",

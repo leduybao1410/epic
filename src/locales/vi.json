@@ -52,8 +52,8 @@
     "intro": {
       "eyebrow": "Nông trại · Xưởng rang · Tách cà phê",
       "title": "Một câu chuyện, kể thật từ trái cà phê đến tách cà phê.",
-      "body1": "Epic bắt đầu xưởng rang tại Sài Gòn từ năm 2014 và pha theo yêu cầu ngay tại quầy. Chúng tôi tìm nguồn cà phê đơn vùng từ một mạng lưới có thật, có danh mục rõ ràng — không phải màn kịch “direct trade”.",
-      "quote": "“Bốn lô cà phê đơn vùng, mười dòng sản phẩm bán lẻ, năm loại pour-over trên bảng menu.”",
+      "body1": "Epic bắt đầu xưởng rang tại Sài Gòn từ năm 2014 và pha theo yêu cầu ngay tại quầy. Chúng tôi tìm nguồn cà phê single origin từ một mạng lưới có thật, có danh mục rõ ràng — không phải màn kịch “direct trade”.",
+      "quote": "“Bốn lô cà phê single origin, mười dòng sản phẩm bán lẻ, năm loại pour-over trên bảng menu.”",
       "mosaic": {
         "farm": "Nông trại",
         "roastery": "Xưởng rang",
@@ -124,7 +124,7 @@
       "point1": "Hái chín bằng tay",
       "point2": "Phơi chậm trong nhà kính",
       "point3": "Phơi nắng · Honey · Chế biến ướt",
-      "cta": "Xem cà phê đơn vùng",
+      "cta": "Xem cà phê single origin",
       "ctaSecondary": "Cách chúng tôi rang",
       "leadAlt": "Cà phê thóc phơi trong nhà kính",
       "thumb1Alt": "Người hái mang rổ trái cà phê chín",
@@ -135,7 +135,7 @@
   "coffee": {
     "eyebrow": "Cửa hàng · Nguyên hạt & xay sẵn",
     "title": "Cà phê của chúng tôi",
-    "body": "Mười dòng sản phẩm tự rang — từ Robusta Natural dùng hàng ngày đến các loại đơn vùng và blend đặc trưng. Rang theo đơn, giao hàng khắp Việt Nam.",
+    "body": "Mười dòng sản phẩm tự rang — từ Robusta Natural dùng hàng ngày đến các loại single origin và blend đặc trưng. Rang theo đơn, giao hàng khắp Việt Nam.",
     "filters": {
       "All": "Tất cả",
       "SINGLE ORIGIN": "Single Origin",
@@ -259,7 +259,7 @@
     "steps": {
       "source": {
         "title": "Tìm nguồn",
-        "body": "Hạt xanh từ các nông trại cao nguyên Việt Nam và mạng lưới đơn vùng có danh mục rõ ràng — Ethiopia, Peru, Brazil và nhiều nơi khác."
+        "body": "Hạt xanh từ các nông trại cao nguyên Việt Nam và mạng lưới single origin có danh mục rõ ràng — Ethiopia, Peru, Brazil và nhiều nơi khác."
       },
       "sort": {
         "title": "Phân loại",
@@ -385,7 +385,7 @@
       "eyebrow": "Ly cà phê",
       "title": "Pha theo yêu cầu, mỗi lần",
       "body": "Pour-over và phin, espresso và các món sữa — không có ly nào chờ sẵn trên bếp giữ nhiệt. Gọi tại quầy và món được pha ngay từ lúc bạn yêu cầu.",
-      "point1": "Năm loại pour-over đơn vùng, thay đổi theo mùa",
+      "point1": "Năm loại pour-over single origin, thay đổi theo mùa",
       "point2": "Blend espresso nhà làm, Robusta + Arabica",
       "point3": "Phin, cold brew và các món Việt truyền thống theo yêu cầu",
       "leadAlt": "Một ly cà phê đặc trưng tại quầy",
@@ -466,7 +466,7 @@
       "wholesale": {
         "tag": "BÁN SỈ",
         "title": "Rang theo yêu cầu",
-        "body": "Blend nhà hoặc công thức rang riêng, rang tươi mới và giao theo lịch phù hợp với quán của bạn. Dòng sỉ chủ lực gồm Robusta Natural, Robusta Honey và Arabica Việt Nam, cùng các blend espresso và cà đơn vùng."
+        "body": "Blend nhà hoặc công thức rang riêng, rang tươi mới và giao theo lịch phù hợp với quán của bạn. Dòng sỉ chủ lực gồm Robusta Natural, Robusta Honey và Arabica Việt Nam, cùng các blend espresso và cà single origin."
       },
       "blend": {
         "tag": "BLEND",
@@ -802,7 +802,7 @@
       "items": [
         {
           "question": "Epic Coffee Roaster là gì?",
-          "answer": "Epic Coffee Roaster là một xưởng rang cà phê đặc sản và quán cà phê tại Sài Gòn (TP. Hồ Chí Minh), Việt Nam. Chúng tôi thu mua hạt xanh từ các nông trại cao nguyên Việt Nam và mạng lưới đơn vùng có danh mục rõ ràng, tự rang tại xưởng từ năm 2014 và pha theo đơn tại quán trên đường Ngô Thời Nhiệm, Quận 3."
+          "answer": "Epic Coffee Roaster là một xưởng rang cà phê đặc sản và quán cà phê tại Sài Gòn (TP. Hồ Chí Minh), Việt Nam. Chúng tôi thu mua hạt xanh từ các nông trại cao nguyên Việt Nam và mạng lưới single origin có danh mục rõ ràng, tự rang tại xưởng từ năm 2014 và pha theo đơn tại quán trên đường Ngô Thời Nhiệm, Quận 3."
         },
         {
           "question": "Epic Coffee Roaster ở đâu?",
@@ -814,7 +814,7 @@
         },
         {
           "question": "Epic chuyên về loại cà phê nào?",
-          "answer": "Robusta Việt Nam và arabica đơn vùng. Chúng tôi rang mười dòng bán lẻ — từ Robusta Natural hằng ngày đến các dòng single origin washed từ Ethiopia, Peru, Brazil và các blend espresso của quán."
+          "answer": "Robusta Việt Nam và arabica single origin. Chúng tôi rang mười dòng bán lẻ — từ Robusta Natural hằng ngày đến các dòng single origin washed từ Ethiopia, Peru, Brazil và các blend espresso của quán."
         },
         {
           "question": "Cà phê có được rang mới theo đơn không?",
@@ -966,7 +966,7 @@
     },
     "coffee": {
       "title": "Cà Phê Của Chúng Tôi",
-      "description": "Mười dòng cà phê tự rang tại xưởng — từ Robusta Natural dùng hàng ngày đến cà phê đơn vùng và blend đặc trưng. Rang theo đơn, giao hàng khắp Việt Nam."
+      "description": "Mười dòng cà phê tự rang tại xưởng — từ Robusta Natural dùng hàng ngày đến cà phê single origin và blend đặc trưng. Rang theo đơn, giao hàng khắp Việt Nam."
     },
     "roastery": {
       "title": "Xưởng Rang",

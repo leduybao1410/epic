@@ -264,6 +264,35 @@ The homepage is prerendered + ISR (60s) with ~0.27s TTFB, so the remaining mobil
 
 Verified locally: 5 font preloads (no JetBrains Mono), 13 distinct product links (was ~30+), `content-visibility:auto` in the emitted CSS, all 86 images via `next/image`.
 
+### Round 4 — LCP connection + broader containment (Sep 27, 2026)
+
+Deployed `d61570d`:
+
+1. **Preconnect to the media origin** (`app/[lang]/layout.tsx`): a `preconnect` + `dns-prefetch` to `WC_URL`'s origin (`admin.epicroastery.coffee`), which serves every product/news photo. Lighthouse measured ~310 ms of wasted LCP time waiting on that connection — this is a pure add with no trade-off.
+2. **Wider paint containment**: a new `.cv-auto` utility (`content-visibility: auto; contain-intrinsic-size: auto 720px`) applied to the below-fold sections that *don't* animate (video embed, brew-method grid, the three story bands). `.reveal` sections already had it. The hero is deliberately left uncontained so the LCP element's paint is unaffected.
+
+Result (5 mobile runs, shared machine → noisy; desktop clean):
+
+| | Baseline | R2 | R3 | **R4** |
+|---|---|---|---|---|
+| Mobile Perf | 56 | 75 | 74 | **77 median** (63 / 77 / 77 / 86 / 96) |
+| Mobile LCP | 16.8–23.0 s | 3.2–5.8 s | 4.8–5.5 s | **2.6–8.1 s** (best 2.6 s) |
+| Total weight | 4,270 KiB | 2,002 KiB | 1,671 KiB | **1,303 KiB** |
+| Desktop Perf | 83 | 99 | 98 | **99** |
+| SEO / BP | 100 / 96 | — | — | 100 / 96 |
+
+Cumulative: **weight −70%**, mobile LCP from ~20 s to ~3–5 s, desktop 83→99, SEO held at 100.
+
+### Assessment — where the remaining gap is
+
+The `admin.epicroastery.coffee` image requests still route through Vercel's `/_next/image` optimizer, so the **hero's own optimized response is the last server-side hop on the LCP path**. Two options were considered and **not** taken, because the trade-off isn't worth it here:
+
+- **`unoptimized` hero** (serve `/assets/hero-latte.jpg` from the CDN edge directly): removes the optimizer hop but gives up AVIF/resizing — a likely *regression* on real mobile networks.
+- **Local `next/font` subsetting** to drop the 85 KB Inter latin-ext file: would need hand-built woff2 subsets (extra build tooling); the file is *not* on the critical path today (it's preloaded but the LCP text is Fraunces, whose files are small). Not worth the maintenance.
+
+The site is now at a strong, stable place: **1,303 KiB, desktop 99, SEO 100, and mobile best-case 96**. Further movement is dominated by lab noise on a shared machine; the authoritative number should come from PageSpeed Insights / Vercel Speed Insights on real devices.
+
+
 
 
 

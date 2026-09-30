@@ -6,6 +6,6 @@ export function OPTIONS() {
 }
 
 /** Machine-readable contract for the whole public API (OpenAPI 3.1). */
-export function GET() {
-  return run(async () => jsonResponse(buildOpenApiDocument()));
+export function GET(request: Request) {
+  return run(async () => jsonResponse(buildOpenApiDocument()), request);
 }

@@ -309,6 +309,37 @@ export function buildOpenApiDocument(): Record<string, unknown> {
       { name: "Forms", description: "Bot-friendly write actions (rate-limited)." },
     ],
     paths: {
+      "/site-search": {
+        get: {
+          tags: ["Coffee", "Journal", "Store"],
+          operationId: "siteSearch",
+          summary: "Rank relevant coffee and site content for an AI agent.",
+          parameters: [
+            { name: "q", in: "query", required: true, schema: { type: "string", minLength: 1, maxLength: 300 } },
+            { name: "type", in: "query", required: false, schema: { type: "array", items: { type: "string", enum: ["coffee", "news", "faq", "store", "service", "menu"] } } },
+            langParam,
+            { name: "limit", in: "query", schema: { type: "integer", default: 5, minimum: 1, maximum: 20 } },
+            { name: "offset", in: "query", schema: { type: "integer", default: 0, minimum: 0 } },
+          ],
+          responses: {
+            "200": {
+              description: "Ranked snippets with stable IDs, source URLs, matched terms and partial-source warnings.",
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: {
+                      data: { type: "array", items: { type: "object", additionalProperties: true } },
+                      meta: metaSchema,
+                    },
+                  },
+                },
+              },
+            },
+            ...errorResponses,
+          },
+        },
+      },
       "/coffee": {
         get: {
           tags: ["Coffee"],

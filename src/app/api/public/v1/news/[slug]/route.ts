@@ -23,5 +23,5 @@ export async function GET(
     const { slug } = await params;
     const lang = resolveLang(request);
     return jsonResponse(withMeta(await getNewsDetail(slug, lang), { lang }), { lang });
-  });
+  }, request);
 }

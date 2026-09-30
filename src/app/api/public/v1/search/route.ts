@@ -52,5 +52,5 @@ export async function GET(request: Request) {
       }),
       { lang },
     );
-  });
+  }, request);
 }

@@ -1,21 +1,14 @@
 import "server-only";
-import { fetchWithRetry } from "@/lib/httpRetry";
 import { getClientIp, getUserAgent } from "@/lib/public-api/core";
+import { PublicApiError } from "@/lib/public-api/core";
 
 /**
  * Server-only client for the companion WordPress module `epic-agent-api`'s
  * `/guard` route (wordpress-plugins/epic-woocommerce-suite/modules/epic-agent-api).
  *
- * Every public write first asks WordPress whether this caller is within its
- * rate limit. WordPress is the durable store (transients survive across
- * Vercel's ephemeral function instances), so one shared counter covers every
- * instance. Same shared-secret pattern as the other epic-* modules.
+ * Public reads, order lookups and writes share durable WordPress quotas.
  *
- * Failure policy: fail OPEN. If the module isn't installed yet (no secret) or
- * WordPress is briefly unreachable, writes are allowed through rather than
- * taking the whole public API down — the write itself then fails against
- * WordPress anyway if the outage is real. The trade-off is documented in
- * AI_BOT_API_PLAN.md §8.
+ * Guard failures fail closed: serving without a verdict would bypass quota.
  */
 
 export type GuardResult = {
@@ -26,23 +19,17 @@ export type GuardResult = {
   remaining: number;
 };
 
-const ALLOW_DEFAULT: GuardResult = {
-  allow: true,
-  silent: false,
-  retryAfterSeconds: 0,
-  remaining: -1,
-};
-
 export async function checkAgentGuard(input: {
   route: string;
   request: Request;
+  action?: "mcp" | "read" | "order" | "write";
   honeypot?: boolean;
 }): Promise<GuardResult> {
   const url = process.env.WC_URL?.replace(/\/$/, "");
   const secret = process.env.EPIC_AGENT_SHARED_SECRET;
 
   if (!url || !secret) {
-    return ALLOW_DEFAULT;
+    throw new PublicApiError(503, "guard_unavailable", "Rate limiting is temporarily unavailable.", 30);
   }
 
   const body = {
@@ -54,28 +41,34 @@ export async function checkAgentGuard(input: {
 
   let res: Response;
   try {
-    res = await fetchWithRetry(`${url}/wp-json/epic-agent/v1/guard`, {
+    res = await fetch(`${url}/wp-json/epic-agent/v1/guard`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "X-Epic-Secret": secret,
       },
-      body: JSON.stringify(body),
       cache: "no-store",
+      signal: AbortSignal.timeout(2000),
+      body: JSON.stringify({
+        ...body,
+        action: input.action ?? "write",
+      }),
     });
   } catch (err) {
-    console.error("[public-api] agent guard unreachable, failing open", err);
-    return ALLOW_DEFAULT;
+    console.error("[public-api] agent guard unavailable", err instanceof Error ? err.name : "unknown");
+    throw new PublicApiError(503, "guard_unavailable", "Rate limiting is temporarily unavailable.", 30);
   }
 
   if (!res.ok) {
-    console.error(`[public-api] agent guard returned HTTP ${res.status}, failing open`);
-    return ALLOW_DEFAULT;
+    console.error(`[public-api] agent guard returned HTTP ${res.status}`);
+    throw new PublicApiError(503, "guard_unavailable", "Rate limiting is temporarily unavailable.", 30);
   }
 
   const json = (await res.json().catch(() => null)) as Partial<GuardResult> | null;
-  if (!json || typeof json.allow !== "boolean") {
-    return ALLOW_DEFAULT;
+  if (!json || typeof json.allow !== "boolean" || typeof json.silent !== "boolean"
+    || typeof json.retryAfterSeconds !== "number" || !Number.isFinite(json.retryAfterSeconds) || json.retryAfterSeconds < 0
+    || typeof json.remaining !== "number" || !Number.isFinite(json.remaining)) {
+    throw new PublicApiError(503, "guard_unavailable", "Rate limiting is temporarily unavailable.", 30);
   }
 
   return {

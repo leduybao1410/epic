@@ -25,6 +25,7 @@ import {
   submitNewsletterSubscription,
 } from "@/lib/subscription";
 import { PublicApiError } from "@/lib/public-api/core";
+import { completeSubmission, releaseSubmission, reserveSubmission } from "@/lib/public-api/idempotency";
 
 /**
  * Validation + submission for the three public write actions, shared by the
@@ -115,6 +116,10 @@ export async function submitPublicSample(
   assertLength(ward, MAX_FIELD_LENGTH, "ward");
   assertLength(street, MAX_FIELD_LENGTH, "street");
 
+  const reference = makeReference("SMP");
+  const reservation = await reserveSubmission("sample", { name, email, phone, province, ward, street, taste, brew }, reference);
+  if (!reservation.created) return { reference: reservation.reference, lang };
+
   try {
     await submitSampleRequest({
       name,
@@ -129,11 +134,13 @@ export async function submitPublicSample(
       brewLabelVi: brew ? SAMPLE_BREW_LABELS_VI[brew] : "",
       locale: lang,
     });
+    await completeSubmission("sample", reservation.key, reference);
   } catch (err) {
+    if (err instanceof SampleConfigError) await releaseSubmission("sample", reservation.key, reference).catch(() => undefined);
     throw mapFormError(err, "sample request");
   }
 
-  return { reference: makeReference("SMP"), lang };
+  return { reference, lang };
 }
 
 export async function submitPublicQuote(
@@ -166,6 +173,10 @@ export async function submitPublicQuote(
   assertLength(contact, MAX_DETAILS_LENGTH, "contact");
   assertLength(details, MAX_DETAILS_LENGTH, "details");
 
+  const reference = makeReference("QTE");
+  const reservation = await reserveSubmission("quote", { businessName, contact, phone, topic, details }, reference);
+  if (!reservation.created) return { reference: reservation.reference, lang };
+
   try {
     await submitWholesaleInquiry({
       businessName,
@@ -176,11 +187,13 @@ export async function submitPublicQuote(
       details,
       locale: lang,
     });
+    await completeSubmission("quote", reservation.key, reference);
   } catch (err) {
+    if (err instanceof WholesaleConfigError) await releaseSubmission("quote", reservation.key, reference).catch(() => undefined);
     throw mapFormError(err, "quote request");
   }
 
-  return { reference: makeReference("QTE"), lang };
+  return { reference, lang };
 }
 
 export async function submitPublicNewsletter(
@@ -197,11 +210,17 @@ export async function submitPublicNewsletter(
     throw new PublicApiError(400, "invalid_email", "email must be a valid email address.");
   }
 
+  const reference = makeReference("NWS");
+  const reservation = await reserveSubmission("newsletter", { email }, reference);
+  if (!reservation.created) return { lang, already: true };
+
   let already = false;
   try {
     const result = await submitNewsletterSubscription({ email, locale: lang });
     already = Boolean(result.already);
+    await completeSubmission("newsletter", reservation.key, reference);
   } catch (err) {
+    if (err instanceof NewsletterConfigError) await releaseSubmission("newsletter", reservation.key, reference).catch(() => undefined);
     throw mapFormError(err, "newsletter subscription");
   }
 

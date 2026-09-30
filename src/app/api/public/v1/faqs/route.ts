@@ -20,5 +20,5 @@ export async function GET(request: Request) {
   return run(async () => {
     const lang = resolveLang(request);
     return jsonResponse(withMeta(getFaqs(lang), { lang }), { lang });
-  });
+  }, request);
 }

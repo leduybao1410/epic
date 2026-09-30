@@ -74,5 +74,5 @@ export function GET(request: Request) {
       ),
       { lang },
     );
-  });
+  }, request);
 }

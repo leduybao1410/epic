@@ -311,7 +311,7 @@ const ORDER_CODE_RE = /^EPIC-[A-HJ-NP-Z2-9]{6}$/;
 export async function trackOrderByCode(
   code: string,
   request: Request,
-  opts?: { onGuard?: (remaining: number) => void },
+  opts?: { onGuard?: (remaining: number) => void; skipGuard?: boolean },
 ) {
   // Tolerate a leading "#" (people/agents often type "#EPIC-XXXXXX").
   const normalized = decodeURIComponent(code ?? "")
@@ -333,7 +333,7 @@ export async function trackOrderByCode(
     );
   }
 
-  const guard = await checkAgentGuard({ route: "GET /orders/{code}", request });
+  const guard = opts?.skipGuard ? { allow: true, remaining: -1, retryAfterSeconds: 0 } : await checkAgentGuard({ action: "order", route: "GET /orders/{code}", request });
   opts?.onGuard?.(guard.remaining);
   if (!guard.allow) {
     throw new PublicApiError(

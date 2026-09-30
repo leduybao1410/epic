@@ -20,5 +20,5 @@ export async function GET(request: Request) {
       withMeta(getServicesInfo(lang), { lang, wholesale: store.wholesale }),
       { lang },
     );
-  });
+  }, request);
 }

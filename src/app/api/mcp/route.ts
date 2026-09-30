@@ -10,6 +10,7 @@ import {
   resolveLang,
 } from "@/lib/public-api/core";
 import { checkAgentGuard } from "@/lib/public-api/guard";
+import { fetchSiteContent, searchSite, SITE_SEARCH_TYPES } from "@/lib/public-api/site-search";
 import {
   getCafeMenu,
   getCoffeeDetail,
@@ -41,6 +42,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const MCP_PROTOCOL_VERSION = "2025-06-18";
+const MAX_BODY_BYTES = 16 * 1024;
 const MCP_SERVER_NAME = "epic-coffee-roaster";
 const LLM_DOCS = "https://www.epicroastery.coffee/llms.txt";
 const OPENAPI_URL = `https://www.epicroastery.coffee${PUBLIC_API_BASE}/openapi.json`;
@@ -50,7 +52,7 @@ const INSTRUCTIONS =
   `live coffee catalog (prices, stock, origins) and the journal/blog, read store/services facts, the café drink menu and FAQ answers, track an order, and ` +
   `submit a free sample request, wholesale/OEM quote request, or newsletter subscription on a ` +
   `user's behalf. Wholesale per-kg pricing is never available — always request a quote instead. ` +
-  `All tools are unauthenticated; write tools are rate-limited. Pass lang:'en'|'vi'|'ru'|'hi'|'zh'|'ko'|'ja' for ` +
+  `Tools are public and rate-limited. Only submit a lead when the user asks; on rate limits wait for retryAfterSeconds. Pass lang:'en'|'vi'|'ru'|'hi'|'zh'|'ko'|'ja' for ` +
   `descriptions. OpenAPI: ${OPENAPI_URL} · Docs: ${LLM_DOCS}`;
 
 const LANG_SCHEMA = {
@@ -61,6 +63,20 @@ const LANG_SCHEMA = {
 
 const TOOLS = [
   {
+    name: "search_site",
+    description: "Search coffee, journal articles, FAQs, store facts, services and café menu. Use this first for broad questions; returns short cited snippets and stable IDs for fetch_content.",
+    inputSchema: { type: "object", properties: {
+      query: { type: "string", minLength: 1, maxLength: 300 },
+      types: { type: "array", items: { type: "string", enum: SITE_SEARCH_TYPES } },
+      lang: LANG_SCHEMA, limit: { type: "integer", minimum: 1, maximum: 20, default: 5 }, offset: { type: "integer", minimum: 0, default: 0 },
+    }, required: ["query"] },
+  },
+  {
+    name: "fetch_content",
+    description: "Fetch the full public text for a search result using its stable result ID. Never pass a URL; use the ID returned by search_site.",
+    inputSchema: { type: "object", properties: { id: { type: "string", maxLength: 240 }, lang: LANG_SCHEMA }, required: ["id"] },
+  },
+  {
     name: "search_coffee",
     description:
       "Search the live coffee catalog by free-text query (supports English and Vietnamese, plus synonyms like 'cà phê', 'robusta', 'phin'). Returns matching coffees with public prices and stock.",
@@ -69,7 +85,12 @@ const TOOLS = [
       properties: {
         query: { type: "string", description: "Search text, e.g. 'robusta for phin' or 'cà phê arabica'." },
         lang: LANG_SCHEMA,
-        limit: { type: "integer", minimum: 1, maximum: 50, default: 10 },
+        limit: { type: "integer", minimum: 1, maximum: 20, default: 5 },
+        offset: { type: "integer", minimum: 0, default: 0 },
+        country: { type: "string" }, region: { type: "string" }, variety: { type: "string" },
+        process: { type: "string" }, tag: { type: "string" }, brew: { type: "string" },
+        inStock: { type: "boolean" }, minPrice: { type: "integer", minimum: 0, description: "Minimum package price in VND." },
+        maxPrice: { type: "integer", minimum: 0, description: "Maximum package price in VND." },
       },
       required: ["query"],
     },
@@ -125,7 +146,8 @@ const TOOLS = [
             "Optional category slug: roastery-update, bean-release, coffee-origin, event, press, retail, b2b-roasting, oem-packaging, cafe-setup, barista-training, equipment.",
         },
         lang: LANG_SCHEMA,
-        limit: { type: "integer", minimum: 1, maximum: 50, default: 10 },
+        limit: { type: "integer", minimum: 1, maximum: 20, default: 5 },
+        offset: { type: "integer", minimum: 0, default: 0 },
       },
     },
   },
@@ -221,19 +243,37 @@ function rpcResult(id: unknown, result: unknown) {
   return { jsonrpc: "2.0", id: id ?? null, result };
 }
 
-function rpcError(id: unknown, code: number, message: string) {
-  return { jsonrpc: "2.0", id: id ?? null, error: { code, message } };
+function rpcError(id: unknown, code: number, message: string, data?: Record<string, unknown>) {
+  return { jsonrpc: "2.0", id: id ?? null, error: { code, message, ...(data ? { data } : {}) } };
 }
 
-function jsonRpcResponse(body: unknown, status = 200) {
+function jsonRpcResponse(body: unknown, status = 200, extraHeaders: Record<string, string> = {}) {
   return NextResponse.json(body, {
     status,
     headers: {
       ...corsHeaders(),
       "Cache-Control": "no-store",
       "MCP-Protocol-Version": MCP_PROTOCOL_VERSION,
+      ...extraHeaders,
     },
   });
+}
+
+function allowedOrigin(origin: string, development = process.env.NODE_ENV !== "production"): boolean {
+  const allowlist = (process.env.MCP_ALLOWED_ORIGINS ?? "").split(",").map((value) => value.trim()).filter(Boolean);
+  const defaults = ["https://www.epicroastery.coffee", "https://epicroastery.coffee"];
+  if (development) defaults.push("http://localhost:3000", "http://127.0.0.1:3000");
+  try {
+    const normalized = new URL(origin).origin;
+    return [...defaults, ...allowlist].some((candidate) => new URL(candidate).origin === normalized);
+  } catch {
+    return false;
+  }
+}
+
+function validateOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  return !origin || allowedOrigin(origin);
 }
 
 function toolLang(args: Record<string, unknown>, request: Request): Locale {
@@ -247,15 +287,9 @@ async function guarded(
   request: Request,
   run: () => Promise<unknown>,
 ): Promise<unknown> {
-  const guard = await checkAgentGuard({ route, request });
-  if (!guard.allow) {
-    throw new PublicApiError(
-      429,
-      "rate_limited",
-      "Too many requests. Please try again later.",
-      guard.retryAfterSeconds || 60,
-    );
-  }
+  // POST dispatch consumes the shared guard quota before reaching this helper.
+  void route;
+  void request;
   return run();
 }
 
@@ -267,14 +301,29 @@ async function callTool(
   const lang = toolLang(args, request);
 
   switch (name) {
+    case "search_site": {
+      if (typeof args.query !== "string") throw new PublicApiError(400, "invalid_query", "`query` is required.");
+      if (args.types !== undefined && (!Array.isArray(args.types) || args.types.some((type) => typeof type !== "string"))) throw new PublicApiError(400, "invalid_types", "`types` must be an array of content types.");
+      return searchSite({ query: args.query, types: args.types as string[] | undefined, lang,
+        limit: typeof args.limit === "number" ? args.limit : 5, offset: typeof args.offset === "number" ? args.offset : 0 });
+    }
+    case "fetch_content": {
+      if (typeof args.id !== "string") throw new PublicApiError(400, "invalid_id", "`id` is required.");
+      return fetchSiteContent(args.id, lang);
+    }
     case "search_coffee": {
       const query = typeof args.query === "string" ? args.query.trim() : "";
       if (!query) throw new PublicApiError(400, "missing_query", "`query` is required.");
       const url = new URL("https://mcp.local/");
       url.searchParams.set("q", query);
       if (args.limit != null) url.searchParams.set("limit", String(args.limit));
-      const result = await queryCoffee(url, lang, { defaultLimit: 10, maxLimit: 50 });
-      return { query, total: result.total, results: result.items };
+      if (args.offset != null) url.searchParams.set("offset", String(args.offset));
+      for (const key of ["country", "region", "variety", "process", "tag", "brew", "minPrice", "maxPrice"] as const) {
+        if (args[key] != null) url.searchParams.set(key, String(args[key]));
+      }
+      if (typeof args.inStock === "boolean") url.searchParams.set("inStock", String(args.inStock));
+      const result = await queryCoffee(url, lang, { defaultLimit: 5, maxLimit: 20 });
+      return { query, total: result.total, limit: result.limit, offset: result.offset, hasMore: result.offset + result.items.length < result.total, results: result.items };
     }
     case "get_coffee": {
       const slug = typeof args.slug === "string" ? args.slug : "";
@@ -298,10 +347,14 @@ async function callTool(
         url.searchParams.set("category", args.category.trim());
       }
       if (args.limit != null) url.searchParams.set("limit", String(args.limit));
-      const result = await queryNews(url, lang, { defaultLimit: 10, maxLimit: 50 });
+      if (args.offset != null) url.searchParams.set("offset", String(args.offset));
+      const result = await queryNews(url, lang, { defaultLimit: 5, maxLimit: 20 });
       return {
         query: typeof args.query === "string" ? args.query : "",
         total: result.total,
+        limit: result.limit,
+        offset: result.offset,
+        hasMore: result.offset + result.items.length < result.total,
         results: result.items,
       };
     }
@@ -315,7 +368,7 @@ async function callTool(
     case "track_order": {
       const code = typeof args.code === "string" ? args.code : "";
       if (!code) throw new PublicApiError(400, "invalid_order_code", "`code` is required.");
-      return trackOrderByCode(code, request);
+      return trackOrderByCode(code, request, { skipGuard: true });
     }
     case "submit_sample_request":
       return guarded("MCP tools/call submit_sample_request", request, () =>
@@ -344,6 +397,7 @@ async function handleMessage(
 
   const { id, method, params } = message as JsonRpcRequest;
 
+  if ((message as JsonRpcRequest).jsonrpc !== "2.0") return rpcError(id, -32600, "Invalid Request: jsonrpc must be 2.0.");
   if (typeof method !== "string") {
     return rpcError(id, -32600, "Invalid Request: `method` is required.");
   }
@@ -351,13 +405,17 @@ async function handleMessage(
   // Notifications carry no id and must not receive a response body.
   if (id === undefined || id === null) {
     if (method.startsWith("notifications/")) return null;
+    return rpcError(null, -32600, "A request id is required for this method.");
   }
 
   switch (method) {
     case "initialize": {
       const requested = params?.protocolVersion;
+      if (typeof requested !== "string" || requested !== MCP_PROTOCOL_VERSION) {
+        return rpcError(id, -32602, `Unsupported protocol version. Use ${MCP_PROTOCOL_VERSION}.`);
+      }
       return rpcResult(id, {
-        protocolVersion: typeof requested === "string" ? requested : MCP_PROTOCOL_VERSION,
+        protocolVersion: MCP_PROTOCOL_VERSION,
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: MCP_SERVER_NAME, version: PUBLIC_API_VERSION },
         instructions: INSTRUCTIONS,
@@ -369,7 +427,13 @@ async function handleMessage(
     case "ping":
       return rpcResult(id, {});
     case "tools/list":
-      return rpcResult(id, { tools: TOOLS });
+      return rpcResult(id, { tools: TOOLS.map((tool) => ({ ...tool,
+        title: tool.name.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()),
+        outputSchema: { type: "object", additionalProperties: true },
+        annotations: { readOnlyHint: !["submit_sample_request", "request_quote", "subscribe_newsletter"].includes(tool.name),
+          destructiveHint: false, idempotentHint: ["search_site", "fetch_content", "search_coffee", "get_coffee", "get_store_info", "get_service_info", "get_menu", "get_faqs", "search_news", "get_news", "get_sample_options", "track_order"].includes(tool.name),
+          openWorldHint: false },
+      })) });
     case "tools/call": {
       const name = typeof params?.name === "string" ? params.name : "";
       const args =
@@ -379,9 +443,11 @@ async function handleMessage(
       if (!name) return rpcError(id, -32602, "Invalid params: `name` is required.");
       try {
         const data = await callTool(name, args, request);
+        const structuredContent = data && typeof data === "object" && !Array.isArray(data)
+          ? data : { results: data };
         return rpcResult(id, {
           content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
-          structuredContent: data,
+          structuredContent,
           isError: false,
         });
       } catch (err) {
@@ -389,6 +455,8 @@ async function handleMessage(
         if (!(err instanceof PublicApiError)) console.error("[mcp] tool error", err);
         return rpcResult(id, {
           content: [{ type: "text", text: message }],
+          structuredContent: { error: message, code: err instanceof PublicApiError ? err.code : "internal_error",
+            ...(err instanceof PublicApiError && err.retryAfterSeconds ? { retryAfterSeconds: err.retryAfterSeconds } : {}) },
           isError: true,
         });
       }
@@ -411,18 +479,54 @@ export function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!validateOrigin(request)) return jsonRpcResponse(rpcError(null, -32600, "Origin is not allowed."), 403);
+  const protocolHeader = request.headers.get("mcp-protocol-version");
+  if (protocolHeader && protocolHeader !== MCP_PROTOCOL_VERSION) {
+    return jsonRpcResponse(rpcError(null, -32600, "Unsupported MCP-Protocol-Version."), 400);
+  }
+  if (!(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
+    return jsonRpcResponse(rpcError(null, -32600, "Content-Type must be application/json."), 415);
+  }
   let payload: unknown;
   try {
-    payload = await request.json();
+    const body = await request.text();
+    if (new TextEncoder().encode(body).length > MAX_BODY_BYTES) return jsonRpcResponse(rpcError(null, -32600, "Request body exceeds 16 KiB."), 413);
+    payload = JSON.parse(body);
   } catch {
     return jsonRpcResponse(rpcError(null, -32700, "Parse error"), 400);
   }
 
-  if (Array.isArray(payload)) {
-    const responses = await Promise.all(payload.map((m) => handleMessage(m, request)));
-    const body = responses.filter((r): r is object => r !== null);
-    if (body.length === 0) return new NextResponse(null, { status: 202 });
-    return jsonRpcResponse(body);
+  if (Array.isArray(payload)) return jsonRpcResponse(rpcError(null, -32600, "JSON-RPC batches are not supported."), 400);
+
+  const method = payload && typeof payload === "object" ? (payload as JsonRpcRequest).method : undefined;
+  const toolName = method === "tools/call" && typeof (payload as JsonRpcRequest).params?.name === "string"
+    ? String((payload as JsonRpcRequest).params?.name) : "";
+  const action = method === "tools/call" ?
+    (["submit_sample_request", "request_quote", "subscribe_newsletter"].includes(toolName) ? "write" : toolName === "track_order" ? "order" : "read")
+    : (["initialize", "ping", "tools/list", "notifications/initialized", "notifications/cancelled"].includes(String(method)) ? "mcp" : "read");
+  const args = ((payload as JsonRpcRequest).params?.arguments ?? {}) as Record<string, unknown>;
+  const honeypot = ["_hp", "website", "company_website"].some((key) => {
+    const value = args[key];
+    return (typeof value === "string" && value.trim() !== "") || (typeof value === "number" && value !== 0) || value === true;
+  });
+  try {
+    const guard = await checkAgentGuard({ route: "mcp", action, request, honeypot });
+    if (guard.silent && action === "write") {
+      return jsonRpcResponse(rpcResult((payload as JsonRpcRequest).id ?? null, {
+        content: [{ type: "text", text: JSON.stringify({ status: "received" }) }],
+        structuredContent: { status: "received" }, isError: false,
+      }));
+    }
+    if (!guard.allow) {
+      const retryAfterSeconds = guard.retryAfterSeconds || 60;
+      return jsonRpcResponse(rpcError((payload as JsonRpcRequest).id ?? null, -32029, "Rate limited. Wait before retrying.",
+        { code: "rate_limited", retryAfterSeconds }), 429, { "Retry-After": String(retryAfterSeconds) });
+    }
+  } catch (err) {
+    const error = err instanceof PublicApiError ? err : new PublicApiError(503, "guard_unavailable", "Rate limiting is temporarily unavailable.", 30);
+    const retryAfterSeconds = error.retryAfterSeconds || 30;
+    return jsonRpcResponse(rpcError((payload as JsonRpcRequest).id ?? null, -32003, error.message,
+      { code: error.code, retryAfterSeconds }), 503, { "Retry-After": String(retryAfterSeconds) });
   }
 
   const response = await handleMessage(payload, request);

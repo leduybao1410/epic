@@ -23,7 +23,7 @@ export const PUBLIC_API_NAME = "Epic Coffee Roaster Public API";
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Accept-Language",
+  "Access-Control-Allow-Headers": "Content-Type, Accept, Accept-Language, MCP-Protocol-Version",
   "Access-Control-Max-Age": "86400",
 };
 
@@ -94,8 +94,15 @@ export function preflightResponse(): NextResponse {
 
 /** Wraps a handler so PublicApiError and unexpected failures return the
  *  documented `{ error, code }` shape instead of an HTML error page. */
-export async function run(handler: () => Promise<NextResponse>): Promise<NextResponse> {
+export async function run(handler: () => Promise<NextResponse>, request?: Request): Promise<NextResponse> {
   try {
+    if (request) {
+      const { checkAgentGuard } = await import("@/lib/public-api/guard");
+      const guard = await checkAgentGuard({ action: "read", route: "public_read", request });
+      if (!guard.allow) {
+        return apiError("Too many requests. Please try again later.", "rate_limited", 429, guard.retryAfterSeconds || 60);
+      }
+    }
     return await handler();
   } catch (err) {
     if (err instanceof PublicApiError) {

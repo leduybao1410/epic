@@ -22,5 +22,5 @@ export async function GET(
     const lang = resolveLang(request);
     const coffee = await getCoffeeDetail(slug, lang);
     return jsonResponse(withMeta(coffee, { lang }), { lang });
-  });
+  }, request);
 }

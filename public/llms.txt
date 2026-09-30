@@ -89,12 +89,12 @@ free sample request or wholesale quote on a user's behalf. Localized: add
 - OpenAPI 3.1: https://www.epicroastery.coffee/api/public/v1/openapi.json
 - MCP server (experimental, Streamable HTTP): https://www.epicroastery.coffee/api/mcp
 - Sitemap-shaped catalog JSON (every product, article with title, and page, plus per-locale URLs): https://www.epicroastery.coffee/catalog.json
-- Read: `/coffee`, `/coffee/{slug}`, `/search?q=`, `/store`, `/services`, `/menu`, `/faqs`, `/news`, `/news/{slug}`, `/samples/options`, `/quotes/options`, `/orders/{code}`
-- `/search?q=&type=coffee|news|all` searches the catalog (default) or the journal; `type=all` returns both, each item tagged with its `type`.
+- Read: `/coffee`, `/coffee/{slug}`, `/search?q=`, `/site-search?q=`, `/store`, `/services`, `/menu`, `/faqs`, `/news`, `/news/{slug}`, `/samples/options`, `/quotes/options`, `/orders/{code}`
+- `/search?q=&type=coffee|news|all` preserves the existing catalog/journal search contract. `/site-search?q=` ranks coffee, journal, FAQ, store, service and menu snippets together; it returns stable IDs, citations, matched terms and pagination metadata. The MCP fetch_content tool accepts only a search result ID, never an arbitrary URL.
 - Write (no captcha): `POST /sample-requests`, `POST /quote-requests`, `POST /newsletter-subscriptions`
 - Wholesale (>10kg) pricing is quote-only and never published — request a quote instead.
-- Calls use a small per-caller budget (order lookups about 10/minute; writes a few per hour and per day). Read `X-RateLimit-Remaining` on the response; a 429 carries `Retry-After`.
-- Writes are rate-limited and honeypot-protected; responses are JSON.
+- MCP and REST share IP-based per-minute and daily budgets. The Agent API admin settings hold the limits; order lookups and writes use separate stricter budgets. A 429 carries Retry-After. If the guard service is unavailable, requests fail closed with 503; wait for retryAfterSeconds before retrying.
+- Writes are rate-limited and honeypot-protected. Sample and quote submissions are deduplicated for 24 hours across MCP and REST.
 
 ## Policies
 

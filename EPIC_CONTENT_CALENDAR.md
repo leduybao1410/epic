@@ -1,10 +1,10 @@
-# EPIC Content Writer — Lịch đăng bài 30 ngày đầu
+# EPIC Content Writer — Lịch nội dung cũ (lưu trữ)
 
-Được sinh bởi skill `epic-content-writer`. Mỗi ngày, hệ thống viết 1 cặp bài (VI + bản EN đi kèm, slug `-en`) và đăng vào WordPress dưới dạng **Draft** — bạn vào wp-admin duyệt và bấm Publish thủ công, không tự động public.
+Đây là bản kế hoạch vòng quay 30 ngày được lập ngày 27/08/2026, giữ lại để tham khảo lịch sử. **Lịch này đã hết hiệu lực và không còn là hướng dẫn cho lượt chạy mới.** Quy trình hiện hành chọn nhu cầu từ Google Search Console, ưu tiên cập nhật trang/bài đã có impression và giới hạn tối đa hai bộ chủ đề mới trong mỗi 7 ngày. Mỗi bộ gồm 7 ngôn ngữ và chỉ được tạo dưới dạng Draft; duyệt trước khi xuất bản.
 
-**Cách vòng lặp hoạt động:** 6 chủ đề (pillar) được xoay vòng round-robin theo ngày (ngày 1 = chủ đề 1, ngày 2 = chủ đề 2, ... ngày 7 = chủ đề 1 lần thứ 2, ...) thay vì viết hết 10 bài của 1 chủ đề rồi mới sang chủ đề khác — để mục /news luôn đa dạng. Bảng dưới đây là **dự kiến** cho 30 ngày đầu (bắt đầu 27/08/2026); ngày thực tế mỗi bài rơi vào chủ đề/chủ đề con nào được tính lại mỗi lần chạy dựa trên số bài **đã có thật** trong 6 category (84–89) trên WordPress — nên nếu bạn publish không theo thứ tự, xoá bớt, hoặc tự viết thêm bài thủ công, lịch sẽ tự điều chỉnh (không bị lệch số ngày, không bị trùng chủ đề).
+**Lưu ý:** Bảng dưới đây là lịch dự kiến cũ, không nên dùng để chọn chủ đề hoặc chạy theo ngày. Chọn nội dung tiếp theo sau khi đối chiếu truy vấn, trang đích, thiết bị và bài đã có trong Search Console/WordPress.
 
-Ngày 1 (27/08/2026) đã được viết và đăng làm Draft mẫu để bạn duyệt thử — xem mục "Bài mẫu đã đăng" bên dưới.
+Ngày 1 (27/08/2026) được ghi là Draft mẫu trong bản lịch gốc — xem mục "Bài mẫu đã đăng" bên dưới.
 
 | Ngày | Ngày dương lịch | Chủ đề (category) | Chủ đề con |
 |---|---|---|---|

@@ -1,5 +1,6 @@
 import "server-only";
 import { fetchWithRetry } from "@/lib/httpRetry";
+import { identityHeader } from "@/lib/epicIdentity";
 
 /**
  * Server-only client for the `epic-wholesale-orders` WordPress plugin's REST
@@ -43,7 +44,12 @@ function requireConfig() {
 
 async function pluginFetch<T>(
   path: string,
-  options: { method?: "GET" | "POST"; body?: unknown; params?: Record<string, string> } = {},
+  options: {
+    method?: "GET" | "POST";
+    body?: unknown;
+    params?: Record<string, string>;
+    identity?: { sub: string; email: string };
+  } = {},
 ): Promise<T> {
   const { url, secret } = requireConfig();
 
@@ -57,6 +63,7 @@ async function pluginFetch<T>(
       headers: {
         "Content-Type": "application/json",
         "X-Epic-Secret": secret,
+        ...(options.identity ? identityHeader(options.identity) : {}),
       },
       body: options.body ? JSON.stringify(options.body) : undefined,
       cache: "no-store",
@@ -144,6 +151,7 @@ export async function listWholesaleProducts(
 ): Promise<{ products: WholesaleProduct[]; level: WholesaleLevel; is_vip: boolean }> {
   return pluginFetch<{ products: WholesaleProduct[]; level: WholesaleLevel; is_vip: boolean }>("/products", {
     params: { google_sub: sub, email },
+    identity: { sub, email },
   });
 }
 
@@ -154,6 +162,7 @@ export async function submitWholesaleOrder(
 ): Promise<WholesaleOrder> {
   return pluginFetch<WholesaleOrder>("/orders", {
     method: "POST",
+    identity: { sub, email },
     body: { google_sub: sub, email, items: input.items, note: input.note },
   });
 }
@@ -162,6 +171,7 @@ export async function submitWholesaleOrder(
 export async function listWholesaleOrders({ sub, email }: Identity): Promise<WholesaleOrder[]> {
   const { orders } = await pluginFetch<{ orders: WholesaleOrder[] }>("/orders", {
     params: { google_sub: sub, email },
+    identity: { sub, email },
   });
   return orders;
 }
@@ -178,6 +188,6 @@ export async function getWholesaleInvoice(
 ): Promise<{ filename: string; mime: string; data_base64: string }> {
   return pluginFetch<{ filename: string; mime: string; data_base64: string }>(
     `/orders/${orderId}/invoice`,
-    { params: { google_sub: sub, email } },
+    { params: { google_sub: sub, email }, identity: { sub, email } },
   );
 }

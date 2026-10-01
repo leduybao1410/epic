@@ -622,7 +622,7 @@
     },
     "contact": {
       "title": "聊聊批量吧。",
-      "body": "介绍你的咖啡馆或品牌，我们会寄出样品盒与报价。起订量为每月 5 公斤，长期月度订单免运费。",
+      "body": "请介绍你的咖啡馆或品牌、预计月用量、偏好的咖啡或烘焙曲线，以及所需服务（批发、OEM、咖啡馆开业支持或培训）。我们会推荐样品并提供报价。起订量为每月5公斤；长期月度订单可免运费。",
       "formBusiness": "公司名称",
       "formPhone": "电话号码",
       "formContact": "邮箱或 Zalo",
@@ -768,11 +768,11 @@
   "meta": {
     "home": {
       "title": "精品咖啡，西贡烘焙",
-      "description": "一家精品烘焙坊、来自越南高原农场的生豆，以及西贡 Ngô Thời Nhiệm 街角的社区咖啡馆——真实的咖啡，自 2014 年起自有烘焙与冲煮。"
+      "description": "EPIC Coffee Roaster在西贡烘焙精品咖啡，并在Quận 3的49 Ngô Thời Nhiệm经营咖啡馆，为越南各地提供咖啡与烘焙服务。"
     },
     "coffee": {
       "title": "我们的咖啡",
-      "description": "选购十款自有烘焙咖啡——从日常 Robusta Natural 到水洗单品与招牌拼配。按单烘焙，配送越南全境。"
+      "description": "选购EPIC新鲜烘焙咖啡：越南罗布斯塔、单品咖啡与拼配。西贡按单烘焙，并配送至越南各地。"
     },
     "roastery": {
       "title": "烘焙坊",
@@ -788,11 +788,11 @@
     },
     "visit": {
       "title": "到访我们在 Quận 3 的咖啡馆",
-      "description": "到访 Epic Coffee Roaster——49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. HCM——每天 7:00–22:30 营业（法定假日 8:00–22:00）。"
+      "description": "到访位于Quận 3区Ngô Thời Nhiệm 49号的EPIC Coffee Roaster。查看胡志明市咖啡馆地址、营业时间与路线。"
     },
     "wholesale": {
       "title": "批发与 OEM 咖啡烘焙",
-      "description": "为越南各地合作伙伴提供批发烘焙、私标 OEM 包装、咖啡馆整店开业与咖啡师培训。"
+      "description": "为越南企业提供咖啡批发、定制烘焙、OEM包装、咖啡馆开业支持与咖啡师培训服务。"
     },
     "track": {
       "title": "查询你的订单",

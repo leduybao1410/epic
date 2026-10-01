@@ -44,7 +44,7 @@
       "eyebrow": "Từ hạt xanh đến tách cà phê của bạn · Từ năm 2014",
       "titleLine1": "Mỗi ngày,",
       "titleLine2": "một điều tốt hơn.",
-      "body": "Một xưởng rang cà phê đặc sản duy nhất, nguồn hạt xanh từ một mạng lưới có thật, có danh mục rõ ràng, và một quán cà phê khu phố trên đường Ngô Thời Nhiệm — cả ba đều có thật.",
+      "body": "EPIC rang cà phê đặc sản tại Sài Gòn, phục vụ tại quán ở 49 Ngô Thời Nhiệm, Quận 3, đồng thời cung cấp cà phê và dịch vụ rang cho quán cùng thương hiệu trên toàn Việt Nam.",
       "ctaShop": "Khám phá cà phê",
       "ctaVisit": "Ghé thăm quán",
       "ctaTrack": "Tra cứu đơn hàng"
@@ -466,7 +466,7 @@
       "wholesale": {
         "tag": "BÁN SỈ",
         "title": "Rang theo yêu cầu",
-        "body": "Blend nhà hoặc công thức rang riêng, rang tươi mới và giao theo lịch phù hợp với quán của bạn. Dòng sỉ chủ lực gồm Robusta Natural, Robusta Honey và Arabica Việt Nam, cùng các blend espresso và cà single origin."
+        "body": "Blend nhà hoặc công thức rang riêng, rang tươi mới và giao theo lịch phù hợp với quán của bạn. Dòng sỉ chủ lực gồm Robusta Natural, Robusta Honey và Arabica Việt Nam, cùng các blend espresso và cà phê single origin."
       },
       "blend": {
         "tag": "BLEND",
@@ -496,7 +496,7 @@
     },
     "contact": {
       "title": "Cùng trao đổi về sản lượng.",
-      "body": "Cho chúng tôi biết về quán hoặc thương hiệu của bạn, chúng tôi sẽ gửi bộ mẫu và bảng giá. Số lượng tối thiểu từ 5kg/tháng, miễn phí giao hàng cho đơn định kỳ hằng tháng.",
+      "body": "Khi gửi yêu cầu, hãy cho biết tên quán hoặc thương hiệu, sản lượng dự kiến mỗi tháng, gu hoặc công thức rang mong muốn và dịch vụ cần (cà phê sỉ, OEM, setup hoặc đào tạo). EPIC sẽ tư vấn mẫu và báo giá. Đơn tối thiểu từ 5kg/tháng; miễn phí giao hàng áp dụng cho đơn định kỳ hằng tháng.",
       "formBusiness": "Tên doanh nghiệp",
       "formPhone": "Số điện thoại",
       "formContact": "Email hoặc Zalo",
@@ -961,12 +961,12 @@
   },
   "meta": {
     "home": {
-      "title": "Cà Phê Đặc Sản, Rang Tại Sài Gòn",
-      "description": "Một xưởng rang cà phê đặc sản duy nhất, nguồn hạt xanh từ các nông trại cao nguyên Việt Nam, và một quán cà phê khu phố trên đường Ngô Thời Nhiệm, Sài Gòn — cà phê thật, tự rang và pha từ năm 2014."
+      "title": "Xưởng Rang Cà Phê Đặc Sản Tại Sài Gòn",
+      "description": "EPIC Coffee Roaster rang cà phê đặc sản tại Sài Gòn, phục vụ tại quán 49 Ngô Thời Nhiệm, Quận 3 và cung cấp cà phê, dịch vụ rang cho đối tác trên toàn Việt Nam."
     },
     "coffee": {
-      "title": "Cà Phê Của Chúng Tôi",
-      "description": "Mười dòng cà phê tự rang tại xưởng — từ Robusta Natural dùng hàng ngày đến cà phê single origin và blend đặc trưng. Rang theo đơn, giao hàng khắp Việt Nam."
+      "title": "Cà Phê Rang Xay Tại Sài Gòn",
+      "description": "Mua cà phê rang xay tại EPIC Coffee Roaster: Robusta Việt Nam, cà phê single origin và blend. Rang theo đơn tại Sài Gòn, giao hàng toàn quốc."
     },
     "roastery": {
       "title": "Xưởng Rang",
@@ -981,16 +981,16 @@
       "description": "Cập nhật xưởng rang, cà phê mới, sự kiện và tin báo chí — mới nhất từ Epic Coffee Roaster."
     },
     "visit": {
-      "title": "Ghé Thăm Quán Tại Quận 3",
-      "description": "Ghé thăm Epic Coffee Roaster tại 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. HCM — mở cửa hàng ngày 7:00–22:30 (8:00–22:00 vào ngày lễ)."
+      "title": "Quán Cà Phê Quận 3, TP. Hồ Chí Minh",
+      "description": "Ghé EPIC Coffee Roaster tại 49 Ngô Thời Nhiệm, Quận 3. Xem giờ mở cửa, địa chỉ và bản đồ đường đến quán cà phê tại TP. Hồ Chí Minh."
     },
     "contact": {
       "title": "Liên Hệ Epic Coffee Roaster",
       "description": "Liên hệ Epic Coffee Roaster — gửi tin nhắn, gọi 0528 390 442, hoặc hẹn tư vấn trực tiếp tại TP. Hồ Chí Minh. Quán ở Quận 3, xưởng rang ở Bình Hưng Hòa."
     },
     "wholesale": {
-      "title": "Bán Sỉ & Rang OEM",
-      "description": "Dịch vụ rang cà phê sỉ, đóng gói nhãn hàng riêng OEM, set-up quán và đào tạo pha chế cho đối tác khắp Việt Nam."
+      "title": "Rang Cà Phê Sỉ, Theo Yêu Cầu & OEM",
+      "description": "EPIC cung cấp cà phê sỉ, rang theo công thức riêng, đóng gói OEM, setup quán và đào tạo pha chế cho đối tác kinh doanh trên toàn Việt Nam."
     },
     "track": {
       "title": "Tra Cứu Đơn Hàng",

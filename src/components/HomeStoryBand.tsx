@@ -20,7 +20,7 @@ export type StoryBandCta = {
  *
  * The point of these bands is to give a first-time visitor a reason AND a
  * door: every band ends in at least one CTA into the page that tells the
- * rest of that story (/roastery, /coffee, /visit, /menu), rather than
+ * rest of that story (/roastery, /coffee, /visit, /shop), rather than
  * leaving the homepage as a dead end.
  *
  * Rendered on the server — no client JS — so the photography is part of the

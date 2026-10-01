@@ -1,5 +1,6 @@
 import "server-only";
 import { fetchWithRetry } from "@/lib/httpRetry";
+import { identityHeader } from "@/lib/epicIdentity";
 
 /**
  * Server-only client for the epic-account-linking WordPress plugin's REST
@@ -42,7 +43,11 @@ function requireConfig() {
 
 async function pluginFetch<T>(
   path: string,
-  options: { method?: "GET" | "POST"; body?: unknown } = {},
+  options: {
+    method?: "GET" | "POST";
+    body?: unknown;
+    identity?: { sub: string; email: string };
+  } = {},
 ): Promise<T> {
   const { url, secret } = requireConfig();
 
@@ -53,6 +58,7 @@ async function pluginFetch<T>(
       headers: {
         "Content-Type": "application/json",
         "X-Epic-Secret": secret,
+        ...(options.identity ? identityHeader(options.identity) : {}),
       },
       body: options.body ? JSON.stringify(options.body) : undefined,
       cache: "no-store",
@@ -159,6 +165,7 @@ export type ClaimResult =
 export async function upsertAccount(profile: GoogleProfile): Promise<AccountUpsert> {
   return pluginFetch<AccountUpsert>("/accounts", {
     method: "POST",
+    identity: { sub: profile.sub, email: profile.email },
     body: {
       google_sub: profile.sub,
       email: profile.email,
@@ -171,11 +178,14 @@ export async function upsertAccount(profile: GoogleProfile): Promise<AccountUpse
 export function listOrders(googleSub: string): Promise<{ orders: OrderSummary[] }> {
   return pluginFetch<{ orders: OrderSummary[] }>(
     `/accounts/${encodeURIComponent(googleSub)}/orders`,
+    { identity: { sub: googleSub, email: "" } },
   );
 }
 
 export function getOrder(googleSub: string, orderId: number): Promise<OrderDetail> {
-  return pluginFetch<OrderDetail>(`/accounts/${encodeURIComponent(googleSub)}/orders/${orderId}`);
+  return pluginFetch<OrderDetail>(`/accounts/${encodeURIComponent(googleSub)}/orders/${orderId}`, {
+    identity: { sub: googleSub, email: "" },
+  });
 }
 
 export function claimOrder(
@@ -184,6 +194,7 @@ export function claimOrder(
 ): Promise<ClaimResult> {
   return pluginFetch<ClaimResult>(`/accounts/${encodeURIComponent(googleSub)}/links`, {
     method: "POST",
+    identity: { sub: googleSub, email: "" },
     body: {
       order_code: input.orderCode,
       email: input.email,

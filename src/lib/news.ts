@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { Locale } from "@/i18n/types";
 import { SUPPORTED_LOCALES } from "@/i18n/paths";
 import { buildTableOfContents } from "@/lib/toc";
+import { fetchAllWordPressPages } from "@/lib/wp-pagination";
 import {
   formatPostDate,
   newsCategories,
@@ -133,6 +134,29 @@ async function fetchJson<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+async function fetchPaginatedJson<T>(path: string): Promise<T[]> {
+  const base = requireConfig();
+  return fetchAllWordPressPages(async (page) => {
+    const url = new URL(path, base);
+    url.searchParams.set("page", String(page));
+    const res = await fetch(url, { next: { revalidate: 60, tags: ["news"] } });
+    if (!res.ok) {
+      throw new NewsUnavailableError(
+        `WordPress request failed (HTTP ${res.status}) for ${url.pathname}${url.search}`,
+      );
+    }
+
+    const totalPagesHeader = res.headers.get("X-WP-TotalPages");
+    const totalPages = totalPagesHeader === null ? Number.NaN : Number(totalPagesHeader);
+    const items = (await res.json()) as T;
+    if (!Array.isArray(items)) {
+      throw new NewsUnavailableError(`WordPress returned a non-list collection for ${url.pathname}`);
+    }
+
+    return { items: items as T[], totalPages };
+  });
+}
+
 type Topic = {
   slug: string;
   date: string;
@@ -241,7 +265,7 @@ function resolveContent(topic: Topic, locale: Locale): NewsPost {
  *  publish surfaces within a minute without hitting WordPress every request. */
 const getTopics = cache(async (): Promise<Topic[]> => {
   const [posts, categories, tags] = await Promise.all([
-    fetchJson<WpPost[]>("/wp-json/wp/v2/posts?per_page=100&status=publish&orderby=date&order=desc"),
+    fetchPaginatedJson<WpPost>("/wp-json/wp/v2/posts?per_page=100&status=publish&orderby=date&order=desc"),
     fetchJson<WpCategory[]>("/wp-json/wp/v2/categories?per_page=100"),
     fetchJson<WpTag[]>("/wp-json/wp/v2/tags?per_page=100"),
   ]);
@@ -314,11 +338,20 @@ export async function getRelatedPosts(locale: Locale, post: NewsPost, n = 3): Pr
   return ranked.slice(0, n).map(({ topic }) => resolveContent(topic, locale));
 }
 
-/** Every published journal slug plus the locales it actually exists in — used
- *  by the sitemap and /catalog.json, one entry per topic regardless of locale
- *  (route slugs are locale-invariant) but one URL per *available* locale. */
-export async function getAllPostSlugs(): Promise<{ slug: string; date: string; locales: Locale[] }[]> {
+/** Every published journal slug plus the locales and real modification dates
+ *  it exists in — used by the sitemap. */
+export async function getAllPostSlugs(): Promise<
+  { slug: string; locales: { locale: Locale; modified: string }[] }[]
+> {
   const topics = await getTopics();
-  return topics.map((t) => ({ slug: t.slug, date: t.date, locales: t.availableLocales }));
+  return topics.map((topic) => ({
+    slug: topic.slug,
+    locales: topic.availableLocales.map((locale) => {
+      const source = topic.variants[locale] ?? topic.master;
+      return {
+        locale,
+        modified: (source.modified || source.date).slice(0, 10),
+      };
+    }),
+  }));
 }
-

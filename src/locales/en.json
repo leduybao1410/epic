@@ -44,7 +44,7 @@
       "eyebrow": "From green bean to your cup · Since 2014",
       "titleLine1": "Doing better,",
       "titleLine2": "each day.",
-      "body": "A single specialty roastery, green coffee sourced from a real, catalogued network, and a neighbourhood café on Ngô Thời Nhiệm — all three, real.",
+      "body": "A specialty coffee roastery in Saigon, our café at 49 Ngô Thời Nhiệm in District 3, and coffee and roasting services for cafés and brands across Vietnam.",
       "ctaShop": "Explore our coffee",
       "ctaVisit": "Visit the café",
       "ctaTrack": "Track order"
@@ -496,7 +496,7 @@
     },
     "contact": {
       "title": "Let's talk volume.",
-      "body": "Tell us about your café or brand and we'll send a sample kit and pricing. Minimums start at 5kg / month, with free delivery on standing monthly orders.",
+      "body": "Tell us your café or brand, estimated monthly volume, the coffee or roast profile you need, and whether you need OEM packing or café setup and training. We'll recommend a sample kit and send a quote. Minimums start at 5kg / month; free delivery applies to standing monthly orders.",
       "formBusiness": "Business name",
       "formPhone": "Phone number",
       "formContact": "Email or Zalo",
@@ -961,12 +961,12 @@
   },
   "meta": {
     "home": {
-      "title": "Specialty Coffee, Roasted in Sài Gòn",
-      "description": "A single specialty roastery, green coffee sourced from Vietnamese highland farms, and a neighbourhood café on Ngô Thời Nhiệm, Sài Gòn — real coffee, roasted and brewed in-house since 2014."
+      "title": "Specialty Coffee Roaster in Saigon",
+      "description": "EPIC Coffee Roaster roasts specialty coffee in Saigon, serves its café at 49 Ngô Thời Nhiệm in District 3, and supplies coffee and roasting services for cafés and brands across Vietnam."
     },
     "coffee": {
-      "title": "Our Coffee",
-      "description": "Shop ten in-house roasted coffees — from the everyday Robusta Natural to washed single origins and house blends. Roasted to order, shipped across Việt Nam."
+      "title": "Freshly Roasted Coffee Beans in Vietnam",
+      "description": "Shop EPIC Coffee Roaster's freshly roasted beans, including Vietnamese Robusta, single origins and blends. Roasted to order in Saigon and shipped across Vietnam."
     },
     "roastery": {
       "title": "The Roastery",
@@ -981,16 +981,16 @@
       "description": "Roastery updates, new bean releases, cupping events and press — the latest from Epic Coffee Roaster."
     },
     "visit": {
-      "title": "Visit Our Café in Quận 3",
-      "description": "Visit Epic Coffee Roaster at 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP. HCM — open daily 7:00–22:30 (8:00–22:00 on public holidays)."
+      "title": "Coffee Shop in District 3, Ho Chi Minh City",
+      "description": "Visit EPIC Coffee Roaster at 49 Ngô Thời Nhiệm in District 3. Find café hours, directions and details for our coffee shop in Ho Chi Minh City."
     },
     "contact": {
       "title": "Contact Epic Coffee Roaster",
       "description": "Contact Epic Coffee Roaster — send a message, call 0528 390 442, or request a direct consultation in Ho Chi Minh City. Café in Quận 3, roastery in Bình Hưng Hòa."
     },
     "wholesale": {
-      "title": "Wholesale & OEM Coffee Roasting",
-      "description": "Wholesale roasting, private-label OEM packaging, café set-up and barista training for partners across Việt Nam."
+      "title": "Wholesale Coffee & Custom Roasting for Cafés",
+      "description": "EPIC supplies wholesale coffee, custom roasting and private-label OEM packaging, with café setup and barista training for business partners across Vietnam."
     },
     "track": {
       "title": "Track Your Order",

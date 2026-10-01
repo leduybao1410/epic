@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      {
+        source: "/:lang/menu",
+        destination: "/:lang/shop",
+        permanent: true,
+      },
+    ];
+  },
   images: {
     // Serve AVIF first (typically 30–50% smaller than the JPEG q75 baseline on
     // these photos), then WebP, then the original. Trade-off: AVIF/WebP

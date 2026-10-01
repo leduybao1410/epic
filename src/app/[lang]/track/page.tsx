@@ -20,6 +20,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: buildAlternates("/track", lang),
+    robots: { index: false, follow: true },
     openGraph: buildOpenGraph({ title, description, pathname: "/track", lang }),
     twitter: buildTwitter({ title, description }),
   };

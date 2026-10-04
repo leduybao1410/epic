@@ -97,6 +97,26 @@ export function Footer() {
                 54/8 Ao Đôi, Bình Hưng Hòa, Hồ Chí Minh, Vietnam
               </Link>
               <div className="text-body-muted">0528 390 442 - Bảo</div>
+              <div className="text-body-muted">
+                WhatsApp{" "}
+                <Link
+                  href="https://wa.me/84528390442"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-colors hover:text-orange"
+                >
+                  (+84)528390442
+                </Link>
+                {" · "}Telegram{" "}
+                <Link
+                  href="https://t.me/+84528390442"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-colors hover:text-orange"
+                >
+                  (+84)528390442
+                </Link>
+              </div>
             </div>
           </div>
         </div>

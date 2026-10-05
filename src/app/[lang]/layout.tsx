@@ -109,6 +109,9 @@ export const metadata: Metadata = {
     template: `%s — ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
+  verification: {
+    google: "bhzt4nN_NZJM-meTwHe46RjV7fms2IxAOxkGVDU01xc",
+  },
   openGraph: {
     siteName: SITE_NAME,
     type: "website",

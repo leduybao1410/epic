@@ -16,11 +16,55 @@
 export function QuantityStepper({
   value,
   onChange,
+  mode = "quick",
+  decreaseLabel = "Decrease quantity",
+  increaseLabel = "Increase quantity",
+  quantityLabel = "Quantity",
 }: {
   value: number;
   onChange: (next: number) => void;
+  /** Retail uses a quiet +/- control; cart retains its bulk shortcuts. */
+  mode?: "quick" | "retail";
+  decreaseLabel?: string;
+  increaseLabel?: string;
+  quantityLabel?: string;
 }) {
   const clamp = (n: number) => Math.min(999, Math.max(1, Math.round(n)));
+
+  if (mode === "retail") {
+    return (
+      <div className="inline-flex h-12 w-fit shrink-0 items-center overflow-hidden rounded-full border border-border-strong bg-kraft shadow-sm">
+        <button
+          type="button"
+          onClick={() => onChange(clamp(value - 1))}
+          disabled={value <= 1}
+          aria-label={decreaseLabel}
+          className="flex h-12 w-12 cursor-pointer items-center justify-center text-[22px] text-ink transition-colors hover:bg-alt disabled:cursor-not-allowed disabled:text-muted"
+        >−</button>
+        <input
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          autoComplete="off"
+          value={value}
+          onChange={(event) => {
+            const digits = event.target.value.replace(/\D/g, "");
+            const parsed = digits === "" ? Number.NaN : Math.floor(Number(digits));
+            onChange(Number.isFinite(parsed) ? clamp(parsed) : 1);
+          }}
+          aria-label={quantityLabel}
+          className="h-full w-14 border-x border-border-strong bg-alt text-center font-mono text-[15px] font-semibold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-orange"
+        />
+        <button
+          type="button"
+          onClick={() => onChange(clamp(value + 1))}
+          disabled={value >= 999}
+          aria-label={increaseLabel}
+          className="flex h-12 w-12 cursor-pointer items-center justify-center text-[22px] text-ink transition-colors hover:bg-alt disabled:cursor-not-allowed disabled:text-muted"
+        >+</button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-11 w-fit shrink-0 items-center divide-x divide-border-strong overflow-hidden rounded-full border border-border-strong bg-kraft shadow-sm">

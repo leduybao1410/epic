@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Bean, PackVariation } from "@/lib/data";
 import {
@@ -13,6 +14,7 @@ import { QuantityStepper } from "@/components/QuantityStepper";
 import { useI18n } from "@/i18n/use-locale";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
 import { beanToGaItem, trackViewItem } from "@/lib/analytics";
+import { getPurchaseSummary } from "@/lib/product-purchase-model";
 
 /**
  * The interactive half of the product detail page: pack-size selector,
@@ -44,9 +46,9 @@ import { beanToGaItem, trackViewItem } from "@/lib/analytics";
  * purely as a prep note for the roastery (see resolveCartLines in
  * src/lib/cart.ts).
  */
-export function ProductPurchase({ bean }: { bean: Bean }) {
+export function ProductPurchase({ bean, productName }: { bean: Bean; productName?: string }) {
   const { addToBag } = useCart();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   // Grind/roasting selectors aren't shown on the product page (see the class
   // doc comment), so these stay at the site defaults.
   const grind = DEFAULT_GRIND;
@@ -84,6 +86,8 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
 
   const [packSize, setPackSize] = useState<number>(PACK_OPTIONS[0]?.value ?? 1);
   const [justAdded, setJustAdded] = useState(false);
+  const [purchaseVisible, setPurchaseVisible] = useState(true);
+  const purchaseRef = useRef<HTMLDivElement>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Wholesale tiers for the 1kg pack, sorted ascending — see
@@ -112,7 +116,15 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
     };
   }, []);
 
-  const canAdd = bean.inStock && (!hasVariations || (selectedVariation?.inStock ?? false));
+  useEffect(() => {
+    const target = purchaseRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setPurchaseVisible(entry.isIntersecting);
+    }, { threshold: 0.05 });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [bean.id]);
 
   // The unit price this quantity is actually charged at: the wholesale tier
   // rate for a 1kg line that qualifies, otherwise the variation/bean's own
@@ -121,7 +133,20 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
   const baseUnitPrice = hasVariations && selectedVariation
     ? parseVndPrice(selectedVariation.price)
     : parseVndPrice(bean.price);
-  const effectiveUnitPrice = wholesaleTierUnitPrice(bean, selectedVariation?.weightGrams ?? 0, quantity) ?? baseUnitPrice;
+  const wholesaleUnitPrice = wholesaleTierUnitPrice(bean, selectedVariation?.weightGrams ?? 0, quantity);
+  const purchaseSummary = getPurchaseSummary({
+    beanInStock: bean.inStock,
+    hasVariations,
+    variation: selectedVariation,
+    baseUnitPrice,
+    baseWeightGrams: bean.weightGrams,
+    simplePackSize: packSize,
+    quantity,
+    wholesaleUnitPrice,
+  });
+  const canAdd = purchaseSummary.canAdd;
+  const effectiveUnitPrice = purchaseSummary.unitPrice;
+  const selectedWeight = purchaseSummary.weightGrams;
 
   function handleAdd() {
     if (!canAdd) return;
@@ -140,9 +165,7 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
     resetTimer.current = setTimeout(() => setJustAdded(false), 1500);
   }
 
-  const totalPrice = hasVariations
-    ? formatVnd(effectiveUnitPrice * quantity)
-    : formatVnd(parseVndPrice(bean.price) * packSize);
+  const totalPrice = formatVnd(purchaseSummary.total);
   const label = !canAdd
     ? t("coffee.outOfStock")
     : justAdded
@@ -150,7 +173,16 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
       : `${t("productDetail.addToBag", "Add to bag")} — ${totalPrice}`;
 
   return (
-    <div className="space-y-5">
+    <>
+    <div ref={purchaseRef} id="product-purchase" className="space-y-5">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <div aria-live="polite" className="font-mono text-[26px] tabular-nums text-ink">
+          {formatVnd(effectiveUnitPrice)}
+        </div>
+        <div className="font-mono text-[12px] text-body-muted">
+          {t("productDetail.netWeight", "Net weight")}: {selectedWeight >= 1000 ? `${selectedWeight / 1000}kg` : `${selectedWeight}g`}
+        </div>
+      </div>
       {hasVariations ? (
         <div>
           <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
@@ -269,7 +301,27 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
             {t("productDetail.quantityLabel", "Quantity")}
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <QuantityStepper value={quantity} onChange={setQuantity} />
+            <QuantityStepper
+              value={quantity}
+              onChange={setQuantity}
+              mode="retail"
+              decreaseLabel={t("productDetail.decrement", "Decrease quantity")}
+              increaseLabel={t("productDetail.increment", "Increase quantity")}
+              quantityLabel={t("productDetail.quantityLabel", "Quantity")}
+            />
+            {isOneKgSelected && (
+              <div className="flex gap-1" aria-label={t("productDetail.bulkQuantity", "Bulk quantity shortcuts")}>
+                {[5, 10].map((step) => (
+                  <button
+                    key={step}
+                    type="button"
+                    onClick={() => setQuantity(Math.min(999, quantity + step))}
+                    aria-label={t("productDetail.addQuantity", "Add {} bags").replace("{}", String(step))}
+                    className="min-h-11 min-w-11 rounded-full border border-border-strong px-2 font-mono text-[12px] text-body transition-colors hover:border-ink hover:text-ink"
+                  >+{step}</button>
+                ))}
+              </div>
+            )}
             <span className="font-mono text-[12px] text-body-muted">
               × {formatVnd(effectiveUnitPrice)} = {formatVnd(effectiveUnitPrice * quantity)}
             </span>
@@ -288,6 +340,33 @@ export function ProductPurchase({ bean }: { bean: Bean }) {
       >
         {label}
       </button>
+      {!bean.inStock && (
+        <Link
+          href={`/${locale}/contact`}
+          className="inline-flex min-h-11 w-full items-center justify-center text-[13px] text-body underline decoration-border-strong underline-offset-4 transition-colors hover:text-orange"
+        >{t("productDetail.contactStock", "Ask us when it will be back")}</Link>
+      )}
     </div>
+    <div
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-kraft/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(26,21,18,0.12)] backdrop-blur-md transition-transform duration-200 md:hidden ${purchaseVisible ? "translate-y-full" : "translate-y-0"}`}
+      aria-hidden={purchaseVisible}
+      inert={purchaseVisible}
+    >
+      <div className="mx-auto flex max-w-xl items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="truncate font-display text-[14px] text-ink">{productName ?? bean.name}</div>
+          <div className="font-mono text-[12px] tabular-nums text-body-muted">
+            {formatVnd(effectiveUnitPrice)} · {selectedWeight >= 1000 ? `${selectedWeight / 1000}kg` : `${selectedWeight}g`}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleAdd}
+          disabled={!canAdd}
+          className="min-h-12 shrink-0 rounded-full bg-orange px-5 text-[12px] tracking-[0.04em] text-white uppercase transition-colors hover:bg-orange-dark disabled:cursor-not-allowed disabled:bg-alt disabled:text-body-muted"
+        >{!canAdd ? t("coffee.outOfStock") : t("productDetail.addToBag", "Add to bag")}</button>
+      </div>
+    </div>
+    </>
   );
 }

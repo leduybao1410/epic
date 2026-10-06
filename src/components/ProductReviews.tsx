@@ -54,12 +54,14 @@ function Star({ filled, size = 18 }: { filled: boolean; size?: number }) {
 function Stars({
   rating,
   onSelect,
+  starLabel,
   size = 18,
   filledColor = "text-orange",
   emptyColor = "text-border-strong",
 }: {
   rating: number;
   onSelect?: (r: number) => void;
+  starLabel?: (rating: number) => string;
   size?: number;
   filledColor?: string;
   emptyColor?: string;
@@ -74,10 +76,10 @@ function Stars({
           <button
             key={n}
             type="button"
-            aria-label={`${n} star${n > 1 ? "s" : ""}`}
+            aria-label={starLabel?.(n) ?? `${n} star${n > 1 ? "s" : ""}`}
             aria-pressed={rating >= n}
             onClick={() => onSelect(n)}
-            className={`cursor-pointer transition-colors hover:opacity-80 ${rating >= n ? filledColor : emptyColor}`}
+            className={`flex min-h-11 min-w-11 cursor-pointer items-center justify-center transition-colors hover:opacity-80 ${rating >= n ? filledColor : emptyColor}`}
           >
             <Star filled={rating >= n} size={size} />
           </button>
@@ -217,6 +219,7 @@ export function ProductReviews({
   const [error, setError] = useState<string | null>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [captchaKey, setCaptchaKey] = useState(0);
+  const [showReviewForm, setShowReviewForm] = useState(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -288,13 +291,16 @@ export function ProductReviews({
 
   const labelClasses =
     "mb-1.5 block text-[13px] font-medium text-ink";
+  const starLabel = (stars: number) =>
+    t("productDetail.reviews.starRatingLabel", "{} stars").replace("{}", String(stars));
+  const totalReviews = aggregate?.reviewCount ?? reviews.length;
 
   return (
     <section
       aria-labelledby="reviews-title"
       className="border-t border-border px-5 py-16 sm:px-14"
     >
-      <div className="mb-10">
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="font-mono text-[12px] tracking-[0.16em] text-orange-dark uppercase">
           {t("productDetail.reviews.eyebrow", "Reviews")}
         </div>
@@ -304,6 +310,23 @@ export function ProductReviews({
         >
           {t("productDetail.reviews.title", "Customer reviews")}
         </h2>
+        <div className="flex flex-wrap items-center gap-4">
+          {totalReviews > 0 && (
+            <div className="flex items-center gap-2 text-[13px] text-body-muted">
+              <Stars rating={Math.round(aggregate?.ratingValue ?? 0)} />
+              <span>{countText(totalReviews)}</span>
+            </div>
+          )}
+          {!submitted && (
+            <button
+              type="button"
+              onClick={() => setShowReviewForm((visible) => !visible)}
+              aria-expanded={showReviewForm}
+              aria-controls="product-review-form"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-ink px-5 text-[12px] tracking-[0.04em] text-ink transition-colors hover:bg-ink hover:text-kraft focus-visible:outline-2 focus-visible:outline-orange"
+            >{t("productDetail.reviews.writeTitle", "Write a review")}</button>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_380px]">
@@ -333,7 +356,7 @@ export function ProductReviews({
         </div>
 
         {/* Write a review */}
-        <div className="self-start rounded-2xl border border-border-strong bg-alt p-6">
+        <div id="product-review-form" className={`${showReviewForm || submitted ? "block" : "hidden"} self-start rounded-2xl border border-border-strong bg-alt p-6`}>
           {submitted ? (
             <p
               role="status"
@@ -357,7 +380,7 @@ export function ProductReviews({
                   <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
                     {t("productDetail.reviews.ratingLabel", "Your rating")}
                   </div>
-                  <Stars rating={rating} onSelect={setRating} size={24} />
+                  <Stars rating={rating} onSelect={setRating} starLabel={starLabel} size={24} />
                 </div>
 
                 <div>

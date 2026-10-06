@@ -18,6 +18,7 @@ import { FaqSection } from "@/components/FaqSection";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductPurchase } from "@/components/ProductPurchase";
 import { ProductReviews } from "@/components/ProductReviews";
+import { ProductDescription } from "@/components/ProductDescription";
 
 async function loadBean(slug: string): Promise<{ bean: Bean | null; loadError: boolean }> {
   try {
@@ -28,12 +29,10 @@ async function loadBean(slug: string): Promise<{ bean: Bean | null; loadError: b
   }
 }
 
-/** "Caramel, honey, nutty, chocolate" -> ["Caramel", "Honey", "Nutty", "Chocolate"] —
- *  turns the existing comma-separated tasting-notes copy into individual pills,
- *  without needing a new structured field for it. */
+/** Splits comma, middle-dot, and semicolon-separated tasting notes into pills. */
 function notesToPills(notes: string): string[] {
   return notes
-    .split(/[,·]/)
+    .split(/[,·;]/)
     .map((s) => s.trim())
     .filter(Boolean)
     .map((s) => s.charAt(0).toUpperCase() + s.slice(1));
@@ -309,24 +308,24 @@ export default async function ProductDetailPage({
       {bean && (
         <>
           {/* Product */}
-          <div className="grid grid-cols-1 gap-12 px-5 md:px-14 pt-8 pb-20 md:grid-cols-[40%_1fr] md:gap-[56px] lg:grid-cols-[35%_1fr]">
-            {/* Gallery pins on desktop so the photo stays in view while the
-                description scrolls — `self-start` keeps the grid item from
-                stretching, which is what lets `sticky` have room to travel. */}
-            <div className="lg:sticky lg:top-24 lg:self-start">
+          <div className="grid grid-cols-1 items-start gap-10 px-5 pt-8 pb-14 md:px-14 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] md:gap-[56px] lg:gap-20">
+            <div>
               <ProductGallery
                 images={galleryImages}
                 name={copy?.name ?? bean.name}
                 badge={tt(`coffee.filters.${bean.tag}`)}
                 outOfStockLabel={bean.inStock ? null : tt("coffee.outOfStock")}
                 dimmed={!bean.inStock}
+                enlargeLabel={tt("productDetail.enlargePhoto", "Enlarge product photo")}
+                closeLabel={tt("productDetail.closePhoto", "Close image")}
+                photoLabel={tt("productDetail.photoNumber", "Photo {}")}
               />
             </div>
 
-            <div className="self-start">
+            <div className="min-w-0 self-start md:pt-2">
               {lang === "vi" && <CoffeeMonthBanner />}
               <div className="eyebrow text-orange-dark">{bean.origin}</div>
-              <h1 className="mt-3 mb-4 font-display text-[44px] leading-[1.05] font-normal">
+              <h1 className="mt-3 mb-4 font-display text-[36px] leading-[1.08] font-normal md:text-[44px]">
                 {copy?.name ?? bean.name}
               </h1>
 
@@ -343,10 +342,8 @@ export default async function ProductDetailPage({
                 </div>
               )}
 
-              <div className="font-mono text-[26px]">{bean.price}</div>
-
               {copy && copy.excerpt.length > 0 && (
-                <div className="mt-4 space-y-2 text-[15px] leading-[1.6] text-body-muted">
+                <div className="mt-4 max-w-[58ch] space-y-2 text-[15px] leading-[1.7] text-body">
                   {copy.excerpt.map((paragraph, i) => (
                     <p key={i}>{paragraph}</p>
                   ))}
@@ -354,18 +351,14 @@ export default async function ProductDetailPage({
               )}
 
               <div className="mt-7">
-                <ProductPurchase bean={bean} />
+                <ProductPurchase bean={bean} productName={copy?.name ?? bean.name} />
               </div>
 
               {/* Facts */}
-              <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-6 text-[13px]">
+              <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-4 border-t border-border pt-6 text-[13px] sm:grid-cols-2">
                 <div>
                   <span className="text-muted">{tt("productDetail.origin", "Origin")}: </span>
                   <span className="text-body">{bean.origin}</span>
-                </div>
-                <div>
-                  <span className="text-muted">{tt("productDetail.netWeight", "Net weight")}: </span>
-                  <span className="text-body">{bean.weightGrams}g</span>
                 </div>
                 <div>
                   <span className="text-muted">{tt("productDetail.category", "Category")}: </span>
@@ -383,6 +376,12 @@ export default async function ProductDetailPage({
                     <span className="text-body">{bean.elevation.join(", ")}</span>
                   </div>
                 )}
+                {bean.process.length > 0 && (
+                  <div>
+                    <span className="text-muted">{tt("productDetail.process", "Process")}: </span>
+                    <span className="text-body">{bean.process.join(", ")}</span>
+                  </div>
+                )}
                 <div>
                   <span className="text-muted">{tt("productDetail.availability", "Availability")}: </span>
                   <span className="text-body">
@@ -393,20 +392,26 @@ export default async function ProductDetailPage({
                 </div>
               </div>
 
-              {copy && copy.description.length > 0 && (
-                <div className="mt-8 border-t border-border pt-8">
-                  <h2 className="mb-3 font-display text-[20px] font-normal">
-                    {tt("productDetail.about", "About this coffee")}
-                  </h2>
-                  <div className="space-y-3 text-[14px] leading-[1.7] text-body">
-                    {copy.description.map((paragraph, i) => (
-                      <p key={i}>{paragraph}</p>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
+
+          {copy && copy.description.length > 0 && (
+            <div className="border-t border-border px-5 py-12 md:px-14 md:py-16">
+              <div className="mx-auto max-w-5xl">
+                <ProductDescription
+                  paragraphs={copy.description}
+                  labels={{
+                    introduction: tt("productDetail.storyTitle", "The story behind this coffee"),
+                    details: tt("productDetail.detailsTitle", "Coffee details"),
+                    story: tt("productDetail.storySection", "Product story"),
+                    roastery: tt("productDetail.roasterySection", "About the roastery"),
+                    unboxing: tt("productDetail.unboxingSection", "Delivery and unboxing"),
+                    jumpLabel: tt("productDetail.descriptionNav", "Description sections"),
+                  }}
+                />
+              </div>
+            </div>
+          )}
 
           {/* Reviews */}
           <ProductReviews
@@ -422,7 +427,9 @@ export default async function ProductDetailPage({
                 {tt("productDetail.related", "You might also like")}
               </h2>
               <div className="grid grid-cols-1 gap-x-7 gap-y-8 sm:grid-cols-2 md:grid-cols-4">
-                {related.map((r) => (
+                  {related.map((r) => {
+                    const relatedCopy = localizedProductCopy(r, dict, tt, lang);
+                    return (
                   <Link key={r.slug} href={path(`/coffee/${r.slug}`)} className="group block">
                     <div
                       className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted transition-shadow duration-300 group-hover:shadow-lift ${
@@ -433,13 +440,13 @@ export default async function ProductDetailPage({
                       {r.image ? (
                         <Image
                           src={r.image}
-                          alt={r.name}
+                          alt={relatedCopy.name}
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
                           className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <span>[ bag — {r.name} ]</span>
+                        <span>[ bag — {relatedCopy.name} ]</span>
                       )}
                       {!r.inStock && (
                         <span className="absolute top-3 right-3 z-10 rounded-full bg-ink px-[9px] py-1 text-[10px] tracking-[0.1em] text-kraft uppercase">
@@ -451,11 +458,12 @@ export default async function ProductDetailPage({
                       {r.origin}
                     </div>
                     <div className="mt-1 mb-0.5 font-display text-[22px] transition-colors group-hover:text-orange">
-                      {r.name}
+                      {relatedCopy.name}
                     </div>
                     <div className="font-mono text-[14px]">{r.price}</div>
                   </Link>
-                ))}
+                    );
+                  })}
               </div>
             </div>
           )}

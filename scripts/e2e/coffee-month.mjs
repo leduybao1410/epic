@@ -27,7 +27,11 @@ for (const route of routes) {
   console.log(`PASS ${route.description}`);
 }
 
-const campaignStart = Date.parse("2026-10-06T20:00:00+07:00");
+// Keep these in sync with COFFEE_MONTH_STARTS_AT / COFFEE_MONTH_ENDS_AT in
+// src/lib/coffee-month-campaign.ts (this .mjs can't import the TS module
+// directly). The start was moved to 13:35 on 2026-10-06; the old 20:00 value
+// made this check assert the banner was hidden while it was actually live.
+const campaignStart = Date.parse("2026-10-06T13:35:00+07:00");
 const campaignEnd = Date.parse("2026-11-01T00:00:00+07:00");
 const campaignIsActive = Date.now() >= campaignStart && Date.now() < campaignEnd;
 const catalog = await fetch(new URL("/vi/coffee", baseUrl));

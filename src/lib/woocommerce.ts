@@ -178,7 +178,13 @@ export type CreateWcOrderInput = {
    * Omitted (guest) for anonymous checkouts.
    */
   customerId?: number;
-  /** Private note visible only in wp-admin, e.g. ViettelPost address details for debugging. */
+  /**
+   * Customer's optional order note → WooCommerce's native `customer_note`
+   * field (shown to staff in wp-admin and included in customer emails). The
+   * storefront uses it for the customer's delivery note; the
+   * epic-viettelpost-shipping plugin copies it into the ViettelPost
+   * shipment's ORDER_NOTE. Omitted for guest orders that left it blank.
+   */
   customerNote?: string;
   internalNote: string;
   /** Defaults to COD, unpaid — pass an explicit prepaid method (e.g. SePay) to override. */

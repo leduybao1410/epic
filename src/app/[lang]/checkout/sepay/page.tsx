@@ -167,6 +167,7 @@ function SepayCheckoutContent() {
         address: snapshot?.address ?? { street: "", ward: "", district: "", province: "" },
         items:
           snapshot && snapshot.items.length > 0 ? snapshot.items : buildReceiptItems(items),
+        shippingNote: snapshot?.shippingNote,
         warning: status.warning ? true : undefined,
       });
       clear();

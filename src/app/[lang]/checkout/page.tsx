@@ -11,6 +11,7 @@ import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { useCoffeeMonthRefresh } from "@/hooks/useCoffeeMonthRefresh";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
 import { isValidVnPhone } from "@/lib/phone";
+import { SHIPPING_NOTE_MAX_LENGTH } from "@/lib/shippingNote";
 import { GRIND_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
 import { Turnstile } from "@/components/Turnstile";
 import { cartValue, trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout } from "@/lib/analytics";
@@ -66,6 +67,11 @@ export default function CheckoutPage() {
   const [phoneBlurred, setPhoneBlurred] = useState(false);
   const [email, setEmail] = useState("");
   const [streetAddress, setStreetAddress] = useState("");
+  // Optional delivery note. Carried to the WooCommerce order's native
+  // `customer_note` and later copied into the ViettelPost shipment's
+  // ORDER_NOTE by the epic-viettelpost-shipping wp-admin plugin. Capped at
+  // 250 chars (SHIPPING_NOTE_MAX_LENGTH) on both sides of the boundary.
+  const [shippingNote, setShippingNote] = useState("");
 
   // Signed-in customer → prefill the contact fields from their Google
   // profile. Only fills empty fields (name + email; Google's identity has no
@@ -286,6 +292,7 @@ export default function CheckoutPage() {
           attribution: readCampaignAttribution(),
           turnstileToken,
           locale,
+          shippingNote: shippingNote.trim() || undefined,
         }),
       });
       const data = await res.json();
@@ -330,6 +337,7 @@ export default function CheckoutPage() {
             province: newProvinceName,
           },
           items: buildReceiptItems(items),
+          shippingNote: shippingNote.trim() || undefined,
         });
         router.push(`${localizedPath("/checkout/sepay")}?orderId=${encodeURIComponent(data.orderId)}`);
         return;
@@ -356,6 +364,7 @@ export default function CheckoutPage() {
           province: newProvinceName,
         },
         items: buildReceiptItems(items),
+        shippingNote: shippingNote.trim() || undefined,
         warning: data.warning ? true : undefined,
       });
 
@@ -480,6 +489,17 @@ export default function CheckoutPage() {
                 onChange={(e) => setStreetAddress(e.target.value)}
                 placeholder={t("checkout.streetPlaceholder")}
                 className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
+              />
+            </Field>
+
+            <Field label={t("checkout.shippingNote")}>
+              <textarea
+                value={shippingNote}
+                onChange={(e) => setShippingNote(e.target.value)}
+                placeholder={t("checkout.shippingNotePlaceholder")}
+                maxLength={SHIPPING_NOTE_MAX_LENGTH}
+                rows={2}
+                className="w-full resize-y rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
               />
             </Field>
           </fieldset>

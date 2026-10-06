@@ -27,6 +27,7 @@ import { verifyTurnstileForRequest } from "@/lib/turnstile";
 import { CouponQuoteApiError, CouponQuoteConfigError, couponLinesFromQuote, feeLinesFromQuote, quoteCoupon } from "@/lib/coupon";
 import { readSessionCookie } from "@/lib/auth";
 import { isValidVnPhone } from "@/lib/phone";
+import { sanitizeShippingNote } from "@/lib/shippingNote";
 import { campaignAttributionMetaData } from "@/lib/attribution";
 import { COFFEE_MONTH_COUPON_CODE, isCoffeeMonthCampaignActive } from "@/lib/coffee-month-campaign";
 import { DEFAULT_LOCALE, isSupportedLocale } from "@/i18n/paths";
@@ -45,6 +46,12 @@ type CheckoutRequestBody = {
   turnstileToken?: string;
   /** Storefront locale the customer checked out in — persisted on the order so customer emails/notes can match it. */
   locale?: string;
+  /**
+   * Optional customer delivery note. Stored as the WooCommerce order's native
+   * `customer_note` and later copied into the ViettelPost shipment's
+   * ORDER_NOTE by the epic-viettelpost-shipping wp-admin plugin.
+   */
+  shippingNote?: string;
 };
 
 function isNonEmptyString(v: unknown): v is string {
@@ -63,6 +70,12 @@ export async function POST(request: Request) {
   // confirmation emails (see the WordPress epic-order-emails plugin, which
   // reads the `_epic_locale` order meta). Falls back to the site default.
   const locale = isSupportedLocale(body?.locale) ? body.locale : DEFAULT_LOCALE;
+
+  // Optional customer delivery note — sanitized to one line and capped at 250
+  // chars here, then stored as the order's native `customer_note` (staff see
+  // it in wp-admin and the customer's emails). The ViettelPost booking plugin
+  // copies it into the shipment's ORDER_NOTE.
+  const customerNote = sanitizeShippingNote(body?.shippingNote);
 
   // Block automated submissions first — Turnstile verification happens
   // before any field validation below. This is the endpoint that actually
@@ -270,6 +283,8 @@ export async function POST(request: Request) {
       },
       couponLines: couponLinesFromQuote(couponResult),
       feeLines: feeLinesFromQuote(couponResult),
+      // Customer's optional delivery note → WooCommerce's native customer_note.
+      customerNote: customerNote || undefined,
       // Persist the storefront locale so the customer's order emails render in
       // the language they shopped in.
       metaData: [
@@ -279,6 +294,7 @@ export async function POST(request: Request) {
       internalNote:
         `ViettelPost — receiver province:${address.provinceName} (VTP id ${address.vtpProvinceId}), ward:${address.wardName}, address:${formatDeliveryAddress(address)}.` +
         ` COD total ${formatVnd(total)}.` +
+        (customerNote ? ` Delivery note: ${customerNote}.` : "") +
         (freeShipping
           ? ` Free shipping applied (${
               couponResult.freeShipping

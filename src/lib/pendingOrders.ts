@@ -180,6 +180,13 @@ export type PendingOrder = {
    *  set when the customer was signed in at checkout. Optional for legacy
    *  pending records written before accounts existed. */
   customerId?: number;
+  /**
+   * Optional customer delivery note, sanitized at checkout. Passed to the
+   * WooCommerce order's native `customer_note` when the webhook creates it.
+   * Optional so a pending record written before this field existed still
+   * parses.
+   */
+  customerNote?: string;
   /** Receiver details staff use to book the ViettelPost shipment from wp-admin. */
   vtp: {
     receiverProvinceName: string;

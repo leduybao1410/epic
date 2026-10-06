@@ -56,6 +56,8 @@ export type OrderReceipt = {
   customer: { name: string; phone: string; email?: string };
   address: OrderReceiptAddress;
   items: OrderReceiptItem[];
+  /** Optional customer delivery note — display-only copy of the order's `customer_note`. */
+  shippingNote?: string;
   warning?: boolean;
 };
 
@@ -64,6 +66,8 @@ export type OrderSnapshot = {
   customer: { name: string; phone: string; email?: string };
   address: OrderReceiptAddress;
   items: OrderReceiptItem[];
+  /** Optional customer delivery note, carried through to the final receipt. */
+  shippingNote?: string;
 };
 
 const RECEIPT_PREFIX = "epic.order.receipt.";

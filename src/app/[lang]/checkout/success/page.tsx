@@ -285,6 +285,12 @@ function CheckoutSuccessContent() {
                     label={t("checkout.success.address")}
                     value={formatAddress(receipt.address)}
                   />
+                  {receipt.shippingNote && (
+                    <DetailRow
+                      label={t("checkout.success.shippingNote")}
+                      value={receipt.shippingNote}
+                    />
+                  )}
                 </dl>
               </Card>
             )}

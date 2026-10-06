@@ -151,6 +151,9 @@ export async function POST(request: Request) {
       billing: pending.billing,
       shipping: pending.shipping,
       customerId: pending.customerId,
+      // Customer's optional delivery note, frozen into the pending record at
+      // checkout → WooCommerce's native customer_note.
+      customerNote: pending.customerNote || undefined,
       paymentMethod: {
         id: "sepay",
         title: "Thanh toán qua SePay",

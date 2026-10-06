@@ -30,6 +30,7 @@ import { CouponQuoteApiError, CouponQuoteConfigError, couponLinesFromQuote, feeL
 import { DEFAULT_LOCALE, isSupportedLocale } from "@/i18n/paths";
 import { readSessionCookie } from "@/lib/auth";
 import { isValidVnPhone } from "@/lib/phone";
+import { sanitizeShippingNote } from "@/lib/shippingNote";
 
 /**
  * Starts a SePay-paid checkout. Unlike `/api/checkout` (COD), this route
@@ -50,6 +51,12 @@ type SepayCheckoutRequestBody = {
   turnstileToken?: string;
   /** Locale the customer is checking out in — used to build the gateway's return URLs so SePay sends the browser back to the right language. */
   locale?: string;
+  /**
+   * Optional customer delivery note. Sanitized here and FROZEN into the
+   * pending record; the webhook stores it as the order's native
+   * `customer_note`.
+   */
+  shippingNote?: string;
 };
 
 function isNonEmptyString(v: unknown): v is string {
@@ -206,6 +213,11 @@ export async function POST(request: Request) {
   const total = subtotal + shippingFee - discountAmount;
   const orderId = generateSepayOrderId();
 
+  // Optional customer delivery note — sanitized at checkout time and frozen
+  // into the pending record (like the coupon quote), applied when the webhook
+  // creates the real order.
+  const customerNote = sanitizeShippingNote(body.shippingNote);
+
   // 1) Build the signed SePay gateway checkout form. The customer's browser
   //    POSTs this to SePay, which redirects to its hosted payment page (bank
   //    transfer / NAPAS / card — all methods the merchant account has
@@ -294,6 +306,7 @@ export async function POST(request: Request) {
         country: "VN",
       },
       customerId: session?.wcCustomerId ?? undefined,
+      customerNote: customerNote || undefined,
       vtp: {
         receiverProvinceName: address.provinceName,
         receiverAddress: formatDeliveryAddress(address),

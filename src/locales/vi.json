@@ -742,6 +742,15 @@
       "backHome": "Về trang chủ",
       "browseMore": "Xem thêm cà phê →"
     },
+    "draft": {
+      "title": "Lưu thông tin cho lần sau?",
+      "body": "Bạn chưa hoàn tất đặt hàng. Lưu tên, số điện thoại, email và địa chỉ để tự động điền vào lần đặt hàng sau.",
+      "save": "Lưu & rời đi",
+      "discard": "Rời đi không lưu",
+      "stay": "Ở lại trang",
+      "restored": "Đã điền lại thông tin bạn lưu trước đó.",
+      "clear": "Xóa thông tin đã lưu"
+    },
     "vietnamNotice": "Chỉ giao hàng trong lãnh thổ Việt Nam. Địa chỉ giao hàng theo hệ thống hành chính Việt Nam và tất cả giá đều tính bằng VND.",
     "signedInAs": "Đã đăng nhập với",
     "phoneInvalid": "Nhập số điện thoại hợp lệ (10 chữ số, bắt đầu bằng 0)."

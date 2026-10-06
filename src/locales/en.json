@@ -742,6 +742,15 @@
       "backHome": "Back to home",
       "browseMore": "Browse more coffee →"
     },
+    "draft": {
+      "title": "Save your details for next time?",
+      "body": "You haven't placed your order yet. Save your name, phone, email and address so they're filled in automatically next time you check out.",
+      "save": "Save & leave",
+      "discard": "Leave without saving",
+      "stay": "Stay on this page",
+      "restored": "We filled in the details you saved earlier.",
+      "clear": "Clear saved details"
+    },
     "vietnamNotice": "Delivery is available within Việt Nam only. Shipping addresses follow Việt Nam's administrative system and all prices are in VND.",
     "signedInAs": "Signed in as",
     "phoneInvalid": "Enter a valid phone number (10 digits, starting with 0)."

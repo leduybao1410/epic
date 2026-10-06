@@ -23,6 +23,12 @@ import {
   saveOrderReceipt,
   saveOrderSnapshot,
 } from "@/lib/orderReceipt";
+import { CheckoutDraftGuard } from "@/components/CheckoutDraftGuard";
+import {
+  clearCheckoutDraft,
+  hasCheckoutDraftData,
+  loadCheckoutDraft,
+} from "@/lib/checkoutDraft";
 
 type FeeState =
   | { status: "idle" }
@@ -73,6 +79,13 @@ export default function CheckoutPage() {
   // 250 chars (SHIPPING_NOTE_MAX_LENGTH) on both sides of the boundary.
   const [shippingNote, setShippingNote] = useState("");
 
+  // Whether the customer has edited the form this visit — the draft prompt
+  // only fires for data the customer actually entered (not for values
+  // prefilled from their account or a restored draft).
+  const [touched, setTouched] = useState(false);
+  // Set once a saved draft has been re-filled, so we can offer to clear it.
+  const [draftRestored, setDraftRestored] = useState(false);
+
   // Signed-in customer → prefill the contact fields from their Google
   // profile. Only fills empty fields (name + email; Google's identity has no
   // phone number) so something the customer already typed is never
@@ -94,6 +107,31 @@ export default function CheckoutPage() {
   const [newProvinceName, setNewProvinceName] = useState("");
   const [newWardId, setNewWardId] = useState("");
   const [newWardName, setNewWardName] = useState("");
+
+  // Restore a previously saved checkout draft (see CheckoutDraftGuard) into
+  // still-empty fields only, so a fresh/partial form is never overwritten by
+  // stale data. Runs once on mount.
+  useEffect(() => {
+    const draft = loadCheckoutDraft();
+    if (!draft) return;
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (!name.trim() && draft.name) setName(draft.name);
+    if (!phone.trim() && draft.phone) setPhone(draft.phone);
+    if (!email.trim() && draft.email) setEmail(draft.email);
+    if (!streetAddress.trim() && draft.streetAddress) setStreetAddress(draft.streetAddress);
+    if (!newProvinceId && draft.newProvinceId) {
+      setNewProvinceId(draft.newProvinceId);
+      setNewProvinceName(draft.newProvinceName);
+    }
+    if (!newWardId && draft.newWardId) {
+      setNewWardId(draft.newWardId);
+      setNewWardName(draft.newWardName);
+    }
+    if (!shippingNote.trim() && draft.shippingNote) setShippingNote(draft.shippingNote);
+    setDraftRestored(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [fee, setFee] = useState<FeeState>({ status: "idle" });
 
@@ -120,6 +158,9 @@ export default function CheckoutPage() {
   const [captchaKey, setCaptchaKey] = useState(0);
   const beganCheckoutRef = useRef(false);
   const shippingInfoSentRef = useRef(false);
+  // Flipped true once the order is submitted, so CheckoutDraftGuard stops
+  // guarding programmatic navigation to the success / SePay pages.
+  const leaveAllowedRef = useRef(false);
 
   // GA4 funnel — fire begin_checkout once when the page mounts with a
   // non-empty bag.
@@ -165,6 +206,7 @@ export default function CheckoutPage() {
   }
 
   function handleNewProvinceChange(id: string, name: string) {
+    setTouched(true);
     setNewProvinceId(id);
     setNewProvinceName(name);
     setNewWardId("");
@@ -173,6 +215,7 @@ export default function CheckoutPage() {
   }
 
   function handleNewWardChange(id: string, name: string) {
+    setTouched(true);
     setNewWardId(id);
     setNewWardName(name);
     setFee({ status: "idle" });
@@ -266,6 +309,22 @@ export default function CheckoutPage() {
     !!turnstileToken &&
     !submitting;
 
+  // Snapshot of the details CheckoutDraftGuard may save, and whether the
+  // customer has entered enough for it to be worth prompting about.
+  const draftData = {
+    name,
+    phone,
+    email,
+    streetAddress,
+    newProvinceId,
+    newProvinceName,
+    newWardId,
+    newWardName,
+    shippingNote,
+    savedAt: 0,
+  };
+  const draftDirty = touched && hasCheckoutDraftData(draftData);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSubmit) return;
@@ -304,6 +363,12 @@ export default function CheckoutPage() {
         setSubmitting(false);
         return;
       }
+
+      // Details were accepted (order placed, or the SePay payment is starting)
+      // — there is nothing left to keep, and the guard must let this
+      // programmatic navigation through.
+      leaveAllowedRef.current = true;
+      clearCheckoutDraft();
 
       if (paymentMethod === "sepay") {
         // Nothing has been placed yet — the cart isn't cleared and no order
@@ -406,6 +471,22 @@ export default function CheckoutPage() {
       </h1>
       {locale === "vi" && <CoffeeMonthBanner />}
 
+      {draftRestored && (
+        <div className="mb-6 flex max-w-[960px] flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-alt px-4 py-3 text-[13px] text-body-muted">
+          <span>{t("checkout.draft.restored")}</span>
+          <button
+            type="button"
+            onClick={() => {
+              clearCheckoutDraft();
+              setDraftRestored(false);
+            }}
+            className="cursor-pointer text-[12px] tracking-[0.06em] text-orange-dark uppercase underline underline-offset-4 hover:text-ink"
+          >
+            {t("checkout.draft.clear")}
+          </button>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="grid max-w-[960px] grid-cols-1 gap-12 md:grid-cols-2">
         <div className="space-y-8">
           <fieldset className="space-y-4">
@@ -421,7 +502,10 @@ export default function CheckoutPage() {
               <input
                 required
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setTouched(true);
+                  setName(e.target.value);
+                }}
                 className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
               />
             </Field>
@@ -432,7 +516,10 @@ export default function CheckoutPage() {
                 inputMode="tel"
                 autoComplete="tel"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => {
+                  setTouched(true);
+                  setPhone(e.target.value);
+                }}
                 onBlur={() => setPhoneBlurred(true)}
                 aria-invalid={phoneBlurred && !phoneValid}
                 className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
@@ -445,7 +532,10 @@ export default function CheckoutPage() {
               <input
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setTouched(true);
+                  setEmail(e.target.value);
+                }}
                 className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
               />
             </Field>
@@ -486,7 +576,10 @@ export default function CheckoutPage() {
               <input
                 required
                 value={streetAddress}
-                onChange={(e) => setStreetAddress(e.target.value)}
+                onChange={(e) => {
+                  setTouched(true);
+                  setStreetAddress(e.target.value);
+                }}
                 placeholder={t("checkout.streetPlaceholder")}
                 className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
               />
@@ -495,7 +588,10 @@ export default function CheckoutPage() {
             <Field label={t("checkout.shippingNote")}>
               <textarea
                 value={shippingNote}
-                onChange={(e) => setShippingNote(e.target.value)}
+                onChange={(e) => {
+                  setTouched(true);
+                  setShippingNote(e.target.value);
+                }}
                 placeholder={t("checkout.shippingNotePlaceholder")}
                 maxLength={SHIPPING_NOTE_MAX_LENGTH}
                 rows={2}
@@ -732,6 +828,13 @@ export default function CheckoutPage() {
           </div>
         </div>
       </form>
+
+      <CheckoutDraftGuard
+        active={items.length > 0}
+        dirty={draftDirty}
+        data={draftData}
+        allowLeaveRef={leaveAllowedRef}
+      />
     </div>
   );
 }

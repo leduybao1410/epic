@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getProducts } from "@/lib/products";
 import { CoffeeShop } from "@/components/CoffeeShop";
+import { CoffeeMonthBanner } from "@/components/CoffeeMonthBanner";
 import { FaqSection } from "@/components/FaqSection";
 import type { Bean } from "@/lib/data";
 import type { Locale } from "@/i18n/types";
@@ -98,6 +99,7 @@ export default async function CoffeePage({
           }}
         />
       )}
+      {lang === "vi" && <CoffeeMonthBanner />}
       <CoffeeShop beans={beans} loadError={loadError} />
       <FaqSection
         eyebrow={t(dict, "faq.eyebrow")}

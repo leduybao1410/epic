@@ -1,6 +1,5 @@
 import "server-only";
 import { fetchWithRetry } from "@/lib/httpRetry";
-import { DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL } from "@/lib/cart";
 
 /**
  * Server-only client for the WooCommerce REST API (v3), used purely as an
@@ -46,8 +45,7 @@ async function wcFetch<T>(
      * `next: { revalidate }`) instead of hitting WooCommerce every time.
      * Omit for the default `cache: "no-store"` every other caller here
      * relies on (orders/notes must never be stale) — only pass this for
-     * reads of rarely-changing, admin-configured values, e.g.
-     * `getFreeShippingMinSubtotal()` below.
+     * reads of rarely-changing, admin-configured values.
      */
     revalidateSeconds?: number;
   } = {},
@@ -256,43 +254,6 @@ export function attachShipmentToOrder(
       ],
     },
   });
-}
-
-/**
- * Reads the free-shipping minimum order subtotal from WooCommerce → Settings
- * → ViettelPost Shipping → "Free shipping minimum order amount" (added by
- * the `epic-viettelpost-shipping` plugin as setting id
- * `epic_vtp_free_shipping_min_subtotal` in the `epic_vtp_shipping` settings
- * group) via WooCommerce's own Settings REST endpoint. This is what makes
- * the threshold admin-editable without a site deploy: an admin changes the
- * number in wp-admin, and the next checkout — once the short cache below
- * expires — picks it up automatically.
- *
- * Cached ~2 minutes (rather than `no-store` like every other call in this
- * file) — this value changes rarely, and re-fetching it on every single
- * checkout/fee-preview request would add a WooCommerce round trip to the
- * customer's hot path for no real benefit. Falls back to
- * `DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL` on ANY failure (missing plugin,
- * network error, WooCommerce down, unexpected response shape) — a
- * mis-configured or temporarily unreachable setting should never block
- * checkout or silently disable the promotion; it should just fall back to
- * the last-known-good default.
- */
-export async function getFreeShippingMinSubtotal(): Promise<number> {
-  try {
-    const setting = await wcFetch<{ value?: unknown }>(
-      "/settings/epic_vtp_shipping/epic_vtp_free_shipping_min_subtotal",
-      { revalidateSeconds: 120 },
-    );
-    const parsed = Number(setting?.value);
-    if (Number.isFinite(parsed) && parsed >= 0) {
-      return parsed;
-    }
-  } catch {
-    // Missing plugin/setting, network error, WooCommerce down, etc. — fall
-    // through to the default below rather than let this block checkout.
-  }
-  return DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL;
 }
 
 /** Marks an order as needing manual follow-up when ViettelPost shipment creation fails. */

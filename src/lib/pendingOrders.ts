@@ -1,5 +1,6 @@
 import "server-only";
 import { fetchWithRetry } from "@/lib/httpRetry";
+import type { CampaignAttribution } from "@/lib/attribution";
 
 /**
  * Holds SePay checkout state that must NOT become a WooCommerce order until
@@ -112,6 +113,8 @@ async function pluginFetch<T>(
 
 /** How long a generated QR stays valid before the customer must restart checkout. */
 export const PENDING_ORDER_TTL_SECONDS = 15 * 60;
+/** Keep IPN reconciliation data after the customer-facing QR timer ends. */
+export const PENDING_ORDER_RETENTION_SECONDS = 48 * 60 * 60;
 
 export type PendingOrderLineItem = {
   product_id: number;
@@ -168,6 +171,8 @@ export type PendingOrder = {
   realShippingFee?: number;
   /** Optional so a pending record written before this field existed still parses. */
   coupon?: PendingOrderCoupon;
+  /** Sanitized UTM attribution captured before redirecting to SePay. */
+  attribution?: CampaignAttribution;
   lineItems: PendingOrderLineItem[];
   billing: PendingOrderAddress & { email?: string };
   shipping: PendingOrderAddress;
@@ -190,7 +195,7 @@ export async function putPendingOrder(order: PendingOrder): Promise<void> {
     body: {
       order_id: order.orderId,
       amount: order.amount,
-      ttl_seconds: PENDING_ORDER_TTL_SECONDS,
+      ttl_seconds: PENDING_ORDER_RETENTION_SECONDS,
       payload: order,
     },
   });
@@ -231,6 +236,7 @@ export type CompletedOrder =
   | {
       status: "failed";
       reason: string;
+      reasonCode?: "campaign_payment_after_cutoff" | "campaign_payment_time_unverifiable";
     };
 
 export async function putCompletedOrder(orderId: string, result: CompletedOrder): Promise<void> {

@@ -3,13 +3,14 @@ import { calculateFee, VtpApiError, VtpConfigError } from "@/lib/viettelpost";
 import {
   cartSubtotal,
   cartWeightGrams,
-  isFreeShippingEligible,
+  isBulkFreeShippingEligible,
   InvalidCartError,
   resolveCartLines,
   type CartLine,
 } from "@/lib/cart";
-import { getFreeShippingMinSubtotal } from "@/lib/woocommerce";
+import { COFFEE_MONTH_COUPON_CODE, isCoffeeMonthCampaignActive } from "@/lib/coffee-month-campaign";
 import { ProductsUnavailableError } from "@/lib/products";
+import { sanitizeCampaignAttribution } from "@/lib/attribution";
 import {
   formatDeliveryAddress,
   InvalidAddressError,
@@ -45,6 +46,7 @@ type SepayCheckoutRequestBody = {
   items: CartLine[];
   /** Optional customer-typed coupon code — validated/priced here and FROZEN into the pending order; see the coupon-quoting block below and PendingOrderCoupon in lib/pendingOrders.ts. */
   couponCode?: string;
+  attribution?: unknown;
   turnstileToken?: string;
   /** Locale the customer is checking out in — used to build the gateway's return URLs so SePay sends the browser back to the right language. */
   locale?: string;
@@ -113,11 +115,8 @@ export async function POST(request: Request) {
   const weightGrams = cartWeightGrams(lines);
 
   // Never trust a client-computed fee — same rule as the COD checkout route.
-  const freeShippingThreshold = await getFreeShippingMinSubtotal();
-  // Free shipping by subtotal OR total weight (a >=10kg bulk/wholesale
-  // order) — same rule as the COD checkout route (see
-  // FREE_SHIPPING_MIN_WEIGHT_GRAMS in src/lib/cart.ts).
-  const freeShipping = isFreeShippingEligible(subtotal, weightGrams, freeShippingThreshold);
+  // The only non-coupon free-shipping rule is the >=10kg bulk-order rule.
+  const standardFreeShipping = isBulkFreeShippingEligible(weightGrams);
 
   // The real ViettelPost-quoted fee is still stashed on the pending order
   // (when ViettelPost could quote one) so the webhook's order note has it for
@@ -140,7 +139,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: err.message }, { status: 500 });
     }
     if (err instanceof VtpApiError) {
-      if (!freeShipping) {
+      if (!standardFreeShipping && !isCoffeeMonthCampaignActive()) {
         return NextResponse.json(
           { error: `Could not calculate shipping for this address: ${err.message}` },
           { status: 422 },
@@ -155,8 +154,6 @@ export async function POST(request: Request) {
       throw err;
     }
   }
-
-  const shippingFee = freeShipping ? 0 : (realShippingFee as number);
 
   // Coupon quoting — same fail-open-when-no-code / fail-closed-when-typed
   // policy as the COD route (see its comment for the full rationale). This
@@ -193,6 +190,17 @@ export async function POST(request: Request) {
   if (body.couponCode && !couponResult.valid) {
     return NextResponse.json({ error: couponResult.message ?? "This coupon code is not valid." }, { status: 400 });
   }
+  const campaignCouponApplied = couponResult.items.some(
+    (item) => item.code.trim().toUpperCase() === COFFEE_MONTH_COUPON_CODE,
+  );
+  if (isCoffeeMonthCampaignActive() && !campaignCouponApplied) {
+    return NextResponse.json(
+      { error: "The FREESHIP offer could not be applied. Please try again shortly." },
+      { status: 503 },
+    );
+  }
+  const freeShipping = standardFreeShipping || couponResult.freeShipping;
+  const shippingFee = freeShipping ? 0 : (realShippingFee as number);
   const discountAmount = couponResult.discountAmount;
 
   const total = subtotal + shippingFee - discountAmount;
@@ -231,6 +239,12 @@ export async function POST(request: Request) {
   //    This is the ONLY place checkout data is persisted for a SePay
   //    payment — the WooCommerce order itself is created later, on webhook.
   const session = await readSessionCookie();
+  if (campaignCouponApplied && !isCoffeeMonthCampaignActive()) {
+    return NextResponse.json(
+      { error: "The FREESHIP offer ended while checkout was processing. Please refresh your cart." },
+      { status: 409 },
+    );
+  }
   try {
     await putPendingOrder({
       orderId,
@@ -239,7 +253,7 @@ export async function POST(request: Request) {
       shippingFee,
       realShippingFee,
       coupon:
-        discountAmount > 0
+        couponResult.items.length > 0
           ? {
               couponLines: couponLinesFromQuote(couponResult),
               feeLines: feeLinesFromQuote(couponResult),
@@ -247,6 +261,7 @@ export async function POST(request: Request) {
               codes: couponResult.items.map((i) => i.code),
             }
           : undefined,
+      attribution: sanitizeCampaignAttribution(body.attribution),
       lineItems: lines.map((l) => ({
         product_id: l.bean.id,
         variation_id: l.variationId,

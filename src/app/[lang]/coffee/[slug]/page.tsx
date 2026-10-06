@@ -8,10 +8,10 @@ import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import type { Bean } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
-import { DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL } from "@/lib/cart";
 import { absoluteUrl, buildAlternates, buildBreadcrumbListJsonLd, buildOpenGraph, buildTwitter, toJsonLdScript, SITE_NAME, GOOGLE_PRODUCT_TAXONOMY_URL, GOOGLE_PRODUCT_CATEGORY_COFFEE } from "@/lib/seo";
 import { buildProductFaq } from "@/lib/faq";
 import { localizedProductCopy } from "@/lib/product-copy";
+import { CoffeeMonthBanner } from "@/components/CoffeeMonthBanner";
 import { getProductReviews } from "@/lib/reviews";
 import type { ProductReview, ReviewAggregate } from "@/lib/reviews";
 import { FaqSection } from "@/components/FaqSection";
@@ -162,8 +162,7 @@ function buildProductJsonLd(
         : "https://schema.org/OutOfStock",
       // Merchant listings (Google) requires shipping + return-policy markup
       // on the offer. Values mirror the actual policies: ViettelPost standard
-      // nationwide shipping with a free-shipping threshold (admin-editable
-      // in WooCommerce, see lib/cart.ts), and a 7-day finite return window
+      // nationwide shipping and a 7-day finite return window
       // (see the /returns policy page). merchantReturnLink points at the
       // localized policy page so humans and robots see the same rules.
       shippingDetails: {
@@ -171,11 +170,6 @@ function buildProductJsonLd(
         shippingRate: {
           "@type": "MonetaryAmount",
           value: "30000",
-          currency: "VND",
-        },
-        freeShippingThreshold: {
-          "@type": "MonetaryAmount",
-          value: String(DEFAULT_FREE_SHIPPING_MIN_SUBTOTAL),
           currency: "VND",
         },
         shippingDestination: {
@@ -331,6 +325,7 @@ export default async function ProductDetailPage({
             </div>
 
             <div className="self-start">
+              {lang === "vi" && <CoffeeMonthBanner />}
               <div className="eyebrow text-orange-dark">{bean.origin}</div>
               <h1 className="mt-3 mb-4 font-display text-[44px] leading-[1.05] font-normal">
                 {bean.name}

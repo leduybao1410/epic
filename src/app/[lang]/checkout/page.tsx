@@ -9,11 +9,14 @@ import { useAuth } from "@/context/AuthContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocale } from "@/context/LocaleContext";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
+import { useCoffeeMonthRefresh } from "@/hooks/useCoffeeMonthRefresh";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
 import { isValidVnPhone } from "@/lib/phone";
 import { GRIND_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
 import { Turnstile } from "@/components/Turnstile";
 import { cartValue, trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout } from "@/lib/analytics";
+import { readCampaignAttribution } from "@/lib/attribution";
+import { CoffeeMonthBanner } from "@/components/CoffeeMonthBanner";
 import {
   buildReceiptItems,
   saveOrderReceipt,
@@ -55,6 +58,7 @@ export default function CheckoutPage() {
   const localizedPath = useLocalizedPath();
   const router = useRouter();
   const { session, loading: sessionLoading } = useAuth();
+  const campaignRevision = useCoffeeMonthRefresh();
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -220,7 +224,7 @@ export default function CheckoutPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [newProvinceId, newProvinceName, newWardId, newWardName, debouncedStreet, cartKey]);
+  }, [newProvinceId, newProvinceName, newWardId, newWardName, debouncedStreet, cartKey, campaignRevision]);
 
   // Coupon quoting itself (fetch, debounce, auto-apply/typed-code state)
   // lives in CartContext, shared with the cart sidebar. This page only
@@ -241,6 +245,8 @@ export default function CheckoutPage() {
       coupon.items.some((i) => i.code.toUpperCase() === appliedCouponCode.toUpperCase()));
   const autoAppliedCoupons =
     coupon.status === "ready" ? coupon.items.filter((i) => i.autoApplied) : [];
+  const freeShippingCoupon =
+    coupon.status === "ready" ? coupon.items.find((i) => i.freeShipping) : undefined;
 
   const addressComplete = !!newProvinceId && !!newWardId;
   const phoneValid = isValidVnPhone(phone);
@@ -278,6 +284,7 @@ export default function CheckoutPage() {
           },
           items: cartLines,
           couponCode: appliedCouponCode || undefined,
+          attribution: readCampaignAttribution(),
           turnstileToken,
           locale,
         }),
@@ -389,6 +396,7 @@ export default function CheckoutPage() {
       <h1 className="mb-10 font-display text-[52px] leading-[1.02] font-normal">
         {t("checkout.title")}
       </h1>
+      {locale === "vi" && <CoffeeMonthBanner />}
 
       <form onSubmit={handleSubmit} className="grid max-w-[960px] grid-cols-1 gap-12 md:grid-cols-2">
         <div className="space-y-8">

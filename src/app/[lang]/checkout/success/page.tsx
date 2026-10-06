@@ -61,7 +61,13 @@ function CheckoutSuccessContent() {
     if (items.length === 0) return;
     clearedRef.current = true;
     if (orderNumber) {
-      trackPurchase({ transactionId: orderNumber, value: urlTotal, items });
+      trackPurchase({
+        transactionId: orderNumber,
+        value: receipt?.total ?? urlTotal,
+        shipping: receipt?.shippingFee,
+        coupon: receipt?.couponCodes.join(",") || undefined,
+        items,
+      });
     }
     clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps

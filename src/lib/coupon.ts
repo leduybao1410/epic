@@ -1,5 +1,10 @@
 import "server-only";
 import { fetchWithRetry } from "@/lib/httpRetry";
+import {
+  COFFEE_MONTH_COUPON_CODE,
+  getCoffeeMonthCouponCode,
+  isCoffeeMonthCouponAvailable,
+} from "@/lib/coffee-month-campaign";
 
 /**
  * Server-only client for the `epic-advanced-coupons` WordPress plugin's
@@ -102,6 +107,17 @@ export async function quoteCoupon(input: {
   items: CouponQuoteItem[];
 }): Promise<CouponQuoteResult> {
   const { url, secret } = requireConfig();
+  const typedCode = input.code?.trim();
+  const autoCampaignCode = !typedCode ? getCoffeeMonthCouponCode() : null;
+  if (typedCode && !isCoffeeMonthCouponAvailable(typedCode)) {
+    return {
+      valid: false,
+      message: "The FREESHIP offer is not currently available.",
+      items: [],
+      discountAmount: 0,
+      freeShipping: false,
+    };
+  }
 
   let res: Response;
   try {
@@ -111,7 +127,7 @@ export async function quoteCoupon(input: {
         "Content-Type": "application/json",
         "X-Epic-Secret": secret,
       },
-      body: JSON.stringify(input),
+      body: JSON.stringify({ ...input, code: typedCode || autoCampaignCode || undefined }),
       cache: "no-store",
     });
   } catch (err) {
@@ -129,7 +145,22 @@ export async function quoteCoupon(input: {
     throw new CouponQuoteApiError(message, res.status);
   }
 
-  return json as CouponQuoteResult;
+  const quote = json as CouponQuoteResult;
+  if (!getCoffeeMonthCouponCode()) {
+    quote.items = quote.items.filter(
+      (item) => item.code.trim().toUpperCase() !== COFFEE_MONTH_COUPON_CODE,
+    );
+    quote.discountAmount = quote.items.reduce((sum, item) => sum + item.discountAmount, 0);
+    quote.freeShipping = quote.items.some((item) => item.freeShipping);
+  }
+  if (autoCampaignCode) {
+    for (const item of quote.items) {
+      if (item.code.trim().toUpperCase() === COFFEE_MONTH_COUPON_CODE) {
+        item.autoApplied = true;
+      }
+    }
+  }
+  return quote;
 }
 
 /**

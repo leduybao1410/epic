@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { calculateFee, VtpApiError, VtpConfigError } from "@/lib/viettelpost";
 import {
   createOrder,
-  getFreeShippingMinSubtotal,
   WooCommerceApiError,
   WooCommerceConfigError,
 } from "@/lib/woocommerce";
@@ -10,9 +9,8 @@ import {
   cartSubtotal,
   cartWeightGrams,
   formatWeightLabel,
-  FREE_SHIPPING_MIN_WEIGHT_GRAMS,
   InvalidCartError,
-  isFreeShippingEligible,
+  isBulkFreeShippingEligible,
   resolveCartLines,
   type CartLine,
 } from "@/lib/cart";
@@ -29,6 +27,8 @@ import { verifyTurnstileForRequest } from "@/lib/turnstile";
 import { CouponQuoteApiError, CouponQuoteConfigError, couponLinesFromQuote, feeLinesFromQuote, quoteCoupon } from "@/lib/coupon";
 import { readSessionCookie } from "@/lib/auth";
 import { isValidVnPhone } from "@/lib/phone";
+import { campaignAttributionMetaData } from "@/lib/attribution";
+import { COFFEE_MONTH_COUPON_CODE, isCoffeeMonthCampaignActive } from "@/lib/coffee-month-campaign";
 import { DEFAULT_LOCALE, isSupportedLocale } from "@/i18n/paths";
 
 type CheckoutRequestBody = {
@@ -41,6 +41,7 @@ type CheckoutRequestBody = {
   items: CartLine[];
   /** Optional customer-typed coupon code — re-validated and re-priced here, never trusted from an earlier /api/coupon/quote call. */
   couponCode?: string;
+  attribution?: unknown;
   turnstileToken?: string;
   /** Storefront locale the customer checked out in — persisted on the order so customer emails/notes can match it. */
   locale?: string;
@@ -114,16 +115,9 @@ export async function POST(request: Request) {
   const subtotal = cartSubtotal(lines);
   const weightGrams = cartWeightGrams(lines);
 
-  // Never trust a client-computed fee or discount: recompute both here,
-  // right before the amount is baked into the COD total the shipper will
-  // collect. Free shipping is deliberately checked against the PRE-discount
-  // subtotal (see PLAN_HEADLESS_INTEGRATION.md §5) — a coupon discount never
-  // pushes an order across the free-shipping line either way. It's also
-  // checked against total weight (see FREE_SHIPPING_MIN_WEIGHT_GRAMS in
-  // src/lib/cart.ts) — a >=10kg bulk/wholesale order is free-ship
-  // regardless of subtotal.
-  const freeShippingThreshold = await getFreeShippingMinSubtotal();
-  const freeShipping = isFreeShippingEligible(subtotal, weightGrams, freeShippingThreshold);
+  // Never trust a client-computed fee or discount. The only non-coupon
+  // free-shipping rule retained here is the >=10kg bulk-order rule.
+  const standardFreeShipping = isBulkFreeShippingEligible(weightGrams);
 
   let realShippingFee: number | undefined;
   try {
@@ -143,7 +137,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: err.message }, { status: 500 });
     }
     if (err instanceof VtpApiError) {
-      if (!freeShipping) {
+      if (!standardFreeShipping && !isCoffeeMonthCampaignActive()) {
         return NextResponse.json(
           { error: `Could not calculate shipping for this address: ${err.message}` },
           { status: 422 },
@@ -199,7 +193,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: couponResult.message ?? "This coupon code is not valid." }, { status: 400 });
   }
 
+  const campaignCouponApplied = couponResult.items.some(
+    (item) => item.code.trim().toUpperCase() === COFFEE_MONTH_COUPON_CODE,
+  );
+  if (isCoffeeMonthCampaignActive() && !campaignCouponApplied) {
+    return NextResponse.json(
+      { error: "The FREESHIP offer could not be applied. Please try again shortly." },
+      { status: 503 },
+    );
+  }
+
   const discountAmount = couponResult.discountAmount;
+  const freeShipping = standardFreeShipping || couponResult.freeShipping;
 
   // Free shipping (by subtotal or bulk weight): the customer pays 0
   // shipping, but the real ViettelPost-quoted fee (what staff will actually
@@ -208,6 +213,13 @@ export async function POST(request: Request) {
   const shippingFee = freeShipping ? 0 : (realShippingFee as number);
 
   const total = subtotal + shippingFee - discountAmount;
+
+  if (campaignCouponApplied && !isCoffeeMonthCampaignActive()) {
+    return NextResponse.json(
+      { error: "The FREESHIP offer ended while checkout was processing. Please refresh your cart." },
+      { status: 409 },
+    );
+  }
 
   // Create the WooCommerce order — this is the order-of-record. ViettelPost
   // shipment booking is deliberately NOT done here: it used to fire
@@ -260,22 +272,25 @@ export async function POST(request: Request) {
       feeLines: feeLinesFromQuote(couponResult),
       // Persist the storefront locale so the customer's order emails render in
       // the language they shopped in.
-      metaData: [{ key: "_epic_locale", value: locale }],
+      metaData: [
+        { key: "_epic_locale", value: locale },
+        ...campaignAttributionMetaData(body.attribution),
+      ],
       internalNote:
         `ViettelPost — receiver province:${address.provinceName} (VTP id ${address.vtpProvinceId}), ward:${address.wardName}, address:${formatDeliveryAddress(address)}.` +
         ` COD total ${formatVnd(total)}.` +
         (freeShipping
           ? ` Free shipping applied (${
-              weightGrams >= FREE_SHIPPING_MIN_WEIGHT_GRAMS
-                ? `bulk order — total weight ${formatWeightLabel(weightGrams)}`
-                : `subtotal ${formatVnd(subtotal)} ≥ ${formatVnd(freeShippingThreshold)}`
+              couponResult.freeShipping
+                ? `coupon(s) ${couponResult.items.filter((i) => i.freeShipping).map((i) => i.code).join(", ")}`
+                : `bulk order — total weight ${formatWeightLabel(weightGrams)}`
             })` +
             (realShippingFee !== undefined
               ? ` — real ViettelPost quote was ${formatVnd(realShippingFee)}, waived for the customer.`
               : ` — ViettelPost could not quote this order (likely its weight exceeds ViettelPost's standard parcel limits); arrange and cost shipping manually.`)
           : "") +
-        (discountAmount > 0
-          ? ` Coupon(s) applied: ${couponResult.items.map((i) => i.code).join(", ")} — ${formatVnd(discountAmount)} off.`
+        (couponResult.items.length > 0
+          ? ` Coupon(s) applied: ${couponResult.items.map((i) => i.code).join(", ")}${discountAmount > 0 ? ` — ${formatVnd(discountAmount)} off.` : "."}`
           : ""),
     });
   } catch (err) {

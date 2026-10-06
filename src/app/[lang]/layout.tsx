@@ -31,6 +31,7 @@ import {
   toJsonLdScript,
 } from "@/lib/seo";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { AttributionCapture } from "@/components/AttributionCapture";
 
 // V2 "Craft Editorial" direction: an editorial display serif (Fraunces, with
 // its optical-size axis) for headings, Inter for UI/body copy, JetBrains Mono
@@ -281,6 +282,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: toJsonLdScript(buildWebSiteJsonLd()) }}
         />
         <LocaleProvider locale={lang} translations={translations}>
+          <AttributionCapture />
           <AuthProvider>
             <CartProvider>
               <NavBar />

@@ -141,11 +141,13 @@ export function trackPurchase({
   transactionId,
   value,
   shipping,
+  coupon,
   items,
 }: {
   transactionId: string;
   value: number;
   shipping?: number;
+  coupon?: string;
   items: CartItem[];
 }) {
   trackEvent("purchase", {
@@ -153,6 +155,7 @@ export function trackPurchase({
     transaction_id: transactionId,
     value,
     shipping,
+    coupon,
     items: cartToGaItems(items),
   });
 }

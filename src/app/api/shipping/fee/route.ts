@@ -3,7 +3,7 @@ import { calculateFee, VtpApiError, VtpConfigError } from "@/lib/viettelpost";
 import {
   cartSubtotal,
   cartWeightGrams,
-  isFreeShippingEligible,
+  isBulkFreeShippingEligible,
   InvalidCartError,
   resolveCartLines,
   type CartLine,
@@ -14,7 +14,8 @@ import {
   normalizeCheckoutAddress,
   UnresolvableAddressError,
 } from "@/lib/viettelpost-address";
-import { getFreeShippingMinSubtotal } from "@/lib/woocommerce";
+import { COFFEE_MONTH_COUPON_CODE, isCoffeeMonthCampaignActive } from "@/lib/coffee-month-campaign";
+import { CouponQuoteApiError, CouponQuoteConfigError, quoteCoupon } from "@/lib/coupon";
 import { ProductsUnavailableError } from "@/lib/products";
 
 type FeeRequestBody = {
@@ -43,8 +44,28 @@ export async function POST(request: Request) {
     const lines = await resolveCartLines(body.items);
     const subtotal = cartSubtotal(lines);
     const weightGrams = cartWeightGrams(lines);
-    const freeShippingThreshold = await getFreeShippingMinSubtotal();
-    const freeShipping = isFreeShippingEligible(subtotal, weightGrams, freeShippingThreshold);
+    const standardFreeShipping = isBulkFreeShippingEligible(weightGrams);
+    let couponFreeShipping = false;
+    if (isCoffeeMonthCampaignActive()) {
+      const coupon = await quoteCoupon({
+        items: lines.map((line) => ({
+          product_id: line.bean.id,
+          variation_id: line.variationId,
+          quantity: line.quantity,
+          unit_price: line.unitPrice,
+        })),
+      });
+      couponFreeShipping = coupon.freeShipping && coupon.items.some(
+        (item) => item.code.trim().toUpperCase() === COFFEE_MONTH_COUPON_CODE,
+      );
+      if (!couponFreeShipping) {
+        return NextResponse.json(
+          { error: "The FREESHIP offer could not be applied. Please try again shortly." },
+          { status: 503 },
+        );
+      }
+    }
+    const freeShipping = standardFreeShipping || couponFreeShipping;
 
     // A cart that already qualifies for free shipping by weight (a bulk/
     // wholesale order — see FREE_SHIPPING_MIN_WEIGHT_GRAMS) never needs a
@@ -90,6 +111,9 @@ export async function POST(request: Request) {
     }
     if (err instanceof VtpConfigError) {
       return NextResponse.json({ error: err.message }, { status: 500 });
+    }
+    if (err instanceof CouponQuoteConfigError || err instanceof CouponQuoteApiError) {
+      return NextResponse.json({ error: `Could not verify the FREESHIP offer: ${err.message}` }, { status: 503 });
     }
     if (err instanceof VtpApiError) {
       // Most commonly: address not serviceable by ViettelPost, or an unknown province.

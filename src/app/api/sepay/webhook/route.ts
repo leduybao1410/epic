@@ -3,6 +3,12 @@ import { createOrder, WooCommerceApiError, WooCommerceConfigError } from "@/lib/
 import { verifyInboundWebhook } from "@/lib/sepay";
 import { claimPendingOrder, putCompletedOrder, type PendingOrder } from "@/lib/pendingOrders";
 import { formatVnd } from "@/lib/currency";
+import { campaignAttributionMetaData } from "@/lib/attribution";
+import {
+  COFFEE_MONTH_COUPON_CODE,
+  COFFEE_MONTH_ENDS_AT,
+  parseSepayTransactionTime,
+} from "@/lib/coffee-month-campaign";
 
 /**
  * The ONLY place a WooCommerce order gets created for a SePay-paid checkout.
@@ -102,6 +108,33 @@ export async function POST(request: Request) {
     return failureResponse("AMOUNT_MISMATCH");
   }
 
+  const hasCoffeeMonthCoupon = pending.coupon?.codes.some(
+    (code) => code.trim().toUpperCase() === COFFEE_MONTH_COUPON_CODE,
+  );
+  if (hasCoffeeMonthCoupon) {
+    const transactionDate = typeof transaction.transaction_date === "string"
+      ? parseSepayTransactionTime(transaction.transaction_date)
+      : null;
+    if (transactionDate === null || transactionDate >= COFFEE_MONTH_ENDS_AT) {
+      const reason = transactionDate === null
+        ? "A payment with FREESHIP could not be confirmed against the campaign cutoff because SePay omitted transaction_date."
+        : "SePay confirmed payment after the FREESHIP campaign ended; manual refund or shipping-fee follow-up is required.";
+      console.error("[sepay webhook] paid FREESHIP order requires manual review", {
+        orderId,
+        referenceCode,
+        transactionDate,
+      });
+      await putCompletedOrder(orderId, {
+        status: "failed",
+        reason,
+        reasonCode: transactionDate === null
+          ? "campaign_payment_time_unverifiable"
+          : "campaign_payment_after_cutoff",
+      });
+      return successResponse();
+    }
+  }
+
   // Create the WooCommerce order — paid, unlike the COD flow. ViettelPost
   // shipment booking is deliberately NOT done here: it used to fire
   // automatically the moment payment was confirmed, but every shipment now
@@ -142,6 +175,7 @@ export async function POST(request: Request) {
       metaData: [
         { key: "_sepay_order_id", value: orderId },
         { key: "_sepay_reference", value: referenceCode },
+        ...campaignAttributionMetaData(pending.attribution),
       ],
     });
   } catch (err) {

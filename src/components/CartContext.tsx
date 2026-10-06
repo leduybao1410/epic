@@ -19,6 +19,7 @@ import {
 } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
 import { trackAddToCart, trackRemoveFromCart } from "@/lib/analytics";
+import { useCoffeeMonthRefresh } from "@/hooks/useCoffeeMonthRefresh";
 
 const STORAGE_KEY = "epic.cart.v1";
 /** Just the applied code, not the quote result — the quote is re-fetched fresh on load (see the debounced effect below), same as it's re-fetched on every cart/contact change. */
@@ -111,6 +112,7 @@ export type AppliedCoupon = {
   code: string;
   discountAmount: number;
   autoApplied: boolean;
+  freeShipping: boolean;
 };
 
 /**
@@ -250,6 +252,7 @@ function loadStoredCart(): CartItem[] {
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const campaignRevision = useCoffeeMonthRefresh();
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [pulse, setPulse] = useState(0);
@@ -363,7 +366,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, cartKey, appliedCouponCode, contactEmail, contactPhone]);
+  }, [hydrated, cartKey, appliedCouponCode, contactEmail, contactPhone, campaignRevision]);
 
   const addToBag = useCallback(
     (

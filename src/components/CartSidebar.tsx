@@ -120,6 +120,8 @@ export function CartSidebar() {
       coupon.items.some((i) => i.code.toUpperCase() === appliedCouponCode.toUpperCase()));
   const autoAppliedCoupons =
     coupon.status === "ready" ? coupon.items.filter((i) => i.autoApplied) : [];
+  const freeShippingCoupon =
+    coupon.status === "ready" ? coupon.items.find((i) => i.freeShipping) : undefined;
 
   useEffect(() => {
     if (!isSidebarOpen) return;
@@ -494,6 +496,11 @@ export function CartSidebar() {
                 )}
                 {autoAppliedCoupons.length > 0 && (
                   <p className="mt-1.5 text-[12px] text-orange-dark">{t("checkout.couponAutoApplied")}</p>
+                )}
+                {freeShippingCoupon && (
+                  <p className="mt-1 text-[12px] font-medium text-orange-dark">
+                    {freeShippingCoupon.code} · Miễn phí vận chuyển
+                  </p>
                 )}
               </div>
 

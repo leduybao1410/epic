@@ -1,9 +1,18 @@
+import type { Locale } from "@/i18n/types";
+
 export type BeanTag =
   | "EVERYDAY"
   | "SIGNATURE"
   | "SINGLE ORIGIN"
   | "BLEND"
   | "DECAF";
+
+export type ProductCopyFields = {
+  name?: string;
+  notes?: string;
+  excerpt?: string;
+  description?: string;
+};
 
 export type Bean = {
   /**
@@ -17,6 +26,8 @@ export type Bean = {
   id: number;
   slug: string;
   name: string;
+  /** Per-locale product copy loaded from EPIC's WooCommerce product metadata. */
+  productTranslations?: Partial<Record<Locale, ProductCopyFields>>;
   /**
    * Short display string built from the WooCommerce attributes below (e.g.
    * "BẢO LỘC · NATURAL", "BLEND · ARABICA + ROBUSTA") — see
@@ -27,10 +38,10 @@ export type Bean = {
    * Flavor-note tasting notes, comma-joined from this product's WooCommerce
    * tags (its tier tag — Everyday/Signature/Decaf — excluded). Falls back to
    * an empty string if the product has no flavor tags yet. The visible copy
-   * on the shop grid/detail page actually comes from
-   * `products.<slug>.notes` in src/locales/{en,vi}.json when present —
-   * this field is the live fallback used when no locale override exists
-   * (e.g. a brand-new product with no translated copy yet).
+   * on the shop grid/detail page prefers the matching WordPress
+   * `_epic_product_copy_{locale}` translation. Locale JSON remains a migration
+   * fallback; this field supplies the final WooCommerce fallback for a
+   * product with no translated copy yet.
    */
   notes: string;
   price: string;
@@ -210,9 +221,9 @@ export const tagColors: Record<BeanTag, string> = {
    parts WooCommerce doesn't model: the tag→color mapping and the shop's
    filter chips below.
 
-   `name`/`notes` on a live Bean are the English fallback text — the
-   localized copy for each locale lives in src/locales/{en,vi}.json under
-   products.<slug>, keyed by `slug`. */
+   `name`/`notes` on a live Bean are WooCommerce fallback text. Localized
+   product copy prefers WooCommerce `_epic_product_copy_{locale}` metadata;
+   src/locales/*.json under `products.<slug>` remains a migration fallback. */
 
 export const coffeeFilters: ("All" | BeanTag)[] = [
   "All",

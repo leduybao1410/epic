@@ -1,6 +1,7 @@
 import type { Bean } from "@/lib/data";
 import type { Locale } from "@/i18n/types";
 import { getTranslations, t } from "@/i18n/locales";
+import { localizedProductCopy } from "@/lib/product-copy";
 import type { FaqItem } from "@/lib/seo";
 
 /** Replaces `{token}` placeholders in a localized template with values. */
@@ -25,10 +26,10 @@ export function buildProductFaq(bean: Bean, lang: Locale): FaqItem[] {
   const dict = getTranslations(lang);
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
 
-  const notes = tt(`products.${bean.slug}.notes`, bean.notes);
+  const copy = localizedProductCopy(bean, dict, tt, lang);
   const vars = {
-    name: bean.name,
-    notes: notes || tt("productDetail.faq.noNotes", "a balanced, in-house roasted cup"),
+    name: copy.name,
+    notes: copy.notes || tt("productDetail.faq.noNotes", "a balanced, in-house roasted cup"),
     origin: bean.origin,
     tag: tt(`coffee.filters.${bean.tag}`, bean.tag),
   };

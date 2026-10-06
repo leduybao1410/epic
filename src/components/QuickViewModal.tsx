@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
 import { beanToGaItem, trackSelectItem, trackViewItem } from "@/lib/analytics";
+import { localizedProductCopy } from "@/lib/product-copy";
 
 /**
  * Minimal "quick view" purchase modal — opened by hovering a home-page
@@ -46,7 +47,8 @@ export function QuickViewModal({
   listName?: string;
 }) {
   const { addToBag } = useCart();
-  const { t } = useI18n();
+  const { t, locale, translations } = useI18n();
+  const copy = localizedProductCopy(bean, translations, t, locale);
   const localizedPath = useLocalizedPath();
   const [grind, setGrind] = useState<GrindType>(DEFAULT_GRIND);
   const [roasting, setRoasting] = useState<RoastType>(DEFAULT_ROASTING);
@@ -138,7 +140,7 @@ export function QuickViewModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={bean.name}
+        aria-label={copy.name}
         className={`relative flex w-full max-w-[560px] flex-col gap-6 overflow-hidden rounded-2xl bg-kraft p-6 shadow-2xl transition-all duration-300 ease-out sm:flex-row sm:max-w-[760px] sm:p-7 ${
           open ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-95 opacity-0"
         }`}
@@ -175,7 +177,7 @@ export function QuickViewModal({
               <>
                 <Image
                   src={activeImage}
-                  alt={bean.name}
+                  alt={copy.name}
                   fill
                   sizes="(max-width: 640px) 100vw, 400px"
                   className="object-cover"
@@ -204,7 +206,7 @@ export function QuickViewModal({
                 </button>
               </>
             ) : (
-              <span>[ bag — {bean.name} ]</span>
+              <span>[ bag — {copy.name} ]</span>
             )}
           </div>
 
@@ -215,7 +217,7 @@ export function QuickViewModal({
                   key={src}
                   type="button"
                   onClick={() => setSelectedImage(i)}
-                  aria-label={`${bean.name} — photo ${i + 1}`}
+                  aria-label={`${copy.name} — photo ${i + 1}`}
                   aria-pressed={i === selectedImage}
                   className={`relative aspect-square cursor-pointer overflow-hidden rounded-lg border transition-colors ${
                     i === selectedImage ? "border-ink" : "border-border hover:border-border-strong"
@@ -232,10 +234,10 @@ export function QuickViewModal({
           <div className="font-mono text-[11px] tracking-[0.12em] text-orange-dark">
             {bean.origin}
           </div>
-          <div className="mt-1 font-display text-[26px] leading-tight">{bean.name}</div>
+          <div className="mt-1 font-display text-[26px] leading-tight">{copy.name}</div>
           <div className="mt-1 font-mono text-[15px]">{bean.price}</div>
           <div className="mt-2 text-[13px] leading-[1.5] text-body-muted">
-            {t(`products.${bean.slug}.notes`, bean.notes)}
+            {copy.notes}
           </div>
 
           <div className="mt-4">
@@ -354,7 +356,7 @@ export function QuickViewModal({
           className="fixed inset-0 z-[220] flex items-center justify-center p-6"
           role="dialog"
           aria-modal="true"
-          aria-label={bean.name}
+          aria-label={copy.name}
         >
           <div
             onClick={() => setZoomOpen(false)}
@@ -364,7 +366,7 @@ export function QuickViewModal({
           <div className="relative aspect-square w-full max-w-[min(90vw,720px)]">
             <Image
               src={activeImage}
-              alt={bean.name}
+              alt={copy.name}
               fill
               sizes="90vw"
               className="rounded-xl object-contain"

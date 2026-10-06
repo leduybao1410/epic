@@ -44,38 +44,6 @@
     "body": "이동되었거나 링크가 만료되었을 수 있어요.",
     "cta": "커피 둘러보기 →"
   },
-  "products": {
-    "robusta-natural": {
-      "notes": "매일 마시는 로부스타 — 진하고 산미가 낮음"
-    },
-    "arabica": {
-      "notes": "구운 빵, 캐러멜, 시트러스, 견과"
-    },
-    "robusta-honey": {
-      "notes": "캐러멜, 꿀, 견과, 초콜릿"
-    },
-    "peru-cajamarca-jaen": {
-      "notes": "레드 애플, 헤이즐넛, 초콜릿"
-    },
-    "brazil-guima-cafe-rodomunho-32248": {
-      "notes": "다크 체리, 바닐라, 토피"
-    },
-    "ethiopia": {
-      "notes": "살구, 라임, 섬세한 차 향"
-    },
-    "daily-muse-blend": {
-      "notes": "피넛버터, 건포도, 초콜릿"
-    },
-    "sweet-love-blend": {
-      "notes": "초콜릿, 레드 애플, 헤이즐넛"
-    },
-    "cozy-blend": {
-      "notes": "초콜릿, 체리, 바닐라"
-    },
-    "gentle-brew-blend-4": {
-      "notes": "초콜릿, 레드 애플, 헤이즐넛"
-    }
-  },
   "pourovers": {
     "ethiopia-konga": {
       "notes": "청사과, 레몬그라스"

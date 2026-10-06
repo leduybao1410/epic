@@ -9,6 +9,7 @@ import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import { beanToGaItem, trackSelectItem } from "@/lib/analytics";
+import { localizedProductCopy } from "@/lib/product-copy";
 
 /**
  * Product card for the homepage's "Best sellers" and "Featured beans"
@@ -31,7 +32,8 @@ export function HomeProductCard({
   listName?: string;
 }) {
   const { addToBag } = useCart();
-  const { t } = useI18n();
+  const { t, locale, translations } = useI18n();
+  const copy = localizedProductCopy(bean, translations, t, locale);
   const localizedPath = useLocalizedPath();
   const [justAdded, setJustAdded] = useState(false);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
@@ -81,13 +83,13 @@ export function HomeProductCard({
           {bean.image ? (
             <Image
               src={bean.image}
-              alt={bean.name}
+              alt={copy.name}
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
               className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
-            <span>[ bag — {bean.name} ]</span>
+            <span>[ bag — {copy.name} ]</span>
           )}
           {!bean.inStock && (
             <span className="absolute top-3 right-3 rounded-full bg-ink px-[9px] py-1 text-[10px] tracking-[0.1em] text-kraft uppercase">
@@ -111,10 +113,10 @@ export function HomeProductCard({
           {bean.origin}
         </div>
         <div className="mt-1 mb-0.5 font-display text-[27px] group-hover:text-orange">
-          {bean.name}
+          {copy.name}
         </div>
         <div className="mb-3 text-[14px] text-body-muted">
-          {t(`products.${bean.slug}.notes`, bean.notes)}
+          {copy.notes}
         </div>
         <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
           <span className="font-mono text-[15px]">{bean.price}</span>

@@ -44,38 +44,6 @@
     "body": "移動されたか、リンクが古くなっている可能性があります。",
     "cta": "コーヒーを見る →"
   },
-  "products": {
-    "robusta-natural": {
-      "notes": "毎日のロブスタ — 力強く、酸味は低め"
-    },
-    "arabica": {
-      "notes": "焼き菓子、キャラメル、シトラス、ナッツ"
-    },
-    "robusta-honey": {
-      "notes": "キャラメル、はちみつ、ナッツ、チョコレート"
-    },
-    "peru-cajamarca-jaen": {
-      "notes": "赤りんご、ヘーゼルナッツ、チョコレート"
-    },
-    "brazil-guima-cafe-rodomunho-32248": {
-      "notes": "ダークチェリー、バニラ、トフィー"
-    },
-    "ethiopia": {
-      "notes": "あんず、ライム、繊細な紅茶のニュアンス"
-    },
-    "daily-muse-blend": {
-      "notes": "ピーナッツバター、レーズン、チョコレート"
-    },
-    "sweet-love-blend": {
-      "notes": "チョコレート、赤りんご、ヘーゼルナッツ"
-    },
-    "cozy-blend": {
-      "notes": "チョコレート、チェリー、バニラ"
-    },
-    "gentle-brew-blend-4": {
-      "notes": "チョコレート、赤りんご、ヘーゼルナッツ"
-    }
-  },
   "pourovers": {
     "ethiopia-konga": {
       "notes": "青りんご、レモングラス"

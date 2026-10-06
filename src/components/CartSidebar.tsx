@@ -9,6 +9,7 @@ import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
 import { GRIND_OPTIONS, PACK_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice, type PackVariation } from "@/lib/data";
+import { localizedProductCopy } from "@/lib/product-copy";
 
 /**
  * Slide-out cart panel, shared across every page via CartProvider's
@@ -39,7 +40,7 @@ export function CartSidebar() {
     applyCoupon,
     removeCoupon,
   } = useCart();
-  const { t } = useI18n();
+  const { t, locale, translations } = useI18n();
   const localizedPath = useLocalizedPath();
 
   // Total bags in the bag (sum of line quantities) — shown next to the title.
@@ -231,6 +232,7 @@ export function CartSidebar() {
           <>
             <div className="flex-1 divide-y divide-border overflow-y-auto px-6">
               {items.map(({ bean, quantity, grind, roasting, variation }) => {
+                const copy = localizedProductCopy(bean, translations, t, locale);
                 const variationId = variation?.variationId ?? null;
                 const lineKey = `${bean.slug}-${grind}-${roasting}-${variationId ?? "base"}`;
 
@@ -291,7 +293,7 @@ export function CartSidebar() {
                       {bean.image && (
                         <Image
                           src={bean.image}
-                          alt={bean.name}
+                          alt={copy.name}
                           width={68}
                           height={84}
                           className="block h-full w-full object-cover"
@@ -307,7 +309,7 @@ export function CartSidebar() {
                             onClick={closeSidebar}
                             className="font-display text-[18px] leading-tight transition-colors hover:text-orange"
                           >
-                            {bean.name}
+                            {copy.name}
                           </Link>
                           <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[12px] text-body-muted">
                             <span>{unitPrice}</span>

@@ -44,38 +44,6 @@
     "body": "हो सकता है इसे स्थानांतरित कर दिया गया हो, या लिंक पुराना हो।",
     "cta": "हमारी कॉफ़ी देखें →"
   },
-  "products": {
-    "robusta-natural": {
-      "notes": "रोज़ाना की रोबस्टा — गाढ़ी, कम अम्लीयता"
-    },
-    "arabica": {
-      "notes": "बेक्ड, कैरामेल, सिट्रस, नटी"
-    },
-    "robusta-honey": {
-      "notes": "कैरामेल, शहद, नटी, चॉकलेट"
-    },
-    "peru-cajamarca-jaen": {
-      "notes": "लाल सेब, हेज़लनट, चॉकलेट"
-    },
-    "brazil-guima-cafe-rodomunho-32248": {
-      "notes": "डार्क चेरी, वनीला, टॉफ़ी"
-    },
-    "ethiopia": {
-      "notes": "खुबानी, नींबू, हल्की चाय जैसी नोट्स"
-    },
-    "daily-muse-blend": {
-      "notes": "पीनट बटर, किशमिश, चॉकलेट"
-    },
-    "sweet-love-blend": {
-      "notes": "चॉकलेट, लाल सेब, हेज़लनट"
-    },
-    "cozy-blend": {
-      "notes": "चॉकलेट, चेरी, वनीला"
-    },
-    "gentle-brew-blend-4": {
-      "notes": "चॉकलेट, लाल सेब, हेज़लनट"
-    }
-  },
   "pourovers": {
     "ethiopia-konga": {
       "notes": "हरी सेब, लेमनग्रास"

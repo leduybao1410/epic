@@ -7,7 +7,6 @@ import Image from "next/image";
 import { useCart } from "@/components/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useI18n } from "@/i18n/use-locale";
-import { useLocale } from "@/context/LocaleContext";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { useCoffeeMonthRefresh } from "@/hooks/useCoffeeMonthRefresh";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
@@ -15,6 +14,7 @@ import { isValidVnPhone } from "@/lib/phone";
 import { GRIND_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
 import { Turnstile } from "@/components/Turnstile";
 import { cartValue, trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout } from "@/lib/analytics";
+import { localizedProductCopy } from "@/lib/product-copy";
 import { readCampaignAttribution } from "@/lib/attribution";
 import { CoffeeMonthBanner } from "@/components/CoffeeMonthBanner";
 import {
@@ -53,8 +53,7 @@ export default function CheckoutPage() {
     removeCoupon,
     setCouponContact,
   } = useCart();
-  const { t } = useI18n();
-  const { locale } = useLocale();
+  const { t, locale, translations } = useI18n();
   const localizedPath = useLocalizedPath();
   const router = useRouter();
   const { session, loading: sessionLoading } = useAuth();
@@ -513,6 +512,7 @@ export default function CheckoutPage() {
                 // product falls back to the quantity-multiplier total weight.
                 const weightLabel =
                   i.variation?.weightLabel ?? formatWeight(i.bean.weightGrams * i.quantity);
+                const copy = localizedProductCopy(i.bean, translations, t, locale);
                 return (
                   <li
                     key={`${i.bean.slug}-${i.grind}-${i.roasting}-${i.variation?.variationId ?? "base"}`}
@@ -527,7 +527,7 @@ export default function CheckoutPage() {
                       {i.bean.image && (
                         <Image
                           src={i.bean.image}
-                          alt={i.bean.name}
+                          alt={copy.name}
                           width={52}
                           height={64}
                           className="block h-full w-full object-cover"
@@ -541,7 +541,7 @@ export default function CheckoutPage() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-display text-[15px] leading-tight text-ink">
-                        {i.bean.name}
+                        {copy.name}
                       </div>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <span className="font-mono text-[11px] text-body-muted">
@@ -621,6 +621,11 @@ export default function CheckoutPage() {
               )}
               {autoAppliedCoupons.length > 0 && (
                 <p className="mt-1.5 text-[12px] text-orange-dark">{t("checkout.couponAutoApplied")}</p>
+              )}
+              {freeShippingCoupon && (
+                <p className="mt-1 text-[12px] font-medium text-orange-dark">
+                  {freeShippingCoupon.code} · {locale === "vi" ? "Đã miễn phí vận chuyển" : "Free shipping applied"}
+                </p>
               )}
             </div>
 
@@ -1091,4 +1096,3 @@ function filterWards<T extends { name: string }>(wards: T[], query: string): T[]
   });
   return scored.slice(0, 30).map((s) => s.item);
 }
-

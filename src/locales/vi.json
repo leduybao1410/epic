@@ -578,58 +578,6 @@
       "success": "Cảm ơn bạn — chúng tôi đã nhận được tin nhắn và sẽ phản hồi sớm."
     }
   },
-  "products": {
-    "robusta-natural": {
-      "notes": "Robusta hàng ngày — đậm, ít chua"
-    },
-    "arabica": {
-      "notes": "Nướng nhẹ, caramel, cam quýt, hạt"
-    },
-    "robusta-honey": {
-      "notes": "Caramel, mật ong, hạt, sô-cô-la"
-    },
-    "peru-cajamarca-jaen": {
-      "notes": "Táo đỏ, hạt dẻ, sô-cô-la"
-    },
-    "brazil-guima-cafe-rodomunho-32248": {
-      "notes": "Anh đào đen, vani, kẹo bơ"
-    },
-    "ethiopia": {
-      "notes": "Mơ, chanh, hương trà nhẹ"
-    },
-    "daily-muse-blend": {
-      "notes": "Bơ đậu phộng, nho khô, sô-cô-la"
-    },
-    "sweet-love-blend": {
-      "notes": "Sô-cô-la, táo đỏ, hạt dẻ"
-    },
-    "cozy-blend": {
-      "notes": "Sô-cô-la, anh đào, vani"
-    },
-    "gentle-brew-blend-4": {
-      "notes": "Sô-cô-la, táo đỏ, hạt dẻ"
-    },
-    "colombia-cauca-jelly-lychee": {
-      "notes": "Vải thiều, thạch đào, bergamot, vỏ chanh, hoa trắng",
-      "excerpt": "Colombia Cauca sơ chế Washed, độ cao 1.800–2.000m — 50% Gesha kết hợp Castillo. Ngọt thạch vải và đào, chua sáng bergamot, hậu vị hoa trắng thanh khiết.",
-      "description": "CÀ PHÊ COLOMBIA CAUCA JELLY LYCHEE — WASHED\n\nTừ vùng Cauca của Colombia ở độ cao 1.800–2.000m, Jelly Lychee là sự kết hợp giữa 50% Gesha và Castillo, sơ chế Washed. Tách cà phê ngọt ngào và đậm hương trái cây: vải thiều chín, thạch đào, nâng lên bởi bergamot cùng vỏ chanh, khép lại bằng hương hoa trắng thanh khiết.\n\nHương vị: Vải thiều, Thạch đào, Bergamot, Vỏ chanh, Hoa trắng.\n\nPhù hợp pha: Cold Brew, Pour Over, Espresso.\n\nĐóng gói: Túi zip van 1 chiều — 250g / 500g / 1kg."
-    },
-    "kenya-kiambu-kiratina": {
-      "notes": "Quả mọng, blackcurrant, mận, vỏ cam, hawthorn, dark chocolate",
-      "excerpt": "Kenya Kiambu sơ chế Washed, độ cao 1.650–1.800m, giống SL28 & SL34 huyền thoại. Chua sáng quả mọng, blackcurrant và mận, thoáng vỏ cam, hậu vị dark chocolate.",
-      "description": "CÀ PHÊ KENYA KIAMBU KIRATINA — WASHED\n\nTrồng tại Kiambu ở độ cao 1.650–1.800m, Kiambu Kiratina mang dòng gen SL28 và SL34 huyền thoại của Kenya, sơ chế Washed để làm nổi bật độ chua sáng và tầng hương phức hợp.\n\nHương vị: Quả mọng, Blackcurrant, Mận, Vỏ cam, Hawthorn, Dark Chocolate.\n\nPhù hợp pha: Cold Brew, Pour Over, Espresso.\n\nĐóng gói: Túi zip van 1 chiều — 250g / 500g / 1kg."
-    },
-    "ethiopia-yirgacheffe": {
-      "notes": "Hoa nhài, mơ, caramel, trà xanh mật ong",
-      "excerpt": "Ethiopia Yirgacheffe sơ chế Washed, độ cao 1.700–2.000m, giống Heirloom bản địa. Hoa nhài và mơ, caramel mềm, hậu vị trà xanh mật ong — thanh nhẹ, chua sáng.",
-      "description": "CÀ PHÊ ETHIOPIA YIRGACHEFFE — WASHED\n\nYirgacheffe là vùng cà phê nổi tiếng nhất châu Phi. Trồng ở độ cao 1.700–2.000m từ giống Heirloom bản địa và sơ chế Washed, cho một tách cà phê thanh nhẹ, đậm hương trái cây, chua sáng và hậu vị sạch.\n\nHương vị: Hoa nhài, Mơ, Caramel, Trà xanh mật ong.\n\nPhù hợp pha: Cold Brew, Pour Over, Espresso.\n\nĐóng gói: Túi zip van 1 chiều — 250g / 500g / 1kg."
-    },
-    "cascara-tra-vo-qua-ca-phe": {
-      "notes": "Trái cây khô, me khô, dâu khô, mật ong",
-      "excerpt": "Trà Cascara từ vỏ quả cà phê Arabica chín đỏ hái thủ công, Cầu Đất, sơ chế Natural. Nước trà màu hổ phách, hương trái cây khô, mật ong và quả mọng — chua thanh, ngọt hậu tự nhiên.",
-      "description": "TRÀ CASCARA — VỎ QUẢ CÀ PHÊ ARABICA CẦU ĐẤT\n\nCascara được tuyển chọn từ vỏ quả cà phê Arabica chín đỏ, thu hoạch thủ công và chế biến theo phương pháp Natural nhằm giữ lại tối đa hương thơm và vị ngọt tự nhiên của trái cà phê.\n\nKhi pha, nước trà có màu hổ phách đẹp mắt, nổi bật với hương thơm của trái cây khô, mật ong và các loại quả mọng. Vị chua thanh dịu hòa quyện cùng hậu vị ngọt kéo dài — phù hợp cho nhiều thời điểm trong ngày.\n\nĐặc điểm nổi bật\n• Thành phần: 100% vỏ quả cà phê Arabica\n• Nguồn nguyên liệu: Cầu Đất\n• Phương pháp chế biến: Natural\n• Hương vị đặc trưng: Trái cây khô, me khô, dâu khô, mật ong\n• Cảm nhận: Chua thanh nhẹ, ngọt hậu tự nhiên, hương thơm phong phú\n• Cách dùng: Pha nóng hoặc pha lạnh (Cold Brew).\n\nĐóng gói: Túi zip van 1 chiều — 50g / 100g."
-    }
-  },
   "pourovers": {
     "ethiopia-konga": {
       "notes": "táo xanh, sả"

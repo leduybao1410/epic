@@ -1,0 +1,29 @@
+{
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/content",
+    "https://www.googleapis.com/auth/script.external_request",
+    "https://www.googleapis.com/auth/script.scriptapp"
+  ],
+  "dependencies": {
+    "enabledAdvancedServices": [
+      {
+        "userSymbol": "MerchantApiAccounts",
+        "version": "accounts_v1",
+        "serviceId": "merchantapi"
+      },
+      {
+        "userSymbol": "MerchantApiDataSources",
+        "version": "datasources_v1",
+        "serviceId": "merchantapi"
+      },
+      {
+        "userSymbol": "MerchantApiProducts",
+        "version": "products_v1",
+        "serviceId": "merchantapi"
+      }
+    ]
+  }
+}

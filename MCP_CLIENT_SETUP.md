@@ -95,3 +95,25 @@ Any MCP client that supports remote HTTP servers needs only:
 
 Run the site (`npm run dev`), then point a client at `http://localhost:3000/api/mcp`.
 Run the public API verification script to smoke-test the endpoints. Use MCP Inspector to test search_site and fetch_content. Run `./scripts/verify-public-api.sh http://localhost:3000` to smoke-test REST routes. Set MCP_ALLOWED_ORIGINS to a comma-separated origin allowlist when a browser-based MCP client needs access.
+
+## Authenticated WooCommerce product management
+
+The product tools are exposed through the authenticated WordPress MCP Adapter at:
+
+```
+https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server
+```
+
+Use a dedicated WordPress account with only the WooCommerce product capabilities needed for the task, and create an Application Password for it. Set `EPIC_WP_MCP_URL`, `EPIC_WP_MCP_USERNAME` and `EPIC_WP_MCP_PASSWORD` in local secret storage; never put their values in this repository. `EPIC_WP_MCP_URL` is the MCP endpoint above. Product writes through the EPIC abilities require `preview-change` followed by `apply-change`; a preview token lasts ten minutes and is bound to the user and product revision.
+
+### Codex
+
+The workspace `.codex/config.toml` registers `epic_wordpress_products` and limits it to the WordPress MCP Adapter's discovery, ability-info and execution tools. Writes use the Codex write-approval mode. The configured local header helper reads the username and Application Password from the two environment variables above and builds HTTP Basic authentication in memory. Restart or reload Codex after supplying the local variables and trusting this project.
+
+### OpenCode
+
+Use the existing user-level `epic-wordpress` connection that runs `@automattic/mcp-wordpress-remote@latest` against the same endpoint. Its local environment mapping uses `WP_API_URL`, `WP_API_USERNAME` and `WP_API_PASSWORD`; keep the actual values in OpenCode's local environment/configuration. After installing the plugin, rediscover abilities and call `epic-product-mcp/preview-change` before `epic-product-mcp/apply-change`. The same signed preview contract is enforced server-side for both clients.
+
+### Product copy import
+
+After deploying the plugin, run `node scripts/i18n/import-product-copy.mjs` from `website/` for a no-write preview. It matches product slugs across all seven locale sources and reports unmatched slugs. Review that report, then run it with `--apply`; each update preserves any already-present WordPress translation field and verifies the stored values by reading them back. Keep the locale JSON product copy until every imported field has been compared and the storefront has been checked in all seven languages. Only then remove those product overrides from their locale source files and rebuild generated locales.

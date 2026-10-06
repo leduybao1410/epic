@@ -37,7 +37,7 @@ async function loadSource(type: SiteSearchType, lang: Locale): Promise<SiteDocum
     const beans = await getProducts(); // Live prices and stock remain uncached.
     return beans.map((bean) => {
       const coffee = toPublicCoffee(bean, lang);
-      const copy = localizedProductCopy(bean, getTranslations(lang));
+      const copy = localizedProductCopy(bean, getTranslations(lang), undefined, lang);
       const content = [copy.description.join(" "), copy.excerpt.join(" "), coffee.notes].join(" ");
       return makeDocument({
         id: `coffee:${bean.slug}`, type, title: coffee.name,

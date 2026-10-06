@@ -2,9 +2,8 @@ import "server-only";
 import { fetchWithRetry } from "@/lib/httpRetry";
 
 /**
- * Server-only client for the WooCommerce REST API (v3), used purely as an
- * order/customer datastore. The product catalog stays in `src/lib/data.ts` —
- * this file never reads or writes WooCommerce products.
+ * Server-only client for WooCommerce REST API (v3) order/customer operations.
+ * The live product catalog is read separately by `src/lib/products.ts`.
  *
  * Auth: HTTPS Basic Auth with the store's REST API consumer key/secret.
  * This only works because these calls run server-side (Route Handlers);

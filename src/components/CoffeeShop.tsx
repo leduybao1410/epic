@@ -8,6 +8,7 @@ import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { beanToGaItem, trackSelectItem, trackViewItemList } from "@/lib/analytics";
+import { localizedProductCopy } from "@/lib/product-copy";
 
 const ALL = "All";
 
@@ -371,7 +372,8 @@ function FilterChipGroup({
 }
 
 function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
-  const { t } = useI18n();
+  const { t, locale, translations } = useI18n();
+  const copy = localizedProductCopy(bean, translations, t, locale);
   const localizedPath = useLocalizedPath();
   const [justAdded, setJustAdded] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -408,13 +410,13 @@ function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
         {bean.image ? (
           <Image
             src={bean.image}
-            alt={bean.name}
+            alt={copy.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
             className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <span>[ bag — {bean.name} ]</span>
+          <span>[ bag — {copy.name} ]</span>
         )}
         <span className="absolute top-3 left-3 rounded-full border border-kraft/60 bg-kraft/90 px-[9px] py-1 text-[10px] tracking-[0.1em] text-ink uppercase backdrop-blur-sm">
           {t(`coffee.filters.${bean.tag}`)}
@@ -429,10 +431,10 @@ function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
         {bean.origin}
       </div>
       <div className="mt-1 mb-0.5 font-display text-[26px] transition-colors group-hover:text-orange">
-        {bean.name}
+        {copy.name}
       </div>
       <div className="mb-3 min-h-[38px] text-[13px] leading-[1.5] text-body-muted">
-        {t(`products.${bean.slug}.notes`, bean.notes)}
+        {copy.notes}
       </div>
       <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
         <span className="font-mono text-[15px]">{bean.price}</span>

@@ -57,7 +57,7 @@ export async function generateMetadata({
   }
 
   const dict = getTranslations(lang);
-  const copy = localizedProductCopy(bean, dict);
+  const copy = localizedProductCopy(bean, dict, undefined, lang);
   const title = copy.name;
   const description = copy.excerpt[0] ?? copy.description[0] ?? copy.notes;
   const image = bean.image ?? bean.images[0] ?? undefined;
@@ -97,7 +97,7 @@ function buildProductJsonLd(
   // comparison-style queries ("which Vietnamese robusta is honey-processed?")
   // from structured facts instead of guessing from prose. Notes come from the
   // same localized string the page displays.
-  const copy = localizedProductCopy(bean, dict, tt);
+  const copy = localizedProductCopy(bean, dict, tt, lang);
   const notes = copy.notes;
   const properties: { name: string; value: string }[] = [];
   const addProp = (name: string, value: string) => {
@@ -243,16 +243,15 @@ export default async function ProductDetailPage({
 
   const related = bean ? await getRelatedProducts(bean) : [];
   const reviewsData = bean ? await getProductReviews(bean.id) : { reviews: [], aggregate: null };
-  const notes = bean ? t(dict, `products.${bean.slug}.notes`, bean.notes) : "";
-  const notePills = notesToPills(notes);
-  const copy = bean ? localizedProductCopy(bean, dict, tt) : null;
+  const copy = bean ? localizedProductCopy(bean, dict, tt, lang) : null;
+  const notePills = notesToPills(copy?.notes ?? "");
   const galleryImages = bean ? (bean.images.length > 0 ? bean.images : bean.image ? [bean.image] : []) : [];
   const productFaq = bean ? buildProductFaq(bean, lang) : [];
   const breadcrumbs = bean
     ? [
         { name: tt("productDetail.shop", "Shop"), path: "/coffee" },
         { name: tt(`coffee.filters.${bean.tag}`, bean.tag), path: "/coffee" },
-        { name: bean.name, path: `/coffee/${bean.slug}` },
+        { name: copy?.name ?? bean.name, path: `/coffee/${bean.slug}` },
       ]
     : [];
 
@@ -297,7 +296,7 @@ export default async function ProductDetailPage({
                 {tt(`coffee.filters.${bean.tag}`)}
               </Link>
               <span aria-hidden="true">/</span>
-              <span className="text-ink">{bean.name}</span>
+              <span className="text-ink">{copy?.name ?? bean.name}</span>
             </>
           )}
         </nav>
@@ -317,7 +316,7 @@ export default async function ProductDetailPage({
             <div className="lg:sticky lg:top-24 lg:self-start">
               <ProductGallery
                 images={galleryImages}
-                name={bean.name}
+                name={copy?.name ?? bean.name}
                 badge={tt(`coffee.filters.${bean.tag}`)}
                 outOfStockLabel={bean.inStock ? null : tt("coffee.outOfStock")}
                 dimmed={!bean.inStock}
@@ -328,7 +327,7 @@ export default async function ProductDetailPage({
               {lang === "vi" && <CoffeeMonthBanner />}
               <div className="eyebrow text-orange-dark">{bean.origin}</div>
               <h1 className="mt-3 mb-4 font-display text-[44px] leading-[1.05] font-normal">
-                {bean.name}
+                {copy?.name ?? bean.name}
               </h1>
 
               {notePills.length > 0 && (

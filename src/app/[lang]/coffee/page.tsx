@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/types";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import { parseVndPrice } from "@/lib/currency";
+import { localizedProductCopy } from "@/lib/product-copy";
 import {
   absoluteUrl,
   buildAlternates,
@@ -21,6 +22,7 @@ import {
  *  each product URL. Each entry is a full `Product` node, mirroring the detail
  *  page's Product+Offer so the two never disagree. */
 function buildItemListJsonLd(beans: Bean[], lang: Locale, listName: string) {
+  const dict = getTranslations(lang);
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -28,12 +30,13 @@ function buildItemListJsonLd(beans: Bean[], lang: Locale, listName: string) {
     numberOfItems: beans.length,
     itemListElement: beans.map((bean, i) => {
       const url = absoluteUrl(localizePath(`/coffee/${bean.slug}`, lang));
+      const copy = localizedProductCopy(bean, dict, undefined, lang);
       return {
         "@type": "ListItem",
         position: i + 1,
         item: {
           "@type": "Product",
-          name: bean.name,
+          name: copy.name,
           url,
           ...(bean.image ? { image: absoluteUrl(bean.image) } : {}),
           offers: {

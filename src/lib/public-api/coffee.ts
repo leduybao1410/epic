@@ -105,9 +105,9 @@ function toPacks(bean: Bean): PublicPack[] {
 
 export function toPublicCoffee(bean: Bean, lang: Locale): PublicCoffee {
   const dict = getTranslations(lang);
-  // Per-product copy overrides live in src/locales/*.json under
-  // products.<slug>.*; the live WooCommerce values are the fallback.
-  const copy = localizedProductCopy(bean, dict);
+  // WordPress product metadata is preferred; locale dictionaries remain the
+  // fallback while existing product copy is being migrated.
+  const copy = localizedProductCopy(bean, dict, undefined, lang);
 
   return {
     id: bean.id,
@@ -149,7 +149,7 @@ export function toPublicCoffeeDetail(
     faq?: PublicCoffeeDetail["faq"];
   },
 ): PublicCoffeeDetail {
-  const copy = localizedProductCopy(bean, getTranslations(lang));
+  const copy = localizedProductCopy(bean, getTranslations(lang), undefined, lang);
   return {
     ...toPublicCoffee(bean, lang),
     description: copy.description,
@@ -226,7 +226,7 @@ function facetMatches(values: string[], query?: string): boolean {
 }
 
 function beanHaystack(bean: Bean, lang: Locale): string {
-  const copy = localizedProductCopy(bean, getTranslations(lang));
+  const copy = localizedProductCopy(bean, getTranslations(lang), undefined, lang);
   return [
     copy.name,
     bean.slug,

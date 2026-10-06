@@ -11,6 +11,7 @@ import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { ArticleTableOfContents } from "@/components/ArticleTableOfContents";
+import { localizedProductCopy } from "@/lib/product-copy";
 
 /**
  * Floating right-hand rail on the news article page — sticky on desktop,
@@ -41,7 +42,7 @@ export function NewsSidebar({
   relatedPosts: NewsPost[];
   relatedProducts: Bean[];
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, translations } = useI18n();
   const localizedPath = useLocalizedPath();
   const { addToBag } = useCart();
 
@@ -94,8 +95,10 @@ export function NewsSidebar({
             {t("news.sidebar.relatedProducts", "Related coffee")}
           </h2>
           <div className="space-y-5">
-            {relatedProducts.map((bean) => (
-              <div key={bean.slug} className="flex gap-3">
+            {relatedProducts.map((bean) => {
+              const copy = localizedProductCopy(bean, translations, t, locale);
+              return (
+                <div key={bean.slug} className="flex gap-3">
                 <Link
                   href={localizedPath(`/coffee/${bean.slug}`)}
                   className={`group relative aspect-[4/5] w-[72px] shrink-0 overflow-hidden rounded-xl font-mono text-[9px] text-muted ${
@@ -106,7 +109,7 @@ export function NewsSidebar({
                   {bean.image ? (
                     <Image
                       src={bean.image}
-                      alt={bean.name}
+                      alt={copy.name}
                       fill
                       sizes="72px"
                       className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -125,7 +128,7 @@ export function NewsSidebar({
                     href={localizedPath(`/coffee/${bean.slug}`)}
                     className="block font-display text-[15px] leading-[1.2] transition-colors hover:text-orange"
                   >
-                    {bean.name}
+                    {copy.name}
                   </Link>
                   <div className="mt-1 flex items-center justify-between gap-2">
                     <span className="font-mono text-[13px]">{bean.price}</span>
@@ -139,8 +142,9 @@ export function NewsSidebar({
                     </button>
                   </div>
                 </div>
-              </div>
-            ))}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

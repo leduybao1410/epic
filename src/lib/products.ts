@@ -1,5 +1,6 @@
 import "server-only";
-import type { Bean, BeanTag, BrewMethod, PackVariation } from "@/lib/data";
+import type { Bean, BeanTag, BrewMethod, PackVariation, ProductCopyFields } from "@/lib/data";
+import type { Locale } from "@/i18n/types";
 import { BREW_METHOD_OPTIONS } from "@/lib/data";
 import { PACK_ATTRIBUTE_NAME, parseWeightLabelToGrams } from "@/lib/data";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
@@ -104,7 +105,7 @@ type WcProduct = {
   /** "simple" | "variable" | ... — only "variable" products can have pack-size variations. */
   type?: string;
   /** WooCommerce product meta — the wholesale tier rates live here (see parseWholesaleTiers). */
-  meta_data?: { key: string; value: string }[];
+  meta_data?: { key: string; value: unknown }[];
 };
 
 /** A single variation attribute value on a WcVariation — note `option` (singular string), unlike a parent product's `options` (string array). */
@@ -141,7 +142,9 @@ const WHOLESALE_TIER_META = [{ key: "_epic_wholesale_5kg", minKg: 5 }] as const;
 function parseWholesaleTiers(meta: WcProduct["meta_data"]): { minKg: number; pricePerKg: number }[] {
   return WHOLESALE_TIER_META.flatMap(({ key, minKg }) => {
     const match = meta?.find((m) => m.key === key);
-    const pricePerKg = match ? Number.parseInt(match.value, 10) : NaN;
+    const pricePerKg = match && (typeof match.value === "string" || typeof match.value === "number")
+      ? Number.parseInt(String(match.value), 10)
+      : NaN;
     return Number.isInteger(pricePerKg) && pricePerKg > 0 ? [{ minKg, pricePerKg }] : [];
   });
 }
@@ -251,6 +254,24 @@ function requireConfig() {
   return { url: WC_URL.replace(/\/$/, ""), key: WC_CONSUMER_KEY, secret: WC_CONSUMER_SECRET };
 }
 
+const PRODUCT_COPY_META_PREFIX = "_epic_product_copy_";
+const PRODUCT_COPY_LOCALES: Locale[] = ["vi", "en", "ru", "hi", "zh", "ko", "ja"];
+
+function productTranslations(meta: WcProduct["meta_data"]): Bean["productTranslations"] {
+  const result: NonNullable<Bean["productTranslations"]> = {};
+  for (const locale of PRODUCT_COPY_LOCALES) {
+    const entry = meta?.find((item) => item.key === `${PRODUCT_COPY_META_PREFIX}${locale}`);
+    if (!entry || !entry.value || typeof entry.value !== "object" || Array.isArray(entry.value)) continue;
+    const copy: ProductCopyFields = {};
+    for (const field of ["name", "notes", "excerpt", "description"] as const) {
+      const value = (entry.value as Record<string, unknown>)[field];
+      if (typeof value === "string") copy[field] = value;
+    }
+    if (Object.keys(copy).length > 0) result[locale] = copy;
+  }
+  return result;
+}
+
 function toBean(p: WcProduct, variations: WcVariation[] = []): Bean {
   const priceNumber = parseVndPrice(p.price || p.regular_price || "0");
   const weightKg = Number.parseFloat(p.weight);
@@ -270,6 +291,7 @@ function toBean(p: WcProduct, variations: WcVariation[] = []): Bean {
     id: p.id,
     slug: p.slug,
     name: decodeHtmlEntities(p.name),
+    productTranslations: productTranslations(p.meta_data),
     origin,
     tag,
     notes,

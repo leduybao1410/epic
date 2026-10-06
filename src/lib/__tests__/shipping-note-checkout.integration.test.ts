@@ -1,0 +1,215 @@
+import { describe, expect, it, vi, beforeEach } from "vitest";
+
+/**
+ * Integration smoke test for the customer shipping note end-to-end wiring
+ * inside the two WooCommerce order-creation paths:
+ *   - COD:  POST /api/checkout
+ *   - SePay: POST /api/sepay/webhook (IPN)
+ *
+ * All external systems (WooCommerce, ViettelPost, Turnstile, coupon quote,
+ * pending-order store) are mocked so this runs offline and writes nothing.
+ * The real `sanitizeShippingNote()` is left in place so the sanitization
+ * boundary is exercised too.
+ */
+
+const state = vi.hoisted(() => ({
+  createOrderInputs: [] as Array<Record<string, unknown>>,
+  pending: null as Record<string, unknown> | null,
+}));
+
+vi.mock("@/lib/turnstile", () => ({
+  verifyTurnstileForRequest: async () => ({ ok: true }),
+}));
+
+vi.mock("@/lib/viettelpost", () => ({
+  VtpApiError: class VtpApiError extends Error {},
+  VtpConfigError: class VtpConfigError extends Error {},
+  calculateFee: async () => ({ total: 30000, service: "VHT" }),
+}));
+
+vi.mock("@/lib/woocommerce", () => ({
+  WooCommerceApiError: class WooCommerceApiError extends Error {},
+  WooCommerceConfigError: class WooCommerceConfigError extends Error {},
+  createOrder: async (input: Record<string, unknown>) => {
+    state.createOrderInputs.push(input);
+    return { id: 1, number: "9001", status: "processing" };
+  },
+}));
+
+vi.mock("@/lib/products", () => ({
+  ProductsUnavailableError: class ProductsUnavailableError extends Error {},
+}));
+
+vi.mock("@/lib/cart", () => ({
+  InvalidCartError: class InvalidCartError extends Error {},
+  resolveCartLines: async () => [
+    {
+      bean: { id: 21, name: "Cozy Blend" },
+      variationId: undefined,
+      quantity: 2,
+      lineTotal: 200000,
+      unitWeightGrams: 250,
+      unitPrice: 100000,
+      grindLabel: "Nguyên hạt",
+      roastingLabel: "Medium",
+      packLabel: "500g",
+    },
+  ],
+  cartSubtotal: () => 200000,
+  cartWeightGrams: () => 500,
+  isBulkFreeShippingEligible: () => false,
+  formatWeightLabel: () => "500g",
+}));
+
+vi.mock("@/lib/viettelpost-address", () => ({
+  InvalidAddressError: class InvalidAddressError extends Error {},
+  UnresolvableAddressError: class UnresolvableAddressError extends Error {},
+  normalizeCheckoutAddress: async () => ({
+    provinceName: "Ho Chi Minh",
+    wardName: "Phường 1",
+    streetAddress: "123 Test Street",
+    vtpProvinceId: 79,
+  }),
+  formatDeliveryAddress: () => "123 Test Street, Phường 1, Ho Chi Minh",
+}));
+
+vi.mock("@/lib/coupon", () => ({
+  CouponQuoteApiError: class CouponQuoteApiError extends Error {},
+  CouponQuoteConfigError: class CouponQuoteConfigError extends Error {},
+  quoteCoupon: async () => ({
+    valid: true,
+    message: null,
+    items: [],
+    discountAmount: 0,
+    freeShipping: false,
+  }),
+  couponLinesFromQuote: () => [],
+  feeLinesFromQuote: () => [],
+}));
+
+vi.mock("@/lib/auth", () => ({ readSessionCookie: async () => null }));
+
+vi.mock("@/lib/attribution", () => ({
+  campaignAttributionMetaData: () => [],
+  sanitizeCampaignAttribution: () => undefined,
+}));
+
+vi.mock("@/lib/coffee-month-campaign", () => ({
+  COFFEE_MONTH_COUPON_CODE: "FREESHIP",
+  isCoffeeMonthCampaignActive: () => false,
+}));
+
+vi.mock("@/lib/sepay", () => ({
+  verifyInboundWebhook: () => true,
+}));
+
+vi.mock("@/lib/pendingOrders", () => ({
+  claimPendingOrder: async () => state.pending,
+  putCompletedOrder: async () => undefined,
+}));
+
+import { POST as checkoutPOST } from "@/app/api/checkout/route";
+import { POST as webhookPOST } from "@/app/api/sepay/webhook/route";
+
+function jsonRequest(url: string, body: unknown): Request {
+  return new Request(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+const baseCheckoutBody = {
+  customer: { name: "Test Buyer", phone: "0900000000", email: "test@example.com" },
+  address: {
+    streetAddress: "123 Test Street",
+    newProvinceCode: "79",
+    newProvinceName: "Ho Chi Minh",
+    newWardCode: "26734",
+    newWardName: "Phường 1",
+  },
+  items: [{ slug: "cozy-blend", quantity: 2 }],
+  turnstileToken: "dummy",
+};
+
+beforeEach(() => {
+  state.createOrderInputs = [];
+  state.pending = null;
+});
+
+describe("COD checkout carries the shipping note as customer_note", () => {
+  it("sanitizes and passes the note through to createOrder", async () => {
+    const res = await checkoutPOST(
+      jsonRequest("http://localhost/api/checkout", {
+        ...baseCheckoutBody,
+        shippingNote: "  Gọi trước khi giao\n\nngoài giờ  ",
+      }),
+    );
+    expect(res.status).toBe(200);
+    await res.json();
+
+    expect(state.createOrderInputs).toHaveLength(1);
+    const input = state.createOrderInputs[0];
+    expect(input.customerNote).toBe("Gọi trước khi giao ngoài giờ");
+    expect(String(input.internalNote)).toContain("Delivery note: Gọi trước khi giao ngoài giờ.");
+  });
+
+  it("omits customerNote and the internal note line when no note is sent", async () => {
+    const res = await checkoutPOST(jsonRequest("http://localhost/api/checkout", baseCheckoutBody));
+    expect(res.status).toBe(200);
+
+    const input = state.createOrderInputs[0];
+    expect(input.customerNote).toBeUndefined();
+    expect(String(input.internalNote)).not.toContain("Delivery note:");
+  });
+});
+
+describe("SePay IPN webhook carries the frozen shipping note as customer_note", () => {
+  it("passes pending.customerNote through to createOrder", async () => {
+    state.pending = {
+      orderId: "EPIC-SMOKE-1",
+      amount: 230000,
+      subtotal: 200000,
+      shippingFee: 30000,
+      customerNote: "Giao giờ hành chính",
+      lineItems: [],
+      billing: {
+        first_name: "Test Buyer",
+        phone: "0900000000",
+        address_1: "123 Test Street",
+        address_2: "Phường 1",
+        city: "Phường 1",
+        state: "Ho Chi Minh",
+        country: "VN",
+      },
+      shipping: {
+        first_name: "Test Buyer",
+        phone: "0900000000",
+        address_1: "123 Test Street",
+        address_2: "Phường 1",
+        city: "Phường 1",
+        state: "Ho Chi Minh",
+        country: "VN",
+      },
+      vtp: { receiverProvinceName: "Ho Chi Minh", receiverAddress: "123 Test Street", items: [] },
+      createdAt: Date.now(),
+    };
+
+    const res = await webhookPOST(
+      jsonRequest("http://localhost/api/sepay/webhook", {
+        notification_type: "ORDER_PAID",
+        order: {
+          id: "1",
+          order_status: "CAPTURED",
+          order_amount: "230000.00",
+          order_invoice_number: "EPIC-SMOKE-1",
+        },
+        transaction: { transaction_id: "TX-1", transaction_date: "2026-10-06 14:00:00" },
+      }),
+    );
+    expect(res.status).toBe(200);
+
+    expect(state.createOrderInputs).toHaveLength(1);
+    expect(state.createOrderInputs[0].customerNote).toBe("Giao giờ hành chính");
+  });
+});

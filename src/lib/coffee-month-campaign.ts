@@ -7,6 +7,14 @@ export function isCoffeeMonthCampaignActive(now = Date.now()): boolean {
   return now >= COFFEE_MONTH_STARTS_AT && now < COFFEE_MONTH_ENDS_AT;
 }
 
+export function shouldShowCoffeeMonthPromotion(
+  locale: string,
+  hasSeenPromotion: boolean,
+  now = Date.now(),
+): boolean {
+  return locale === "vi" && !hasSeenPromotion && isCoffeeMonthCampaignActive(now);
+}
+
 export function getCoffeeMonthCouponCode(now = Date.now()): string | null {
   return isCoffeeMonthCampaignActive(now) ? COFFEE_MONTH_COUPON_CODE : null;
 }

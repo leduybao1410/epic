@@ -32,6 +32,7 @@ import {
 } from "@/lib/seo";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AttributionCapture } from "@/components/AttributionCapture";
+import { CoffeeMonthPromotionModal } from "@/components/CoffeeMonthPromotionModal";
 
 // V2 "Craft Editorial" direction: an editorial display serif (Fraunces, with
 // its optical-size axis) for headings, Inter for UI/body copy, JetBrains Mono
@@ -283,6 +284,7 @@ export default async function RootLayout({
         />
         <LocaleProvider locale={lang} translations={translations}>
           <AttributionCapture />
+          <CoffeeMonthPromotionModal locale={lang} />
           <AuthProvider>
             <CartProvider>
               <NavBar />

@@ -114,6 +114,11 @@ export function NewsSidebar({
                   ) : (
                     <span className="flex h-full items-center justify-center text-center">[ bag ]</span>
                   )}
+                  {!bean.inStock && (
+                    <span className="absolute top-1 right-1 rounded-full bg-ink px-1.5 py-1 text-[8px] leading-none tracking-[0.08em] text-kraft uppercase">
+                      {t("coffee.outOfStock", "Out of stock")}
+                    </span>
+                  )}
                 </Link>
                 <div className="min-w-0 flex-1">
                   <Link

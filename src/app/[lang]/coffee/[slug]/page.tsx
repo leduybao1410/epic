@@ -442,6 +442,11 @@ export default async function ProductDetailPage({
                       ) : (
                         <span>[ bag — {r.name} ]</span>
                       )}
+                      {!r.inStock && (
+                        <span className="absolute top-3 right-3 z-10 rounded-full bg-ink px-[9px] py-1 text-[10px] tracking-[0.1em] text-kraft uppercase">
+                          {tt("coffee.outOfStock", "Out of stock")}
+                        </span>
+                      )}
                     </div>
                     <div className="mt-4 font-mono text-[11px] tracking-[0.12em] text-orange-dark">
                       {r.origin}

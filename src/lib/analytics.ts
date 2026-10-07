@@ -16,7 +16,21 @@ import { parseVndPrice } from "@/lib/currency";
  * currency: "VND", per the GA4 e-commerce recommendation schema.
  */
 
-export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
+const configuredMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
+export const GA_MEASUREMENT_ID = /^G-[A-Z0-9]+$/.test(configuredMeasurementId)
+  ? configuredMeasurementId
+  : "";
+export const GA_CONSENT_STORAGE_KEY = "epic.analytics.consent";
+export const GA_CONSENT_EVENT = "epic:analytics-consent-change";
+
+export function hasAnalyticsConsent(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(GA_CONSENT_STORAGE_KEY) === "granted";
+  } catch {
+    return false;
+  }
+}
 
 /** GA4 e-commerce item object (recommended schema), prices numeric in VND. */
 export type GaItem = {
@@ -37,7 +51,15 @@ declare global {
 /** Core fire-and-forget push; no-op outside the browser or without gtag. */
 export function trackEvent(name: string, params: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
-  if (!window.gtag) return;
+  if (!GA_MEASUREMENT_ID || !hasAnalyticsConsent()) return;
+  // Keep events in Google's standard queue while the lazy-loaded script is
+  // still downloading. Calls made before consent are never queued.
+  window.dataLayer = window.dataLayer ?? [];
+  // Match Google's gtag bootstrap queue format (`dataLayer.push(arguments)`).
+  window.gtag = window.gtag ?? function gtag() {
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer?.push(arguments);
+  };
   window.gtag("event", name, params);
 }
 
@@ -92,7 +114,11 @@ export function trackSelectItem(item: GaItem, listName?: string) {
 }
 
 export function trackViewItem(item: GaItem) {
-  trackEvent("view_item", { currency: "VND", value: item.price ?? 0, items: [item] });
+  trackEvent("view_item", {
+    currency: "VND",
+    value: (item.price ?? 0) * (item.quantity ?? 1),
+    items: [item],
+  });
 }
 
 export function trackAddToCart(item: CartItem) {
@@ -119,20 +145,32 @@ export function trackBeginCheckout(items: CartItem[]) {
   });
 }
 
-export function trackAddShippingInfo(items: CartItem[], value: number, shippingTier?: string) {
+export function trackAddShippingInfo(
+  items: CartItem[],
+  shippingTier?: string,
+  discountAmount = 0,
+  coupon?: string,
+) {
   trackEvent("add_shipping_info", {
     currency: "VND",
-    value,
+    value: Math.max(0, cartValue(items) - discountAmount),
     shipping_tier: shippingTier,
+    coupon,
     items: cartToGaItems(items),
   });
 }
 
-export function trackAddPaymentInfo(items: CartItem[], value: number, paymentType: string) {
+export function trackAddPaymentInfo(
+  items: CartItem[],
+  paymentType: string,
+  discountAmount = 0,
+  coupon?: string,
+) {
   trackEvent("add_payment_info", {
     currency: "VND",
-    value,
+    value: Math.max(0, cartValue(items) - discountAmount),
     payment_type: paymentType,
+    coupon,
     items: cartToGaItems(items),
   });
 }
@@ -148,7 +186,7 @@ export function trackPurchase({
   value: number;
   shipping?: number;
   coupon?: string;
-  items: CartItem[];
+  items: GaItem[];
 }) {
   trackEvent("purchase", {
     currency: "VND",
@@ -156,8 +194,61 @@ export function trackPurchase({
     value,
     shipping,
     coupon,
-    items: cartToGaItems(items),
+    items,
   });
+}
+
+/** Convert the customer-facing receipt into ecommerce items without sending customer fields. */
+export function receiptToGaItems(
+  receiptItems: Array<{
+    productSlug: string;
+    variationId?: number;
+    name: string;
+    grind: string;
+    roasting: string;
+    packLabel: string;
+    quantity: number;
+    unitPrice: number;
+    lineTotal: number;
+  }>,
+  cartItems: CartItem[],
+  subtotal: number,
+  discountAmount: number,
+): GaItem[] {
+  const ratio = subtotal > 0 ? Math.max(0, subtotal - discountAmount) / subtotal : 1;
+  return receiptItems.map((line) => {
+    const cartMatch = cartItems.find((item) =>
+      item.bean.name === line.name &&
+      item.grind === line.grind &&
+      item.roasting === line.roasting &&
+      (item.variation?.weightLabel ?? "") === line.packLabel,
+    );
+    const fallbackId = cartMatch?.variation?.variationId
+      ? `${cartMatch.bean.slug}-${cartMatch.variation.variationId}`
+      : cartMatch?.bean.slug ?? line.name;
+    return {
+      item_id: line.variationId
+        ? `${line.productSlug}-${line.variationId}`
+        : line.productSlug || fallbackId,
+      item_name: line.name,
+      item_variant: [line.packLabel, line.grind, line.roasting].filter(Boolean).join(" · "),
+      price: (line.lineTotal * ratio) / Math.max(1, line.quantity),
+      quantity: line.quantity,
+    };
+  });
+}
+
+export function claimPurchaseEvent(transactionId: string): boolean {
+  if (typeof window === "undefined" || !transactionId) return false;
+  const key = `epic.analytics.purchase.${transactionId}`;
+  try {
+    if (!hasAnalyticsConsent()) return false;
+    if (window.localStorage.getItem(key)) return false;
+    window.localStorage.setItem(key, "sent");
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // --- Engagement ------------------------------------------------------------

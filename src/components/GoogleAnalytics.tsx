@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
-import { GA_MEASUREMENT_ID, trackWebVitals } from "@/lib/analytics";
+import { sanitizeCampaignAttribution } from "@/lib/attribution";
+import {
+  GA_CONSENT_EVENT,
+  GA_MEASUREMENT_ID,
+  hasAnalyticsConsent,
+  trackWebVitals,
+} from "@/lib/analytics";
 
 /**
  * GA4 (Google Analytics 4) loader + pageview tracking.
@@ -29,26 +35,51 @@ import { GA_MEASUREMENT_ID, trackWebVitals } from "@/lib/analytics";
  * that's what keeps Next.js client-side navigations (the [lang] routes) and
  * the initial load from double-firing.
  *
- * Consent Mode v2: this site only uses GA4 analytics — no Google Ads, remarketing
- * or ad personalization — so ad_* storage is denied outright and analytics
- * storage is granted. If a consent banner is ever added, change this default
- * to 'denied' and push `gtag('consent','update', ...)` on user choice.
+ * Basic consent: the GA tag is not mounted until the visitor accepts analytics.
+ * Ads storage remains denied because the storefront does not use Google Ads.
  */
 export function GoogleAnalytics() {
   const pathname = usePathname();
+  const [analyticsAllowed, setAnalyticsAllowed] = useState(false);
 
   useReportWebVitals(trackWebVitals);
 
   useEffect(() => {
     if (!GA_MEASUREMENT_ID) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- synchronize initial state from the persisted consent choice.
+    setAnalyticsAllowed(hasAnalyticsConsent());
+
+    const onConsentChange = (event: Event) => {
+      const detail = (event as CustomEvent<"granted" | "denied">).detail;
+      setAnalyticsAllowed(detail === "granted");
+      window.gtag?.("consent", "update", {
+        analytics_storage: detail === "granted" ? "granted" : "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
+    };
+    window.addEventListener(GA_CONSENT_EVENT, onConsentChange);
+    return () => window.removeEventListener(GA_CONSENT_EVENT, onConsentChange);
+  }, []);
+
+  useEffect(() => {
+    if (!GA_MEASUREMENT_ID || !analyticsAllowed) return;
+    const currentUrl = new URL(window.location.href);
+    const campaignValues = sanitizeCampaignAttribution(
+      Object.fromEntries(currentUrl.searchParams.entries()),
+    );
+    const campaign = new URLSearchParams(campaignValues);
+    const campaignQuery = campaign.toString();
+    const pageLocation = `${currentUrl.origin}${pathname}${campaignQuery ? `?${campaignQuery}` : ""}`;
     window.gtag?.("event", "page_view", {
       page_path: pathname,
-      page_location: window.location.href,
+      page_location: pageLocation,
       page_title: document.title,
     });
-  }, [pathname]);
+  }, [analyticsAllowed, pathname]);
 
-  if (!GA_MEASUREMENT_ID) return null;
+  if (!GA_MEASUREMENT_ID || !analyticsAllowed) return null;
 
   const initScript = `
     window.dataLayer = window.dataLayer || [];

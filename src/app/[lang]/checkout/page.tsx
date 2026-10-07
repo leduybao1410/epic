@@ -14,7 +14,7 @@ import { isValidVnPhone } from "@/lib/phone";
 import { SHIPPING_NOTE_MAX_LENGTH } from "@/lib/shippingNote";
 import { GRIND_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
 import { Turnstile } from "@/components/Turnstile";
-import { cartValue, trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout } from "@/lib/analytics";
+import { trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout } from "@/lib/analytics";
 import { localizedProductCopy } from "@/lib/product-copy";
 import { readCampaignAttribution } from "@/lib/attribution";
 import { CoffeeMonthBanner } from "@/components/CoffeeMonthBanner";
@@ -170,18 +170,18 @@ export default function CheckoutPage() {
     trackBeginCheckout(items);
   }, [items]);
 
-  // GA4 funnel — fire add_shipping_info the first time a real fee resolves
-  // (the total includes the shipping cost at this point).
+  // GA4's event value is merchandise only; shipping is reported separately.
   useEffect(() => {
     if (fee.status !== "ready" || shippingInfoSentRef.current) return;
+    if (appliedCouponCode && coupon.status === "loading") return;
     shippingInfoSentRef.current = true;
     trackAddShippingInfo(
       items,
-      fee.total,
       fee.shippingFee === 0 ? "Free shipping" : "Standard",
+      coupon.status === "ready" ? coupon.discountAmount : 0,
+      coupon.status === "ready" ? coupon.items.map((item) => item.code).join(",") : undefined,
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fee]);
+  }, [appliedCouponCode, coupon, fee, items]);
 
   const cartLines = useMemo(
     () =>
@@ -196,13 +196,10 @@ export default function CheckoutPage() {
   );
   const cartKey = useMemo(() => JSON.stringify(cartLines), [cartLines]);
 
-  // GA4 funnel — add_payment_info on the radio selection. Only fires on a
-  // real user click (the initial "cod" default is skipped), so it measures
-  // the moment the payment decision is actually made.
+  // The chosen payment method is recorded when the customer submits checkout,
+  // including the default COD selection.
   function selectPayment(method: "cod" | "sepay") {
     setPaymentMethod(method);
-    const value = fee.status === "ready" ? fee.total : cartValue(items);
-    trackAddPaymentInfo(items, value, method);
   }
 
   function handleNewProvinceChange(id: string, name: string) {
@@ -328,6 +325,12 @@ export default function CheckoutPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSubmit) return;
+    trackAddPaymentInfo(
+      items,
+      paymentMethod,
+      coupon.status === "ready" ? coupon.discountAmount : 0,
+      coupon.status === "ready" ? coupon.items.map((item) => item.code).join(",") : undefined,
+    );
     setSubmitting(true);
     setSubmitError(null);
 

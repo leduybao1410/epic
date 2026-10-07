@@ -31,6 +31,7 @@ import {
   toJsonLdScript,
 } from "@/lib/seo";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { AnalyticsConsent } from "@/components/AnalyticsConsent";
 import { AttributionCapture } from "@/components/AttributionCapture";
 import { CoffeeMonthPromotionModal } from "@/components/CoffeeMonthPromotionModal";
 import GoogleCustomerReviewsWidget from "@/components/GoogleCustomerReviewsWidget";
@@ -276,6 +277,7 @@ export default async function RootLayout({
         />
         <LocaleProvider locale={lang} translations={translations}>
           <AttributionCapture />
+          <AnalyticsConsent />
           <CoffeeMonthPromotionModal locale={lang} />
           <AuthProvider>
             <CartProvider>

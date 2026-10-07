@@ -21,6 +21,9 @@ import { parseVndPrice } from "@/lib/currency";
  */
 
 export type OrderReceiptItem = {
+  /** Stable catalog identity used for analytics, independent of translated name. */
+  productSlug: string;
+  variationId?: number;
   name: string;
   image: string | null;
   /** Grind value (e.g. "phin") — the success page localizes the label via productDetail.grind.*. */
@@ -85,6 +88,8 @@ export function buildReceiptItems(items: CartItem[]): OrderReceiptItem[] {
   return items.map((i) => {
     const unitPrice = parseVndPrice(i.variation?.price ?? i.bean.price);
     return {
+      productSlug: i.bean.slug,
+      variationId: i.variation?.variationId,
       name: i.bean.name,
       image: i.bean.image,
       grind: i.grind,

@@ -9,7 +9,13 @@ import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd } from "@/lib/currency";
 import { GRIND_OPTIONS, ROASTING_OPTIONS } from "@/lib/data";
-import { trackPurchase } from "@/lib/analytics";
+import {
+  claimPurchaseEvent,
+  GA_CONSENT_EVENT,
+  hasAnalyticsConsent,
+  receiptToGaItems,
+  trackPurchase,
+} from "@/lib/analytics";
 import { loadOrderReceipt, type OrderReceipt } from "@/lib/orderReceipt";
 import GoogleCustomerReviewsOptIn from "@/components/GoogleCustomerReviewsOptIn";
 
@@ -40,6 +46,18 @@ function CheckoutSuccessContent() {
   // storage cleared), everything below gracefully falls back to the URL
   // params and renders the simple confirmation instead.
   const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
+  const [analyticsAllowed, setAnalyticsAllowed] = useState(false);
+
+  useEffect(() => {
+    // Read the existing consent store on mount, then subscribe for changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setAnalyticsAllowed(hasAnalyticsConsent());
+    const onConsentChange = (event: Event) => {
+      setAnalyticsAllowed((event as CustomEvent<"granted" | "denied">).detail === "granted");
+    };
+    window.addEventListener(GA_CONSENT_EVENT, onConsentChange);
+    return () => window.removeEventListener(GA_CONSENT_EVENT, onConsentChange);
+  }, []);
 
   useEffect(() => {
     if (!orderNumber) return;
@@ -61,18 +79,30 @@ function CheckoutSuccessContent() {
     if (clearedRef.current) return;
     if (items.length === 0) return;
     clearedRef.current = true;
-    if (orderNumber) {
-      trackPurchase({
-        transactionId: orderNumber,
-        value: receipt?.total ?? urlTotal,
-        shipping: receipt?.shippingFee,
-        coupon: receipt?.couponCodes.join(",") || undefined,
-        items,
-      });
-    }
     clear();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items]);
+
+  useEffect(() => {
+    if (!analyticsAllowed || !orderNumber || !receipt || !claimPurchaseEvent(orderNumber)) return;
+    const gaItems = receiptToGaItems(
+      receipt.items,
+      items,
+      receipt.subtotal,
+      receipt.discountAmount,
+    );
+    const merchandiseValue = gaItems.reduce(
+      (sum, item) => sum + (item.price ?? 0) * (item.quantity ?? 1),
+      0,
+    );
+    trackPurchase({
+      transactionId: orderNumber,
+      value: merchandiseValue,
+      shipping: receipt.shippingFee,
+      coupon: receipt.couponCodes.join(",") || undefined,
+      items: gaItems,
+    });
+  }, [analyticsAllowed, items, orderNumber, receipt]);
 
   if (!orderNumber) {
     return (

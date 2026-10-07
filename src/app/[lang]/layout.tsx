@@ -33,6 +33,7 @@ import {
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AttributionCapture } from "@/components/AttributionCapture";
 import { CoffeeMonthPromotionModal } from "@/components/CoffeeMonthPromotionModal";
+import GoogleCustomerReviewsWidget from "@/components/GoogleCustomerReviewsWidget";
 
 // V2 "Craft Editorial" direction: an editorial display serif (Fraunces, with
 // its optical-size axis) for headings, Inter for UI/body copy, JetBrains Mono
@@ -296,6 +297,7 @@ export default async function RootLayout({
           </AuthProvider>
         </LocaleProvider>
         <GoogleAnalytics />
+        <GoogleCustomerReviewsWidget />
         <SpeedInsights />
         {/* Subscribe-with-Google publisher SDK — only powers the
             PreferredSourceButton in the footer/article pages, never anything

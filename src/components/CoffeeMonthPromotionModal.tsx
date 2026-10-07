@@ -126,7 +126,7 @@ export function CoffeeMonthPromotionModal({ locale }: { locale: string }) {
           <Link
             href="/vi/coffee"
             onClick={dismiss}
-            className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-6 text-center text-[13px] font-semibold tracking-[0.08em] text-kraft transition-colors hover:bg-orange-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
+            className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-6 text-center text-[13px] font-semibold tracking-[0.08em] !text-kraft transition-colors hover:bg-orange-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
           >
             CHỌN CÀ PHÊ EPIC
           </Link>

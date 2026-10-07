@@ -108,6 +108,18 @@ vi.mock("@/lib/pendingOrders", () => ({
   putCompletedOrder: async () => undefined,
 }));
 
+vi.mock("@/lib/google-customer-reviews", () => ({
+  estimateGoogleCustomerReviewsDeliveryDate: () => "2026-10-19",
+  isGoogleCustomerReviewsEmail: (value: unknown) =>
+    typeof value === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()),
+}));
+
+vi.mock("@/lib/google-customer-reviews.server", () => ({
+  clearGoogleCustomerReviewsCookies: () => undefined,
+  setGoogleCustomerReviewsCookie: async () => undefined,
+  setSepayGoogleCustomerReviewsContext: async () => undefined,
+}));
+
 import { POST as checkoutPOST } from "@/app/api/checkout/route";
 import { POST as webhookPOST } from "@/app/api/sepay/webhook/route";
 

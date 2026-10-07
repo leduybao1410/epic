@@ -92,13 +92,10 @@ function CheckoutSuccessContent() {
   const total = receipt?.total ?? urlTotal;
   const customerName = receipt?.customer.name?.trim() ?? "";
   const itemsList = receipt?.items ?? [];
-  const customerEmail = receipt?.customer.email ?? "";
 
   return (
     <div className="px-5 md:px-14 pt-[76px] pb-24">
-      {customerEmail && (
-        <GoogleCustomerReviewsOptIn orderId={orderNumber} email={customerEmail} />
-      )}
+      <GoogleCustomerReviewsOptIn orderId={orderNumber} />
       <div className="mx-auto max-w-[960px]">
         <header className="flex items-start gap-5">
           <div className="mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink">

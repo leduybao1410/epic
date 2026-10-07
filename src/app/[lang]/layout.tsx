@@ -162,7 +162,7 @@ export const viewport: Viewport = {
 // (rather than a same-named roaster elsewhere). `knowsAbout` is the topical
 // authority signal; `sameAs` is how the entity is cross-checked against the
 // brand's own external profiles.
-function buildOrganizationJsonLd(locale: string) {
+function buildOrganizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -191,15 +191,6 @@ function buildOrganizationJsonLd(locale: string) {
     ],
     knowsAbout: SITE_KNOWS_ABOUT,
     sameAs: SITE_SAME_AS,
-    hasMerchantReturnPolicy: {
-      "@type": "MerchantReturnPolicy",
-      applicableCountry: "VN",
-      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-      merchantReturnDays: 7,
-      returnMethod: "https://schema.org/ReturnByMail",
-      returnFees: "https://schema.org/FreeReturn",
-      merchantReturnLink: `${SITE_URL}/${locale}/returns`,
-    },
   };
 }
 
@@ -277,7 +268,7 @@ export default async function RootLayout({
       <body className="min-h-screen bg-kraft font-sans text-ink antialiased">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: toJsonLdScript(buildOrganizationJsonLd(lang)) }}
+          dangerouslySetInnerHTML={{ __html: toJsonLdScript(buildOrganizationJsonLd()) }}
         />
         <script
           type="application/ld+json"

@@ -3,8 +3,10 @@
 import { useEffect } from "react";
 
 type MerchantWidgetApi = {
-  start: (options: { position: "RIGHT_BOTTOM" }) => void;
+  start: (options: { merchant_id: number; position: "RIGHT_BOTTOM" }) => void;
 };
+
+const MERCHANT_ID = 5869850579;
 
 declare global {
   interface Window {
@@ -17,7 +19,7 @@ export default function GoogleCustomerReviewsWidget() {
   useEffect(() => {
     let active = true;
     const startWidget = () => {
-      if (active) window.merchantwidget?.start({ position: "RIGHT_BOTTOM" });
+      if (active) window.merchantwidget?.start({ merchant_id: MERCHANT_ID, position: "RIGHT_BOTTOM" });
     };
 
     let script = document.getElementById("merchantWidgetScript") as HTMLScriptElement | null;

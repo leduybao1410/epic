@@ -202,6 +202,7 @@ export async function POST(request: Request) {
   // wp-admin. The pending order's own `vtp` receiver details (see
   // /api/sepay/checkout + PendingOrder in lib/pendingOrders.ts) are what
   // staff use to book it there.
+  const confirmedAt = new Date().toISOString();
   await putCompletedOrder(orderId, {
     status: "paid",
     orderNumber: orderResponse.number,
@@ -211,6 +212,7 @@ export async function POST(request: Request) {
     shippingFee: pending.shippingFee,
     discountAmount: pending.coupon?.discountAmount,
     total: pending.amount,
+    confirmedAt,
   });
 
   return successResponse();

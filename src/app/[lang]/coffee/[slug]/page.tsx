@@ -19,6 +19,7 @@ import { ProductGallery } from "@/components/ProductGallery";
 import { ProductPurchase } from "@/components/ProductPurchase";
 import { ProductReviews } from "@/components/ProductReviews";
 import { ProductDescription } from "@/components/ProductDescription";
+import { isCoffeeMonthCampaignActive } from "@/lib/coffee-month-campaign";
 
 async function loadBean(slug: string): Promise<{ bean: Bean | null; loadError: boolean }> {
   try {
@@ -159,18 +160,17 @@ function buildProductJsonLd(
       availability: bean.inStock
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
-      // Merchant listings (Google) requires shipping + return-policy markup
-      // on the offer. Values mirror the actual policies: ViettelPost standard
-      // nationwide shipping and a 7-day finite return window
-      // (see the /returns policy page). merchantReturnLink points at the
-      // localized policy page so humans and robots see the same rules.
+      // Google Merchant Center owns the country shipping policy. The
+      // ViettelPost charge varies by destination and parcel weight, while the
+      // current FREESHIP campaign makes it zero through its published end.
+      // Return details vary by product condition and are explained on the
+      // linked policy page; avoid markup that overstates a single blanket
+      // return window for made-to-order coffee.
       shippingDetails: {
         "@type": "OfferShippingDetails",
-        shippingRate: {
-          "@type": "MonetaryAmount",
-          value: "30000",
-          currency: "VND",
-        },
+        ...(isCoffeeMonthCampaignActive()
+          ? { shippingRate: { "@type": "MonetaryAmount", value: "0", currency: "VND" } }
+          : {}),
         shippingDestination: {
           "@type": "DefinedRegion",
           addressCountry: "VN",
@@ -179,8 +179,8 @@ function buildProductJsonLd(
           "@type": "ShippingDeliveryTime",
           handlingTime: {
             "@type": "QuantitativeValue",
-            minValue: 1,
-            maxValue: 2,
+            minValue: 3,
+            maxValue: 3,
             unitCode: "DAY",
           },
           transitTime: {
@@ -190,15 +190,6 @@ function buildProductJsonLd(
             unitCode: "DAY",
           },
         },
-      },
-      hasMerchantReturnPolicy: {
-        "@type": "MerchantReturnPolicy",
-        applicableCountry: "VN",
-        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-        merchantReturnDays: 7,
-        returnMethod: "https://schema.org/ReturnByMail",
-        returnFees: "https://schema.org/FreeReturn",
-        merchantReturnLink: absoluteUrl(localizePath("/returns", lang)),
       },
     },
   };

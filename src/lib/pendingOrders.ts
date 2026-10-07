@@ -238,6 +238,8 @@ export type CompletedOrder =
       shippingFee: number;
       discountAmount?: number;
       total: number;
+      /** Server order creation time used for a stable Google review ETA. */
+      confirmedAt?: string;
       warning?: string;
     }
   | {

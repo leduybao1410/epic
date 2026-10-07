@@ -31,6 +31,14 @@ import { sanitizeShippingNote } from "@/lib/shippingNote";
 import { campaignAttributionMetaData } from "@/lib/attribution";
 import { COFFEE_MONTH_COUPON_CODE, isCoffeeMonthCampaignActive } from "@/lib/coffee-month-campaign";
 import { DEFAULT_LOCALE, isSupportedLocale } from "@/i18n/paths";
+import {
+  estimateGoogleCustomerReviewsDeliveryDate,
+  isGoogleCustomerReviewsEmail,
+} from "@/lib/google-customer-reviews";
+import {
+  clearGoogleCustomerReviewsCookies,
+  setGoogleCustomerReviewsCookie,
+} from "@/lib/google-customer-reviews.server";
 
 type CheckoutRequestBody = {
   customer: {
@@ -322,7 +330,8 @@ export async function POST(request: Request) {
     throw err;
   }
 
-  return NextResponse.json({
+  const confirmedAt = new Date().toISOString();
+  const response = NextResponse.json({
     orderNumber: order.number,
     // No ViettelPost shipment exists yet at this point, by design — see the
     // comment above. trackingCode/eta stay null until staff book it from wp-admin;
@@ -336,4 +345,16 @@ export async function POST(request: Request) {
     couponCodes: couponResult.items.map((i) => i.code),
     total,
   });
+
+  if (isGoogleCustomerReviewsEmail(customer.email)) {
+    await setGoogleCustomerReviewsCookie(response, {
+      orderNumber: order.number,
+      email: customer.email.trim(),
+      estimatedDeliveryDate: estimateGoogleCustomerReviewsDeliveryDate(new Date(confirmedAt)),
+      confirmedAt,
+    });
+  } else {
+    clearGoogleCustomerReviewsCookies(response);
+  }
+  return response;
 }

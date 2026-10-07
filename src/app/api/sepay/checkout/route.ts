@@ -31,6 +31,8 @@ import { DEFAULT_LOCALE, isSupportedLocale } from "@/i18n/paths";
 import { readSessionCookie } from "@/lib/auth";
 import { isValidVnPhone } from "@/lib/phone";
 import { sanitizeShippingNote } from "@/lib/shippingNote";
+import { isGoogleCustomerReviewsEmail } from "@/lib/google-customer-reviews";
+import { setSepayGoogleCustomerReviewsContext } from "@/lib/google-customer-reviews.server";
 
 /**
  * Starts a SePay-paid checkout. Unlike `/api/checkout` (COD), this route
@@ -257,6 +259,7 @@ export async function POST(request: Request) {
       { status: 409 },
     );
   }
+  const createdAt = Date.now();
   try {
     await putPendingOrder({
       orderId,
@@ -316,7 +319,7 @@ export async function POST(request: Request) {
           weightGrams: l.unitWeightGrams,
         })),
       },
-      createdAt: Date.now(),
+      createdAt,
     });
   } catch (err) {
     if (err instanceof PendingOrderStoreConfigError) {
@@ -339,7 +342,7 @@ export async function POST(request: Request) {
     throw err;
   }
 
-  return NextResponse.json({
+  const response = NextResponse.json({
     orderId,
     form: { action: form.action, fields: form.fields },
     subtotal,
@@ -349,4 +352,12 @@ export async function POST(request: Request) {
     total,
     expiresInSeconds: PENDING_ORDER_TTL_SECONDS,
   });
+  if (isGoogleCustomerReviewsEmail(customer.email)) {
+    await setSepayGoogleCustomerReviewsContext(
+      response,
+      { orderId, email: customer.email.trim() },
+      createdAt,
+    );
+  }
+  return response;
 }

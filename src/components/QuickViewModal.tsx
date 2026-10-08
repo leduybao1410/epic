@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
 import type { Bean, GrindType, RoastType } from "@/lib/data";
@@ -12,6 +13,10 @@ import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
 import { beanToGaItem, trackSelectItem, trackViewItem } from "@/lib/analytics";
 import { localizedProductCopy } from "@/lib/product-copy";
+
+const subscribeToNothing = () => () => {};
+const getClientPortalReady = () => true;
+const getServerPortalReady = () => false;
 
 /**
  * Minimal "quick view" purchase modal — opened by hovering a home-page
@@ -56,6 +61,11 @@ export function QuickViewModal({
   const [justAdded, setJustAdded] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
+  const portalReady = useSyncExternalStore(
+    subscribeToNothing,
+    getClientPortalReady,
+    getServerPortalReady,
+  );
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prevOpenRef = useRef(false);
 
@@ -123,7 +133,12 @@ export function QuickViewModal({
       ? t("coffee.added", "Added ✓")
       : `${t("productDetail.addToBag", "Add to bag")} — ${totalPrice}`;
 
-  return (
+  // Product cards can live inside `content-visibility: auto` sections, which
+  // create a containing block for fixed descendants. Render both dialogs at
+  // document.body so their viewport positioning and backdrop are unaffected.
+  if (!portalReady) return null;
+
+  return createPortal((
     <div
       className={`fixed inset-0 z-[210] flex items-center justify-center p-4 ${
         open ? "" : "pointer-events-none"
@@ -141,7 +156,7 @@ export function QuickViewModal({
         role="dialog"
         aria-modal="true"
         aria-label={copy.name}
-        className={`relative flex w-full max-w-[560px] flex-col gap-6 overflow-hidden rounded-2xl bg-kraft p-6 shadow-2xl transition-all duration-300 ease-out sm:flex-row sm:max-w-[760px] sm:p-7 ${
+        className={`relative flex max-h-[calc(100dvh-2rem)] w-full max-w-[560px] flex-col gap-6 overflow-y-auto overscroll-contain rounded-2xl bg-kraft p-6 shadow-2xl transition-all duration-300 ease-out sm:flex-row sm:max-w-[760px] sm:p-7 ${
           open ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-95 opacity-0"
         }`}
       >
@@ -395,5 +410,5 @@ export function QuickViewModal({
         </div>
       )}
     </div>
-  );
+  ), document.body);
 }

@@ -6,7 +6,9 @@ import {
   GA_CONSENT_EVENT,
   GA_CONSENT_STORAGE_KEY,
   GA_MEASUREMENT_ID,
+  setAnalyticsConsent,
 } from "@/lib/analytics";
+import { setUiOverlayActive } from "@/lib/ui-overlays";
 
 const COPY = {
   vi: {
@@ -67,6 +69,11 @@ export function AnalyticsConsent() {
   const copy = COPY[locale] ?? COPY.en;
 
   useEffect(() => {
+    setUiOverlayActive("analytics-consent", open);
+    return () => setUiOverlayActive("analytics-consent", false);
+  }, [open]);
+
+  useEffect(() => {
     if (!GA_MEASUREMENT_ID) return;
     try {
       const saved = window.localStorage.getItem(GA_CONSENT_STORAGE_KEY);
@@ -82,6 +89,7 @@ export function AnalyticsConsent() {
   }, []);
 
   function chooseConsent(next: "granted" | "denied") {
+    setAnalyticsConsent(next);
     try {
       window.localStorage.setItem(GA_CONSENT_STORAGE_KEY, next);
     } catch {

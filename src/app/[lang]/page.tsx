@@ -10,11 +10,10 @@ import type { Locale } from "@/i18n/types";
 import { BrewMethodShowcase } from "@/components/BrewMethodShowcase";
 import { FaqSection } from "@/components/FaqSection";
 import { HomeBrewVideo } from "@/components/HomeBrewVideo";
-import { HomeProductCard } from "@/components/HomeProductCard";
 import { HomeStoryBand } from "@/components/HomeStoryBand";
 import { Marquee } from "@/components/Marquee";
 import { NewsCard } from "@/components/NewsCard";
-import { ProductListAnalytics } from "@/components/ProductListAnalytics";
+import { TrackedLink } from "@/components/TrackedLink";
 import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -119,20 +118,20 @@ export default async function HomePage({
             {tt("home.hero.titleLine1")}{" "}
             <span className="text-orange-light">{tt("home.hero.titleLine2")}</span>
           </h1>
-          <p className="mt-6 max-w-[52ch] text-[17px] leading-[1.7] text-panel-body">
+          <p className="mt-5 max-w-[52ch] text-[15px] leading-[1.6] text-panel-body md:text-[17px]">
             {tt("home.hero.body")}
           </p>
           <div className="mt-8 flex flex-wrap gap-[14px]">
-            <Link href={path("/coffee")} className="btn btn-primary btn-lg">
+            <TrackedLink href="/coffee" action="browse_coffee" placement="home_hero" className="btn btn-primary btn-lg">
               {tt("home.hero.ctaShop")}
-            </Link>
-            <Link href={path("/visit")} className="btn btn-outline-light btn-lg">
+            </TrackedLink>
+            <TrackedLink href="/visit" action="view_details" placement="home_hero" className="btn btn-outline-light btn-lg">
               {tt("home.hero.ctaVisit")}
-            </Link>
-            <Link href={path("/track")} className="btn btn-quiet btn-lg">
+            </TrackedLink>
+            <TrackedLink href="/track" action="view_details" placement="home_hero" className="btn btn-quiet btn-lg">
               <LuPackageSearch size={16} strokeWidth={1.5} />
               {tt("home.hero.ctaTrack")}
-            </Link>
+            </TrackedLink>
           </div>
         </div>
         <div className="relative z-10 border-t border-kraft/15 bg-ink/30 backdrop-blur-sm">
@@ -143,6 +142,8 @@ export default async function HomePage({
           />
         </div>
       </section>
+
+      <BrewMethodShowcase beans={allBeans} featuredBeans={featuredBeans} />
 
       {/* Manifesto — the farm → roastery → cup story as one oversized
           editorial statement. The page's loudest typographic moment, and the
@@ -231,36 +232,6 @@ export default async function HomePage({
       {/* From the roastery — a short vertical clip, its own section rather
           than tucked inside another one. */}
       <HomeBrewVideo />
-
-      {/* Shop by how you brew — replaces the old sales-ranked Best Sellers
-          grid with a customer-experience-first pick: tabs for Pour Over /
-          Phin / Cold Brew, backed by a WooCommerce tag per bean (see
-          Bean.brewMethods / BREW_METHOD_OPTIONS). Falls back to the full
-          catalog per tab until products are tagged — see
-          BrewMethodShowcase's own comment. */}
-      <BrewMethodShowcase beans={allBeans} />
-
-      {/* Featured beans — live from WooCommerce; section is skipped entirely
-          if the catalog couldn't be reached rather than showing an empty grid. */}
-      {featuredBeans.length > 0 && (
-        <div className="reveal px-5 md:px-14 pb-[90px]">
-          <div className="mb-9 flex items-baseline justify-between border-t border-border pt-[30px]">
-            <h2 className="font-display text-[40px] font-normal">{tt("home.featured.title")}</h2>
-            <Link
-              href={path("/coffee")}
-              className="text-[14px] tracking-[0.06em] text-orange-dark uppercase hover:text-ink"
-            >
-              {tt("home.featured.viewAll")}
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {featuredBeans.map((b) => (
-              <HomeProductCard key={b.slug} bean={b} listName="Featured" />
-            ))}
-          </div>
-          <ProductListAnalytics beans={featuredBeans} listName="Featured" />
-        </div>
-      )}
 
       {/* The farm — second destination band, media on the right so the page
           alternates rather than reading as one repeated template. */}

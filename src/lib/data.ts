@@ -24,6 +24,8 @@ export type Bean = {
    * need the numeric id.
    */
   id: number;
+  /** WooCommerce product type; optional for persisted/legacy catalog records. */
+  productType?: "simple" | "variable";
   slug: string;
   name: string;
   /** Per-locale product copy loaded from EPIC's WooCommerce product metadata. */

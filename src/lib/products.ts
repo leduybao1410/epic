@@ -289,6 +289,7 @@ function toBean(p: WcProduct, variations: WcVariation[] = []): Bean {
 
   return {
     id: p.id,
+    productType: p.type === "simple" || p.type === "variable" ? p.type : undefined,
     slug: p.slug,
     name: decodeHtmlEntities(p.name),
     productTranslations: productTranslations(p.meta_data),

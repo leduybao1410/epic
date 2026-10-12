@@ -22,9 +22,15 @@ export const GA_MEASUREMENT_ID = /^G-[A-Z0-9]+$/.test(configuredMeasurementId)
   : "";
 export const GA_CONSENT_STORAGE_KEY = "epic.analytics.consent";
 export const GA_CONSENT_EVENT = "epic:analytics-consent-change";
+let inMemoryConsent: "granted" | "denied" | null = null;
+
+export function setAnalyticsConsent(choice: "granted" | "denied") {
+  inMemoryConsent = choice;
+}
 
 export function hasAnalyticsConsent(): boolean {
   if (typeof window === "undefined") return false;
+  if (inMemoryConsent) return inMemoryConsent === "granted";
   try {
     return window.localStorage.getItem(GA_CONSENT_STORAGE_KEY) === "granted";
   } catch {
@@ -45,13 +51,13 @@ declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
+    __epicGaConfigured?: string;
   }
 }
 
-/** Core fire-and-forget push; no-op outside the browser or without gtag. */
-export function trackEvent(name: string, params: Record<string, unknown> = {}) {
-  if (typeof window === "undefined") return;
-  if (!GA_MEASUREMENT_ID || !hasAnalyticsConsent()) return;
+/** Prepare Google's standard queue only after consent, before any event is pushed. */
+export function initializeGoogleTag(): boolean {
+  if (typeof window === "undefined" || !GA_MEASUREMENT_ID || !hasAnalyticsConsent()) return false;
   // Keep events in Google's standard queue while the lazy-loaded script is
   // still downloading. Calls made before consent are never queued.
   window.dataLayer = window.dataLayer ?? [];
@@ -60,7 +66,43 @@ export function trackEvent(name: string, params: Record<string, unknown> = {}) {
     // eslint-disable-next-line prefer-rest-params
     window.dataLayer?.push(arguments);
   };
-  window.gtag("event", name, params);
+  if (window.__epicGaConfigured !== GA_MEASUREMENT_ID) {
+    window.gtag("consent", "default", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+    window.gtag("js", new Date());
+    window.gtag("config", GA_MEASUREMENT_ID, { send_page_view: false });
+    window.__epicGaConfigured = GA_MEASUREMENT_ID;
+  }
+  return true;
+}
+
+/** Queue an event and report whether the browser accepted it. */
+export function trackEvent(name: string, params: Record<string, unknown> = {}): boolean {
+  if (!initializeGoogleTag()) return false;
+  const gtag = window.gtag;
+  if (!gtag) return false;
+  gtag("event", name, params);
+  return true;
+}
+
+export function trackUxClick(
+  action: "browse_coffee" | "quick_view" | "view_details" | "add_to_cart" | "brew_method" | "catalog_filter" | "retry_variations",
+  placement: "home_hero" | "brew_showcase" | "home_product_card" | "catalog" | "quick_view" | "product_detail" | "checkout",
+  locale: string,
+) {
+  return trackEvent("ux_click", { action, placement, locale });
+}
+
+export function trackCheckoutError(
+  code: "missing_fields" | "invalid_phone" | "shipping_quote" | "turnstile" | "server_rejected" | "submit_failed",
+  field: "form" | "name" | "phone" | "address" | "shipping" | "verification" | "payment",
+  locale: string,
+) {
+  return trackEvent("checkout_error", { error_code: code, field_group: field, locale });
 }
 
 /**
@@ -106,15 +148,15 @@ export function cartValue(items: CartItem[]): number {
 // --- E-commerce funnel -----------------------------------------------------
 
 export function trackViewItemList(items: GaItem[], listName?: string) {
-  trackEvent("view_item_list", { item_list_name: listName, items });
+  return trackEvent("view_item_list", { item_list_name: listName, items });
 }
 
 export function trackSelectItem(item: GaItem, listName?: string) {
-  trackEvent("select_item", { item_list_name: listName, items: [item] });
+  return trackEvent("select_item", { item_list_name: listName, items: [item] });
 }
 
 export function trackViewItem(item: GaItem) {
-  trackEvent("view_item", {
+  return trackEvent("view_item", {
     currency: "VND",
     value: (item.price ?? 0) * (item.quantity ?? 1),
     items: [item],
@@ -122,7 +164,7 @@ export function trackViewItem(item: GaItem) {
 }
 
 export function trackAddToCart(item: CartItem) {
-  trackEvent("add_to_cart", {
+  return trackEvent("add_to_cart", {
     currency: "VND",
     value: lineValue(item),
     items: [cartLineToGaItem(item)],
@@ -130,7 +172,7 @@ export function trackAddToCart(item: CartItem) {
 }
 
 export function trackRemoveFromCart(item: CartItem) {
-  trackEvent("remove_from_cart", {
+  return trackEvent("remove_from_cart", {
     currency: "VND",
     value: lineValue(item),
     items: [cartLineToGaItem(item)],
@@ -138,7 +180,7 @@ export function trackRemoveFromCart(item: CartItem) {
 }
 
 export function trackBeginCheckout(items: CartItem[]) {
-  trackEvent("begin_checkout", {
+  return trackEvent("begin_checkout", {
     currency: "VND",
     value: cartValue(items),
     items: cartToGaItems(items),
@@ -151,7 +193,7 @@ export function trackAddShippingInfo(
   discountAmount = 0,
   coupon?: string,
 ) {
-  trackEvent("add_shipping_info", {
+  return trackEvent("add_shipping_info", {
     currency: "VND",
     value: Math.max(0, cartValue(items) - discountAmount),
     shipping_tier: shippingTier,
@@ -166,7 +208,7 @@ export function trackAddPaymentInfo(
   discountAmount = 0,
   coupon?: string,
 ) {
-  trackEvent("add_payment_info", {
+  return trackEvent("add_payment_info", {
     currency: "VND",
     value: Math.max(0, cartValue(items) - discountAmount),
     payment_type: paymentType,
@@ -188,7 +230,7 @@ export function trackPurchase({
   coupon?: string;
   items: GaItem[];
 }) {
-  trackEvent("purchase", {
+  return trackEvent("purchase", {
     currency: "VND",
     transaction_id: transactionId,
     value,
@@ -236,6 +278,15 @@ export function receiptToGaItems(
       quantity: line.quantity,
     };
   });
+}
+
+export function hasClaimedPurchaseEvent(transactionId: string): boolean {
+  if (typeof window === "undefined" || !transactionId) return false;
+  try {
+    return Boolean(window.localStorage.getItem(`epic.analytics.purchase.${transactionId}`));
+  } catch {
+    return false;
+  }
 }
 
 export function claimPurchaseEvent(transactionId: string): boolean {

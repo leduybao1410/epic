@@ -13,8 +13,9 @@ import { useCart } from "@/components/CartContext";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { useI18n } from "@/i18n/use-locale";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
-import { beanToGaItem, trackViewItem } from "@/lib/analytics";
+import { beanToGaItem, trackUxClick, trackViewItem } from "@/lib/analytics";
 import { getPurchaseSummary } from "@/lib/product-purchase-model";
+import { hasActiveUiOverlay, UI_OVERLAY_CHANGE_EVENT } from "@/lib/ui-overlays";
 
 /**
  * The interactive half of the product detail page: pack-size selector,
@@ -87,6 +88,7 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
   const [packSize, setPackSize] = useState<number>(PACK_OPTIONS[0]?.value ?? 1);
   const [justAdded, setJustAdded] = useState(false);
   const [purchaseVisible, setPurchaseVisible] = useState(true);
+  const [overlayOpen, setOverlayOpen] = useState(() => hasActiveUiOverlay());
   const purchaseRef = useRef<HTMLDivElement>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -105,9 +107,18 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
   // it again exactly when the bean actually changes (initial mount included).
   const lastViewTrackedId = useRef<number | null>(null);
   useEffect(() => {
-    if (lastViewTrackedId.current === bean.id) return;
-    lastViewTrackedId.current = bean.id;
-    trackViewItem(beanToGaItem(bean, hasVariations ? quantity : packSize, grind, selectedVariation, roasting));
+    const maybeTrack = () => {
+      if (lastViewTrackedId.current === bean.id) return;
+      if (trackViewItem(beanToGaItem(bean, hasVariations ? quantity : packSize, grind, selectedVariation, roasting))) {
+        lastViewTrackedId.current = bean.id;
+      }
+    };
+    const onConsentChange = (event: Event) => {
+      if ((event as CustomEvent<"granted" | "denied">).detail === "granted") maybeTrack();
+    };
+    maybeTrack();
+    window.addEventListener("epic:analytics-consent-change", onConsentChange);
+    return () => window.removeEventListener("epic:analytics-consent-change", onConsentChange);
   }, [bean, hasVariations, quantity, packSize, grind, roasting, selectedVariation]);
 
   useEffect(() => {
@@ -125,6 +136,12 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
     observer.observe(target);
     return () => observer.disconnect();
   }, [bean.id]);
+
+  useEffect(() => {
+    const update = (event: Event) => setOverlayOpen((event as CustomEvent<{ open: boolean }>).detail.open);
+    window.addEventListener(UI_OVERLAY_CHANGE_EVENT, update);
+    return () => window.removeEventListener(UI_OVERLAY_CHANGE_EVENT, update);
+  }, []);
 
   // The unit price this quantity is actually charged at: the wholesale tier
   // rate for a 1kg line that qualifies, otherwise the variation/bean's own
@@ -150,6 +167,7 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
 
   function handleAdd() {
     if (!canAdd) return;
+    trackUxClick("add_to_cart", "product_detail", locale);
     if (hasVariations && selectedVariation) {
       addToBag(bean, quantity, grind, roasting, {
         variationId: selectedVariation.variationId,
@@ -163,6 +181,14 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
     setJustAdded(true);
     if (resetTimer.current) clearTimeout(resetTimer.current);
     resetTimer.current = setTimeout(() => setJustAdded(false), 1500);
+  }
+
+  function handleStickyAction() {
+    if (!purchaseVisible) {
+      purchaseRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    handleAdd();
   }
 
   const totalPrice = formatVnd(purchaseSummary.total);
@@ -348,9 +374,9 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
       )}
     </div>
     <div
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-kraft/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(26,21,18,0.12)] backdrop-blur-md transition-transform duration-200 md:hidden ${purchaseVisible ? "translate-y-full" : "translate-y-0"}`}
-      aria-hidden={purchaseVisible}
-      inert={purchaseVisible}
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-kraft/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(26,21,18,0.12)] backdrop-blur-md transition-transform duration-200 md:hidden ${purchaseVisible || overlayOpen ? "pointer-events-none translate-y-full" : "translate-y-0"}`}
+      aria-hidden={purchaseVisible || overlayOpen}
+      inert={purchaseVisible || overlayOpen}
     >
       <div className="mx-auto flex max-w-xl items-center gap-3">
         <div className="min-w-0 flex-1">
@@ -361,10 +387,10 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
         </div>
         <button
           type="button"
-          onClick={handleAdd}
+          onClick={handleStickyAction}
           disabled={!canAdd}
           className="min-h-12 shrink-0 rounded-full bg-orange px-5 text-[12px] tracking-[0.04em] text-white uppercase transition-colors hover:bg-orange-dark disabled:cursor-not-allowed disabled:bg-alt disabled:text-body-muted"
-        >{!canAdd ? t("coffee.outOfStock") : t("productDetail.addToBag", "Add to bag")}</button>
+        >{!canAdd ? t("coffee.outOfStock") : purchaseVisible ? t("productDetail.addToBag", "Add to bag") : t("productDetail.chooseOptions", "Choose options")}</button>
       </div>
     </div>
     </>

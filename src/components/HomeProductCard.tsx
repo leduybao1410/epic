@@ -1,26 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { Bean } from "@/lib/data";
-import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { QuickViewModal } from "@/components/QuickViewModal";
-import { beanToGaItem, trackSelectItem } from "@/lib/analytics";
+import { beanToGaItem, trackSelectItem, trackUxClick } from "@/lib/analytics";
 import { localizedProductCopy } from "@/lib/product-copy";
 
-/**
- * Product card for the homepage's "Best sellers" and "Featured beans"
- * sections — mirrors BeanCard in CoffeeShop.tsx (same image treatment, price
- * row, add-to-bag button with a brief "Added ✓" pulse) so the homepage grid
- * and the shop grid feel like the same component family, plus two things
- * BeanCard doesn't have: a bestSeller ribbon (shown for the Best sellers
- * row only) and a "Quick view" trigger that appears over the image on
- * hover/focus and opens QuickViewModal — a minimal grind + add-to-bag
- * dialog — without leaving the homepage.
- */
 export function HomeProductCard({
   bean,
   showBestSellerBadge = false,
@@ -28,58 +17,30 @@ export function HomeProductCard({
 }: {
   bean: Bean;
   showBestSellerBadge?: boolean;
-  /** GA4 item_list_name — which homepage section this card belongs to. */
   listName?: string;
 }) {
-  const { addToBag } = useCart();
   const { t, locale, translations } = useI18n();
   const copy = localizedProductCopy(bean, translations, t, locale);
   const localizedPath = useLocalizedPath();
-  const [justAdded, setJustAdded] = useState(false);
   const [quickViewOpen, setQuickViewOpen] = useState(false);
-  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const quickViewTriggerRef = useRef<HTMLButtonElement>(null);
+  const productPath = localizedPath(`/coffee/${bean.slug}`);
 
-  useEffect(() => {
-    return () => {
-      if (resetTimer.current) clearTimeout(resetTimer.current);
-    };
-  }, []);
-
-  function handleAdd(e: React.MouseEvent) {
-    // Card is a Link to the product detail page — the add-to-bag button
-    // sits inside it, so stop the click from bubbling into a navigation.
-    e.preventDefault();
-    e.stopPropagation();
-    addToBag(bean);
-    setJustAdded(true);
-    if (resetTimer.current) clearTimeout(resetTimer.current);
-    resetTimer.current = setTimeout(() => setJustAdded(false), 1500);
-  }
-
-  function handleQuickView(e: React.MouseEvent) {
-    e.preventDefault();
-    e.stopPropagation();
+  function openQuickView() {
+    trackUxClick("quick_view", "home_product_card", locale);
     setQuickViewOpen(true);
   }
 
   return (
-    <>
-      <Link
-        href={localizedPath(`/coffee/${bean.slug}`)}
-        onClick={() => trackSelectItem(beanToGaItem(bean), listName)}
-        className="group flex h-full flex-col"
-      >
-        <div
-          className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted transition-shadow duration-300 group-hover:shadow-lift ${
-            bean.image ? "bg-black" : "bg-alt"
-          } ${justAdded ? "animate-add-flash-ring" : ""}`}
+    <article className="group flex h-full flex-col">
+      <div className="relative">
+        <Link
+          href={productPath}
+          onClick={() => trackSelectItem(beanToGaItem(bean), listName)}
+          aria-label={copy.name}
+          className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted transition-shadow duration-300 group-hover:shadow-lift ${bean.image ? "bg-black" : "bg-alt"}`}
           style={{ opacity: bean.inStock ? 1 : 0.5 }}
         >
-          {showBestSellerBadge && (
-            <span className="absolute top-3 left-3 z-10 rounded-full bg-orange px-[9px] py-1 text-[10px] tracking-[0.1em] text-white uppercase">
-              {t("coffee.bestSeller")}
-            </span>
-          )}
           {bean.image ? (
             <Image
               src={bean.image}
@@ -88,63 +49,30 @@ export function HomeProductCard({
               sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, (max-width: 1280px) 25vw, 20vw"
               className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
             />
-          ) : (
-            <span>[ bag — {copy.name} ]</span>
-          )}
-          {!bean.inStock && (
-            <span className="absolute top-3 right-3 rounded-full bg-ink px-[9px] py-1 text-[10px] tracking-[0.1em] text-kraft uppercase">
-              {t("coffee.outOfStock")}
-            </span>
-          )}
-          {/* Quick view trigger — invisible until the image is hovered
-              (or the button gets keyboard focus), then fades/slides in
-              over the photo. Opens QuickViewModal for this bean. */}
-          <div className="absolute inset-0 flex items-center justify-center bg-ink/0 opacity-0 transition-all duration-200 group-hover:bg-ink/25 group-hover:opacity-100 focus-within:bg-ink/25 focus-within:opacity-100">
-            <button
-              type="button"
-              onClick={handleQuickView}
-              className="translate-y-2 cursor-pointer rounded-full bg-kraft px-4 py-[9px] font-mono text-[11px] tracking-[0.08em] text-ink uppercase shadow-lg transition-transform duration-200 group-hover:translate-y-0 hover:bg-white"
-            >
-              {t("coffee.quickView", "Quick view")}
-            </button>
-          </div>
-        </div>
-        <div className="mt-4 font-mono text-[11px] tracking-[0.12em] text-orange-dark">
-          {bean.origin}
-        </div>
-        <div className="mt-1 mb-0.5 font-display text-[27px] group-hover:text-orange">
-          {copy.name}
-        </div>
-        <div className="mb-3 text-[14px] text-body-muted">
-          {copy.notes}
-        </div>
-        <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
-          <span className="font-mono text-[15px]">{bean.price}</span>
-          <button
-            type="button"
-            onClick={handleAdd}
-            disabled={!bean.inStock}
-            aria-live="polite"
-            className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[12px] tracking-[0.08em] uppercase transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:text-body-muted ${
-              justAdded
-                ? "bg-ink text-kraft"
-                : "text-orange hover:bg-alt hover:text-ink disabled:hover:bg-transparent"
-            }`}
-          >
-            {bean.inStock
-              ? justAdded
-                ? t("coffee.added", "Added ✓")
-                : t("coffee.addToBag")
-              : t("coffee.outOfStock")}
-          </button>
-        </div>
+          ) : <span>[ bag — {copy.name} ]</span>}
+          {showBestSellerBadge && <span className="absolute top-3 left-3 z-10 rounded-full bg-orange px-[9px] py-1 text-[10px] tracking-[0.1em] text-white uppercase">{t("coffee.bestSeller")}</span>}
+          {!bean.inStock && <span className="absolute top-3 right-3 rounded-full bg-ink px-[9px] py-1 text-[10px] tracking-[0.1em] text-kraft uppercase">{t("coffee.outOfStock")}</span>}
+        </Link>
+        <button
+          ref={quickViewTriggerRef}
+          type="button"
+          onClick={openQuickView}
+          disabled={!bean.inStock}
+          className="absolute right-3 bottom-3 left-3 min-h-11 cursor-pointer rounded-full bg-kraft/95 px-4 py-2 font-mono text-[11px] tracking-[0.08em] text-ink uppercase shadow-soft transition-opacity hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 sm:left-auto sm:min-w-11"
+        >
+          {t("coffee.quickView", "Choose options")}
+        </button>
+      </div>
+      <Link href={productPath} onClick={() => trackSelectItem(beanToGaItem(bean), listName)} className="mt-4 flex flex-1 flex-col">
+        <span className="font-mono text-[11px] tracking-[0.12em] text-orange-dark">{bean.origin}</span>
+        <span className="mt-1 mb-0.5 font-display text-[27px] transition-colors group-hover:text-orange">{copy.name}</span>
+        <span className="mb-3 text-[14px] text-body-muted">{copy.notes}</span>
+        <span className="mt-auto border-t border-border pt-3 font-mono text-[15px]">{bean.price}</span>
       </Link>
-      <QuickViewModal
-        bean={bean}
-        open={quickViewOpen}
-        onClose={() => setQuickViewOpen(false)}
-        listName={listName}
-      />
-    </>
+      <QuickViewModal bean={bean} open={quickViewOpen} onClose={() => {
+        setQuickViewOpen(false);
+        requestAnimationFrame(() => quickViewTriggerRef.current?.focus());
+      }} listName={listName} />
+    </article>
   );
 }

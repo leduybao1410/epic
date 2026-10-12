@@ -4,6 +4,21 @@ export type PurchaseVariation = {
   weightGrams: number;
 } | null;
 
+export function resolveProductType(
+  productType: "simple" | "variable" | undefined,
+  variationCount: number,
+): "simple" | "variable" | "unknown" {
+  if (productType) return productType;
+  return variationCount > 0 ? "variable" : "unknown";
+}
+
+export function formatWeight(grams: number): string {
+  if (!Number.isFinite(grams) || grams <= 0) return "";
+  if (grams < 1000) return `${grams}g`;
+  const kg = grams / 1000;
+  return `${kg % 1 === 0 ? kg : kg.toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}kg`;
+}
+
 export function getPurchaseSummary({
   beanInStock,
   hasVariations,

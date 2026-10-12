@@ -9,6 +9,8 @@ import {
   GA_CONSENT_EVENT,
   GA_MEASUREMENT_ID,
   hasAnalyticsConsent,
+  initializeGoogleTag,
+  trackEvent,
   trackWebVitals,
 } from "@/lib/analytics";
 
@@ -51,6 +53,7 @@ export function GoogleAnalytics() {
 
     const onConsentChange = (event: Event) => {
       const detail = (event as CustomEvent<"granted" | "denied">).detail;
+      if (detail === "granted") initializeGoogleTag();
       setAnalyticsAllowed(detail === "granted");
       window.gtag?.("consent", "update", {
         analytics_storage: detail === "granted" ? "granted" : "denied",
@@ -72,7 +75,7 @@ export function GoogleAnalytics() {
     const campaign = new URLSearchParams(campaignValues);
     const campaignQuery = campaign.toString();
     const pageLocation = `${currentUrl.origin}${pathname}${campaignQuery ? `?${campaignQuery}` : ""}`;
-    window.gtag?.("event", "page_view", {
+    trackEvent("page_view", {
       page_path: pathname,
       page_location: pageLocation,
       page_title: document.title,
@@ -81,26 +84,8 @@ export function GoogleAnalytics() {
 
   if (!GA_MEASUREMENT_ID || !analyticsAllowed) return null;
 
-  const initScript = `
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function gtag(){ dataLayer.push(arguments); }
-    gtag('consent', 'default', {
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-      analytics_storage: 'granted'
-    });
-    gtag('js', new Date());
-    gtag('config', '${GA_MEASUREMENT_ID}', { send_page_view: false });
-  `;
-
   return (
     <>
-      <Script
-        id="gtag-init"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{ __html: initScript }}
-      />
       <Script
         id="gtag-js"
         src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}

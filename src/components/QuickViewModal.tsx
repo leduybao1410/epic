@@ -1,39 +1,36 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import Image from "next/image";
-import type { Bean, GrindType, RoastType } from "@/lib/data";
-import { DEFAULT_GRIND, DEFAULT_ROASTING, GRIND_OPTIONS, PACK_OPTIONS, ROASTING_OPTIONS } from "@/lib/data";
+import type { Bean, GrindType, PackVariation, RoastType } from "@/lib/data";
+import { DEFAULT_GRIND, DEFAULT_ROASTING, GRIND_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
-import { beanToGaItem, trackSelectItem, trackViewItem } from "@/lib/analytics";
+import { GA_CONSENT_EVENT, beanToGaItem, trackSelectItem, trackUxClick, trackViewItem } from "@/lib/analytics";
 import { localizedProductCopy } from "@/lib/product-copy";
+import { fetchProductVariations } from "@/lib/product-variations-client";
+import { formatWeight, getPurchaseSummary, resolveProductType } from "@/lib/product-purchase-model";
+import { setUiOverlayActive } from "@/lib/ui-overlays";
 
 const subscribeToNothing = () => () => {};
 const getClientPortalReady = () => true;
 const getServerPortalReady = () => false;
 
 /**
- * Minimal "quick view" purchase modal — opened by hovering a home-page
- * product card's image (see HomeProductCard.tsx) without leaving the page.
+ * Quick view purchase modal — opened by touch or click from a product card.
  * Mirrors ProductPurchase.tsx's grind/pack/add-to-bag logic (product detail
  * page) in a compact dialog: no gallery, description or related products,
  * just enough to add the right line to the bag. "View full details" links
  * out to the real product detail page for anyone who wants the complete
  * picture.
  *
- * Always uses the PACK_OPTIONS quantity-multiplier fallback, never a real
- * WooCommerce variation picker — `bean` here comes from getBestSellers()/
- * getFeaturedProducts() (src/lib/products.ts), which deliberately don't
- * fetch per-product variations (that's an extra API call per product,
- * only worth it on the product detail page where the picker is actually
- * shown), so `bean.variations` is always empty at this call site. Someone
- * who wants a real per-size price sees it via "View full details" instead.
+ * Variable products load their real WooCommerce options only when this modal
+ * opens. Simple products use the selected number of base-size bags.
  *
  * Kept mounted (one per HomeProductCard) rather than conditionally rendered
  * so it can fade/scale in and out, the same pattern CartSidebar.tsx uses for
@@ -57,7 +54,15 @@ export function QuickViewModal({
   const localizedPath = useLocalizedPath();
   const [grind, setGrind] = useState<GrindType>(DEFAULT_GRIND);
   const [roasting, setRoasting] = useState<RoastType>(DEFAULT_ROASTING);
-  const [packSize, setPackSize] = useState<number>(PACK_OPTIONS[0]?.value ?? 1);
+  const [quantity, setQuantity] = useState(1);
+  const [loadedVariations, setLoadedVariations] = useState<PackVariation[]>(bean.variations);
+  const [selectedVariationId, setSelectedVariationId] = useState<number | null>(
+    (bean.variations.find((variation) => variation.inStock) ?? bean.variations[0])?.variationId ?? null,
+  );
+  const [variationStatus, setVariationStatus] = useState<"idle" | "ready" | "error">(
+    bean.variations.length > 0 ? "ready" : "idle",
+  );
+  const [retryKey, setRetryKey] = useState(0);
   const [justAdded, setJustAdded] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
@@ -67,22 +72,47 @@ export function QuickViewModal({
     getServerPortalReady,
   );
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
   const prevOpenRef = useRef(false);
+  const openSessionRef = useRef(0);
+  const trackedSessionRef = useRef(0);
+  const productType = resolveProductType(bean.productType, bean.variations.length);
+  const [lastBeanId, setLastBeanId] = useState(bean.id);
+  if (bean.id !== lastBeanId) {
+    setLastBeanId(bean.id);
+    setSelectedImage(0);
+    setZoomOpen(false);
+    setQuantity(1);
+    setLoadedVariations(bean.variations);
+    setSelectedVariationId((bean.variations.find((variation) => variation.inStock) ?? bean.variations[0])?.variationId ?? null);
+    setVariationStatus(bean.variations.length > 0 ? "ready" : "idle");
+  }
+  const sortedVariations = useMemo(
+    () => [...loadedVariations].sort((a, b) => a.weightGrams - b.weightGrams),
+    [loadedVariations],
+  );
+  const selectedVariation = sortedVariations.find((v) => v.variationId === selectedVariationId) ?? null;
 
   // Same fallback as the product detail page's galleryImages: prefer the
   // full images[] from WooCommerce, fall back to the single `image` field.
   const galleryImages = bean.images.length > 0 ? bean.images : bean.image ? [bean.image] : [];
   const activeImage = galleryImages[selectedImage] ?? bean.image ?? null;
 
-  // Reset back to the primary photo each time a different product opens.
   useEffect(() => {
-    setSelectedImage(0);
-    setZoomOpen(false);
-  }, [bean.slug]);
-
-  useEffect(() => {
-    if (!open) setZoomOpen(false);
-  }, [open]);
+    if (!open || productType !== "variable" || bean.variations.length > 0) return;
+    let cancelled = false;
+    fetchProductVariations(bean.id).then((variations) => {
+      if (cancelled) return;
+      const sorted = [...variations].sort((a, b) => a.weightGrams - b.weightGrams);
+      setLoadedVariations(sorted);
+      setSelectedVariationId((sorted.find((v) => v.inStock) ?? sorted[0])?.variationId ?? null);
+      setVariationStatus("ready");
+    }).catch(() => {
+      if (!cancelled) setVariationStatus("error");
+    });
+    return () => { cancelled = true; };
+  }, [bean.id, bean.variations, open, productType, retryKey]);
 
   useEffect(() => {
     return () => {
@@ -90,44 +120,101 @@ export function QuickViewModal({
     };
   }, []);
 
-  // GA4 — selecting an item from a list (open = quick view) and viewing it.
-  // Only fires on the open transition, not on every re-render while open.
+  // Record the current quick view once per opening. A late consent grant
+  // records the state the customer is viewing, never pre-consent history.
   useEffect(() => {
     if (open && !prevOpenRef.current) {
-      trackSelectItem(beanToGaItem(bean), listName);
-      trackViewItem(beanToGaItem(bean, packSize, grind, undefined, roasting));
+      openSessionRef.current += 1;
     }
     prevOpenRef.current = open;
-  }, [open, bean, listName, packSize, grind, roasting]);
+    const trackCurrentView = () => {
+      if (!open || trackedSessionRef.current === openSessionRef.current) return;
+      if (productType === "variable" && variationStatus !== "ready") return;
+      const accepted = trackSelectItem(beanToGaItem(bean), listName) && trackViewItem(
+        beanToGaItem(bean, quantity, grind, selectedVariation, roasting),
+      );
+      if (accepted) trackedSessionRef.current = openSessionRef.current;
+    };
+    trackCurrentView();
+    const onConsentChange = (event: Event) => {
+      if ((event as CustomEvent<"granted" | "denied">).detail === "granted") trackCurrentView();
+    };
+    window.addEventListener(GA_CONSENT_EVENT, onConsentChange);
+    return () => window.removeEventListener(GA_CONSENT_EVENT, onConsentChange);
+  }, [open, bean, listName, quantity, grind, selectedVariation, roasting, productType, variationStatus]);
 
   useEffect(() => {
     if (!open) return;
+    setUiOverlayActive(`quick-view-${bean.id}`, true);
     document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
     return () => {
+      setUiOverlayActive(`quick-view-${bean.id}`, false);
       document.body.style.overflow = "";
     };
-  }, [open]);
+  }, [bean.id, open]);
+
+  function handleClose() {
+    setZoomOpen(false);
+    onClose();
+  }
 
   useEffect(() => {
     if (!open) return;
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key !== "Escape") return;
-      if (zoomOpen) setZoomOpen(false);
-      else onClose();
+      if (e.key === "Escape") {
+        if (zoomOpen) setZoomOpen(false);
+        else onClose();
+        return;
+      }
+      if (e.key !== "Tab" || zoomOpen) return;
+      const controls = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose, zoomOpen]);
 
   function handleAdd() {
-    addToBag(bean, packSize, grind, roasting);
+    if (!bean.inStock || (productType === "unknown") ||
+      (productType === "variable" && (!selectedVariation || !selectedVariation.inStock))) return;
+    trackUxClick("add_to_cart", "quick_view", locale);
+    if (productType === "variable" && selectedVariation) {
+      addToBag(bean, quantity, grind, roasting, selectedVariation);
+    } else {
+      addToBag(bean, quantity, grind, roasting);
+    }
     setJustAdded(true);
     if (resetTimer.current) clearTimeout(resetTimer.current);
     resetTimer.current = setTimeout(() => setJustAdded(false), 1500);
   }
 
-  const totalPrice = formatVnd(parseVndPrice(bean.price) * packSize);
-  const addLabel = !bean.inStock
+  const purchaseSummary = getPurchaseSummary({
+    beanInStock: bean.inStock,
+    hasVariations: productType === "variable",
+    variation: selectedVariation,
+    baseUnitPrice: parseVndPrice(bean.price),
+    baseWeightGrams: bean.weightGrams,
+    simplePackSize: productType === "simple" ? quantity : 1,
+    quantity: productType === "simple" ? 1 : quantity,
+    wholesaleUnitPrice: wholesaleTierUnitPrice(bean, selectedVariation?.weightGrams ?? 0, quantity),
+  });
+  const totalPrice = formatVnd(purchaseSummary.total);
+  const variationsLoading = open && productType === "variable" && variationStatus === "idle";
+  const canAdd = productType !== "unknown" &&
+    (productType !== "variable" || variationStatus === "ready") && purchaseSummary.canAdd;
+  const addLabel = !canAdd
     ? t("coffee.outOfStock")
     : justAdded
       ? t("coffee.added", "Added ✓")
@@ -144,15 +231,17 @@ export function QuickViewModal({
         open ? "" : "pointer-events-none"
       }`}
       aria-hidden={!open}
+      inert={!open}
     >
       <div
-        onClick={onClose}
+        onClick={handleClose}
         aria-hidden="true"
         className={`absolute inset-0 bg-ink/50 transition-opacity duration-300 ${
           open ? "opacity-100" : "opacity-0"
         }`}
       />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={copy.name}
@@ -161,10 +250,11 @@ export function QuickViewModal({
         }`}
       >
         <button
+          ref={closeButtonRef}
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           aria-label={t("nav.closeMenu", "Close")}
-          className="absolute top-4 right-4 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-kraft/90 text-ink"
+          className="absolute top-4 right-4 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-kraft/90 text-ink"
         >
           <svg
             width="16"
@@ -250,7 +340,7 @@ export function QuickViewModal({
             {bean.origin}
           </div>
           <div className="mt-1 font-display text-[26px] leading-tight">{copy.name}</div>
-          <div className="mt-1 font-mono text-[15px]">{bean.price}</div>
+          <div className="mt-1 font-mono text-[15px]">{formatVnd(purchaseSummary.unitPrice)}</div>
           <div className="mt-2 text-[13px] leading-[1.5] text-body-muted">
             {copy.notes}
           </div>
@@ -267,7 +357,7 @@ export function QuickViewModal({
                   onClick={() => setGrind(opt.value)}
                   disabled={!bean.inStock}
                   aria-pressed={grind === opt.value}
-                  className={`cursor-pointer rounded-full border px-3 py-[6px] text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                  className={`min-h-11 cursor-pointer rounded-full border px-4 py-2 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                     grind === opt.value
                       ? "border-ink bg-ink text-kraft"
                       : "border-border-strong text-ink hover:border-ink"
@@ -291,7 +381,7 @@ export function QuickViewModal({
                   onClick={() => setRoasting(opt.value)}
                   disabled={!bean.inStock}
                   aria-pressed={roasting === opt.value}
-                  className={`cursor-pointer rounded-full border px-3 py-[6px] text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                  className={`min-h-11 cursor-pointer rounded-full border px-4 py-2 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                     roasting === opt.value
                       ? "border-ink bg-ink text-kraft"
                       : "border-border-strong text-ink hover:border-ink"
@@ -303,49 +393,49 @@ export function QuickViewModal({
             </div>
           </div>
 
-          {/* Same "only show if there's an actual choice" rule as
-              ProductPurchase.tsx / CartSidebar.tsx — skipped while
-              PACK_OPTIONS has a single entry. */}
-          {PACK_OPTIONS.length > 1 && (
+          {productType === "variable" && (
             <div className="mt-3">
               <div className="mb-2 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
                 {t("productDetail.packLabel", "Pack size")}
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {PACK_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setPackSize(opt.value)}
-                    disabled={!bean.inStock}
-                    aria-pressed={packSize === opt.value}
-                    className={`cursor-pointer rounded-full border px-3 py-[6px] text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                      packSize === opt.value
-                        ? "border-ink bg-ink text-kraft"
-                        : "border-border-strong text-ink hover:border-ink"
-                    }`}
-                  >
-                    {t(opt.labelKey, opt.fallback)}
-                  </button>
-                ))}
-              </div>
+              {variationsLoading && <p role="status" className="text-[13px] text-body-muted">{t("productDetail.optionsLoading", "Loading prices…")}</p>}
+              {variationStatus === "error" && (
+                <div role="alert" className="space-y-2 text-[13px] text-orange-dark">
+                  <p>{t("productDetail.optionsLoadError", "Could not load pack prices.")}</p>
+                  <button type="button" onClick={() => { trackUxClick("retry_variations", "quick_view", locale); setVariationStatus("idle"); setRetryKey((key) => key + 1); }} className="min-h-11 rounded-full border border-border-strong px-4 underline">{t("checkout.retry", "Try again")}</button>
+                </div>
+              )}
+              {variationStatus === "ready" && sortedVariations.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {sortedVariations.map((variation) => (
+                    <button key={variation.variationId} type="button" onClick={() => setSelectedVariationId(variation.variationId)} disabled={!variation.inStock} aria-pressed={selectedVariationId === variation.variationId} className={`min-h-11 cursor-pointer rounded-full border px-4 py-2 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${selectedVariationId === variation.variationId ? "border-ink bg-ink text-kraft" : "border-border-strong text-ink hover:border-ink"}`}>
+                      {variation.weightLabel} · {formatVnd(parseVndPrice(variation.price))}
+                      {!variation.inStock ? ` · ${t("coffee.outOfStock")}` : ""}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {variationStatus === "ready" && sortedVariations.length === 0 && <p className="text-[13px] text-body-muted">{t("productDetail.optionsUnavailable", "No pack sizes are available. View the product details for help.")}</p>}
             </div>
           )}
+          {productType === "unknown" && <p className="mt-3 text-[13px] text-body-muted">{t("productDetail.optionsUnavailable", "View the product details to confirm available options.")}</p>}
 
-          {/* Free-form quantity entry alongside the PACK_OPTIONS shortcuts
-              above — packSize doubles as quantity here (see the class doc
-              comment), so the stepper just writes straight into it. */}
           <div className="mt-3">
             <div className="mb-2 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
               {t("productDetail.quantityLabel", "Quantity")}
             </div>
-            <QuantityStepper value={packSize} onChange={setPackSize} />
+            <QuantityStepper value={quantity} onChange={setQuantity} />
+            <p className="mt-1 text-[12px] text-body-muted">
+              {productType === "variable" && selectedVariation
+                ? `${selectedVariation.weightLabel} × ${quantity} · ${formatWeight(purchaseSummary.weightGrams)}`
+                : `${formatWeight(bean.weightGrams)} × ${quantity} · ${formatWeight(purchaseSummary.weightGrams)}`}
+            </p>
           </div>
 
           <button
             type="button"
             onClick={handleAdd}
-            disabled={!bean.inStock}
+            disabled={!canAdd}
             aria-live="polite"
             className={`mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-[13px] text-[13px] tracking-[0.08em] uppercase transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:bg-alt disabled:text-body-muted ${
               justAdded ? "bg-ink text-kraft" : "bg-orange text-white hover:opacity-90"
@@ -391,7 +481,7 @@ export function QuickViewModal({
             type="button"
             onClick={() => setZoomOpen(false)}
             aria-label={t("nav.closeMenu", "Close")}
-            className="absolute top-4 right-4 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-kraft/90 text-ink"
+            className="absolute top-4 right-4 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-kraft/90 text-ink"
           >
             <svg
               width="16"

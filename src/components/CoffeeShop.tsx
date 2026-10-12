@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
+import { useMemo, useState } from "react";
 import { coffeeFilters, type Bean } from "@/lib/data";
-import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
-import { useLocalizedPath } from "@/hooks/useLocalizedPath";
-import { beanToGaItem, trackSelectItem, trackViewItemList } from "@/lib/analytics";
-import { localizedProductCopy } from "@/lib/product-copy";
+import { trackUxClick } from "@/lib/analytics";
+import { HomeProductCard } from "@/components/HomeProductCard";
+import { ProductListAnalytics } from "@/components/ProductListAnalytics";
 
 const ALL = "All";
 
@@ -133,8 +130,7 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
   const [process, setProcessFilter] = useState(ALL);
   const [elevation, setElevation] = useState(ALL);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const { addToBag } = useCart();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   const varietyOptions = useMemo(() => collectOptions(beans, (b) => b.variety), [beans]);
   const countryOptions = useMemo(() => collectOptions(beans, (b) => b.country), [beans]);
@@ -157,18 +153,6 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
     [active, variety, country, process, elevation, beans],
   );
 
-  // GA4 — view_item_list for the grid as it currently stands. Refires when
-  // the visible set changes (a filter narrowing the list is a new list view),
-  // deduped by the concatenated slugs so re-renders don't spam the event.
-  const lastListKeyRef = useRef<string | null>(null);
-  useEffect(() => {
-    if (visibleBeans.length === 0) return;
-    const key = visibleBeans.map((b) => b.slug).join(",");
-    if (key === lastListKeyRef.current) return;
-    lastListKeyRef.current = key;
-    trackViewItemList(visibleBeans.map((b) => beanToGaItem(b)), "Shop grid");
-  }, [visibleBeans]);
-
   // Counts only the secondary (dropdown) filters — the primary Single
   // Origin/Signature/Blend row stays visible above the dropdown at all
   // times, so it doesn't need to be reflected in the toggle's badge.
@@ -186,12 +170,12 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
 
   return (
     <div>
-      <div className="border-b border-border px-5 md:px-14 pt-[76px] pb-10">
+      <div className="border-b border-border px-5 pt-12 pb-8 md:px-14 md:pt-[76px] md:pb-10">
         <div className="eyebrow text-orange-dark">{t("coffee.eyebrow")}</div>
-        <h1 className="my-[14px] font-display text-[68px] leading-[1.02] font-normal">
+        <h1 className="my-[10px] font-display text-[clamp(2.8rem,12vw,4.25rem)] leading-[1.02] font-normal md:my-[14px] md:text-[68px]">
           {t("coffee.title")}
         </h1>
-        <p className="max-w-[620px] text-[17px] leading-[1.6] text-body">
+        <p className="max-w-[620px] text-[15px] leading-[1.6] text-body md:text-[17px]">
           {t("coffee.body")}
         </p>
         <div className="mt-[30px] flex flex-wrap gap-[10px]">
@@ -201,8 +185,8 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
               <button
                 key={f}
                 type="button"
-                onClick={() => setActive(f)}
-                className={`cursor-pointer rounded-full border border-border-strong px-[18px] py-[9px] font-mono text-[12px] tracking-[0.06em] uppercase transition-colors ${
+                onClick={() => { setActive(f); trackUxClick("catalog_filter", "catalog", locale); }}
+                className={`min-h-11 cursor-pointer rounded-full border border-border-strong px-[18px] py-[9px] font-mono text-[12px] tracking-[0.06em] uppercase transition-colors ${
                   isActive
                     ? "border-ink bg-ink text-kraft"
                     : "bg-transparent text-body hover:border-ink"
@@ -221,7 +205,7 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
             term in WooCommerce shows up here automatically. */}
         <button
           type="button"
-          onClick={() => setFiltersOpen((open) => !open)}
+          onClick={() => { setFiltersOpen((open) => !open); trackUxClick("catalog_filter", "catalog", locale); }}
           aria-expanded={filtersOpen}
           className={`mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-[9px] font-mono text-[12px] tracking-[0.06em] uppercase transition-colors ${
             filtersOpen
@@ -306,11 +290,15 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-x-7 gap-y-8 px-5 md:px-14 pt-12 pb-24 sm:grid-cols-2 md:grid-cols-4">
-          {visibleBeans.map((b) => (
-            <BeanCard key={b.slug} bean={b} onAdd={() => addToBag(b)} />
-          ))}
-        </div>
+        <>
+          <div className="px-5 pt-7 font-mono text-[12px] text-body-muted md:px-14" aria-live="polite">
+            {t("coffee.resultCount", "{} coffees").replace("{}", String(visibleBeans.length))}
+          </div>
+          <ProductListAnalytics beans={visibleBeans} listName="Shop grid" />
+          <div className="grid grid-cols-1 gap-x-7 gap-y-8 px-5 md:px-14 pt-5 pb-24 sm:grid-cols-2 md:grid-cols-4">
+            {visibleBeans.map((bean) => <HomeProductCard key={bean.slug} bean={bean} listName="Shop grid" />)}
+          </div>
+        </>
       )}
     </div>
   );
@@ -337,7 +325,7 @@ function FilterChipGroup({
   active: string;
   onChange: (value: string) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   if (options.length < 2) return null;
 
   return (
@@ -355,9 +343,9 @@ function FilterChipGroup({
           <button
             key={opt}
             type="button"
-            onClick={() => onChange(opt)}
+            onClick={() => { onChange(opt); trackUxClick("catalog_filter", "catalog", locale); }}
             style={isActive ? { backgroundColor: color, borderColor: color } : undefined}
-            className={`cursor-pointer rounded-full border px-3 py-[6px] font-mono text-[11px] tracking-[0.04em] transition-colors ${
+            className={`min-h-11 cursor-pointer rounded-full border px-3 py-[6px] font-mono text-[11px] tracking-[0.04em] transition-colors ${
               isActive
                 ? "text-white"
                 : "border-border-strong bg-transparent text-body hover:border-ink"
@@ -368,94 +356,5 @@ function FilterChipGroup({
         );
       })}
     </div>
-  );
-}
-
-function BeanCard({ bean, onAdd }: { bean: Bean; onAdd: () => void }) {
-  const { t, locale, translations } = useI18n();
-  const copy = localizedProductCopy(bean, translations, t, locale);
-  const localizedPath = useLocalizedPath();
-  const [justAdded, setJustAdded] = useState(false);
-  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (resetTimer.current) clearTimeout(resetTimer.current);
-    };
-  }, []);
-
-  function handleAdd(e: React.MouseEvent) {
-    // Card is a Link to the product detail page — the add-to-bag button
-    // sits inside it, so stop the click from bubbling into a navigation.
-    e.preventDefault();
-    e.stopPropagation();
-    onAdd();
-    setJustAdded(true);
-    if (resetTimer.current) clearTimeout(resetTimer.current);
-    resetTimer.current = setTimeout(() => setJustAdded(false), 1500);
-  }
-
-  return (
-    <Link
-      href={localizedPath(`/coffee/${bean.slug}`)}
-      onClick={() => trackSelectItem(beanToGaItem(bean), "Shop grid")}
-      className="group flex h-full flex-col"
-    >
-      <div
-        className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl font-mono text-[12px] text-muted transition-shadow duration-300 group-hover:shadow-lift ${
-          bean.image ? "bg-black" : "bg-alt"
-        } ${justAdded ? "animate-add-flash-ring" : ""}`}
-        style={{ opacity: bean.inStock ? 1 : 0.5 }}
-      >
-        {bean.image ? (
-          <Image
-            src={bean.image}
-            alt={copy.name}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
-            className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <span>[ bag — {copy.name} ]</span>
-        )}
-        <span className="absolute top-3 left-3 rounded-full border border-kraft/60 bg-kraft/90 px-[9px] py-1 text-[10px] tracking-[0.1em] text-ink uppercase backdrop-blur-sm">
-          {t(`coffee.filters.${bean.tag}`)}
-        </span>
-        {!bean.inStock && (
-          <span className="absolute top-3 right-3 rounded-full bg-ink px-[9px] py-1 text-[10px] tracking-[0.1em] text-kraft uppercase">
-            {t("coffee.outOfStock")}
-          </span>
-        )}
-      </div>
-      <div className="mt-4 font-mono text-[11px] tracking-[0.12em] text-orange-dark">
-        {bean.origin}
-      </div>
-      <div className="mt-1 mb-0.5 font-display text-[26px] transition-colors group-hover:text-orange">
-        {copy.name}
-      </div>
-      <div className="mb-3 min-h-[38px] text-[13px] leading-[1.5] text-body-muted">
-        {copy.notes}
-      </div>
-      <div className="mt-auto flex items-center justify-between border-t border-border pt-3">
-        <span className="font-mono text-[15px]">{bean.price}</span>
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={!bean.inStock}
-          aria-live="polite"
-          className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[12px] tracking-[0.08em] uppercase transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:text-body-muted ${
-            justAdded
-              ? "bg-ink text-kraft"
-              : "text-orange hover:bg-alt hover:text-ink disabled:hover:bg-transparent"
-          }`}
-        >
-          {bean.inStock
-            ? justAdded
-              ? t("coffee.added", "Added ✓")
-              : t("coffee.addToBag")
-            : t("coffee.outOfStock")}
-        </button>
-      </div>
-    </Link>
   );
 }

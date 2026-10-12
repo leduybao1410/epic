@@ -53,7 +53,7 @@
       "eyebrow": "Nông trại · Xưởng rang · Tách cà phê",
       "title": "Một câu chuyện, kể thật từ trái cà phê đến tách cà phê.",
       "body1": "Epic bắt đầu xưởng rang tại Sài Gòn từ năm 2014 và pha theo yêu cầu ngay tại quầy. Chúng tôi tìm nguồn cà phê single origin từ một mạng lưới có thật, có danh mục rõ ràng — không phải màn kịch “direct trade”.",
-      "quote": "“Bốn lô cà phê single origin, mười dòng sản phẩm bán lẻ, năm loại pour-over trên bảng menu.”",
+      "quote": "“Cà phê single origin và blend đặc trưng, cùng năm món pour-over trên bảng menu.”",
       "mosaic": {
         "farm": "Nông trại",
         "roastery": "Xưởng rang",
@@ -63,14 +63,6 @@
         "cupAlt": "Phễu pour-over xếp dọc quầy bar của quán"
       }
     },
-    "featured": {
-      "title": "Cà phê nổi bật",
-      "viewAll": "Xem tất cả 10 dòng sản phẩm →"
-    },
-    "bestSellers": {
-      "title": "Bán chạy nhất",
-      "viewAll": "Xem tất cả 10 dòng sản phẩm →"
-    },
     "brewVideo": {
       "eyebrow": "Xem · Từ xưởng rang",
       "title": "Cách chúng tôi làm — Epic Coffee Roaster",
@@ -78,7 +70,7 @@
     },
     "brewShowcase": {
       "title": "Chọn theo cách bạn pha",
-      "viewAll": "Xem tất cả 10 dòng sản phẩm →",
+      "viewAll": "Xem tất cả cà phê →",
       "body": "Pour over, phin, hay cold brew — chọn cách bạn pha cà phê tại nhà, chúng tôi sẽ gợi ý loại hạt phù hợp.",
       "pourOver": "Pour Over",
       "phin": "Phin",
@@ -135,7 +127,7 @@
   "coffee": {
     "eyebrow": "Cửa hàng · Nguyên hạt & xay sẵn",
     "title": "Cà phê của chúng tôi",
-    "body": "Mười dòng sản phẩm tự rang — từ Robusta Natural dùng hàng ngày đến các loại single origin và blend đặc trưng. Rang theo đơn, giao hàng khắp Việt Nam.",
+    "body": "Khám phá cà phê EPIC tự rang — từ Robusta Natural dùng hằng ngày đến single origin và blend đặc trưng. Rang theo đơn, giao hàng khắp Việt Nam.",
     "filters": {
       "All": "Tất cả",
       "SINGLE ORIGIN": "Single Origin",
@@ -157,7 +149,8 @@
     "filterElevation": "Độ cao",
     "moreFilters": "Thêm bộ lọc",
     "clearFilters": "Xóa bộ lọc",
-    "noResults": "Không có sản phẩm phù hợp với bộ lọc này."
+    "noResults": "Không có sản phẩm phù hợp với bộ lọc này.",
+    "resultCount": "{} loại cà phê"
   },
   "productDetail": {
     "breadcrumbLabel": "Đường dẫn",
@@ -250,7 +243,11 @@
       "stockQ": "{name} còn hàng không?",
       "stockA": "Còn — {name} sẵn hàng, được rang theo đơn rồi giao đi khắp Việt Nam.",
       "outOfStockA": "{name} hiện đã hết hàng. Liên hệ với chúng tôi để được thông báo khi có hàng trở lại."
-    }
+    },
+    "optionsLoadError": "Không tải được giá các cỡ túi.",
+    "optionsUnavailable": "Hiện không có cỡ túi. Xem trang chi tiết sản phẩm để biết thêm.",
+    "chooseOptions": "Chọn lựa chọn",
+    "optionsLoading": "Đang tải giá…"
   },
   "notFound": {
     "eyebrow": "404",
@@ -767,7 +764,16 @@
     },
     "vietnamNotice": "Chỉ giao hàng trong lãnh thổ Việt Nam. Địa chỉ giao hàng theo hệ thống hành chính Việt Nam và tất cả giá đều tính bằng VND.",
     "signedInAs": "Đã đăng nhập với",
-    "phoneInvalid": "Nhập số điện thoại hợp lệ (10 chữ số, bắt đầu bằng 0)."
+    "phoneInvalid": "Nhập số điện thoại hợp lệ (10 chữ số, bắt đầu bằng 0).",
+    "fixFields": "Vui lòng kiểm tra các thông tin sau trước khi đặt hàng:",
+    "fieldRequired": "Vui lòng nhập thông tin này.",
+    "emailInvalid": "Nhập email hợp lệ hoặc để trống trường này.",
+    "orderItems": "Sản phẩm trong đơn",
+    "shippingFeePending": "Chưa xác nhận được phí vận chuyển.",
+    "verification": "Xác minh đơn hàng",
+    "verificationError": "Không thể xác minh đơn hàng. Vui lòng thử lại.",
+    "verificationPending": "Hoàn tất xác minh đơn hàng để tiếp tục.",
+    "retry": "Thử lại"
   },
   "faq": {
     "eyebrow": "Câu hỏi thường gặp",
@@ -788,7 +794,7 @@
         },
         {
           "question": "Epic chuyên về loại cà phê nào?",
-          "answer": "Robusta Việt Nam và arabica single origin. Chúng tôi rang mười dòng bán lẻ — từ Robusta Natural hằng ngày đến các dòng single origin washed từ Ethiopia, Peru, Brazil và các blend espresso của quán."
+          "answer": "Robusta Việt Nam và arabica single origin. Danh mục có Robusta Natural dùng hằng ngày, single origin washed từ Ethiopia, Peru, Brazil và các blend espresso của quán."
         },
         {
           "question": "Cà phê có được rang mới theo đơn không?",
@@ -832,7 +838,7 @@
         },
         {
           "question": "Tôi có thể mua cà phê hạt tại quán không?",
-          "answer": "Có. Bạn có thể mua bất kỳ dòng bán lẻ nào trong mười dòng của Epic tại quán, nguyên hạt hoặc xay sẵn, và đội ngũ sẽ giúp bạn chọn loại cà phê hoặc cách pha phù hợp khẩu vị."
+          "answer": "Có. Bạn có thể mua cà phê bán lẻ của EPIC tại quán, nguyên hạt hoặc xay sẵn; đội ngũ sẽ giúp bạn chọn cà phê hoặc cách pha phù hợp khẩu vị."
         },
         {
           "question": "Quán có phù hợp để làm việc hay học bài không?",

@@ -1,23 +1,57 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { usePathname } from "next/navigation";
 import type { Bean } from "@/lib/data";
-import { beanToGaItem, trackViewItemList } from "@/lib/analytics";
+import { GA_CONSENT_EVENT, beanToGaItem, trackViewItemList } from "@/lib/analytics";
 
-/**
- * Renders nothing — fires a GA4 view_item_list once for a server-rendered
- * product section (the homepage's Best sellers / Featured beans), whose own
- * page is a server component that can't call the client-only tracking helper.
- * Each rendered section gets its own instance, so each fires once.
- */
+/** Measures a product list once it reaches the viewport and only after consent. */
 export function ProductListAnalytics({ beans, listName }: { beans: Bean[]; listName: string }) {
-  const firedRef = useRef(false);
+  const pathname = usePathname();
+  const markerRef = useRef<HTMLSpanElement>(null);
+  const visibleRef = useRef(false);
+  const sentKeysRef = useRef(new Set<string>());
+  const signature = useMemo(
+    () => beans.map((bean) => `${bean.id}:${bean.slug}`).join(","),
+    [beans],
+  );
+  const key = `${pathname}|${listName}|${signature}`;
 
   useEffect(() => {
-    if (beans.length === 0 || firedRef.current) return;
-    firedRef.current = true;
-    trackViewItemList(beans.map((b) => beanToGaItem(b)), listName);
-  }, [beans, listName]);
+    const marker = markerRef.current;
+    if (!marker || beans.length === 0) return;
 
-  return null;
+    const maybeTrack = () => {
+      if (!visibleRef.current || sentKeysRef.current.has(key)) return;
+      if (trackViewItemList(beans.map((bean) => beanToGaItem(bean)), listName)) {
+        sentKeysRef.current.add(key);
+      }
+    };
+    const onConsentChange = (event: Event) => {
+      if ((event as CustomEvent<"granted" | "denied">).detail === "granted") maybeTrack();
+    };
+    window.addEventListener(GA_CONSENT_EVENT, onConsentChange);
+
+    const observer = typeof IntersectionObserver === "undefined"
+      ? null
+      : new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) {
+            visibleRef.current = true;
+            maybeTrack();
+          }
+        }, { threshold: 0.01 });
+    if (observer) observer.observe(marker);
+    else {
+      const rect = marker.getBoundingClientRect();
+      visibleRef.current = rect.top < window.innerHeight && rect.bottom >= 0;
+      maybeTrack();
+    }
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener(GA_CONSENT_EVENT, onConsentChange);
+    };
+  }, [beans, key, listName]);
+
+  return <span ref={markerRef} aria-hidden="true" className="block h-px w-px" />;
 }

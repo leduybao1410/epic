@@ -95,7 +95,7 @@
       "eyebrow": "庄园 · 烘焙坊 · 一杯",
       "title": "一个故事，从咖啡果到杯中，诚实地讲述。",
       "body1": "Epic 自 2014 年起在西贡自有烘焙坊烘焙，并在吧台按单现做。我们从真实、有据可查的产地网络采购单品豆——没有“直接贸易”的表演。",
-      "quote": "“四款单品、十个零售系列、吧台上五款手冲。”",
+      "quote": "“单品咖啡与招牌拼配，吧台还提供五款手冲。”",
       "mosaic": {
         "farm": "庄园",
         "roastery": "烘焙坊",
@@ -105,14 +105,6 @@
         "cupAlt": "吧台上一字排开的手冲滤杯"
       }
     },
-    "featured": {
-      "title": "精选咖啡豆",
-      "viewAll": "查看全部 10 个系列 →"
-    },
-    "bestSellers": {
-      "title": "热销",
-      "viewAll": "查看全部 10 个系列 →"
-    },
     "brewVideo": {
       "eyebrow": "观看 · 来自烘焙坊",
       "title": "我们如何冲煮 — Epic Coffee Roaster",
@@ -120,7 +112,7 @@
     },
     "brewShowcase": {
       "title": "按冲煮方式选购",
-      "viewAll": "查看全部 10 个系列 →",
+      "viewAll": "查看全部咖啡 →",
       "body": "手冲、滴漏或冷萃——选择你在家冲咖啡的方式，我们为你推荐合适的豆子。",
       "pourOver": "手冲",
       "phin": "滴漏",
@@ -177,7 +169,7 @@
   "coffee": {
     "eyebrow": "门店 · 整豆与研磨",
     "title": "我们的咖啡",
-    "body": "十款自有烘焙系列——从日常的 Robusta Natural 到水洗单品与招牌拼配。按单烘焙，配送至越南全境。",
+    "body": "探索 EPIC 自家烘焙的咖啡——从日常 Robusta Natural 到单品咖啡与招牌拼配。按单烘焙，配送至越南全境。",
     "filters": {
       "All": "全部",
       "SINGLE ORIGIN": "单品",
@@ -199,7 +191,8 @@
     "filterElevation": "海拔",
     "moreFilters": "更多筛选",
     "clearFilters": "清除筛选",
-    "noResults": "没有符合这些筛选条件的咖啡。"
+    "noResults": "没有符合这些筛选条件的咖啡。",
+    "resultCount": "{} 款咖啡"
   },
   "productDetail": {
     "breadcrumbLabel": "面包屑导航",
@@ -292,7 +285,11 @@
       "stockQ": "{name} 有货吗？",
       "stockA": "有——{name} 有货，按单烘焙，然后配送至越南全境。",
       "outOfStockA": "{name} 目前缺货。联系我们，到货后我们会通知你。"
-    }
+    },
+    "optionsLoadError": "无法加载包装规格价格。",
+    "optionsUnavailable": "暂无可选规格，请查看商品详情。",
+    "chooseOptions": "选择规格",
+    "optionsLoading": "正在加载价格…"
   },
   "roastery": {
     "hero": {
@@ -722,7 +719,16 @@
       "clear": "清除已保存信息"
     },
     "vietnamNotice": "配送仅限越南境内。收货地址采用越南的行政区划系统，所有价格均以越南盾（VND）计。",
-    "phoneInvalid": "请输入有效的电话号码（10 位数字，以 0 开头）。"
+    "phoneInvalid": "请输入有效的电话号码（10 位数字，以 0 开头）。",
+    "fixFields": "下单前请检查以下信息：",
+    "fieldRequired": "请填写此信息。",
+    "emailInvalid": "请输入有效邮箱，或将此项留空。",
+    "orderItems": "订单商品",
+    "shippingFeePending": "运费尚未确认。",
+    "verification": "订单验证",
+    "verificationError": "订单验证失败，请重试。",
+    "verificationPending": "请完成订单验证后继续。",
+    "retry": "重试"
   },
   "meta": {
     "home": {
@@ -835,7 +841,7 @@
         },
         {
           "question": "Epic 擅长什么类型的咖啡？",
-          "answer": "越南罗布斯塔与单品阿拉比卡。我们烘焙十个零售系列——从日常的 Robusta Natural 到来自埃塞俄比亚、秘鲁和巴西的水洗单品，以及招牌意式拼配。"
+          "answer": "越南罗布斯塔与单品阿拉比卡。我们的咖啡包括日常饮用的 Robusta Natural、来自埃塞俄比亚、秘鲁和巴西的水洗单品，以及招牌意式拼配。"
         },
         {
           "question": "咖啡是新鲜按单烘焙的吗？",
@@ -879,7 +885,7 @@
         },
         {
           "question": "可以在咖啡馆买咖啡豆吗？",
-          "answer": "可以。你可以在咖啡馆购买我们十个零售系列中的任意一款，整豆或研磨，团队也能帮你按口味挑选咖啡或冲煮方式。"
+          "answer": "可以。你可以在咖啡馆购买我们的咖啡，选择整豆或研磨；团队也能帮你按口味挑选咖啡或冲煮方式。"
         },
         {
           "question": "这里适合工作或学习吗？",

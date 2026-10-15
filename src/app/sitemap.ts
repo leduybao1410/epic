@@ -7,6 +7,10 @@ import { getAllPostSlugs } from "@/lib/news";
 // the exact same static URL set.
 import { STATIC_PATHS } from "@/lib/site-paths";
 
+// Journal slugs come from WordPress. Keep this request-time so production
+// builds do not need the runtime WC_URL credential just to prerender metadata.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];
 

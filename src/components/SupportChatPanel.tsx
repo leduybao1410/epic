@@ -2,18 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Turnstile } from "@/components/Turnstile";
+import { buildSupportChatContext, getSupportOrderStatusCopy } from "@/lib/support-chat";
 
 type Props = { lang: string; onClose: () => void };
-type Message = { role: "user" | "assistant"; content: string; orderCode?: boolean; trackingUrl?: string };
+type OrderSummary = { status: string; trackingCode?: string; trackingUrl?: string; expectedDelivery?: string };
+type Message = { role: "user" | "assistant"; content: string; orderCode?: boolean; order?: OrderSummary };
 
-const COPY: Record<string, { title:string; intro:string; placeholder:string; send:string; close:string; verify:string; error:string; busy:string; suggestions:string[]; contact:string }> = {
-  en:{title:"EPIC support",intro:"Ask about our coffee, café or services. I can also help track an order.",placeholder:"Type your question…",send:"Send",close:"Close chat",verify:"Complete the quick security check to send a message.",error:"I couldn't send that just now. Please try again or contact our team.",busy:"Thinking…",suggestions:["How can I track an order?","Which coffee suits espresso?","What are your opening hours?"],contact:"Contact our team"},
-  vi:{title:"Hỗ trợ EPIC",intro:"Hỏi về cà phê, quán hoặc dịch vụ. Tôi cũng có thể hỗ trợ tra cứu đơn.",placeholder:"Nhập câu hỏi…",send:"Gửi",close:"Đóng chat",verify:"Vui lòng hoàn tất bước xác minh để gửi tin nhắn.",error:"Chưa gửi được tin nhắn. Vui lòng thử lại hoặc liên hệ EPIC.",busy:"Đang trả lời…",suggestions:["Tra cứu đơn hàng thế nào?","Cà phê nào phù hợp pha espresso?","Quán mở cửa lúc mấy giờ?"],contact:"Liên hệ EPIC"},
-  ru:{title:"Поддержка EPIC",intro:"Спросите о кофе, кафе или услугах. Также помогу отследить заказ.",placeholder:"Ваш вопрос…",send:"Отправить",close:"Закрыть чат",verify:"Пройдите проверку безопасности, чтобы отправить сообщение.",error:"Не удалось отправить сообщение. Попробуйте ещё раз или свяжитесь с нами.",busy:"Готовлю ответ…",suggestions:["Как отследить заказ?","Какой кофе подходит для эспрессо?","Когда вы открыты?"],contact:"Связаться с нами"},
-  hi:{title:"EPIC सहायता",intro:"कॉफी, कैफ़े या सेवाओं के बारे में पूछें। ऑर्डर ट्रैक करने में भी मदद मिलेगी।",placeholder:"अपना सवाल लिखें…",send:"भेजें",close:"चैट बंद करें",verify:"संदेश भेजने के लिए सुरक्षा जाँच पूरी करें।",error:"अभी संदेश नहीं भेजा जा सका। फिर कोशिश करें या हमसे संपर्क करें।",busy:"जवाब तैयार हो रहा है…",suggestions:["ऑर्डर कैसे ट्रैक करें?","एस्प्रेसो के लिए कौन सी कॉफी अच्छी है?","आपके खुलने का समय क्या है?"],contact:"संपर्क करें"},
-  zh:{title:"EPIC 客服",intro:"欢迎咨询咖啡、门店或服务，也可以查询订单。",placeholder:"请输入问题…",send:"发送",close:"关闭聊天",verify:"请完成安全验证后发送消息。",error:"暂时无法发送，请重试或联系 EPIC。",busy:"正在回复…",suggestions:["如何查询订单？","哪款咖啡适合做浓缩？","营业时间是什么？"],contact:"联系 EPIC"},
-  ko:{title:"EPIC 고객 지원",intro:"커피, 카페, 서비스에 관해 질문하거나 주문을 조회해 보세요.",placeholder:"질문을 입력하세요…",send:"보내기",close:"채팅 닫기",verify:"메시지를 보내려면 보안 확인을 완료해 주세요.",error:"메시지를 보내지 못했습니다. 다시 시도하거나 문의해 주세요.",busy:"답변 중…",suggestions:["주문을 어떻게 조회하나요?","에스프레소에 어떤 커피가 좋나요?","영업시간은 어떻게 되나요?"],contact:"문의하기"},
-  ja:{title:"EPICサポート",intro:"コーヒー、カフェ、サービスについて質問できます。注文の追跡も可能です。",placeholder:"質問を入力…",send:"送信",close:"閉じる",verify:"送信するにはセキュリティ確認を完了してください。",error:"送信できませんでした。再試行するかお問い合わせください。",busy:"回答中…",suggestions:["注文を追跡するには？","エスプレッソに合うコーヒーは？","営業時間を教えてください"],contact:"お問い合わせ"},
+const COPY: Record<string, { title:string; intro:string; placeholder:string; send:string; close:string; verify:string; error:string; busy:string; suggestions:string[]; contact:string; orderStatus:string; trackingCode:string; expectedDelivery:string; trackShipment:string }> = {
+  en:{title:"EPIC support",intro:"Ask about our coffee, café or services. I can also help track an order.",placeholder:"Type your question…",send:"Send",close:"Close chat",verify:"Complete the quick security check to send a message.",error:"I couldn't send that just now. Please try again or contact our team.",busy:"Thinking…",suggestions:["How can I track an order?","Which coffee suits espresso?","What are your opening hours?"],contact:"Contact our team",orderStatus:"Order status",trackingCode:"Shipment code",expectedDelivery:"Expected delivery",trackShipment:"Track shipment"},
+  vi:{title:"Hỗ trợ EPIC",intro:"Hỏi về cà phê, quán hoặc dịch vụ. Tôi cũng có thể hỗ trợ tra cứu đơn.",placeholder:"Nhập câu hỏi…",send:"Gửi",close:"Đóng chat",verify:"Vui lòng hoàn tất bước xác minh để gửi tin nhắn.",error:"Chưa gửi được tin nhắn. Vui lòng thử lại hoặc liên hệ EPIC.",busy:"Đang trả lời…",suggestions:["Tra cứu đơn hàng thế nào?","Cà phê nào phù hợp pha espresso?","Quán mở cửa lúc mấy giờ?"],contact:"Liên hệ EPIC",orderStatus:"Trạng thái đơn hàng",trackingCode:"Mã vận đơn",expectedDelivery:"Dự kiến giao",trackShipment:"Theo dõi vận chuyển"},
+  ru:{title:"Поддержка EPIC",intro:"Спросите о кофе, кафе или услугах. Также помогу отследить заказ.",placeholder:"Ваш вопрос…",send:"Отправить",close:"Закрыть чат",verify:"Пройдите проверку безопасности, чтобы отправить сообщение.",error:"Не удалось отправить сообщение. Попробуйте ещё раз или свяжитесь с нами.",busy:"Готовлю ответ…",suggestions:["Как отследить заказ?","Какой кофе подходит для эспрессо?","Когда вы открыты?"],contact:"Связаться с нами",orderStatus:"Статус заказа",trackingCode:"Номер отправления",expectedDelivery:"Ожидаемая доставка",trackShipment:"Отследить отправление"},
+  hi:{title:"EPIC सहायता",intro:"कॉफी, कैफ़े या सेवाओं के बारे में पूछें। ऑर्डर ट्रैक करने में भी मदद मिलेगी।",placeholder:"अपना सवाल लिखें…",send:"भेजें",close:"चैट बंद करें",verify:"संदेश भेजने के लिए सुरक्षा जाँच पूरी करें।",error:"अभी संदेश नहीं भेजा जा सका। फिर कोशिश करें या हमसे संपर्क करें।",busy:"जवाब तैयार हो रहा है…",suggestions:["ऑर्डर कैसे ट्रैक करें?","एस्प्रेसो के लिए कौन सी कॉफी अच्छी है?","आपके खुलने का समय क्या है?"],contact:"संपर्क करें",orderStatus:"ऑर्डर की स्थिति",trackingCode:"शिपमेंट कोड",expectedDelivery:"अनुमानित डिलीवरी",trackShipment:"शिपमेंट ट्रैक करें"},
+  zh:{title:"EPIC 客服",intro:"欢迎咨询咖啡、门店或服务，也可以查询订单。",placeholder:"请输入问题…",send:"发送",close:"关闭聊天",verify:"请完成安全验证后发送消息。",error:"暂时无法发送，请重试或联系 EPIC。",busy:"正在回复…",suggestions:["如何查询订单？","哪款咖啡适合做浓缩？","营业时间是什么？"],contact:"联系 EPIC",orderStatus:"订单状态",trackingCode:"物流单号",expectedDelivery:"预计送达",trackShipment:"查询物流"},
+  ko:{title:"EPIC 고객 지원",intro:"커피, 카페, 서비스에 관해 질문하거나 주문을 조회해 보세요.",placeholder:"질문을 입력하세요…",send:"보내기",close:"채팅 닫기",verify:"메시지를 보내려면 보안 확인을 완료해 주세요.",error:"메시지를 보내지 못했습니다. 다시 시도하거나 문의해 주세요.",busy:"답변 중…",suggestions:["주문을 어떻게 조회하나요?","에스프레소에 어떤 커피가 좋나요?","영업시간은 어떻게 되나요?"],contact:"문의하기",orderStatus:"주문 상태",trackingCode:"운송장 번호",expectedDelivery:"예상 배송일",trackShipment:"배송 조회"},
+  ja:{title:"EPICサポート",intro:"コーヒー、カフェ、サービスについて質問できます。注文の追跡も可能です。",placeholder:"質問を入力…",send:"送信",close:"閉じる",verify:"送信するにはセキュリティ確認を完了してください。",error:"送信できませんでした。再試行するかお問い合わせください。",busy:"回答中…",suggestions:["注文を追跡するには？","エスプレッソに合うコーヒーは？","営業時間を教えてください"],contact:"お問い合わせ",orderStatus:"注文状況",trackingCode:"送り状番号",expectedDelivery:"お届け予定",trackShipment:"配送状況を確認"},
 };
 
 function id() { return crypto.randomUUID().replace(/-/g, ""); }
@@ -45,13 +47,19 @@ export default function SupportChatPanel({ lang, onClose }: Props) {
     const orderCode = isOrder(message);
     const next: Message[] = [...messages, { role: "user", content: message, orderCode }];
     setMessages(next);
-    const context = messages.slice(-6).filter((item) => !item.orderCode && !isOrder(item.content)).map(({ role, content }) => ({ role, content }));
+    const context = buildSupportChatContext(messages);
     try {
       const response = await fetch("/api/support/chat", { method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
         body: JSON.stringify({ message, lang, sessionId, requestId: id(), turnstileToken: token, context }) });
       const data = await response.json();
       if (!response.ok) throw new Error("chat request failed");
-      setMessages((current) => [...current, { role: "assistant", content: data.output ?? t.error, trackingUrl: typeof data.trackingUrl === "string" ? data.trackingUrl : undefined }]);
+      const order = data.kind === "order" && typeof data.status === "string" ? {
+        status: data.status,
+        trackingCode: typeof data.trackingCode === "string" ? data.trackingCode : undefined,
+        trackingUrl: typeof data.trackingUrl === "string" ? data.trackingUrl : undefined,
+        expectedDelivery: typeof data.expectedDelivery === "string" ? data.expectedDelivery : undefined,
+      } : undefined;
+      setMessages((current) => [...current, { role: "assistant", content: typeof data.output === "string" ? data.output : "", order }]);
     } catch { setError(t.error); }
     finally { setBusy(false); setCaptchaVersion((n) => n + 1); }
   }
@@ -64,7 +72,16 @@ export default function SupportChatPanel({ lang, onClose }: Props) {
       </header>
       <div ref={listRef} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto p-4">
         {!messages.length && <div className="space-y-4"><p className="max-w-[90%] rounded-2xl rounded-tl-sm bg-white p-3 text-sm leading-6 shadow-sm">{t.intro}</p><div className="flex flex-col items-start gap-2">{t.suggestions.map((suggestion) => <button key={suggestion} type="button" disabled={!token || busy} onClick={() => void send(suggestion)} className="min-h-11 rounded-full border border-ink/15 bg-white px-3 text-left text-sm hover:border-orange focus-visible:outline-2 focus-visible:outline-orange disabled:opacity-50">{suggestion}</button>)}</div></div>}
-        {messages.map((item, i) => <div key={`${i}-${item.role}`} className={`max-w-[88%] rounded-2xl px-3 py-2.5 text-sm leading-6 ${item.role === "user" ? "ml-auto rounded-tr-sm bg-ink text-kraft" : "rounded-tl-sm bg-white shadow-sm"}`}>{item.content}{item.trackingUrl && <a href={item.trackingUrl} target="_blank" rel="noreferrer" className="mt-1 block underline underline-offset-2">{item.trackingUrl}</a>}</div>)}
+        {messages.map((item, i) => <div key={`${i}-${item.role}`} className={`max-w-[88%] rounded-2xl px-3 py-2.5 text-sm leading-6 ${item.role === "user" ? "ml-auto rounded-tr-sm bg-ink text-kraft" : "rounded-tl-sm bg-white shadow-sm"}`}>
+          {item.content}
+          {item.order && <div role="group" aria-label={t.orderStatus} className="min-w-0 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold uppercase tracking-wide text-ink/60">{t.orderStatus}</span><span className="rounded-full border border-orange/30 bg-orange/10 px-2.5 py-1 text-xs font-semibold text-ink">{getSupportOrderStatusCopy(lang, item.order.status).label}</span></div>
+            <p>{getSupportOrderStatusCopy(lang, item.order.status).description}</p>
+            {item.order.trackingCode && <p className="break-all text-xs text-ink/70">{t.trackingCode}: <span className="font-semibold text-ink">{item.order.trackingCode}</span></p>}
+            {item.order.expectedDelivery && <p className="text-xs text-ink/70">{t.expectedDelivery}: <span className="font-semibold text-ink">{item.order.expectedDelivery}</span></p>}
+            {item.order.trackingUrl && <a href={item.order.trackingUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-lg bg-ink px-3 py-2 font-semibold text-white underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-orange">{t.trackShipment}<span aria-hidden="true" className="ml-1">↗</span></a>}
+          </div>}
+        </div>)}
         {busy && <p className="text-sm text-ink/60" role="status">{t.busy}</p>}
         {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800" role="alert">{error}</p>}
       </div>

@@ -18,6 +18,17 @@ const SUPPORT = {
 } as const;
 
 const ORDER_CODE = /EPIC-[A-HJ-NP-Z2-9]{6}/i;
+const PUBLIC_ORDER_STATUSES = new Set(["completed", "processing", "pending", "on-hold", "on_hold", "cancelled", "canceled", "failed", "refunded"]);
+
+function publicTrackingUrl(value: string | null): string | undefined {
+  if (!value || value.length > 2048) return undefined;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 function rankFaqs(lang: Locale, query: string) {
   const terms = query.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^\p{L}\p{N}]+/u).filter((word) => word.length > 1);
@@ -75,8 +86,14 @@ export async function POST(request: Request) {
     try {
       const result = await lookupOrder(code);
       if (!result.found) return NextResponse.json({ output: SUPPORT[input.lang as keyof typeof SUPPORT].notFound, kind: "order" });
-      const info = [result.status, result.trackingCode, result.trackingUrl].filter(Boolean).join(" · ");
-      return NextResponse.json({ output: info || SUPPORT[input.lang as keyof typeof SUPPORT].failed, kind: "order", trackingUrl: result.trackingUrl });
+      const status = typeof result.status === "string" ? result.status.trim().toLowerCase() : "";
+      return NextResponse.json({
+        kind: "order",
+        status: PUBLIC_ORDER_STATUSES.has(status) ? status : "unknown",
+        trackingCode: typeof result.trackingCode === "string" && result.trackingCode.length <= 100 ? result.trackingCode : undefined,
+        trackingUrl: publicTrackingUrl(result.trackingUrl),
+        expectedDelivery: typeof result.expectedDelivery === "string" && result.expectedDelivery.length <= 120 ? result.expectedDelivery : undefined,
+      }, { headers: { "Cache-Control": "no-store" } });
     } catch (error) {
       if (error instanceof OrderLookupConfigError || error instanceof OrderLookupApiError) return NextResponse.json({ output: SUPPORT[input.lang as keyof typeof SUPPORT].failed, kind: "order" });
       throw error;

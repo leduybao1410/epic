@@ -35,6 +35,7 @@ import { AnalyticsConsent } from "@/components/AnalyticsConsent";
 import { AttributionCapture } from "@/components/AttributionCapture";
 import { CoffeeMonthPromotionModal } from "@/components/CoffeeMonthPromotionModal";
 import GoogleCustomerReviewsWidget from "@/components/GoogleCustomerReviewsWidget";
+import SupportChat from "@/components/SupportChat";
 
 // V2 "Craft Editorial" direction: an editorial display serif (Fraunces, with
 // its optical-size axis) for headings, Inter for UI/body copy, JetBrains Mono
@@ -286,6 +287,7 @@ export default async function RootLayout({
               {children}
               <Footer />
               <CartSidebar />
+              <SupportChat />
             </CartProvider>
           </AuthProvider>
         </LocaleProvider>

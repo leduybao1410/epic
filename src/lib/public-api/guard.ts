@@ -22,8 +22,9 @@ export type GuardResult = {
 export async function checkAgentGuard(input: {
   route: string;
   request: Request;
-  action?: "mcp" | "read" | "order" | "write";
+  action?: "mcp" | "read" | "order" | "write" | "chat";
   honeypot?: boolean;
+  chatSession?: string;
 }): Promise<GuardResult> {
   const url = process.env.WC_URL?.replace(/\/$/, "");
   const secret = process.env.EPIC_AGENT_SHARED_SECRET;
@@ -37,6 +38,7 @@ export async function checkAgentGuard(input: {
     clientIp: getClientIp(input.request) ?? "",
     userAgent: getUserAgent(input.request),
     honeypot: Boolean(input.honeypot),
+    chatSession: input.chatSession,
   };
 
   let res: Response;

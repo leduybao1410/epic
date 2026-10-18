@@ -108,7 +108,10 @@ export function Turnstile({
             "refresh-expired": "auto",
             theme: "light",
             callback: (token) => callbacksRef.current.onVerify(token),
-            "expired-callback": () => callbacksRef.current.onVerify(""),
+            "expired-callback": () => {
+              callbacksRef.current.onVerify("");
+              callbacksRef.current.onError?.();
+            },
             "error-callback": () => {
               callbacksRef.current.onVerify("");
               callbacksRef.current.onError?.();

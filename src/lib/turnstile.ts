@@ -74,6 +74,8 @@ export async function verifyTurnstileToken(
 
   const data = (await res.json().catch(() => null)) as {
     success?: boolean;
+    action?: string;
+    hostname?: string;
     "error-codes"?: string[];
   } | null;
 
@@ -102,10 +104,28 @@ export async function verifyTurnstileToken(
 export async function verifyTurnstileForRequest(
   turnstileToken: unknown,
   request: Request,
+  options: { action?: string; allowedHostnames?: string[] } = {},
 ): Promise<{ ok: true } | { ok: false; response: NextResponse }> {
+  if (!SECRET) {
+    return { ok: false, response: NextResponse.json({ error: "Bot protection is not configured." }, { status: 503 }) };
+  }
   let valid: boolean;
   try {
-    valid = await verifyTurnstileToken(String(turnstileToken ?? ""), getClientIp(request));
+    const token = String(turnstileToken ?? "");
+    if (!token || token.length > 2048) valid = false;
+    else {
+      const body = new URLSearchParams({ secret: SECRET ?? "", response: token });
+      const remoteIp = getClientIp(request);
+      if (remoteIp) body.set("remoteip", remoteIp);
+      const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+        method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString(), cache: "no-store", signal: AbortSignal.timeout(5000),
+      });
+      const data = await response.json().catch(() => null) as { success?: boolean; action?: string; hostname?: string } | null;
+      valid = response.ok && data?.success === true
+        && (!options.action || data.action === options.action)
+        && (!options.allowedHostnames?.length || options.allowedHostnames.includes(data.hostname ?? ""));
+    }
   } catch (err) {
     if (err instanceof TurnstileConfigError) {
       return { ok: false, response: NextResponse.json({ error: err.message }, { status: 500 }) };

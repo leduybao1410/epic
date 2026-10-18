@@ -1,4 +1,5 @@
 import { isSupportedLocale } from "@/i18n/paths";
+import { parseSupportProductFilters, type SupportProductFilters } from "@/lib/support-products";
 
 export const SUPPORT_CHAT_MAX_MESSAGE_LENGTH = 1000;
 export const SUPPORT_CHAT_MAX_CONTEXT_MESSAGES = 6;
@@ -101,13 +102,16 @@ export type SupportChatPayload = {
   requestId: string;
   turnstileToken: string;
   context: Array<{ role: "user" | "assistant"; content: string }>;
+  productRefs: SupportProductFilters;
 };
 
 export function buildSupportChatContext(
-  messages: ReadonlyArray<{ role: "user" | "assistant"; content: string; orderCode?: boolean; order?: unknown }>,
+  messages: ReadonlyArray<{ role: "user" | "assistant"; content: string; orderCode?: boolean; order?: unknown; productSearch?: boolean }>,
 ): SupportChatPayload["context"] {
   return messages
-    .filter((message) => !message.orderCode && !message.order && message.content.trim() && !looksLikeOrderCode(message.content))
+    .filter((message) => !message.orderCode && !message.order && !message.productSearch && message.content.trim()
+      && !looksLikeOrderCode(message.content)
+      && !/(?:\b(?:VND|VNĐ)\b|₫|\bđ\b|\b\d{1,3}(?:[., ]\d{3})+\s*(?:vnd|đ|₫)|(?:price|prices|cost|gia|цена|价格|가격|価格|मूल्य).{0,32}\d|\d.{0,16}(?:price|prices|cost|gia|цена|价格|가격|価格|मूल्य))/iu.test(message.content))
     .slice(-SUPPORT_CHAT_MAX_CONTEXT_MESSAGES)
     .map(({ role, content }) => ({ role, content: content.trim().slice(0, SUPPORT_CHAT_MAX_MESSAGE_LENGTH) }));
 }
@@ -136,7 +140,7 @@ export function parseSupportChatPayload(value: unknown): SupportChatPayload | nu
   }
 
   return { message, lang: body.lang, sessionId: body.sessionId, requestId: body.requestId,
-    turnstileToken: body.turnstileToken, context };
+    turnstileToken: body.turnstileToken, context, productRefs: parseSupportProductFilters(body.productRefs) };
 }
 
 export function looksLikeOrderCode(message: string): boolean {

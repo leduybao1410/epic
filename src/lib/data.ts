@@ -81,6 +81,8 @@ export type Bean = {
    * real per-product weight once known.
    */
   weightGrams: number;
+  /** True only when WooCommerce supplied a positive explicit weight. */
+  weightKnown?: boolean;
   inStock: boolean;
   /** Product photo URL from WooCommerce, or null if none is set there. Same as `images[0]`. */
   image: string | null;
@@ -152,6 +154,8 @@ export type PackVariation = {
   price: string;
   /** This one bag's weight in grams — parsed from `weightLabel` first (see parseWeightLabelToGrams), falling back to the variation's own WooCommerce `weight` field, then the site default. Deliberately NOT trusted purely from the wp-admin weight field, since it's easy for someone to set a variation's price but forget its weight — a wrong "500g"/"1kg" label parses safely, an unset weight field does not. */
   weightGrams: number;
+  /** False when both the variation label and WooCommerce weight were absent or invalid. */
+  weightKnown?: boolean;
   inStock: boolean;
   sku: string;
 };

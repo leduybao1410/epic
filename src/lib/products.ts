@@ -167,14 +167,18 @@ function toPackVariation(v: WcVariation): PackVariation | null {
   const priceNumber = parseVndPrice(v.price || v.regular_price || "0");
   const labelGrams = parseWeightLabelToGrams(weightLabel);
   const fieldKg = Number.parseFloat(v.weight);
-  const weightGrams =
-    labelGrams ?? (Number.isFinite(fieldKg) ? Math.round(fieldKg * 1000) : Math.round(DEFAULT_WEIGHT_KG * 1000));
+  const fieldGrams = Number.isFinite(fieldKg) && fieldKg > 0 ? Math.round(fieldKg * 1000) : undefined;
+  const weightGrams = labelGrams ?? fieldGrams ?? Math.round(DEFAULT_WEIGHT_KG * 1000);
+  const actualWeightLabel = labelGrams != null ? weightLabel : fieldGrams != null
+    ? fieldGrams % 1000 === 0 ? `${fieldGrams / 1000}kg` : `${fieldGrams}g`
+    : weightLabel;
 
   return {
     variationId: v.id,
-    weightLabel,
+    weightLabel: actualWeightLabel,
     price: formatVnd(priceNumber),
     weightGrams,
+    weightKnown: Boolean(labelGrams || fieldGrams),
     inStock: v.stock_status === "instock",
     sku: v.sku ?? "",
   };
@@ -304,6 +308,7 @@ function toBean(p: WcProduct, variations: WcVariation[] = []): Bean {
     brewMethods,
     price: formatVnd(priceNumber),
     weightGrams: Math.round((Number.isFinite(weightKg) ? weightKg : DEFAULT_WEIGHT_KG) * 1000),
+    weightKnown: Number.isFinite(weightKg) && weightKg > 0,
     inStock: p.stock_status === "instock",
     wholesaleTiers: parseWholesaleTiers(p.meta_data),
     image: p.images?.[0]?.src ?? null,
@@ -315,27 +320,57 @@ function toBean(p: WcProduct, variations: WcVariation[] = []): Bean {
 }
 
 /**
- * A variable product's variations — empty array for a simple product (or
- * any fetch failure), never thrown, so a missing/misconfigured variation
- * set never breaks the page it's rendered on; it just falls back to
- * PACK_OPTIONS like an ordinary simple product. Not filtered by `type`
+ * A variable product's variations. Compatibility mode returns an empty
+ * array for a simple product or fetch failure so existing cart/detail pages
+ * retain their fallback behavior; the support catalog opts into strict mode
+ * so a failed read cannot become a fabricated pack price. Not filtered by `type`
  * up front — asking WooCommerce directly is simpler than trusting a
  * `type` field to always be present, and a simple product's variations
  * endpoint just returns an empty list anyway.
  */
-async function fetchWcVariations(productId: number): Promise<WcVariation[]> {
+const variationReads = new Map<number, Promise<WcVariation[]>>();
+let activeVariationReads = 0;
+const variationQueue: Array<() => void> = [];
+
+async function withVariationLimit<T>(work: () => Promise<T>): Promise<T> {
+  if (activeVariationReads >= 4 || variationQueue.length > 0) await new Promise<void>((resolve) => variationQueue.push(resolve));
+  activeVariationReads++;
+  try { return await work(); }
+  finally {
+    activeVariationReads--;
+    variationQueue.shift()?.();
+  }
+}
+
+async function fetchWcVariations(productId: number, options?: { strict?: boolean; revalidateSeconds?: number }): Promise<WcVariation[]> {
+  const cached = variationReads.get(productId);
+  if (cached) return cached;
+  const pending = withVariationLimit(async () => {
   try {
     const { url, key, secret } = requireConfig();
     const auth = Buffer.from(`${key}:${secret}`).toString("base64");
     const res = await fetch(`${url}/wp-json/wc/v3/products/${productId}/variations?per_page=100`, {
       headers: { Authorization: `Basic ${auth}` },
-      cache: "no-store",
+      ...(options?.revalidateSeconds != null
+        ? { next: { revalidate: options.revalidateSeconds } }
+        : { cache: "no-store" as const }),
     });
-    if (!res.ok) return [];
+    if (!res.ok) {
+      if (options?.strict) throw new ProductsUnavailableError(`Could not read product variations (${res.status}).`);
+      return [];
+    }
     return (await res.json()) as WcVariation[];
-  } catch {
+  } catch (error) {
+    if (options?.strict) {
+      if (error instanceof ProductsUnavailableError) throw error;
+      throw new ProductsUnavailableError("Could not read product variations.");
+    }
     return [];
   }
+  });
+  variationReads.set(productId, pending);
+  try { return await pending; }
+  finally { variationReads.delete(productId); }
 }
 
 /**
@@ -346,6 +381,12 @@ async function fetchWcVariations(productId: number): Promise<WcVariation[]> {
  */
 export async function getProductVariations(productId: number): Promise<PackVariation[]> {
   const raw = await fetchWcVariations(productId);
+  return raw.map(toPackVariation).filter((v): v is PackVariation => v !== null);
+}
+
+/** Support-only variation read: 60s Next data cache and failure propagation. */
+export async function getSupportProductVariations(productId: number): Promise<PackVariation[]> {
+  const raw = await fetchWcVariations(productId, { strict: true, revalidateSeconds: 60 });
   return raw.map(toPackVariation).filter((v): v is PackVariation => v !== null);
 }
 

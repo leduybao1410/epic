@@ -5,7 +5,9 @@ import { getFaqs, getStoreInfo } from "@/lib/public-api/queries";
 import { checkAgentGuard } from "@/lib/public-api/guard";
 import { lookupOrder, OrderLookupApiError, OrderLookupConfigError } from "@/lib/orderLookup";
 import { verifyTurnstileForRequest } from "@/lib/turnstile";
-import { isAllowedSupportChatOrigin, looksLikeOrderCode, parseSupportChatPayload } from "@/lib/support-chat";
+import { buildSupportChatContext, isAllowedSupportChatOrigin, looksLikeOrderCode, parseSupportChatPayload } from "@/lib/support-chat";
+import { getSupportProductCatalog } from "@/lib/support-product-catalog";
+import { getCheaperSupportProducts, getSupportProductSearch, isCheaperSupportProductQuestion, isCoffeeProductQuestion, isSupportProductAdviceQuestion, parseSupportProductFiltersFromMessage } from "@/lib/support-products";
 
 const SUPPORT = {
   en: { needCode: "Please send your EPIC order code (EPIC- plus 6 characters).", notFound: "I couldn't find that order code. Please check it and try again.", failed: "Order tracking is temporarily unavailable. Please try again shortly.", contact: "For more help, contact EPIC at +84 528 390 442 or visit our contact page." },
@@ -15,6 +17,16 @@ const SUPPORT = {
   zh: { needCode: "请发送您的 EPIC 订单编号（EPIC- 后接 6 个字符）。", notFound: "未找到该订单编号，请检查后重试。", failed: "订单查询暂不可用，请稍后再试。", contact: "如需帮助，请拨打 +84 528 390 442 联系 EPIC，或查看联系页面。" },
   ko: { needCode: "EPIC 주문 코드(EPIC- 뒤에 6자)를 보내 주세요.", notFound: "주문 코드를 찾을 수 없습니다. 확인 후 다시 시도해 주세요.", failed: "주문 조회를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.", contact: "도움이 필요하면 +84 528 390 442로 연락하거나 연락처 페이지를 확인해 주세요." },
   ja: { needCode: "EPICの注文コード（EPIC-の後に6文字）を送ってください。", notFound: "注文コードが見つかりません。確認してもう一度お試しください。", failed: "注文追跡は一時的に利用できません。しばらくしてからお試しください。", contact: "サポートは +84 528 390 442 またはお問い合わせページをご利用ください。" },
+} as const;
+
+const PRODUCT_COPY = {
+  en: { disabled: "Browse EPIC coffees and current prices on our coffee page.", found: "Here are current coffees that match your search.", empty: "I couldn't find a matching coffee. Try an origin, flavor, brewing method or pack size.", unavailable: "I can't verify the current coffee catalog right now. Please check the coffee page or contact EPIC.", adviceFallback: "These current products may help. Their prices and availability are shown on the cards." },
+  vi: { disabled: "Bạn có thể xem các loại cà phê và giá hiện tại trên trang cà phê EPIC.", found: "Đây là các loại cà phê hiện có phù hợp với tìm kiếm của bạn.", empty: "Mình chưa tìm thấy loại cà phê phù hợp. Bạn có thể thử tìm theo vùng trồng, hương vị, cách pha hoặc trọng lượng.", unavailable: "Hiện chưa thể xác minh danh mục cà phê. Vui lòng xem trang cà phê hoặc liên hệ EPIC.", adviceFallback: "Các sản phẩm hiện tại dưới đây có thể phù hợp. Giá và tình trạng hàng được hiển thị trên từng thẻ." },
+  ru: { disabled: "Актуальные сорта и цены смотрите на странице кофе EPIC.", found: "Вот актуальные сорта кофе по вашему запросу.", empty: "Не удалось найти подходящий кофе. Укажите регион, вкус, способ заваривания или вес упаковки.", unavailable: "Сейчас не удаётся проверить каталог кофе. Посетите страницу кофе или свяжитесь с EPIC.", adviceFallback: "Возможно, вам подойдут эти товары. Актуальные цены и наличие указаны на карточках." },
+  hi: { disabled: "EPIC के कॉफी पेज पर मौजूदा कॉफी और कीमतें देखें।", found: "आपकी खोज से मेल खाने वाली मौजूदा कॉफी यहाँ हैं।", empty: "मिलती-जुलती कॉफी नहीं मिली। मूल स्थान, स्वाद, बनाने की विधि या पैक का वजन आज़माएँ।", unavailable: "अभी कॉफी कैटलॉग की पुष्टि नहीं हो सकी। कॉफी पेज देखें या EPIC से संपर्क करें।", adviceFallback: "ये मौजूदा उत्पाद आपके लिए उपयोगी हो सकते हैं। कीमत और उपलब्धता कार्ड पर दी गई है।" },
+  zh: { disabled: "请在 EPIC 咖啡页面查看当前产品和价格。", found: "以下是符合您搜索条件的当前咖啡产品。", empty: "没有找到匹配的咖啡。试试产地、风味、冲煮方式或包装重量。", unavailable: "目前无法确认咖啡目录。请查看咖啡页面或联系 EPIC。", adviceFallback: "这些当前产品可能适合您，价格和库存状态请查看产品卡片。" },
+  ko: { disabled: "EPIC 커피 페이지에서 현재 제품과 가격을 확인해 주세요.", found: "검색 조건에 맞는 현재 커피 제품입니다.", empty: "일치하는 커피를 찾지 못했습니다. 원산지, 풍미, 추출 방법 또는 용량으로 검색해 보세요.", unavailable: "현재 커피 목록을 확인할 수 없습니다. 커피 페이지를 보거나 EPIC에 문의해 주세요.", adviceFallback: "아래 제품이 도움이 될 수 있습니다. 현재 가격과 재고는 카드에서 확인해 주세요." },
+  ja: { disabled: "EPICのコーヒーページで現在の商品と価格をご確認ください。", found: "検索に合う現在のコーヒー商品はこちらです。", empty: "該当するコーヒーが見つかりません。産地、風味、抽出方法、内容量でお試しください。", unavailable: "現在コーヒー商品を確認できません。コーヒーページをご覧いただくか、EPICへお問い合わせください。", adviceFallback: "こちらの商品がご希望に合うかもしれません。現在の価格と在庫はカードをご確認ください。" },
 } as const;
 
 const ORDER_CODE = /EPIC-[A-HJ-NP-Z2-9]{6}/i;
@@ -42,6 +54,14 @@ function approvedStoreFacts(lang: Locale) {
   return { cafe: store.cafe, roastery: store.roastery, hours: store.cafe.hours,
     sourcing: store.sourcing, payments: store.payments, shipping: store.shipping,
     services: store.services, wholesale: store.wholesale, sampleProgram: store.sampleProgram };
+}
+
+function explicitOrderTracking(message: string): boolean {
+  return /\b(track|tracking|shipment|delivery status|order status|where is my order|tra cứu đơn|kiểm tra đơn|theo dõi đơn|đơn hàng.*(đâu|trạng thái)|заказ.*(отслед|статус)|статус заказа|ऑर्डर.*(ट्रैक|स्थिति)|订单.*(查询|状态)|배송.*(조회|상태)|주문.*(조회|상태)|注文.*(追跡|状況)|配達状況)\b/i.test(message);
+}
+
+function hasOrderKeyword(message: string): boolean {
+  return /\b(order|заказ|ऑर्डर)\b|订单|주문|注文|đơn hàng/i.test(message);
 }
 
 async function reserveAiCent(sessionId: string, requestId: string): Promise<boolean> {
@@ -80,7 +100,8 @@ export async function POST(request: Request) {
   const gate = await checkAgentGuard({ route: "POST /api/support/chat", action: "chat", chatSession: input.sessionId, request });
   if (!gate.allow) return NextResponse.json({ error: "Please wait a moment and try again." }, { status: 429, headers: { "Retry-After": String(gate.retryAfterSeconds) } });
 
-  if (looksLikeOrderCode(input.message) || /order|track|delivery|shipment|đơn hàng|tra cứu|giao hàng|заказ|ऑर्डर|订单|주문|注文/i.test(input.message)) {
+  if (looksLikeOrderCode(input.message) || explicitOrderTracking(input.message)
+    || (hasOrderKeyword(input.message) && !isCoffeeProductQuestion(input.message))) {
     const code = input.message.match(ORDER_CODE)?.[0]?.toUpperCase();
     if (!code) return NextResponse.json({ output: SUPPORT[input.lang as keyof typeof SUPPORT].needCode, kind: "order" });
     try {
@@ -97,6 +118,57 @@ export async function POST(request: Request) {
     } catch (error) {
       if (error instanceof OrderLookupConfigError || error instanceof OrderLookupApiError) return NextResponse.json({ output: SUPPORT[input.lang as keyof typeof SUPPORT].failed, kind: "order" });
       throw error;
+    }
+  }
+
+  const messageFilters = parseSupportProductFiltersFromMessage(input.message);
+  const productFilters = { ...input.productRefs, ...messageFilters, slugs: input.productRefs.slugs };
+  const productIntent = input.productRefs.slugs.length > 0 || isCoffeeProductQuestion(input.message);
+  if (productIntent) {
+    const copy = PRODUCT_COPY[input.lang as keyof typeof PRODUCT_COPY];
+    if (process.env.SUPPORT_CHAT_PRODUCT_SEARCH_ENABLED !== "true") {
+      return NextResponse.json({ output: copy.disabled, kind: "products", products: [], contactUrl: `/${input.lang}/coffee` });
+    }
+    let products;
+    try {
+      const catalog = await getSupportProductCatalog();
+      const cheaperFollowup = input.productRefs.slugs.length > 0 && isCheaperSupportProductQuestion(input.message);
+      const search = getSupportProductSearch(catalog, input.message, input.lang as Locale, productFilters);
+      products = cheaperFollowup ? getCheaperSupportProducts(catalog, input.productRefs.slugs, input.lang as Locale) : search.products;
+      if (products.length && !products[0].inStock) {
+        const alternatives = products.slice(1).filter((product) => product.inStock).slice(0, 2);
+        products = [products[0], ...alternatives];
+      }
+      if (!products.length) return NextResponse.json({ output: copy.empty, kind: "products", products: [] }, { headers: { "Cache-Control": "no-store" } });
+      const advise = !cheaperFollowup && isSupportProductAdviceQuestion(input.message, input.productRefs.slugs.length || products.length);
+      if (!advise) return NextResponse.json({ output: copy.found, kind: "products", products }, { headers: { "Cache-Control": "no-store" } });
+      const webhook = process.env.N8N_SUPPORT_CHAT_WEBHOOK_URL;
+      const webhookSecret = process.env.N8N_SUPPORT_CHAT_SECRET;
+      if (!webhook || !webhookSecret || !await reserveAiCent(input.sessionId, input.requestId)) {
+        return NextResponse.json({ output: copy.adviceFallback, kind: "products", products }, { headers: { "Cache-Control": "no-store" } });
+      }
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15_000);
+      try {
+        const response = await fetch(webhook, {
+          method: "POST", headers: { "Content-Type": "application/json", "X-EPIC-Support-Key": webhookSecret },
+          body: JSON.stringify({ mode: "product_advice", message: input.message, lang: input.lang,
+            context: buildSupportChatContext(input.context), products: products.map(({ slug, name, description, notes, origin, inStock, packs }) => ({ slug, name, description, notes, origin, inStock, packSizes: packs.map((pack) => ({ weightLabel: pack.weightLabel, inStock: pack.inStock })) })) }),
+          cache: "no-store", signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(`n8n returned ${response.status}`);
+        const result = await response.json() as { output?: unknown; productSlugs?: unknown };
+        const candidateSlugs = new Set(products.map((product) => product.slug));
+        const returnedSlugs = Array.isArray(result.productSlugs) ? result.productSlugs.filter((slug): slug is string => typeof slug === "string") : [];
+        if (returnedSlugs.some((slug) => !candidateSlugs.has(slug))) throw new Error("Product advice referenced an unknown product");
+        const output = typeof result.output === "string" ? result.output.trim() : "";
+        if (!output || output.length > 4000) throw new Error("Invalid product advice response");
+        return NextResponse.json({ output, kind: "products", products }, { headers: { "Cache-Control": "no-store" } });
+      } catch {
+        return NextResponse.json({ output: copy.adviceFallback, kind: "products", products }, { headers: { "Cache-Control": "no-store" } });
+      } finally { clearTimeout(timeout); }
+    } catch {
+      return NextResponse.json({ output: copy.unavailable, kind: "fallback", products: [], contactUrl: `/${input.lang}/coffee` }, { headers: { "Cache-Control": "no-store" } });
     }
   }
 

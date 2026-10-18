@@ -176,7 +176,8 @@ export async function POST(request: Request) {
   const webhookSecret = process.env.N8N_SUPPORT_CHAT_SECRET;
   if (!webhook || !webhookSecret) return NextResponse.json({ error: "Chat is temporarily unavailable.", contact: SUPPORT[input.lang as keyof typeof SUPPORT].contact }, { status: 503 });
   const faq = rankFaqs(input.lang as Locale, input.message);
-  if (!faq.length) return NextResponse.json({ output: SUPPORT[input.lang as keyof typeof SUPPORT].contact, kind: "fallback" });
+  const context = buildSupportChatContext(input.context);
+  if (!faq.length && !context.length) return NextResponse.json({ output: SUPPORT[input.lang as keyof typeof SUPPORT].contact, kind: "fallback" });
   if (!await reserveAiCent(input.sessionId, input.requestId)) return NextResponse.json({ output: SUPPORT[input.lang as keyof typeof SUPPORT].contact, kind: "budget" });
 
   const controller = new AbortController();
@@ -185,7 +186,7 @@ export async function POST(request: Request) {
     const response = await fetch(webhook, {
       method: "POST", headers: { "Content-Type": "application/json", "X-EPIC-Support-Key": webhookSecret },
       body: JSON.stringify({ message: input.message, lang: input.lang,
-        context: input.context.filter((turn) => !looksLikeOrderCode(turn.content)), faqs: faq,
+        context, faqs: faq,
         facts: approvedStoreFacts(input.lang as Locale),
         contactUrl: `${origin}/${input.lang}/contact` }),
       cache: "no-store", signal: controller.signal,

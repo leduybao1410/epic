@@ -116,6 +116,30 @@ export function buildSupportChatContext(
     .map(({ role, content }) => ({ role, content: content.trim().slice(0, SUPPORT_CHAT_MAX_MESSAGE_LENGTH) }));
 }
 
+/** Restore a safe, bounded conversation from this browser tab's session storage. */
+export function parseStoredSupportChatHistory(value: string | null): SupportChatPayload["context"] {
+  if (!value) return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    const messages = parsed.flatMap((item): Array<{ role: "user" | "assistant"; content: string; orderCode?: boolean; order?: unknown; productSearch?: boolean }> => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+      const entry = item as Record<string, unknown>;
+      if ((entry.role !== "user" && entry.role !== "assistant") || typeof entry.content !== "string") return [];
+      return [{
+        role: entry.role,
+        content: entry.content,
+        ...(entry.orderCode === true ? { orderCode: true } : {}),
+        ...(entry.order !== undefined ? { order: entry.order } : {}),
+        ...(entry.productSearch === true ? { productSearch: true } : {}),
+      }];
+    });
+    return buildSupportChatContext(messages);
+  } catch {
+    return [];
+  }
+}
+
 export function parseSupportChatPayload(value: unknown): SupportChatPayload | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const body = value as Record<string, unknown>;

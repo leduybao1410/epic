@@ -3,6 +3,33 @@ import { isSupportedLocale } from "@/i18n/paths";
 export const SUPPORT_CHAT_MAX_MESSAGE_LENGTH = 1000;
 export const SUPPORT_CHAT_MAX_CONTEXT_MESSAGES = 6;
 
+const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/** Validate browser Origin against public host configuration, not the proxy's internal request URL. */
+export function isAllowedSupportChatOrigin(
+  origin: string | null,
+  allowedHostnames: readonly string[],
+  isProduction: boolean,
+): boolean {
+  if (!origin) return false;
+  let parsed: URL;
+  try {
+    parsed = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (parsed.origin !== origin || parsed.username || parsed.password) return false;
+
+  const hostname = parsed.hostname.toLowerCase();
+  if (!isProduction && LOCAL_HOSTNAMES.has(hostname)) {
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  }
+
+  return parsed.protocol === "https:"
+    && parsed.port === ""
+    && allowedHostnames.some((allowed) => allowed.trim().toLowerCase() === hostname);
+}
+
 export type SupportChatPayload = {
   message: string;
   lang: string;

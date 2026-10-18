@@ -5,7 +5,7 @@ import { getFaqs, getStoreInfo } from "@/lib/public-api/queries";
 import { checkAgentGuard } from "@/lib/public-api/guard";
 import { lookupOrder, OrderLookupApiError, OrderLookupConfigError } from "@/lib/orderLookup";
 import { verifyTurnstileForRequest } from "@/lib/turnstile";
-import { looksLikeOrderCode, parseSupportChatPayload } from "@/lib/support-chat";
+import { isAllowedSupportChatOrigin, looksLikeOrderCode, parseSupportChatPayload } from "@/lib/support-chat";
 
 const SUPPORT = {
   en: { needCode: "Please send your EPIC order code (EPIC- plus 6 characters).", notFound: "I couldn't find that order code. Please check it and try again.", failed: "Order tracking is temporarily unavailable. Please try again shortly.", contact: "For more help, contact EPIC at +84 528 390 442 or visit our contact page." },
@@ -49,14 +49,19 @@ async function reserveAiCent(sessionId: string, requestId: string): Promise<bool
 
 export async function POST(request: Request) {
   const origin = request.headers.get("origin");
-  if (!origin || origin !== new URL(request.url).origin) return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  const allowedHostnames = (process.env.SUPPORT_CHAT_ALLOWED_HOSTNAMES ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  if (process.env.NODE_ENV === "production" && !allowedHostnames.length) {
+    return NextResponse.json({ error: "Chat is not configured." }, { status: 503 });
+  }
+  if (!isAllowedSupportChatOrigin(origin, allowedHostnames, process.env.NODE_ENV === "production")) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
   if (Number(request.headers.get("content-length") ?? 0) > 24_000) return NextResponse.json({ error: "Message is too large." }, { status: 413 });
   let raw: unknown;
   try { raw = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
   const input = parseSupportChatPayload(raw);
   if (!input) return NextResponse.json({ error: "Invalid chat message." }, { status: 400 });
 
-  const allowedHostnames = (process.env.SUPPORT_CHAT_ALLOWED_HOSTNAMES ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   if (!allowedHostnames.length) return NextResponse.json({ error: "Chat is not configured." }, { status: 503 });
   const captcha = await verifyTurnstileForRequest(input.turnstileToken, request, { action: "support_chat", allowedHostnames });
   if (!captcha.ok) return captcha.response;

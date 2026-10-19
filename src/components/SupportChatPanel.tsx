@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { Turnstile } from "@/components/Turnstile";
 import { buildSupportChatContext, getSupportOrderStatusCopy, parseStoredSupportChatHistory } from "@/lib/support-chat";
@@ -22,6 +22,28 @@ const COPY: Record<string, { title:string; intro:string; privacy:string; placeho
 
 function id() { return crypto.randomUUID().replace(/-/g, ""); }
 function isOrder(text: string) { return /EPIC-[A-HJ-NP-Z2-9]{6}/i.test(text); }
+
+function renderMessageContent(content: string) {
+  const urlPattern = /https?:\/\/[^\s<>"']+/gi;
+  const parts: ReactNode[] = [];
+  let cursor = 0;
+
+  for (const match of content.matchAll(urlPattern)) {
+    const rawUrl = match[0];
+    let url = rawUrl;
+    while (/[.,!?;:]$/.test(url)) url = url.slice(0, -1);
+    while (/[)\]}]$/.test(url) && (url.match(/[([{]/g)?.length ?? 0) < (url.match(/[)\]}]/g)?.length ?? 0)) url = url.slice(0, -1);
+    if (!url) continue;
+
+    const start = match.index ?? 0;
+    if (start > cursor) parts.push(content.slice(cursor, start));
+    parts.push(<a key={`${start}-${url}`} href={url} target="_blank" rel="noopener noreferrer" className="break-all font-medium text-orange-dark underline underline-offset-2 hover:text-ink focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-orange">{url}</a>);
+    cursor = start + url.length;
+  }
+
+  if (cursor < content.length) parts.push(content.slice(cursor));
+  return parts.length ? parts : content;
+}
 
 export default function SupportChatPanel({ lang, initialDraft, onClose }: Props) {
   const t = COPY[lang] ?? COPY.en;
@@ -116,7 +138,7 @@ export default function SupportChatPanel({ lang, initialDraft, onClose }: Props)
       <div ref={listRef} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto p-4">
         {!messages.length && <div className="space-y-4"><p className="rounded-xl border border-orange/20 bg-orange/5 p-3 text-xs leading-5 text-ink/75">{t.privacy}</p><p className="max-w-[90%] rounded-2xl rounded-tl-sm bg-white p-3 text-sm leading-6 shadow-sm">{t.intro}</p><div className="flex flex-col items-start gap-2">{t.suggestions.map((suggestion) => <button key={suggestion} type="button" disabled={!token || busy} onClick={() => void send(suggestion)} className="min-h-11 rounded-full border border-ink/15 bg-white px-3 text-left text-sm hover:border-orange focus-visible:outline-2 focus-visible:outline-orange disabled:opacity-50">{suggestion}</button>)}</div></div>}
         {messages.map((item, i) => <div key={`${i}-${item.role}`} className={`max-w-[88%] rounded-2xl px-3 py-2.5 text-sm leading-6 ${item.role === "user" ? "ml-auto rounded-tr-sm bg-ink text-kraft" : "rounded-tl-sm bg-white shadow-sm"}`}>
-          {item.content}
+          <span className="whitespace-pre-wrap">{renderMessageContent(item.content)}</span>
           {item.catalogLink && <p className="mt-2"><a href={item.catalogLink} className="font-semibold underline underline-offset-2">{t.browseCoffee}</a></p>}
           {item.order && <div role="group" aria-label={t.orderStatus} className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold uppercase tracking-wide text-ink/60">{t.orderStatus}</span><span className="rounded-full border border-orange/30 bg-orange/10 px-2.5 py-1 text-xs font-semibold text-ink">{getSupportOrderStatusCopy(lang, item.order.status).label}</span></div>

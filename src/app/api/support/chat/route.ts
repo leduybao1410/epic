@@ -47,8 +47,11 @@ function publicTrackingUrl(value: string | null): string | undefined {
 function rankFaqs(lang: Locale, query: string) {
   const terms = query.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^\p{L}\p{N}]+/u).filter((word) => word.length > 1);
   const all = getFaqs(lang).groups.flatMap((group) => group.items.map((item) => ({ ...item, url: `/${lang}/${group.id === "general" ? "" : group.id}` })));
-  return all.map((item) => ({ item, score: terms.reduce((n, term) => n + (item.question.toLocaleLowerCase().includes(term) ? 3 : 0) + (item.answer.toLocaleLowerCase().includes(term) ? 1 : 0), 0) }))
+  const ranked = all.map((item) => ({ item, score: terms.reduce((n, term) => n + (item.question.toLocaleLowerCase().includes(term) ? 3 : 0) + (item.answer.toLocaleLowerCase().includes(term) ? 1 : 0), 0) }))
     .filter(({ score }) => score > 0).sort((a, b) => b.score - a.score).slice(0, 6).map(({ item }) => item);
+  // If keyword matching misses a paraphrase, let the grounded model select
+  // from the localized FAQ catalogue instead of returning contact details early.
+  return ranked.length ? ranked : all;
 }
 
 function approvedStoreFacts(lang: Locale) {
@@ -64,6 +67,10 @@ function explicitOrderTracking(message: string): boolean {
 
 function hasOrderKeyword(message: string): boolean {
   return /\b(order|заказ|ऑर्डर)\b|订单|주문|注文|đơn hàng/i.test(message);
+}
+
+function isWholesaleSupportQuestion(message: string): boolean {
+  return /\b(wholesale|wholesaler|bulk (?:order|pricing|coffee)|trade account|b2b|oem|private label|minimum order|monthly minimum|sample kit|café setup|cafe setup|barista training)\b|bán sỉ|giá sỉ|đơn sỉ|lấy sỉ|批发|도매|卸売|थोक|оптов/iu.test(message);
 }
 
 async function reserveAiCent(sessionId: string, requestId: string): Promise<boolean> {
@@ -143,7 +150,8 @@ export async function POST(request: Request) {
 
   const messageFilters = parseSupportProductFiltersFromMessage(input.message);
   const productFilters = { ...input.productRefs, ...messageFilters, slugs: input.productRefs.slugs };
-  const productIntent = input.productRefs.slugs.length > 0 || isCoffeeProductQuestion(input.message);
+  const wholesaleIntent = isWholesaleSupportQuestion(input.message);
+  const productIntent = !wholesaleIntent && (input.productRefs.slugs.length > 0 || isCoffeeProductQuestion(input.message));
   if (productIntent) {
     const copy = PRODUCT_COPY[input.lang as keyof typeof PRODUCT_COPY];
     if (process.env.SUPPORT_CHAT_PRODUCT_SEARCH_ENABLED !== "true") {

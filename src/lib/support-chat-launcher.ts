@@ -23,6 +23,11 @@ export function getSupportLauncherClearance(
 
 type SupportRect = { left: number; top: number; right: number; bottom: number };
 
+export function isCompactSupportControl(rect: { width: number; height: number }, viewportWidth: number) {
+  return rect.width > 0 && rect.width <= Math.min(280, viewportWidth * 0.65)
+    && rect.height > 0 && rect.height <= 120;
+}
+
 export function supportLauncherOverlapsControl(launcher: SupportRect, control: SupportRect, gap = 8) {
   return launcher.left < control.right + gap
     && launcher.right > control.left - gap

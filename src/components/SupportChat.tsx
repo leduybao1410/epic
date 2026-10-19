@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useI18n } from "@/i18n/use-locale";
-import { getSupportLauncherClearance, getSupportSuggestionKey, isSupportChatDistractionSensitivePath, supportLauncherOverlapsControl, type SupportSuggestionKey } from "@/lib/support-chat-launcher";
+import { getSupportLauncherClearance, getSupportSuggestionKey, isCompactSupportControl, isSupportChatDistractionSensitivePath, supportLauncherOverlapsControl, type SupportSuggestionKey } from "@/lib/support-chat-launcher";
 import { hasActiveUiOverlay, setUiOverlayActive, UI_OVERLAY_CHANGE_EVENT } from "@/lib/ui-overlays";
 import SupportChatMascot from "@/components/SupportChatMascot";
 
@@ -135,6 +135,7 @@ export default function SupportChat() {
         const style = getComputedStyle(control);
         if (style.display === "none" || style.visibility === "hidden") return false;
         const rect = control.getBoundingClientRect();
+        if (!isCompactSupportControl(rect, window.innerWidth)) return false;
         const overlapsMascot = supportLauncherOverlapsControl(launcherRect, rect);
         const overlapsBubble = bubbleRect ? supportLauncherOverlapsControl(bubbleRect, rect) : false;
         return overlapsMascot || overlapsBubble;

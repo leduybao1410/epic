@@ -5,7 +5,9 @@ import { getFaqs, getStoreInfo } from "@/lib/public-api/queries";
 import { checkAgentGuard } from "@/lib/public-api/guard";
 import { lookupOrder, OrderLookupApiError, OrderLookupConfigError } from "@/lib/orderLookup";
 import { verifyTurnstileForRequest } from "@/lib/turnstile";
-import { buildSupportChatContext, isAllowedSupportChatOrigin, looksLikeOrderCode, parseSupportChatPayload } from "@/lib/support-chat";
+import { buildSupportChatContext, getSupportOrderStatusCopy, isAllowedSupportChatOrigin, looksLikeOrderCode, parseSupportChatPayload } from "@/lib/support-chat";
+import { finishSupportChatRecording, startSupportChatRecording } from "@/lib/support-chat-recorder";
+import { getSupportTranscriptCards } from "@/lib/support-chat-recording";
 import { getSupportProductCatalog } from "@/lib/support-product-catalog";
 import { getCheaperSupportProducts, getSupportProductSearch, isCheaperSupportProductQuestion, isCoffeeProductQuestion, isSupportProductAdviceQuestion, parseSupportProductFiltersFromMessage } from "@/lib/support-products";
 
@@ -100,15 +102,33 @@ export async function POST(request: Request) {
   const gate = await checkAgentGuard({ route: "POST /api/support/chat", action: "chat", chatSession: input.sessionId, request });
   if (!gate.allow) return NextResponse.json({ error: "Please wait a moment and try again." }, { status: 429, headers: { "Retry-After": String(gate.retryAfterSeconds) } });
 
+  const recording = await startSupportChatRecording({ sessionId: input.sessionId, requestId: input.requestId, locale: input.lang, message: input.message });
+  const recordedJson = async (body: Record<string, unknown>, options: { status?: number; headers?: HeadersInit } = {}, forcedOutcome?: "answered" | "fallback" | "error") => {
+    const kind = typeof body.kind === "string" ? body.kind : "fallback";
+    const orderCopy = kind === "order" && typeof body.status === "string" ? getSupportOrderStatusCopy(input.lang, body.status) : undefined;
+    const responseText = typeof body.output === "string" ? body.output
+      : orderCopy?.description ?? (typeof body.error === "string" ? body.error : "The support request could not be completed.");
+    const cards = getSupportTranscriptCards(body, orderCopy);
+    const productCopy = PRODUCT_COPY[input.lang as keyof typeof PRODUCT_COPY];
+    const supportCopy = SUPPORT[input.lang as keyof typeof SUPPORT];
+    const knownFallback = kind === "products" && new Set<string>([productCopy.disabled, productCopy.empty, productCopy.adviceFallback, productCopy.unavailable]).has(responseText)
+      || kind === "order" && new Set<string>([supportCopy.notFound, supportCopy.failed]).has(responseText);
+    const outcome = forcedOutcome ?? (["fallback", "budget"].includes(kind) || body.error || knownFallback ? "fallback" : "answered");
+    const safeKind = ["faq", "order", "products", "fallback", "budget", "error"].includes(kind) ? kind as "faq" | "order" | "products" | "fallback" | "budget" | "error" : "fallback";
+    await finishSupportChatRecording({ recording, response: responseText, kind: safeKind, outcome, cards });
+    return NextResponse.json(body, options);
+  };
+
+  try {
   if (looksLikeOrderCode(input.message) || explicitOrderTracking(input.message)
     || (hasOrderKeyword(input.message) && !isCoffeeProductQuestion(input.message))) {
     const code = input.message.match(ORDER_CODE)?.[0]?.toUpperCase();
-    if (!code) return NextResponse.json({ output: SUPPORT[input.lang as keyof typeof SUPPORT].needCode, kind: "order" });
+    if (!code) return recordedJson({ output: SUPPORT[input.lang as keyof typeof SUPPORT].needCode, kind: "order" });
     try {
       const result = await lookupOrder(code);
-      if (!result.found) return NextResponse.json({ output: SUPPORT[input.lang as keyof typeof SUPPORT].notFound, kind: "order" });
+      if (!result.found) return recordedJson({ output: SUPPORT[input.lang as keyof typeof SUPPORT].notFound, kind: "order" });
       const status = typeof result.status === "string" ? result.status.trim().toLowerCase() : "";
-      return NextResponse.json({
+      return recordedJson({
         kind: "order",
         status: PUBLIC_ORDER_STATUSES.has(status) ? status : "unknown",
         trackingCode: typeof result.trackingCode === "string" && result.trackingCode.length <= 100 ? result.trackingCode : undefined,
@@ -116,7 +136,7 @@ export async function POST(request: Request) {
         expectedDelivery: typeof result.expectedDelivery === "string" && result.expectedDelivery.length <= 120 ? result.expectedDelivery : undefined,
       }, { headers: { "Cache-Control": "no-store" } });
     } catch (error) {
-      if (error instanceof OrderLookupConfigError || error instanceof OrderLookupApiError) return NextResponse.json({ output: SUPPORT[input.lang as keyof typeof SUPPORT].failed, kind: "order" });
+      if (error instanceof OrderLookupConfigError || error instanceof OrderLookupApiError) return recordedJson({ output: SUPPORT[input.lang as keyof typeof SUPPORT].failed, kind: "order" });
       throw error;
     }
   }
@@ -127,7 +147,7 @@ export async function POST(request: Request) {
   if (productIntent) {
     const copy = PRODUCT_COPY[input.lang as keyof typeof PRODUCT_COPY];
     if (process.env.SUPPORT_CHAT_PRODUCT_SEARCH_ENABLED !== "true") {
-      return NextResponse.json({ output: copy.disabled, kind: "products", products: [], contactUrl: `/${input.lang}/coffee` });
+      return recordedJson({ output: copy.disabled, kind: "products", products: [], contactUrl: `/${input.lang}/coffee` });
     }
     let products;
     try {
@@ -139,13 +159,13 @@ export async function POST(request: Request) {
         const alternatives = products.slice(1).filter((product) => product.inStock).slice(0, 2);
         products = [products[0], ...alternatives];
       }
-      if (!products.length) return NextResponse.json({ output: copy.empty, kind: "products", products: [] }, { headers: { "Cache-Control": "no-store" } });
+      if (!products.length) return recordedJson({ output: copy.empty, kind: "products", products: [] }, { headers: { "Cache-Control": "no-store" } });
       const advise = !cheaperFollowup && isSupportProductAdviceQuestion(input.message, input.productRefs.slugs.length || products.length);
-      if (!advise) return NextResponse.json({ output: copy.found, kind: "products", products }, { headers: { "Cache-Control": "no-store" } });
+      if (!advise) return recordedJson({ output: copy.found, kind: "products", products }, { headers: { "Cache-Control": "no-store" } });
       const webhook = process.env.N8N_SUPPORT_CHAT_WEBHOOK_URL;
       const webhookSecret = process.env.N8N_SUPPORT_CHAT_SECRET;
       if (!webhook || !webhookSecret || !await reserveAiCent(input.sessionId, input.requestId)) {
-        return NextResponse.json({ output: copy.adviceFallback, kind: "products", products }, { headers: { "Cache-Control": "no-store" } });
+        return recordedJson({ output: copy.adviceFallback, kind: "products", products }, { headers: { "Cache-Control": "no-store" } });
       }
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 15_000);
@@ -163,22 +183,22 @@ export async function POST(request: Request) {
         if (returnedSlugs.some((slug) => !candidateSlugs.has(slug))) throw new Error("Product advice referenced an unknown product");
         const output = typeof result.output === "string" ? result.output.trim() : "";
         if (!output || output.length > 4000) throw new Error("Invalid product advice response");
-        return NextResponse.json({ output, kind: "products", products }, { headers: { "Cache-Control": "no-store" } });
+        return recordedJson({ output, kind: "products", products }, { headers: { "Cache-Control": "no-store" } });
       } catch {
-        return NextResponse.json({ output: copy.adviceFallback, kind: "products", products }, { headers: { "Cache-Control": "no-store" } });
+        return recordedJson({ output: copy.adviceFallback, kind: "products", products }, { headers: { "Cache-Control": "no-store" } });
       } finally { clearTimeout(timeout); }
     } catch {
-      return NextResponse.json({ output: copy.unavailable, kind: "fallback", products: [], contactUrl: `/${input.lang}/coffee` }, { headers: { "Cache-Control": "no-store" } });
+      return recordedJson({ output: copy.unavailable, kind: "fallback", products: [], contactUrl: `/${input.lang}/coffee` }, { headers: { "Cache-Control": "no-store" } });
     }
   }
 
   const webhook = process.env.N8N_SUPPORT_CHAT_WEBHOOK_URL;
   const webhookSecret = process.env.N8N_SUPPORT_CHAT_SECRET;
-  if (!webhook || !webhookSecret) return NextResponse.json({ error: "Chat is temporarily unavailable.", contact: SUPPORT[input.lang as keyof typeof SUPPORT].contact }, { status: 503 });
+  if (!webhook || !webhookSecret) return recordedJson({ error: "Chat is temporarily unavailable.", contact: SUPPORT[input.lang as keyof typeof SUPPORT].contact }, { status: 503 });
   const faq = rankFaqs(input.lang as Locale, input.message);
   const context = buildSupportChatContext(input.context);
-  if (!faq.length && !context.length) return NextResponse.json({ output: SUPPORT[input.lang as keyof typeof SUPPORT].contact, kind: "fallback" });
-  if (!await reserveAiCent(input.sessionId, input.requestId)) return NextResponse.json({ output: SUPPORT[input.lang as keyof typeof SUPPORT].contact, kind: "budget" });
+  if (!faq.length && !context.length) return recordedJson({ output: SUPPORT[input.lang as keyof typeof SUPPORT].contact, kind: "fallback" });
+  if (!await reserveAiCent(input.sessionId, input.requestId)) return recordedJson({ output: SUPPORT[input.lang as keyof typeof SUPPORT].contact, kind: "budget" });
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15_000);
@@ -195,10 +215,13 @@ export async function POST(request: Request) {
     const result = await response.json() as { output?: unknown; text?: unknown };
     const output = typeof result.output === "string" ? result.output : typeof result.text === "string" ? result.text : "";
     if (!output || output.length > 4000) throw new Error("Invalid chatbot response");
-    return NextResponse.json({ output, kind: "faq" }, { headers: { "Cache-Control": "no-store" } });
+    return recordedJson({ output, kind: "faq" }, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return NextResponse.json({ output: SUPPORT[input.lang as keyof typeof SUPPORT].contact, kind: "fallback" }, { status: 200 });
+    return recordedJson({ output: SUPPORT[input.lang as keyof typeof SUPPORT].contact, kind: "fallback" }, { status: 200 });
   } finally { clearTimeout(timeout); }
+  } catch {
+    return recordedJson({ error: "Support request could not be completed.", kind: "error" }, { status: 500 }, "error");
+  }
 }
 
 export const maxDuration = 20;

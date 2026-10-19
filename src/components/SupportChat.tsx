@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useI18n } from "@/i18n/use-locale";
-import { getSupportSuggestionKey, isSupportChatDistractionSensitivePath, type SupportSuggestionKey } from "@/lib/support-chat-launcher";
+import { getSupportLauncherClearance, getSupportSuggestionKey, isSupportChatDistractionSensitivePath, type SupportSuggestionKey } from "@/lib/support-chat-launcher";
 import { hasActiveUiOverlay, setUiOverlayActive, UI_OVERLAY_CHANGE_EVENT } from "@/lib/ui-overlays";
 import SupportChatMascot from "@/components/SupportChatMascot";
 
@@ -27,14 +27,14 @@ const ENABLED = process.env.NEXT_PUBLIC_SUPPORT_CHAT_ENABLED === "true";
 const SEEN_KEY = "epic.support.mascot_seen";
 const GREETED_KEY = "epic.support.mascot_greeted";
 
-const COPY: Record<string, { label: string; dismiss: string; coffee: string; cafe: string; wholesale: string; tracking: string; general: string }> = {
-  en: { label: "EPIC AI coffee assistant", dismiss: "Dismiss suggestion", coffee: "Which coffee suits espresso?", cafe: "What are your opening hours?", wholesale: "Do you offer samples or wholesale for cafés?", tracking: "How can I track an order?", general: "Need help choosing your coffee?" },
-  vi: { label: "Trợ lý AI EPIC", dismiss: "Đóng gợi ý", coffee: "Cà phê nào phù hợp pha espresso?", cafe: "Quán mở cửa lúc mấy giờ?", wholesale: "EPIC có gửi mẫu thử hoặc báo giá sỉ không?", tracking: "Tra cứu đơn hàng thế nào?", general: "Bạn cần tư vấn chọn cà phê?" },
-  ru: { label: "Помощник EPIC с ИИ", dismiss: "Скрыть подсказку", coffee: "Какой кофе подходит для эспрессо?", cafe: "Когда вы открыты?", wholesale: "Есть ли образцы и оптовые цены?", tracking: "Как отследить заказ?", general: "Помочь выбрать кофе?" },
-  hi: { label: "EPIC AI कॉफी सहायक", dismiss: "सुझाव बंद करें", coffee: "एस्प्रेसो के लिए कौन सी कॉफी अच्छी है?", cafe: "आपके खुलने का समय क्या है?", wholesale: "क्या सैंपल और थोक कीमतें मिलती हैं?", tracking: "ऑर्डर कैसे ट्रैक करें?", general: "कॉफी चुनने में मदद चाहिए?" },
-  zh: { label: "EPIC AI 咖啡助手", dismiss: "关闭建议", coffee: "哪款咖啡适合做浓缩？", cafe: "营业时间是什么？", wholesale: "可以申请样品或批发报价吗？", tracking: "如何查询订单？", general: "需要帮忙挑选咖啡吗？" },
-  ko: { label: "EPIC AI 커피 도우미", dismiss: "제안 닫기", coffee: "에스프레소에 어떤 커피가 좋나요?", cafe: "영업시간은 어떻게 되나요?", wholesale: "샘플이나 도매 견적을 받을 수 있나요?", tracking: "주문을 어떻게 조회하나요?", general: "커피 선택을 도와드릴까요?" },
-  ja: { label: "EPIC AIコーヒー案内", dismiss: "提案を閉じる", coffee: "エスプレッソに合うコーヒーは？", cafe: "営業時間を教えてください", wholesale: "サンプルや卸価格はありますか？", tracking: "注文を追跡するには？", general: "コーヒー選びをお手伝いしますか？" },
+const COPY: Record<string, { label: string; badge: string; dismiss: string; coffee: string; cafe: string; wholesale: string; tracking: string; general: string }> = {
+  en: { label: "EPIC AI coffee assistant", badge: "EPIC AI support", dismiss: "Dismiss suggestion", coffee: "Which coffee suits espresso?", cafe: "What are your opening hours?", wholesale: "Do you offer samples or wholesale for cafés?", tracking: "How can I track an order?", general: "Need help choosing your coffee?" },
+  vi: { label: "Trợ lý AI EPIC", badge: "Hỗ trợ EPIC AI", dismiss: "Đóng gợi ý", coffee: "Cà phê nào phù hợp pha espresso?", cafe: "Quán mở cửa lúc mấy giờ?", wholesale: "EPIC có gửi mẫu thử hoặc báo giá sỉ không?", tracking: "Tra cứu đơn hàng thế nào?", general: "Bạn cần tư vấn chọn cà phê?" },
+  ru: { label: "Помощник EPIC с ИИ", badge: "Поддержка EPIC AI", dismiss: "Скрыть подсказку", coffee: "Какой кофе подходит для эспрессо?", cafe: "Когда вы открыты?", wholesale: "Есть ли образцы и оптовые цены?", tracking: "Как отследить заказ?", general: "Помочь выбрать кофе?" },
+  hi: { label: "EPIC AI कॉफी सहायक", badge: "EPIC AI सहायता", dismiss: "सुझाव बंद करें", coffee: "एस्प्रेसो के लिए कौन सी कॉफी अच्छी है?", cafe: "आपके खुलने का समय क्या है?", wholesale: "क्या सैंपल और थोक कीमतें मिलती हैं?", tracking: "ऑर्डर कैसे ट्रैक करें?", general: "कॉफी चुनने में मदद चाहिए?" },
+  zh: { label: "EPIC AI 咖啡助手", badge: "EPIC AI 客服", dismiss: "关闭建议", coffee: "哪款咖啡适合做浓缩？", cafe: "营业时间是什么？", wholesale: "可以申请样品或批发报价吗？", tracking: "如何查询订单？", general: "需要帮忙挑选咖啡吗？" },
+  ko: { label: "EPIC AI 커피 도우미", badge: "EPIC AI 지원", dismiss: "제안 닫기", coffee: "에스프레소에 어떤 커피가 좋나요?", cafe: "영업시간은 어떻게 되나요?", wholesale: "샘플이나 도매 견적을 받을 수 있나요?", tracking: "주문을 어떻게 조회하나요?", general: "커피 선택을 도와드릴까요?" },
+  ja: { label: "EPIC AIコーヒー案内", badge: "EPIC AIサポート", dismiss: "提案を閉じる", coffee: "エスプレッソに合うコーヒーは？", cafe: "営業時間を教えてください", wholesale: "サンプルや卸価格はありますか？", tracking: "注文を追跡するには？", general: "コーヒー選びをお手伝いしますか？" },
 };
 
 function readSeen() {
@@ -181,19 +181,24 @@ export default function SupportChat() {
   useEffect(() => {
     const updateClearance = () => {
       const bar = document.querySelector<HTMLElement>("[data-epic-sticky-purchase-bar]");
-      let next = 112;
+      const bottomWidgets: Array<{ top: number; right: number; width: number; height: number }> = [];
       if (bar && bar.getAttribute("aria-hidden") !== "true") {
         const rect = bar.getBoundingClientRect();
-        if (rect.height > 0 && rect.top < window.innerHeight) next = Math.max(next, window.innerHeight - rect.top + 16);
+        bottomWidgets.push({ top: rect.top, right: rect.right, width: rect.width, height: rect.height });
       }
+      for (const widget of document.querySelectorAll<HTMLIFrameElement>('iframe[src*="merchantverse"]')) {
+        if (getComputedStyle(widget).display === "none" || getComputedStyle(widget).visibility === "hidden") continue;
+        const rect = widget.getBoundingClientRect();
+        bottomWidgets.push({ top: rect.top, right: rect.right, width: rect.width, height: rect.height });
+      }
+      const next = getSupportLauncherClearance(window.innerHeight, window.innerWidth, bottomWidgets);
       setLowerClearance(Math.ceil(next));
     };
     updateClearance();
-    const bar = document.querySelector<HTMLElement>("[data-epic-sticky-purchase-bar]");
     const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(updateClearance);
-    if (bar) resize?.observe(bar);
+    document.querySelectorAll<HTMLElement>('[data-epic-sticky-purchase-bar], iframe[src*="merchantverse"]').forEach((element) => resize?.observe(element));
     const mutation = typeof MutationObserver === "undefined" ? null : new MutationObserver(updateClearance);
-    if (bar) mutation?.observe(bar, { attributes: true, attributeFilter: ["aria-hidden", "class", "style"] });
+    if (document.body) mutation?.observe(document.body, { attributes: true, attributeFilter: ["aria-hidden", "class", "style", "src"], childList: true, subtree: true });
     window.addEventListener("resize", updateClearance);
     return () => {
       resize?.disconnect();
@@ -228,7 +233,7 @@ export default function SupportChat() {
   const launcherStyle = { "--support-chat-lower-clearance": `${lowerClearance}px` } as CSSProperties;
 
   return <>
-    {!overlayOpen && !open && <div className="support-chat-launcher" style={launcherStyle} data-support-chat-launcher>
+    {!overlayOpen && !open && <div className="support-chat-launcher" style={launcherStyle} data-support-chat-launcher data-suggestion-visible={suggestionVisible}>
       {suggestionVisible && !restrictedPage && <div
         className="support-chat-suggestion"
         role="group"
@@ -254,7 +259,7 @@ export default function SupportChat() {
         data-support-chat-mascot
       >
         <SupportChatMascot greeting={greeting && !restrictedPage} paused={!pageVisible} />
-        <span className="support-chat-mascot-label">{copy.label}</span>
+        <span className="support-chat-mascot-label">{copy.badge}</span>
       </button>
     </div>}
     {open && <ChatPanel lang={locale} initialDraft={initialDraft} onClose={closeChat} />}

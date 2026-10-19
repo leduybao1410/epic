@@ -7,6 +7,20 @@ function withoutLocale(pathname: string) {
 
 export type SupportSuggestionKey = "coffee" | "cafe" | "wholesale" | "tracking" | "general";
 
+export function getSupportLauncherClearance(
+  viewportHeight: number,
+  viewportWidth: number,
+  widgets: Array<{ top: number; right: number; width: number; height: number }>,
+) {
+  return widgets.reduce((clearance, widget) => {
+    const isBottomCornerWidget = widget.width > 0 && widget.width <= viewportWidth + 1
+      && widget.height > 0 && widget.height <= 280
+      && widget.top < viewportHeight && viewportHeight - widget.top <= 320
+      && widget.right >= viewportWidth - 320;
+    return isBottomCornerWidget ? Math.max(clearance, viewportHeight - widget.top + 16) : clearance;
+  }, 112);
+}
+
 export function getSupportSuggestionKey(pathname: string): SupportSuggestionKey {
   const path = withoutLocale(pathname);
   if (/^\/(?:coffee|shop)(?:\/|$)/.test(path)) return "coffee";

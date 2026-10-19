@@ -400,6 +400,7 @@ a {
 }
 
 .support-chat-mascot-button {
+  position: relative;
   display: flex;
   min-width: 4rem;
   min-height: 4rem;
@@ -459,6 +460,9 @@ a {
 }
 
 .support-chat-mascot-label {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.125rem);
   max-width: 8rem;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-border-strong) 75%, transparent);
@@ -472,6 +476,10 @@ a {
   text-overflow: ellipsis;
   white-space: nowrap;
   box-shadow: var(--shadow-soft);
+}
+
+.support-chat-launcher[data-suggestion-visible="true"] .support-chat-mascot-label {
+  visibility: hidden;
 }
 
 .support-chat-suggestion {

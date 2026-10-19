@@ -1,44 +1,159 @@
-type Props = { greeting?: boolean; paused?: boolean };
+"use client";
 
-export default function SupportChatMascot({ greeting = false, paused = false }: Props) {
-  return (
-    <svg
-      viewBox="0 0 96 108"
-      aria-hidden="true"
-      focusable="false"
-      className={`support-chat-cat${greeting ? " support-chat-cat--greeting" : ""}${paused ? " support-chat-cat--paused" : ""}`}
-    >
-      <g className="support-chat-cat__tail">
-        <path d="M67 76c19 2 25-8 21-17-3-6-11-5-12 1-1 4 3 7 6 5" fill="none" stroke="#3c2b22" strokeWidth="8" strokeLinecap="round" />
-        <path d="M67 76c19 2 25-8 21-17-3-6-11-5-12 1-1 4 3 7 6 5" fill="none" stroke="#76523a" strokeWidth="4" strokeLinecap="round" />
-      </g>
-      <ellipse cx="48" cy="98" rx="29" ry="5" fill="#1a1512" opacity=".12" />
-      <path d="M26 37 22 15l19 12M70 37l4-22-19 12" fill="#76523a" stroke="#3c2b22" strokeWidth="4" strokeLinejoin="round" />
-      <path d="m29 29-1-7 8 6m30 1 8-7-1 9" fill="#d99182" />
-      <path d="M24 52c0-18 10-30 24-30s24 12 24 30v19c0 7-4 12-11 14H35c-7-2-11-7-11-14Z" fill="#76523a" stroke="#3c2b22" strokeWidth="4" />
-      <path d="M34 45c3-3 7-3 10 0m8 0c3-3 7-3 10 0" fill="none" stroke="#1a1512" strokeWidth="3" strokeLinecap="round" />
-      <g className="support-chat-cat__eyes" fill="#1a1512">
-        <ellipse cx="39" cy="50" rx="2.5" ry="4" />
-        <ellipse cx="57" cy="50" rx="2.5" ry="4" />
-      </g>
-      <path d="M39 57c2-4 6-6 9-6s7 2 9 6c-1 9-6 13-9 13s-8-4-9-13Z" fill="#f6e8d2" />
-      <path d="M45 57c0-2 6-2 6 0l-3 3Z" fill="#c96f5b" />
-      <path d="M48 60v3m0 0c-2 3-5 3-7 1m7-1c2 3 5 3 7 1" fill="none" stroke="#3c2b22" strokeWidth="1.8" strokeLinecap="round" />
-      <g className="support-chat-cat__body">
-        <path d="M30 77c2-9 8-14 18-14s16 5 18 14l5 19H25Z" fill="#f6e8d2" stroke="#3c2b22" strokeWidth="4" strokeLinejoin="round" />
-        <path d="m34 72 14 10 14-10 5 24H29Z" fill="#c2410c" stroke="#3c2b22" strokeWidth="3" strokeLinejoin="round" />
-        <path d="M39 77h18l-2 8H41Z" fill="#f6e8d2" />
-        <text x="48" y="83" textAnchor="middle" fill="#3c2b22" fontSize="5" fontWeight="700" fontFamily="Arial, sans-serif">EPIC</text>
-      </g>
-      <g className="support-chat-cat__cup">
-        <path d="M12 83h16l-2 13H14Z" fill="#faf7f2" stroke="#3c2b22" strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M28 86h3c3 0 3 6-1 6h-3" fill="none" stroke="#3c2b22" strokeWidth="2.5" />
-        <path d="M16 81c-2-4 2-4 0-7m6 7c-2-4 2-4 0-7" fill="none" stroke="#c2410c" strokeWidth="1.8" strokeLinecap="round" />
-      </g>
-      <g className="support-chat-cat__paw">
-        <path d="M68 75c9-3 14 2 14 8 0 5-4 8-9 7l-8-3" fill="#76523a" stroke="#3c2b22" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M72 84h.1m5-1h.1" stroke="#f6e8d2" strokeWidth="2" strokeLinecap="round" />
-      </g>
-    </svg>
-  );
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { canAnimateSupportMascot, SUPPORT_GREETING_DURATION_MS } from "@/lib/support-chat-experience";
+
+const POSTER = "/assets/support-chat-crane-v2-poster.webp";
+const WEBP = "/assets/support-chat-crane-v2.webp";
+const GIF = "/assets/support-chat-crane-v2.gif";
+
+let webpBytes: Promise<Blob> | null = null;
+let gifBytes: Promise<Blob> | null = null;
+
+function loadAnimation(format: "webp" | "gif") {
+  const cached = format === "webp" ? webpBytes : gifBytes;
+  if (cached) return cached;
+  const source = format === "webp" ? WEBP : GIF;
+  const request = fetch(source, { cache: "force-cache", priority: "low" }).then((response) => {
+    if (!response.ok) throw new Error("Support mascot animation failed to load");
+    return response.blob();
+  });
+  if (format === "webp") webpBytes = request;
+  else gifBytes = request;
+  return request;
+}
+
+type Props = { greeting?: boolean; focused?: boolean; paused?: boolean; restrictedPage?: boolean; overlayOpen?: boolean };
+
+export default function SupportChatMascot({ greeting = false, focused = false, paused = false, restrictedPage = false, overlayOpen = false }: Props) {
+  const [reducedMotion, setReducedMotion] = useState(true);
+  const [animationSource, setAnimationSource] = useState<string | null>(null);
+  const [animated, setAnimated] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const [format, setFormat] = useState<"webp" | "gif">("webp");
+  const [hovered, setHovered] = useState(false);
+  const timer = useRef<number | null>(null);
+  const objectUrl = useRef<string | null>(null);
+  const running = useRef(false);
+
+  const releaseAnimation = useCallback(() => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = null;
+    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+    objectUrl.current = null;
+    running.current = false;
+    setAnimationSource(null);
+    setAnimated(false);
+    setImageLoaded(false);
+  }, []);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    const warm = () => { void loadAnimation("webp").catch(() => undefined); };
+    const idleWindow = window as typeof window & { requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    if (idleWindow.requestIdleCallback) {
+      const id = idleWindow.requestIdleCallback(warm, { timeout: 2_000 });
+      return () => idleWindow.cancelIdleCallback?.(id);
+    }
+    const id = window.setTimeout(warm, 1_200);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+  }, []);
+
+  const canPlay = canAnimateSupportMascot({ reducedMotion, paused, restrictedPage, overlayOpen, greeting, hovered, focused });
+  const shouldStop = reducedMotion || paused || restrictedPage || overlayOpen;
+  const stop = useCallback(() => releaseAnimation(), [releaseAnimation]);
+
+  const play = useCallback(async (interaction = false) => {
+    if (running.current || !canAnimateSupportMascot({ reducedMotion, paused, restrictedPage, overlayOpen, greeting, hovered: hovered || interaction, focused: focused || interaction })) return;
+    running.current = true;
+    let blob: Blob;
+    let selectedFormat: "webp" | "gif" = "webp";
+    try {
+      blob = await loadAnimation("webp");
+    } catch {
+      selectedFormat = "gif";
+      try {
+        blob = await loadAnimation("gif");
+      } catch {
+        running.current = false;
+        return;
+      }
+    }
+    if (!canAnimateSupportMascot({ reducedMotion, paused, restrictedPage, overlayOpen, greeting, hovered: hovered || interaction, focused: focused || interaction })) {
+      running.current = false;
+      return;
+    }
+    const nextUrl = URL.createObjectURL(blob);
+    objectUrl.current = nextUrl;
+    setFormat(selectedFormat);
+    setImageLoaded(false);
+    setAnimationSource(nextUrl);
+    setAnimated(true);
+  }, [reducedMotion, paused, restrictedPage, overlayOpen, greeting, hovered, focused]);
+
+  useEffect(() => {
+    const startTimer = window.setTimeout(() => {
+      if ((greeting || focused) && canPlay) void play();
+      else if (shouldStop) stop();
+    }, 0);
+    return () => window.clearTimeout(startTimer);
+  }, [greeting, focused, canPlay, shouldStop, play, stop]);
+
+  const handleLoad = () => {
+    setImageLoaded(true);
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(releaseAnimation, SUPPORT_GREETING_DURATION_MS);
+  };
+
+  const handleError = () => {
+    if (format === "webp" && running.current) {
+      if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+      objectUrl.current = null;
+      setAnimationSource(null);
+      setImageLoaded(false);
+      setFormat("gif");
+      void loadAnimation("gif").then((blob) => {
+        if (!running.current) return;
+        const nextUrl = URL.createObjectURL(blob);
+        objectUrl.current = nextUrl;
+        setAnimationSource(nextUrl);
+      }).catch(releaseAnimation);
+      return;
+    }
+    releaseAnimation();
+  };
+
+  return <span
+    className={`support-chat-mascot-art${imageLoaded ? " is-playing" : ""}`}
+    aria-hidden="true"
+    onPointerEnter={() => { setHovered(true); void play(true); }}
+    onPointerLeave={() => setHovered(false)}
+  >
+    <Image src={POSTER} alt="" width={176} height={258} unoptimized draggable={false} className="support-chat-mascot-art__poster" />
+    {animated && animationSource && <Image
+      key={animationSource}
+      src={animationSource}
+      alt=""
+      width={176}
+      height={258}
+      unoptimized
+      draggable={false}
+      onLoad={handleLoad}
+      onError={handleError}
+      className={`support-chat-mascot-art__animation${imageLoaded ? " is-loaded" : ""}`}
+    />}
+  </span>;
 }

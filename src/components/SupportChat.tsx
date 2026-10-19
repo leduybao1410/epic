@@ -5,9 +5,11 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useI18n } from "@/i18n/use-locale";
-import { getSupportLauncherClearance, getSupportSuggestionKey, isCompactSupportControl, isSupportChatDistractionSensitivePath, supportLauncherOverlapsControl, type SupportSuggestionKey } from "@/lib/support-chat-launcher";
+import { getSupportLauncherClearance, getSupportSuggestionKey, isCompactSupportControl, isSupportChatDistractionSensitivePath, supportLauncherOverlapsControl } from "@/lib/support-chat-launcher";
 import { hasActiveUiOverlay, setUiOverlayActive, UI_OVERLAY_CHANGE_EVENT } from "@/lib/ui-overlays";
 import SupportChatMascot from "@/components/SupportChatMascot";
+import { advanceFaqSuggestionSession, FAQ_SUGGESTION_DURATION_MS, getFaqSuggestionDelay, getRemainingEligibleTime, parseFaqSuggestionSession, SUPPORT_GREETING_DURATION_MS, type FaqSuggestionSession } from "@/lib/support-chat-experience";
+import { chooseFaqQuestion, type FaqQuestion } from "@/lib/support-chat-faqs";
 
 function ChatPanelLoading() {
   const { locale } = useI18n();
@@ -24,25 +26,23 @@ const ChatPanel = dynamic(() => import("@/components/SupportChatPanel"), {
 });
 
 const ENABLED = process.env.NEXT_PUBLIC_SUPPORT_CHAT_ENABLED === "true";
-const SEEN_KEY = "epic.support.mascot_seen";
 const GREETED_KEY = "epic.support.mascot_greeted";
+const SUGGESTION_SESSION_KEY = "epic.support.faq_suggestions";
 
-const COPY: Record<string, { label: string; badge: string; dismiss: string; coffee: string; cafe: string; wholesale: string; tracking: string; general: string }> = {
-  en: { label: "EPIC AI coffee assistant", badge: "EPIC AI support", dismiss: "Dismiss suggestion", coffee: "Which coffee suits espresso?", cafe: "What are your opening hours?", wholesale: "Do you offer samples or wholesale for cafés?", tracking: "How can I track an order?", general: "Need help choosing your coffee?" },
-  vi: { label: "Trợ lý AI EPIC", badge: "Hỗ trợ EPIC AI", dismiss: "Đóng gợi ý", coffee: "Cà phê nào phù hợp pha espresso?", cafe: "Quán mở cửa lúc mấy giờ?", wholesale: "EPIC có gửi mẫu thử hoặc báo giá sỉ không?", tracking: "Tra cứu đơn hàng thế nào?", general: "Bạn cần tư vấn chọn cà phê?" },
-  ru: { label: "Помощник EPIC с ИИ", badge: "Поддержка EPIC AI", dismiss: "Скрыть подсказку", coffee: "Какой кофе подходит для эспрессо?", cafe: "Когда вы открыты?", wholesale: "Есть ли образцы и оптовые цены?", tracking: "Как отследить заказ?", general: "Помочь выбрать кофе?" },
-  hi: { label: "EPIC AI कॉफी सहायक", badge: "EPIC AI सहायता", dismiss: "सुझाव बंद करें", coffee: "एस्प्रेसो के लिए कौन सी कॉफी अच्छी है?", cafe: "आपके खुलने का समय क्या है?", wholesale: "क्या सैंपल और थोक कीमतें मिलती हैं?", tracking: "ऑर्डर कैसे ट्रैक करें?", general: "कॉफी चुनने में मदद चाहिए?" },
-  zh: { label: "EPIC AI 咖啡助手", badge: "EPIC AI 客服", dismiss: "关闭建议", coffee: "哪款咖啡适合做浓缩？", cafe: "营业时间是什么？", wholesale: "可以申请样品或批发报价吗？", tracking: "如何查询订单？", general: "需要帮忙挑选咖啡吗？" },
-  ko: { label: "EPIC AI 커피 도우미", badge: "EPIC AI 지원", dismiss: "제안 닫기", coffee: "에스프레소에 어떤 커피가 좋나요?", cafe: "영업시간은 어떻게 되나요?", wholesale: "샘플이나 도매 견적을 받을 수 있나요?", tracking: "주문을 어떻게 조회하나요?", general: "커피 선택을 도와드릴까요?" },
-  ja: { label: "EPIC AIコーヒー案内", badge: "EPIC AIサポート", dismiss: "提案を閉じる", coffee: "エスプレッソに合うコーヒーは？", cafe: "営業時間を教えてください", wholesale: "サンプルや卸価格はありますか？", tracking: "注文を追跡するには？", general: "コーヒー選びをお手伝いしますか？" },
+const COPY: Record<string, { label: string; badge: string; dismiss: string }> = {
+  en: { label: "EPIC AI coffee assistant", badge: "EPIC AI support", dismiss: "Dismiss suggestion" },
+  vi: { label: "Trợ lý AI EPIC", badge: "Hỗ trợ EPIC AI", dismiss: "Đóng gợi ý" },
+  ru: { label: "Помощник EPIC с ИИ", badge: "Поддержка EPIC AI", dismiss: "Скрыть подсказку" },
+  hi: { label: "EPIC AI कॉफी सहायक", badge: "EPIC AI सहायता", dismiss: "सुझाव बंद करें" },
+  zh: { label: "EPIC AI 咖啡助手", badge: "EPIC AI 客服", dismiss: "关闭建议" },
+  ko: { label: "EPIC AI 커피 도우미", badge: "EPIC AI 지원", dismiss: "제안 닫기" },
+  ja: { label: "EPIC AIコーヒー案内", badge: "EPIC AIサポート", dismiss: "提案を閉じる" },
 };
 
-function readSeen() {
-  try { return window.sessionStorage.getItem(SEEN_KEY) === "1"; } catch { return false; }
-}
-
-function markSeen() {
-  try { window.sessionStorage.setItem(SEEN_KEY, "1"); } catch { /* in-memory state still prevents repeat while this layout is mounted */ }
+function readFaqSession(): FaqSuggestionSession {
+  if (typeof window === "undefined") return parseFaqSuggestionSession(null);
+  try { return parseFaqSuggestionSession(window.sessionStorage.getItem(SUGGESTION_SESSION_KEY)); }
+  catch { return parseFaqSuggestionSession(null); }
 }
 
 function readGreeted() {
@@ -53,40 +53,42 @@ function markGreeted() {
   try { window.sessionStorage.setItem(GREETED_KEY, "1"); } catch { /* in-memory state still prevents repeat while this layout is mounted */ }
 }
 
-function promptFor(copy: (typeof COPY)[string], key: SupportSuggestionKey) {
-  return copy[key];
-}
-
 export default function SupportChat() {
   const { locale } = useI18n();
   const pathname = usePathname();
   const copy = COPY[locale] ?? COPY.en;
-  const prompt = promptFor(copy, getSupportSuggestionKey(pathname));
   const restrictedPage = isSupportChatDistractionSensitivePath(pathname);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
-  const seenInMemory = useRef(false);
   const greetedInMemory = useRef(false);
-  const remainingMs = useRef(15_000);
   const [open, setOpen] = useState(false);
   const [initialDraft, setInitialDraft] = useState<string | undefined>();
   const [suggestionVisible, setSuggestionVisible] = useState(false);
   const [suggestionPaused, setSuggestionPaused] = useState(false);
+  const [suggestionQuestion, setSuggestionQuestion] = useState<(FaqQuestion & { pathname: string }) | null>(null);
+  const [faqSession, setFaqSession] = useState<FaqSuggestionSession>(readFaqSession);
+  const faqSessionRef = useRef(faqSession);
+  const suggestionDelayRemaining = useRef(getFaqSuggestionDelay(faqSession) ?? 0);
+  const suggestionDelayStartedAt = useRef<number | null>(null);
+  const suggestionDurationRemaining = useRef(FAQ_SUGGESTION_DURATION_MS);
+  const suggestionDurationStartedAt = useRef<number | null>(null);
   const [pageVisible, setPageVisible] = useState(true);
   const [overlayOpen, setOverlayOpen] = useState(false);
   const [greeting, setGreeting] = useState(false);
+  const [mascotFocused, setMascotFocused] = useState(false);
   const [lowerClearance, setLowerClearance] = useState(112);
   const [controlObstructed, setControlObstructed] = useState(false);
   const greetingTimer = useRef<number | null>(null);
-  const greetingRemainingMs = useRef(2_400);
+  const greetingRemainingMs = useRef(SUPPORT_GREETING_DURATION_MS);
   const greetingStartedAt = useRef<number | null>(null);
+  const visibleSuggestion = suggestionVisible && suggestionQuestion?.pathname === pathname;
 
   const greet = useCallback(() => {
     if (restrictedPage) return;
     greetedInMemory.current = true;
     markGreeted();
     if (greetingTimer.current !== null) window.clearTimeout(greetingTimer.current);
-    greetingRemainingMs.current = 2_400;
+    greetingRemainingMs.current = SUPPORT_GREETING_DURATION_MS;
     setGreeting(true);
     if (!pageVisible) return;
     greetingStartedAt.current = Date.now();
@@ -94,7 +96,7 @@ export default function SupportChat() {
       setGreeting(false);
       greetingTimer.current = null;
       greetingStartedAt.current = null;
-      greetingRemainingMs.current = 2_400;
+      greetingRemainingMs.current = SUPPORT_GREETING_DURATION_MS;
     }, greetingRemainingMs.current);
   }, [pageVisible, restrictedPage]);
 
@@ -159,30 +161,59 @@ export default function SupportChat() {
   }, []);
 
   useEffect(() => {
-    if (!pageVisible || controlObstructed || restrictedPage || readSeen() || seenInMemory.current) return;
+    if ((suggestionVisible && !suggestionQuestion) || visibleSuggestion || !pageVisible || controlObstructed || restrictedPage || overlayOpen || open || faqSession.suppressed) return;
+    const changingPage = suggestionVisible && suggestionQuestion?.pathname !== pathname;
+    const delay = getFaqSuggestionDelay(faqSession);
+    if (delay === null) return;
+    if (changingPage || suggestionDelayRemaining.current <= 0) suggestionDelayRemaining.current = delay;
+    const waitMs = suggestionDelayRemaining.current;
+    const startedAt = Date.now();
+    suggestionDelayStartedAt.current = startedAt;
     const timer = window.setTimeout(() => {
       if (hasActiveUiOverlay() || document.visibilityState !== "visible") return;
-      seenInMemory.current = true;
-      markSeen();
-      remainingMs.current = 15_000;
+      const question = chooseFaqQuestion(locale, getSupportSuggestionKey(pathname), faqSessionRef.current.shownIds);
+      if (!question) return;
+      const next = advanceFaqSuggestionSession(faqSessionRef.current, { type: "shown", questionId: question.id });
+      faqSessionRef.current = next;
+      setFaqSession(next);
+      try { window.sessionStorage.setItem(SUGGESTION_SESSION_KEY, JSON.stringify(next)); } catch { /* retain the session in memory for this tab */ }
+      setSuggestionQuestion({ ...question, pathname });
+      setSuggestionPaused(false);
       setSuggestionVisible(true);
+      suggestionDurationRemaining.current = FAQ_SUGGESTION_DURATION_MS;
+      suggestionDelayRemaining.current = FAQ_SUGGESTION_DURATION_MS;
+      suggestionDelayStartedAt.current = null;
       greet();
-    }, 8_000);
-    return () => window.clearTimeout(timer);
-  }, [pageVisible, controlObstructed, restrictedPage, pathname, overlayOpen, greet]);
+    }, waitMs);
+    return () => {
+      window.clearTimeout(timer);
+      if (suggestionDelayStartedAt.current !== null) {
+        suggestionDelayRemaining.current = getRemainingEligibleTime(waitMs, Date.now() - suggestionDelayStartedAt.current);
+        suggestionDelayStartedAt.current = null;
+      }
+    };
+  }, [suggestionVisible, suggestionQuestion, visibleSuggestion, pageVisible, controlObstructed, restrictedPage, overlayOpen, open, faqSession, locale, pathname, greet]);
 
   useEffect(() => {
-    if (!suggestionVisible || suggestionPaused || !pageVisible || controlObstructed) return;
+    if (!visibleSuggestion || suggestionPaused || !pageVisible || controlObstructed || restrictedPage || overlayOpen || open) return;
+    const waitMs = suggestionDurationRemaining.current;
     const startedAt = Date.now();
     const timer = window.setTimeout(() => {
       setSuggestionVisible(false);
-      remainingMs.current = 15_000;
-    }, remainingMs.current);
+      setSuggestionQuestion(null);
+      suggestionDurationRemaining.current = FAQ_SUGGESTION_DURATION_MS;
+      suggestionDurationStartedAt.current = null;
+      suggestionDelayRemaining.current = getFaqSuggestionDelay(faqSessionRef.current) ?? 0;
+    }, waitMs);
+    suggestionDurationStartedAt.current = startedAt;
     return () => {
       window.clearTimeout(timer);
-      remainingMs.current = Math.max(0, remainingMs.current - (Date.now() - startedAt));
+      if (suggestionDurationStartedAt.current !== null) {
+        suggestionDurationRemaining.current = getRemainingEligibleTime(waitMs, Date.now() - suggestionDurationStartedAt.current);
+        suggestionDurationStartedAt.current = null;
+      }
     };
-  }, [suggestionVisible, suggestionPaused, pageVisible, controlObstructed]);
+  }, [visibleSuggestion, suggestionPaused, pageVisible, controlObstructed, restrictedPage, overlayOpen, open]);
 
   useEffect(() => {
     if (!pageVisible || controlObstructed || restrictedPage || readGreeted() || greetedInMemory.current) return;
@@ -211,7 +242,7 @@ export default function SupportChat() {
         setGreeting(false);
         greetingTimer.current = null;
         greetingStartedAt.current = null;
-        greetingRemainingMs.current = 2_400;
+        greetingRemainingMs.current = SUPPORT_GREETING_DURATION_MS;
       }, greetingRemainingMs.current);
     }
   }, [greeting, pageVisible]);
@@ -246,11 +277,23 @@ export default function SupportChat() {
   }, [pathname]);
 
   const openChat = (draft?: string) => {
-    seenInMemory.current = true;
-    markSeen();
+    const next = advanceFaqSuggestionSession(faqSessionRef.current, { type: "chat-opened" });
+    faqSessionRef.current = next;
+    setFaqSession(next);
+    try { window.sessionStorage.setItem(SUGGESTION_SESSION_KEY, JSON.stringify(next)); } catch { /* retain the session in memory for this tab */ }
     setSuggestionVisible(false);
+    setSuggestionQuestion(null);
     setInitialDraft(draft);
     setOpen(true);
+  };
+
+  const dismissSuggestion = () => {
+    const next = advanceFaqSuggestionSession(faqSessionRef.current, { type: "dismissed" });
+    faqSessionRef.current = next;
+    setFaqSession(next);
+    try { window.sessionStorage.setItem(SUGGESTION_SESSION_KEY, JSON.stringify(next)); } catch { /* retain the session in memory for this tab */ }
+    setSuggestionVisible(false);
+    setSuggestionQuestion(null);
   };
 
   const closeChat = () => setOpen(false);
@@ -271,8 +314,8 @@ export default function SupportChat() {
   const launcherStyle = { "--support-chat-lower-clearance": `${lowerClearance}px` } as CSSProperties;
 
   return <>
-    {!overlayOpen && !open && <div className="support-chat-launcher" style={launcherStyle} data-support-chat-launcher data-suggestion-visible={suggestionVisible} data-control-obstructed={controlObstructed}>
-      {suggestionVisible && !restrictedPage && <div
+    {!overlayOpen && !open && <div className="support-chat-launcher" style={launcherStyle} data-support-chat-launcher data-suggestion-visible={visibleSuggestion} data-control-obstructed={controlObstructed}>
+      {visibleSuggestion && suggestionQuestion && !restrictedPage && <div
         className="support-chat-suggestion"
         role="group"
         aria-label={copy.label}
@@ -284,8 +327,8 @@ export default function SupportChat() {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSuggestionPaused(false);
         }}
       >
-        <button type="button" onClick={() => openChat(prompt)} className="support-chat-suggestion__prompt">{prompt}</button>
-        <button type="button" onClick={() => setSuggestionVisible(false)} aria-label={copy.dismiss} className="support-chat-suggestion__dismiss">×</button>
+        <button type="button" onClick={() => openChat(suggestionQuestion.text)} className="support-chat-suggestion__prompt">{suggestionQuestion.text}</button>
+        <button type="button" onClick={dismissSuggestion} aria-label={copy.dismiss} className="support-chat-suggestion__dismiss">×</button>
       </div>}
       <button
         ref={launcherRef}
@@ -295,8 +338,10 @@ export default function SupportChat() {
         aria-haspopup="dialog"
         className="support-chat-mascot-button"
         data-support-chat-mascot
+        onFocus={() => setMascotFocused(true)}
+        onBlur={() => setMascotFocused(false)}
       >
-        <SupportChatMascot greeting={greeting && !restrictedPage} paused={!pageVisible} />
+        <SupportChatMascot greeting={greeting && !restrictedPage} focused={mascotFocused} paused={!pageVisible || controlObstructed} restrictedPage={restrictedPage} overlayOpen={overlayOpen || open} />
         <span className="support-chat-mascot-label">{copy.badge}</span>
       </button>
     </div>}

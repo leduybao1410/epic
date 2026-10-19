@@ -11,6 +11,7 @@ import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { stripLocaleSegment } from "@/i18n/paths";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { AccountButton } from "@/components/AccountButton";
+import { setUiOverlayActive } from "@/lib/ui-overlays";
 
 /** Space-reserving placeholder for <LanguageSwitcher>, which reads
  *  `useSearchParams()` and so must sit inside a Suspense boundary for the
@@ -50,6 +51,11 @@ export function NavBar() {
     const timer = setTimeout(() => setCartBump(false), 550);
     return () => clearTimeout(timer);
   }, [pulse]);
+
+  useEffect(() => {
+    setUiOverlayActive("mobile-navigation", isMenuOpen);
+    return () => setUiOverlayActive("mobile-navigation", false);
+  }, [isMenuOpen]);
 
   useEffect(() => {
     if (!isMenuOpen) return;

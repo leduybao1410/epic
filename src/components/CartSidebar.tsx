@@ -10,6 +10,7 @@ import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
 import { GRIND_OPTIONS, PACK_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice, type PackVariation } from "@/lib/data";
 import { localizedProductCopy } from "@/lib/product-copy";
+import { setUiOverlayActive } from "@/lib/ui-overlays";
 
 /**
  * Slide-out cart panel, shared across every page via CartProvider's
@@ -45,6 +46,11 @@ export function CartSidebar() {
 
   // Total bags in the bag (sum of line quantities) — shown next to the title.
   const itemCount = items.reduce((n, i) => n + i.quantity, 0);
+
+  useEffect(() => {
+    setUiOverlayActive("cart-sidebar", isSidebarOpen);
+    return () => setUiOverlayActive("cart-sidebar", false);
+  }, [isSidebarOpen]);
 
   // Draft text for the code input — only committed to the shared
   // appliedCouponCode (and re-quoted) once Apply is clicked, same split as

@@ -377,6 +377,7 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
       className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-kraft/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(26,21,18,0.12)] backdrop-blur-md transition-transform duration-200 md:hidden ${purchaseVisible || overlayOpen ? "pointer-events-none translate-y-full" : "translate-y-0"}`}
       aria-hidden={purchaseVisible || overlayOpen}
       inert={purchaseVisible || overlayOpen}
+      data-epic-sticky-purchase-bar
     >
       <div className="mx-auto flex max-w-xl items-center gap-3">
         <div className="min-w-0 flex-1">

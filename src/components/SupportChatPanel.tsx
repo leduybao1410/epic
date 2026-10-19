@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
 import { Turnstile } from "@/components/Turnstile";
 import { buildSupportChatContext, getSupportOrderStatusCopy, parseStoredSupportChatHistory } from "@/lib/support-chat";
 import { isCoffeeProductQuestion, type SupportProductCard } from "@/lib/support-products";
 
-type Props = { lang: string; onClose: () => void };
+type Props = { lang: string; initialDraft?: string; onClose: () => void };
 type OrderSummary = { status: string; trackingCode?: string; trackingUrl?: string; expectedDelivery?: string };
 type Message = { role: "user" | "assistant"; content: string; orderCode?: boolean; order?: OrderSummary; products?: SupportProductCard[]; productSearch?: boolean; catalogLink?: string };
 
@@ -23,13 +23,13 @@ const COPY: Record<string, { title:string; intro:string; privacy:string; placeho
 function id() { return crypto.randomUUID().replace(/-/g, ""); }
 function isOrder(text: string) { return /EPIC-[A-HJ-NP-Z2-9]{6}/i.test(text); }
 
-export default function SupportChatPanel({ lang, onClose }: Props) {
+export default function SupportChatPanel({ lang, initialDraft, onClose }: Props) {
   const t = COPY[lang] ?? COPY.en;
   const [messages, setMessages] = useState<Message[]>(() => {
     try { return parseStoredSupportChatHistory(sessionStorage.getItem(`epic.support.history.${lang}`)).map((turn) => ({ ...turn })); }
     catch { return []; }
   });
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(initialDraft ?? "");
   const [token, setToken] = useState("");
   const [captchaVersion, setCaptchaVersion] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -42,6 +42,31 @@ export default function SupportChatPanel({ lang, onClose }: Props) {
   });
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
+
+  function handleDialogKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onClose();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])',
+    )).filter((element) => element.getAttribute("aria-hidden") !== "true" && element.offsetParent !== null);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first || !last) return;
+    if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 
   useEffect(() => { inputRef.current?.focus(); }, []);
   useEffect(() => {
@@ -83,7 +108,7 @@ export default function SupportChatPanel({ lang, onClose }: Props) {
   }
 
   return <div className="fixed inset-0 z-50 flex items-end justify-end bg-black/25 p-0 sm:items-end sm:bg-transparent sm:p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section role="dialog" aria-modal="true" aria-labelledby="support-chat-title" className="flex h-[min(680px,100dvh)] w-full flex-col overflow-hidden rounded-t-2xl border border-ink/10 bg-kraft text-ink shadow-lift sm:h-[min(680px,calc(100dvh-2.5rem))] sm:max-w-[390px] sm:rounded-2xl">
+    <section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="support-chat-title" onKeyDown={handleDialogKeyDown} className="flex h-[min(680px,100dvh)] w-full flex-col overflow-hidden rounded-t-2xl border border-ink/10 bg-kraft text-ink shadow-lift sm:h-[min(680px,calc(100dvh-2.5rem))] sm:max-w-[390px] sm:rounded-2xl">
       <header className="flex items-center justify-between border-b border-ink/10 bg-white/70 px-5 py-4">
         <div><p className="eyebrow">EPIC COFFEE ROASTER</p><h2 id="support-chat-title" className="font-display text-xl">{t.title}</h2></div>
         <button type="button" onClick={onClose} aria-label={t.close} className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-orange"><span aria-hidden="true" className="text-2xl">×</span></button>

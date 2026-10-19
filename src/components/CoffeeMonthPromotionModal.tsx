@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useCoffeeMonthRefresh } from "@/hooks/useCoffeeMonthRefresh";
 import { shouldShowCoffeeMonthPromotion } from "@/lib/coffee-month-campaign";
+import { setUiOverlayActive } from "@/lib/ui-overlays";
 
 const SEEN_KEY = "epic.coffee_month_2026.promotion_seen";
 
@@ -44,10 +45,12 @@ export function CoffeeMonthPromotionModal({ locale }: { locale: string }) {
       rememberPromotion();
       if (!dialog.open) {
         dialog.showModal();
+        setUiOverlayActive("coffee-month-promotion", true);
         closeButtonRef.current?.focus();
       }
     } else if (dialog.open) {
       dialog.close();
+      setUiOverlayActive("coffee-month-promotion", false);
     }
   }, [campaignRevision, locale]);
 
@@ -56,10 +59,12 @@ export function CoffeeMonthPromotionModal({ locale }: { locale: string }) {
     if (dialogRef.current?.open) {
       dialogRef.current.close();
     }
+    setUiOverlayActive("coffee-month-promotion", false);
   }
 
   function handleClose() {
     rememberPromotion();
+    setUiOverlayActive("coffee-month-promotion", false);
   }
 
   return (

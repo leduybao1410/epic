@@ -21,6 +21,15 @@ export function getSupportLauncherClearance(
   }, 112);
 }
 
+type SupportRect = { left: number; top: number; right: number; bottom: number };
+
+export function supportLauncherOverlapsControl(launcher: SupportRect, control: SupportRect, gap = 8) {
+  return launcher.left < control.right + gap
+    && launcher.right > control.left - gap
+    && launcher.top < control.bottom + gap
+    && launcher.bottom > control.top - gap;
+}
+
 export function getSupportSuggestionKey(pathname: string): SupportSuggestionKey {
   const path = withoutLocale(pathname);
   if (/^\/(?:coffee|shop)(?:\/|$)/.test(path)) return "coffee";

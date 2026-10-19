@@ -482,6 +482,11 @@ a {
   visibility: hidden;
 }
 
+.support-chat-launcher[data-control-obstructed="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .support-chat-suggestion {
   position: absolute;
   right: 0;

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useI18n } from "@/i18n/use-locale";
-import { getSupportLauncherClearance, getSupportSuggestionKey, isSupportChatDistractionSensitivePath, type SupportSuggestionKey } from "@/lib/support-chat-launcher";
+import { getSupportLauncherClearance, getSupportSuggestionKey, isSupportChatDistractionSensitivePath, supportLauncherOverlapsControl, type SupportSuggestionKey } from "@/lib/support-chat-launcher";
 import { hasActiveUiOverlay, setUiOverlayActive, UI_OVERLAY_CHANGE_EVENT } from "@/lib/ui-overlays";
 import SupportChatMascot from "@/components/SupportChatMascot";
 
@@ -76,6 +76,7 @@ export default function SupportChat() {
   const [overlayOpen, setOverlayOpen] = useState(false);
   const [greeting, setGreeting] = useState(false);
   const [lowerClearance, setLowerClearance] = useState(112);
+  const [controlObstructed, setControlObstructed] = useState(false);
   const greetingTimer = useRef<number | null>(null);
   const greetingRemainingMs = useRef(2_400);
   const greetingStartedAt = useRef<number | null>(null);
@@ -116,12 +117,48 @@ export default function SupportChat() {
     return () => setUiOverlayActive("support-chat", false);
   }, [open]);
 
+  useEffect(() => {
+    const updateControlOverlap = () => {
+      const launcher = document.querySelector<HTMLElement>("[data-support-chat-mascot]");
+      if (!launcher) {
+        setControlObstructed(false);
+        return;
+      }
+      const launcherRect = launcher.getBoundingClientRect();
+      const bubble = document.querySelector<HTMLElement>(".support-chat-suggestion");
+      const bubbleRect = bubble?.getBoundingClientRect();
+      const blocked = Array.from(document.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [role="button"]',
+      )).some((control) => {
+        if (launcher.contains(control) || control.closest("[data-support-chat-launcher]")) return false;
+        if (control.getAttribute("aria-hidden") === "true" || control.closest('[aria-hidden="true"], [inert]')) return false;
+        const style = getComputedStyle(control);
+        if (style.display === "none" || style.visibility === "hidden") return false;
+        const rect = control.getBoundingClientRect();
+        const overlapsMascot = supportLauncherOverlapsControl(launcherRect, rect);
+        const overlapsBubble = bubbleRect ? supportLauncherOverlapsControl(bubbleRect, rect) : false;
+        return overlapsMascot || overlapsBubble;
+      });
+      setControlObstructed(blocked);
+    };
+    updateControlOverlap();
+    window.addEventListener("resize", updateControlOverlap);
+    window.addEventListener("scroll", updateControlOverlap, { passive: true });
+    const mutation = typeof MutationObserver === "undefined" ? null : new MutationObserver(updateControlOverlap);
+    if (document.body) mutation?.observe(document.body, { attributes: true, attributeFilter: ["aria-hidden", "class", "style", "disabled"], childList: true, subtree: true });
+    return () => {
+      window.removeEventListener("resize", updateControlOverlap);
+      window.removeEventListener("scroll", updateControlOverlap);
+      mutation?.disconnect();
+    };
+  }, [open, overlayOpen, suggestionVisible, pathname]);
+
   useEffect(() => () => {
     if (greetingTimer.current !== null) window.clearTimeout(greetingTimer.current);
   }, []);
 
   useEffect(() => {
-    if (!pageVisible || restrictedPage || readSeen() || seenInMemory.current) return;
+    if (!pageVisible || controlObstructed || restrictedPage || readSeen() || seenInMemory.current) return;
     const timer = window.setTimeout(() => {
       if (hasActiveUiOverlay() || document.visibilityState !== "visible") return;
       seenInMemory.current = true;
@@ -131,10 +168,10 @@ export default function SupportChat() {
       greet();
     }, 8_000);
     return () => window.clearTimeout(timer);
-  }, [pageVisible, restrictedPage, pathname, overlayOpen, greet]);
+  }, [pageVisible, controlObstructed, restrictedPage, pathname, overlayOpen, greet]);
 
   useEffect(() => {
-    if (!suggestionVisible || suggestionPaused || !pageVisible) return;
+    if (!suggestionVisible || suggestionPaused || !pageVisible || controlObstructed) return;
     const startedAt = Date.now();
     const timer = window.setTimeout(() => {
       setSuggestionVisible(false);
@@ -144,15 +181,15 @@ export default function SupportChat() {
       window.clearTimeout(timer);
       remainingMs.current = Math.max(0, remainingMs.current - (Date.now() - startedAt));
     };
-  }, [suggestionVisible, suggestionPaused, pageVisible]);
+  }, [suggestionVisible, suggestionPaused, pageVisible, controlObstructed]);
 
   useEffect(() => {
-    if (!pageVisible || restrictedPage || readGreeted() || greetedInMemory.current) return;
+    if (!pageVisible || controlObstructed || restrictedPage || readGreeted() || greetedInMemory.current) return;
     const timer = window.setTimeout(() => {
       if (!hasActiveUiOverlay() && document.visibilityState === "visible") greet();
     }, 100);
     return () => window.clearTimeout(timer);
-  }, [pageVisible, restrictedPage, overlayOpen, greet]);
+  }, [pageVisible, controlObstructed, restrictedPage, overlayOpen, greet]);
 
   useEffect(() => {
     if (!greeting) return;
@@ -233,7 +270,7 @@ export default function SupportChat() {
   const launcherStyle = { "--support-chat-lower-clearance": `${lowerClearance}px` } as CSSProperties;
 
   return <>
-    {!overlayOpen && !open && <div className="support-chat-launcher" style={launcherStyle} data-support-chat-launcher data-suggestion-visible={suggestionVisible}>
+    {!overlayOpen && !open && <div className="support-chat-launcher" style={launcherStyle} data-support-chat-launcher data-suggestion-visible={suggestionVisible} data-control-obstructed={controlObstructed}>
       {suggestionVisible && !restrictedPage && <div
         className="support-chat-suggestion"
         role="group"

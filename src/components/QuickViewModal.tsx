@@ -223,7 +223,7 @@ export function QuickViewModal({
   // Product cards can live inside `content-visibility: auto` sections, which
   // create a containing block for fixed descendants. Render both dialogs at
   // document.body so their viewport positioning and backdrop are unaffected.
-  if (!portalReady) return null;
+  if (!portalReady || !open) return null;
 
   return createPortal((
     <div

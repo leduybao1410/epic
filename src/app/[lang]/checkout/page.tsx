@@ -644,7 +644,7 @@ export default function CheckoutPage() {
                       style={{ maxWidth: 52, maxHeight: 64 }}
                     >
                       {i.bean.image && (
-                        <Image
+                        <ReliableImage
                           src={i.bean.image}
                           alt={copy.name}
                           width={52}

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { ReliableImage } from "@/components/ReliableImage";
 import type { Bean } from "@/lib/data";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
@@ -42,7 +42,7 @@ export function HomeProductCard({
           style={{ opacity: bean.inStock ? 1 : 0.5 }}
         >
           {bean.image ? (
-            <Image
+            <ReliableImage
               src={bean.image}
               alt={copy.name}
               fill

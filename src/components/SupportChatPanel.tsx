@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import Image from "next/image";
+import { ReliableImage } from "@/components/ReliableImage";
 import { Turnstile } from "@/components/Turnstile";
 import { buildSupportChatContext, getSupportOrderStatusCopy, parseStoredSupportChatHistory } from "@/lib/support-chat";
 import { isCoffeeProductQuestion, type SupportProductCard } from "@/lib/support-products";
@@ -151,7 +151,7 @@ export default function SupportChatPanel({ lang, initialDraft, onClose }: Props)
           </div>}
           {item.products?.length ? <div className="mt-3 grid gap-3" aria-label={t.viewProduct}>
             {item.products.map((product) => <article key={product.slug} className="overflow-hidden rounded-xl border border-ink/10 bg-white shadow-sm">
-              {product.image && <div className="relative h-36 w-full bg-kraft"><Image src={product.image} alt="" fill sizes="(max-width: 640px) 80vw, 320px" className="object-cover" unoptimized /></div>}
+              {product.image && <div className="relative h-36 w-full bg-kraft"><ReliableImage src={product.image} alt="" fill sizes="(max-width: 640px) 80vw, 320px" className="object-cover" unoptimized /></div>}
               <div className="space-y-2 p-3">
                 <div className="flex items-start justify-between gap-2"><h3 className="font-semibold leading-5">{product.name}</h3><span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold ${product.inStock ? "bg-green-50 text-green-800" : "bg-orange/10 text-ink"}`}>{product.inStock ? t.inStock : t.soldOut}</span></div>
                 {product.origin && <p className="text-xs text-ink/65">{t.origin}: {product.origin}</p>}

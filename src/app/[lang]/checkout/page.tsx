@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
+import { ReliableImage } from "@/components/ReliableImage";
 import { useCart } from "@/components/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useI18n } from "@/i18n/use-locale";

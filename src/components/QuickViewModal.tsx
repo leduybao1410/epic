@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import Image from "next/image";
+import { ReliableImage } from "@/components/ReliableImage";
 import type { Bean, GrindType, PackVariation, RoastType } from "@/lib/data";
 import { DEFAULT_GRIND, DEFAULT_ROASTING, GRIND_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
@@ -280,7 +280,7 @@ export function QuickViewModal({
           >
             {activeImage ? (
               <>
-                <Image
+                <ReliableImage
                   src={activeImage}
                   alt={copy.name}
                   fill
@@ -328,7 +328,7 @@ export function QuickViewModal({
                     i === selectedImage ? "border-ink" : "border-border hover:border-border-strong"
                   }`}
                 >
-                  <Image src={src} alt="" fill sizes="25vw" className="object-cover" />
+                  <ReliableImage src={src} alt="" fill sizes="25vw" className="object-cover" />
                 </button>
               ))}
             </div>
@@ -469,7 +469,7 @@ export function QuickViewModal({
             className="absolute inset-0 bg-ink/80"
           />
           <div className="relative aspect-square w-full max-w-[min(90vw,720px)]">
-            <Image
+            <ReliableImage
               src={activeImage}
               alt={copy.name}
               fill

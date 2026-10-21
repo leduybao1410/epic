@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { ReliableImage } from "@/components/ReliableImage";
 
 /**
  * Renders a CMS-hosted photo (WordPress post images resolved by
@@ -43,7 +43,7 @@ export function CmsImage({
 }) {
   if (isOptimizable(src)) {
     return (
-      <Image
+      <ReliableImage
         src={src}
         alt={alt}
         fill

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { ReliableImage } from "@/components/ReliableImage";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
@@ -297,7 +297,7 @@ export function CartSidebar() {
                       }`}
                     >
                       {bean.image && (
-                        <Image
+                        <ReliableImage
                           src={bean.image}
                           alt={copy.name}
                           width={68}

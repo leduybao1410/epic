@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
+import { ReliableImage } from "@/components/ReliableImage";
 
 /**
  * Main product photo + thumbnail strip for the product detail page. Purely
@@ -44,7 +44,7 @@ export function ProductGallery({
           // Next 16 deprecated `priority`; `loading="eager"` +
           // `fetchPriority="high"` is the documented replacement and makes
           // React 19 emit the `<link rel="preload" as="image">` hint.
-          <Image
+          <ReliableImage
             src={activeSrc}
             alt={name}
             fill
@@ -86,7 +86,7 @@ export function ProductGallery({
           className="m-auto h-[min(92dvh,900px)] w-[min(94vw,1100px)] max-w-none overflow-hidden rounded-2xl bg-ink p-3 text-kraft backdrop:bg-ink/90"
         >
           <div className="relative h-full w-full">
-            <Image src={activeSrc} alt={name} fill sizes="94vw" className="object-contain" />
+            <ReliableImage src={activeSrc} alt={name} fill sizes="94vw" className="object-contain" />
             <button
               type="button"
               autoFocus
@@ -111,7 +111,7 @@ export function ProductGallery({
                 i === selected ? "border-ink" : "border-border hover:border-border-strong"
               }`}
             >
-              <Image src={src} alt="" fill sizes="25vw" className="object-cover" />
+              <ReliableImage src={src} alt="" fill sizes="25vw" className="object-cover" />
             </button>
           ))}
         </div>

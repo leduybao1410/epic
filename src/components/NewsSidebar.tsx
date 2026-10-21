@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import { ReliableImage } from "@/components/ReliableImage";
 import { CmsImage } from "@/components/CmsImage";
 import type { NewsPost } from "@/lib/news-shared";
 import { formatPostDate } from "@/lib/news-shared";
@@ -107,7 +107,7 @@ export function NewsSidebar({
                   style={{ opacity: bean.inStock ? 1 : 0.5 }}
                 >
                   {bean.image ? (
-                    <Image
+                    <ReliableImage
                       src={bean.image}
                       alt={copy.name}
                       fill

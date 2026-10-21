@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { ReliableImage } from "@/components/ReliableImage";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getRelatedProducts, ProductsUnavailableError } from "@/lib/products";
@@ -429,7 +429,7 @@ export default async function ProductDetailPage({
                       style={{ opacity: r.inStock ? 1 : 0.5 }}
                     >
                       {r.image ? (
-                        <Image
+                        <ReliableImage
                           src={r.image}
                           alt={relatedCopy.name}
                           fill

@@ -55,7 +55,7 @@ export function requireGatewayConfig() {
  * gateway.
  */
 export function getCheckoutInitUrl(): string {
-  return Boolean(process.env.IS_PRODUCTION)
+  return process.env.IS_PRODUCTION === "true"
     ? "https://pay.sepay.vn/v1/checkout/init"
     : "https://pay-sandbox.sepay.vn/v1/checkout/init";
 }
@@ -150,19 +150,21 @@ export function buildCheckoutForm(input: BuildCheckoutFormInput): {
   const { merchantId, secretKey } = requireGatewayConfig();
 
   const fields: Record<string, string> = {
+    order_amount: String(Math.round(input.amount)),
     merchant: merchantId,
     currency: "VND",
     operation: "PURCHASE",
-    order_amount: String(Math.round(input.amount)),
     order_description: input.orderDescription,
     order_invoice_number: input.orderInvoiceNumber,
   };
-  if (input.paymentMethod) fields.payment_method = input.paymentMethod;
   if (input.customerId) fields.customer_id = input.customerId;
+  if (input.paymentMethod) fields.payment_method = input.paymentMethod;
   fields.success_url = input.successUrl;
   fields.error_url = input.errorUrl;
   fields.cancel_url = input.cancelUrl;
 
+  // The browser creates hidden inputs with Object.entries(fields). SePay
+  // requires that POST order to match the order used to sign the fields.
   fields.signature = buildSignature(fields, secretKey);
   return { action: getCheckoutInitUrl(), fields };
 }

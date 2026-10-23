@@ -20,7 +20,7 @@ import { SITE_URL } from "@/lib/seo";
  *     (sandbox: `pay-sandbox.sepay.vn`), SePay validates the signature and
  *     redirects to its hosted payment page.
  *  3. When payment completes SePay POSTs an IPN to our configured endpoint —
- *     verified with the merchant secret key via the `X-Secret-Key` header
+ *     verified with the configured IPN key via the `X-Secret-Key` header
  *     (`verifyInboundWebhook` below). This IPN is the ONLY thing that ever
  *     confirms payment; the browser redirect back to `success_url` is never
  *     trusted (customer can close the tab first).
@@ -172,12 +172,11 @@ export function buildCheckoutForm(input: BuildCheckoutFormInput): {
 /**
  * Verifies the inbound IPN is actually from SePay. Matches the "Xác thực chữ
  * ký" / IPN auth described in the gateway docs: when the merchant's IPN auth
- * type is SECRET_KEY, SePay sends the merchant secret key back as the
- * `X-Secret-Key` header — compare it constant-time against our own key, the
- * same way the old bank-sync webhook verified its `Apikey` header.
+ * type is SECRET_KEY, SePay sends the key configured in its IPN settings as
+ * `X-Secret-Key`. That key can differ from the merchant checkout signing key.
  */
 export function verifyInboundWebhook(xSecretKeyHeader: string | null): boolean {
-  const { secretKey } = requireGatewayConfig();
+  const secretKey = getIpnSecretKey();
   if (!xSecretKeyHeader) return false;
 
   const expected = Buffer.from(secretKey);
@@ -190,7 +189,12 @@ export function verifyInboundWebhook(xSecretKeyHeader: string | null): boolean {
   return timingSafeEqual(expected, actual);
 }
 
+function getIpnSecretKey(): string {
+  const { secretKey } = requireGatewayConfig();
+  return process.env.SEPAY_WEBHOOK_API_KEY || secretKey;
+}
+
 /** The `X-Secret-Key` header value SePay itself would send — used by the dev-only local test-payment route to exercise the real verification path. */
 export function buildIpnAuthHeaderForTesting(): string {
-  return requireGatewayConfig().secretKey;
+  return getIpnSecretKey();
 }

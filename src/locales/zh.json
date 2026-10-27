@@ -1063,6 +1063,8 @@
       "placed": "下单时间",
       "note": "备注",
       "items": "商品",
+      "customBlendPackage": "包装规格",
+      "customBlendRecipe": "拼配比例",
       "totalLabel": "合计",
       "statusLabel": {
         "pending": "待处理",

@@ -1063,6 +1063,8 @@
       "placed": "注文日",
       "note": "メモ",
       "items": "商品",
+      "customBlendPackage": "パッケージサイズ",
+      "customBlendRecipe": "ブレンド配合",
       "totalLabel": "合計",
       "statusLabel": {
         "pending": "保留中",

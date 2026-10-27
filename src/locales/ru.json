@@ -1063,6 +1063,8 @@
       "placed": "Оформлен",
       "note": "Заметка",
       "items": "Позиции",
+      "customBlendPackage": "Размер упаковки",
+      "customBlendRecipe": "Рецепт смеси",
       "totalLabel": "Итого",
       "statusLabel": {
         "pending": "Ожидает",

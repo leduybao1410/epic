@@ -1132,6 +1132,8 @@
       "placed": "Placed",
       "note": "Note",
       "items": "Items",
+      "customBlendPackage": "Package size",
+      "customBlendRecipe": "Blend recipe",
       "totalLabel": "Total",
       "statusLabel": {
         "pending": "Pending",

@@ -1132,6 +1132,8 @@
       "placed": "Đặt lúc",
       "note": "Ghi chú",
       "items": "Sản phẩm",
+      "customBlendPackage": "Quy cách gói",
+      "customBlendRecipe": "Tỷ lệ pha",
       "totalLabel": "Tổng",
       "statusLabel": {
         "pending": "Đang chờ",

@@ -1063,6 +1063,8 @@
       "placed": "दिया गया",
       "note": "नोट",
       "items": "वस्तुएँ",
+      "customBlendPackage": "पैकेज का आकार",
+      "customBlendRecipe": "मिश्रण अनुपात",
       "totalLabel": "कुल",
       "statusLabel": {
         "pending": "प्रतीक्षित",

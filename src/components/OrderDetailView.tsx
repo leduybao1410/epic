@@ -100,6 +100,8 @@ function DetailCard({ detail }: { detail: OrderDetail }) {
   const metaLabels: Record<string, string> = {
     "Phân loại": "Phân loại",
     "Trọng lượng": "Trọng lượng",
+    "Quy cách gói": t("account.customBlendPackage"),
+    "Tỷ lệ pha": t("account.customBlendRecipe"),
   };
 
   return (

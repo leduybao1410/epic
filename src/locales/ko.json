@@ -1063,6 +1063,8 @@
       "placed": "주문일",
       "note": "메모",
       "items": "상품",
+      "customBlendPackage": "포장 크기",
+      "customBlendRecipe": "블렌드 비율",
       "totalLabel": "합계",
       "statusLabel": {
         "pending": "대기",

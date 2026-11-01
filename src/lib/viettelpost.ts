@@ -175,6 +175,12 @@ export type CalculateFeeInput = {
 export type CalculateFeeResult = {
   total: number;
   service: string;
+  /**
+   * Itemized ViettelPost fee. `total` already includes the fuel surcharge and
+   * VAT — the components are for staff-facing cost reporting only; the
+   * storefront shows just `total`.
+   */
+  breakdown?: { base: number; fuel: number; vat: number; total: number };
 };
 
 type VtpService = {
@@ -232,5 +238,48 @@ export async function calculateFee(input: CalculateFeeInput): Promise<CalculateF
     (s.GIA_CUOC as number) < (best.GIA_CUOC as number) ? s : best,
   );
 
-  return { total: Number(cheapest.GIA_CUOC), service: String(cheapest.MA_DV_CHINH) };
+  const service = String(cheapest.MA_DV_CHINH);
+  const quote = Number(cheapest.GIA_CUOC);
+
+  // getPriceAllNlp only reports one all-in GIA_CUOC per service. Ask
+  // getPriceNlp for the chosen service to itemize the fee (main freight, fuel
+  // surcharge, VAT). MONEY_TOTAL is authoritative for the total; a failure
+  // here must never block checkout, so fall back to the all-in GIA_CUOC.
+  try {
+    const detail = await vtpFetch<{
+      MONEY_TOTAL_FEE?: number;
+      MONEY_TOTALFEE?: number;
+      MONEY_FEE?: number;
+      MONEY_VAT?: number;
+      MONEY_TOTAL?: number;
+    }>("/v2/order/getPriceNlp", {
+      method: "POST",
+      body: {
+        SENDER_ADDRESS: senderAddress,
+        RECEIVER_ADDRESS: input.receiverAddress,
+        RECEIVER_PROVINCE: province.PROVINCE_ID,
+        PRODUCT_TYPE: "HH",
+        PRODUCT_WEIGHT: Math.max(totalWeight, 1),
+        PRODUCT_PRICE: Math.round(input.insuranceValue),
+        MONEY_COLLECTION: String(Math.round(input.moneyCollection ?? 0)),
+        PRODUCT_LENGTH: 20,
+        PRODUCT_WIDTH: 15,
+        PRODUCT_HEIGHT: 10,
+        ORDER_SERVICE: service,
+        ORDER_SERVICE_ADD: "",
+        NATIONAL_TYPE: 1,
+      },
+    });
+    const base = Number(detail.MONEY_TOTAL_FEE ?? detail.MONEY_TOTALFEE ?? 0);
+    const fuel = Number(detail.MONEY_FEE ?? 0);
+    const vat = Number(detail.MONEY_VAT ?? 0);
+    const total = Number(detail.MONEY_TOTAL ?? quote);
+    if (Number.isFinite(total) && total > 0) {
+      return { total, service, breakdown: { base, fuel, vat, total } };
+    }
+  } catch {
+    // Fall through to the all-in quote below.
+  }
+
+  return { total: quote, service };
 }

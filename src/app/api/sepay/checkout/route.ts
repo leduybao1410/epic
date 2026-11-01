@@ -131,6 +131,8 @@ export async function POST(request: Request) {
   // (when ViettelPost could quote one) so the webhook's order note has it for
   // staff reference.
   let realShippingFee: number | undefined;
+  let shippingBreakdown: { base: number; fuel: number; vat: number; total: number } | undefined;
+  let shippingService: string | undefined;
   try {
     const fee = await calculateFee({
       receiverProvinceName: address.provinceName,
@@ -143,6 +145,8 @@ export async function POST(request: Request) {
       })),
     });
     realShippingFee = fee.total;
+    shippingBreakdown = fee.breakdown;
+    shippingService = fee.service;
   } catch (err) {
     if (err instanceof VtpConfigError) {
       return NextResponse.json({ error: err.message }, { status: 500 });
@@ -267,6 +271,8 @@ export async function POST(request: Request) {
       subtotal,
       shippingFee,
       realShippingFee,
+      shippingBreakdown,
+      shippingService,
       coupon:
         couponResult.items.length > 0
           ? {

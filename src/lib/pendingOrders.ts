@@ -169,6 +169,11 @@ export type PendingOrder = {
    * that predates this field doesn't break parsing.
    */
   realShippingFee?: number;
+  /** Itemized ViettelPost quote (main freight, fuel surcharge, VAT) captured
+   *  at checkout for staff cost reporting. `total` equals `realShippingFee`. */
+  shippingBreakdown?: { base: number; fuel: number; vat: number; total: number };
+  /** ViettelPost main-service code the quote used. */
+  shippingService?: string;
   /** Optional so a pending record written before this field existed still parses. */
   coupon?: PendingOrderCoupon;
   /** Sanitized UTM attribution captured before redirecting to SePay. */

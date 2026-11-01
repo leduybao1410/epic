@@ -74,6 +74,7 @@ export async function POST(request: Request) {
     // parcel-size limits just to show a $0 fee the customer won't be charged
     // anyway.
     let shippingFee = 0;
+    let shippingBreakdown: { base: number; fuel: number; vat: number; total: number } | undefined;
     if (!freeShipping) {
       const fee = await calculateFee({
         receiverProvinceName: address.provinceName,
@@ -86,11 +87,13 @@ export async function POST(request: Request) {
         })),
       });
       shippingFee = fee.total;
+      shippingBreakdown = fee.breakdown;
     }
 
     return NextResponse.json({
       subtotal,
       shippingFee,
+      shippingBreakdown,
       total: subtotal + shippingFee,
     });
   } catch (err) {

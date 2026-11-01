@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
 import { calculateFee, VtpApiError, VtpConfigError } from "@/lib/viettelpost";
 import {
+  addOrderNote,
   createOrder,
   WooCommerceApiError,
   WooCommerceConfigError,
@@ -40,6 +42,15 @@ import {
   setGoogleCustomerReviewsCookie,
 } from "@/lib/google-customer-reviews.server";
 
+async function timed<T>(requestId: string, stage: string, work: () => Promise<T>): Promise<T> {
+  const startedAt = Date.now();
+  try {
+    return await work();
+  } finally {
+    console.info("[checkout-timing]", { requestId, stage, durationMs: Date.now() - startedAt });
+  }
+}
+
 type CheckoutRequestBody = {
   customer: {
     name: string;
@@ -67,6 +78,16 @@ function isNonEmptyString(v: unknown): v is string {
 }
 
 export async function POST(request: Request) {
+  const requestId = randomUUID();
+  const startedAt = Date.now();
+  try {
+    return await handleCheckout(request, requestId);
+  } finally {
+    console.info("[checkout-timing]", { requestId, stage: "total", durationMs: Date.now() - startedAt });
+  }
+}
+
+async function handleCheckout(request: Request, requestId: string) {
   let body: CheckoutRequestBody;
   try {
     body = await request.json();
@@ -89,7 +110,7 @@ export async function POST(request: Request) {
   // before any field validation below. This is the endpoint that actually
   // creates a WooCommerce order, so it's the highest-value spam target on
   // the site.
-  const gate = await verifyTurnstileForRequest(body?.turnstileToken, request);
+  const gate = await timed(requestId, "turnstile", () => verifyTurnstileForRequest(body?.turnstileToken, request));
   if (!gate.ok) {
     return gate.response;
   }
@@ -105,10 +126,14 @@ export async function POST(request: Request) {
   // Normalize the customer's post-merger 2-tier address (province + ward) and
   // resolve it against ViettelPost's master data — every step below (fee
   // quote, order fields) works on the normalized result.
-  let address;
-  try {
-    address = await normalizeCheckoutAddress(body?.address);
-  } catch (err) {
+  const [addressResult, linesResult, sessionResult] = await Promise.allSettled([
+    timed(requestId, "address", () => normalizeCheckoutAddress(body?.address)),
+    timed(requestId, "catalog_variations", () => resolveCartLines(body.items)),
+    timed(requestId, "session", () => readSessionCookie()),
+  ]);
+
+  if (addressResult.status === "rejected") {
+    const err = addressResult.reason;
     if (err instanceof InvalidAddressError) {
       return NextResponse.json({ error: err.message }, { status: 400 });
     }
@@ -117,11 +142,10 @@ export async function POST(request: Request) {
     }
     throw err;
   }
+  const address = addressResult.value;
 
-  let lines;
-  try {
-    lines = await resolveCartLines(body.items);
-  } catch (err) {
+  if (linesResult.status === "rejected") {
+    const err = linesResult.reason;
     if (err instanceof InvalidCartError) {
       return NextResponse.json({ error: err.message }, { status: 400 });
     }
@@ -133,6 +157,9 @@ export async function POST(request: Request) {
     }
     throw err;
   }
+  const lines = linesResult.value;
+  if (sessionResult.status === "rejected") throw sessionResult.reason;
+  const session = sessionResult.value;
   const subtotal = cartSubtotal(lines);
   const weightGrams = cartWeightGrams(lines);
 
@@ -140,9 +167,8 @@ export async function POST(request: Request) {
   // free-shipping rule retained here is the >=10kg bulk-order rule.
   const standardFreeShipping = isBulkFreeShippingEligible(weightGrams);
 
-  let realShippingFee: number | undefined;
-  try {
-    const fee = await calculateFee({
+  const [feeResult, couponQuoteResult] = await Promise.allSettled([
+    timed(requestId, "shipping", () => calculateFee({
       receiverProvinceName: address.provinceName,
       receiverAddress: formatDeliveryAddress(address),
       insuranceValue: subtotal,
@@ -151,9 +177,29 @@ export async function POST(request: Request) {
         quantity: l.quantity,
         weightGrams: l.unitWeightGrams,
       })),
-    });
-    realShippingFee = fee.total;
-  } catch (err) {
+    })),
+    timed(requestId, "coupon", () => quoteCoupon({
+      code: body.couponCode,
+      email: customer.email,
+      phone: customer.phone,
+      items: lines.map((l) => ({
+        product_id: l.bean.id,
+        variation_id: l.variationId,
+        quantity: l.quantity,
+        unit_price: l.unitPrice,
+      })),
+    })),
+  ]);
+
+  let realShippingFee: number | undefined;
+  let shippingBreakdown: { base: number; fuel: number; vat: number; total: number } | undefined;
+  let shippingService: string | undefined;
+  if (feeResult.status === "fulfilled") {
+    realShippingFee = feeResult.value.total;
+    shippingBreakdown = feeResult.value.breakdown;
+    shippingService = feeResult.value.service;
+  } else {
+    const err = feeResult.reason;
     if (err instanceof VtpConfigError) {
       return NextResponse.json({ error: err.message }, { status: 500 });
     }
@@ -182,19 +228,10 @@ export async function POST(request: Request) {
   // unreachable/misconfigured quote endpoint just means "no discount",
   // logged for follow-up rather than surfaced to the customer.
   let couponResult: Awaited<ReturnType<typeof quoteCoupon>>;
-  try {
-    couponResult = await quoteCoupon({
-      code: body.couponCode,
-      email: customer.email,
-      phone: customer.phone,
-      items: lines.map((l) => ({
-        product_id: l.bean.id,
-        variation_id: l.variationId,
-        quantity: l.quantity,
-        unit_price: l.unitPrice,
-      })),
-    });
-  } catch (err) {
+  if (couponQuoteResult.status === "fulfilled") {
+    couponResult = couponQuoteResult.value;
+  } else {
+    const err = couponQuoteResult.reason;
     if (body.couponCode && (err instanceof CouponQuoteConfigError || err instanceof CouponQuoteApiError)) {
       return NextResponse.json({ error: `Could not apply the coupon: ${err.message}` }, { status: 502 });
     }
@@ -249,10 +286,27 @@ export async function POST(request: Request) {
   // "Create ViettelPost shipment(s)" bulk action and the per-order "Ship via
   // ViettelPost" button in the epic-viettelpost-shipping wp-admin plugin.
   // This route's whole job ends at placing the order.
-  const session = await readSessionCookie();
   let order;
+  let internalNote = "";
   try {
-    order = await createOrder({
+    internalNote =
+      `ViettelPost — receiver province:${address.provinceName} (VTP id ${address.vtpProvinceId}), ward:${address.wardName}, address:${formatDeliveryAddress(address)}.` +
+      ` COD total ${formatVnd(total)}.` +
+      (customerNote ? ` Delivery note: ${customerNote}.` : "") +
+      (freeShipping
+        ? ` Free shipping applied (${couponResult.freeShipping
+            ? `coupon(s) ${couponResult.items.filter((i) => i.freeShipping).map((i) => i.code).join(", ")}`
+            : `bulk order — total weight ${formatWeightLabel(weightGrams)}`
+          })` +
+          (realShippingFee !== undefined
+            ? ` — real ViettelPost quote was ${formatVnd(realShippingFee)}, waived for the customer.`
+            : ` — ViettelPost could not quote this order (likely its weight exceeds ViettelPost's standard parcel limits); arrange and cost shipping manually.`)
+        : "") +
+      (couponResult.items.length > 0
+        ? ` Coupon(s) applied: ${couponResult.items.map((i) => i.code).join(", ")}${discountAmount > 0 ? ` — ${formatVnd(discountAmount)} off.` : "."}`
+        : "");
+
+    order = await timed(requestId, "create_order", () => createOrder({
       lineItems: lines.map((l) => ({
         product_id: l.bean.id,
         variation_id: l.variationId,
@@ -295,28 +349,20 @@ export async function POST(request: Request) {
       customerNote: customerNote || undefined,
       // Persist the storefront locale so the customer's order emails render in
       // the language they shopped in.
+      deferInternalNote: true,
       metaData: [
         { key: "_epic_locale", value: locale },
+        { key: "_epic_checkout_internal_note", value: internalNote },
+        ...(shippingBreakdown
+          ? [
+              { key: "_epic_shipping_quote_breakdown", value: JSON.stringify(shippingBreakdown) },
+              { key: "_epic_shipping_quote_service", value: shippingService ?? "" },
+            ]
+          : []),
         ...campaignAttributionMetaData(body.attribution),
       ],
-      internalNote:
-        `ViettelPost — receiver province:${address.provinceName} (VTP id ${address.vtpProvinceId}), ward:${address.wardName}, address:${formatDeliveryAddress(address)}.` +
-        ` COD total ${formatVnd(total)}.` +
-        (customerNote ? ` Delivery note: ${customerNote}.` : "") +
-        (freeShipping
-          ? ` Free shipping applied (${
-              couponResult.freeShipping
-                ? `coupon(s) ${couponResult.items.filter((i) => i.freeShipping).map((i) => i.code).join(", ")}`
-                : `bulk order — total weight ${formatWeightLabel(weightGrams)}`
-            })` +
-            (realShippingFee !== undefined
-              ? ` — real ViettelPost quote was ${formatVnd(realShippingFee)}, waived for the customer.`
-              : ` — ViettelPost could not quote this order (likely its weight exceeds ViettelPost's standard parcel limits); arrange and cost shipping manually.`)
-          : "") +
-        (couponResult.items.length > 0
-          ? ` Coupon(s) applied: ${couponResult.items.map((i) => i.code).join(", ")}${discountAmount > 0 ? ` — ${formatVnd(discountAmount)} off.` : "."}`
-          : ""),
-    });
+      internalNote,
+    }));
   } catch (err) {
     if (err instanceof WooCommerceConfigError) {
       return NextResponse.json({ error: err.message }, { status: 500 });
@@ -329,6 +375,18 @@ export async function POST(request: Request) {
     }
     throw err;
   }
+
+  after(async () => {
+    try {
+      await timed(requestId, "order_note", () => addOrderNote(order.id, internalNote));
+    } catch (err) {
+      console.error("[checkout] deferred order note failed", {
+        requestId,
+        orderId: order.id,
+        error: err instanceof Error ? err.name : "unknown",
+      });
+    }
+  });
 
   const confirmedAt = new Date().toISOString();
   const response = NextResponse.json({

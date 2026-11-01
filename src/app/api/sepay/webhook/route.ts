@@ -178,6 +178,12 @@ export async function POST(request: Request) {
       metaData: [
         { key: "_sepay_order_id", value: orderId },
         { key: "_sepay_reference", value: referenceCode },
+        ...(pending.shippingBreakdown
+          ? [
+              { key: "_epic_shipping_quote_breakdown", value: JSON.stringify(pending.shippingBreakdown) },
+              { key: "_epic_shipping_quote_service", value: pending.shippingService ?? "" },
+            ]
+          : []),
         ...campaignAttributionMetaData(pending.attribution),
       ],
     });

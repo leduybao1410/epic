@@ -15,6 +15,31 @@
     "account": "Tài Khoản",
     "signIn": "Đăng Nhập"
   },
+  "search": {
+    "open": "Tìm kiếm",
+    "close": "Đóng tìm kiếm",
+    "title": "Tìm trên EPIC",
+    "placeholder": "Tìm cà phê, bài viết, món uống…",
+    "hint": "Gõ ít nhất 2 ký tự",
+    "loading": "Đang tìm…",
+    "error": "Tạm thời chưa tìm được — vui lòng thử lại.",
+    "noResults": "Không có kết quả cho “{q}”.",
+    "resultCount": "{} kết quả",
+    "resultsLabel": "Kết quả tìm kiếm",
+    "suggestions": "Gợi ý",
+    "suggestCoffee": "Cà phê EPIC rang",
+    "suggestNews": "Bài viết",
+    "suggestVisit": "Ghé quán",
+    "viewAllCoffee": "Xem tất cả cà phê khớp →",
+    "types": {
+      "coffee": "Cà phê",
+      "news": "Bài viết",
+      "menu": "Menu quán",
+      "faq": "Hỏi đáp",
+      "store": "Cửa hàng",
+      "service": "Bán sỉ"
+    }
+  },
   "footer": {
     "tagline": "Mỗi ngày một điều tốt hơn.",
     "newsletter": {
@@ -150,7 +175,14 @@
     "moreFilters": "Thêm bộ lọc",
     "clearFilters": "Xóa bộ lọc",
     "noResults": "Không có sản phẩm phù hợp với bộ lọc này.",
-    "resultCount": "{} loại cà phê"
+    "resultCount": "{} loại cà phê",
+    "searchLabel": "Tìm cà phê",
+    "searchPlaceholder": "Tìm theo tên, hương vị, xuất xứ…",
+    "searchClear": "Xóa tìm kiếm",
+    "searchResultCount": "{} kết quả cho “{q}”",
+    "noSearchResults": "Không có sản phẩm phù hợp với từ khóa này.",
+    "clearSearch": "Xóa tìm kiếm",
+    "clearSearchAndFilters": "Xóa tìm kiếm và bộ lọc"
   },
   "productDetail": {
     "breadcrumbLabel": "Đường dẫn",

@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { coffeeFilters, type Bean } from "@/lib/data";
 import { useI18n } from "@/i18n/use-locale";
-import { trackUxClick } from "@/lib/analytics";
+import { trackEvent, trackUxClick } from "@/lib/analytics";
+import { localizedProductCopy } from "@/lib/product-copy";
+import { buildBeanSearchText, matchesSearchTokens, tokenizeQuery } from "@/lib/product-search";
 import { HomeProductCard } from "@/components/HomeProductCard";
 import { ProductListAnalytics } from "@/components/ProductListAnalytics";
 
@@ -114,6 +116,23 @@ function ChevronIcon({ className }: { className?: string }) {
   );
 }
 
+function SearchIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M15.5 15.5 20 20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CloseIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** Unique values across every bean's array field for one taxonomy axis
  *  (variety/country/process/elevation), sorted for stable chip order. Only
  *  ever reflects what's actually live in WooCommerce right now — a new
@@ -123,14 +142,27 @@ function collectOptions(beans: Bean[], pick: (b: Bean) => string[], numeric = fa
   return Array.from(values).sort(numeric ? (a, b) => elevationSortKey(a) - elevationSortKey(b) : undefined);
 }
 
-export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boolean }) {
+export function CoffeeShop({
+  beans,
+  loadError,
+  initialQuery = "",
+}: {
+  beans: Bean[];
+  loadError: boolean;
+  /** `?q=` read on the server, so a shared link opens already narrowed. */
+  initialQuery?: string;
+}) {
   const [active, setActive] = useState<(typeof coffeeFilters)[number]>("All");
   const [variety, setVariety] = useState(ALL);
   const [country, setCountry] = useState(ALL);
   const [process, setProcessFilter] = useState(ALL);
   const [elevation, setElevation] = useState(ALL);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const { t, locale } = useI18n();
+  const [query, setQuery] = useState(initialQuery);
+  // Typing stays instant on a live catalogue of this size; the deferred copy
+  // just lets React keep the input responsive if the list ever gets big.
+  const deferredQuery = useDeferredValue(query);
+  const { t, locale, translations } = useI18n();
 
   const varietyOptions = useMemo(() => collectOptions(beans, (b) => b.variety), [beans]);
   const countryOptions = useMemo(() => collectOptions(beans, (b) => b.country), [beans]);
@@ -140,9 +172,28 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
     [beans],
   );
 
+  // One normalized haystack per bean, rebuilt only when the catalogue or the
+  // active locale changes — a keystroke then costs one substring check per
+  // token per bean instead of re-reading every attribute.
+  const searchIndex = useMemo(() => {
+    const index = new Map<string, string>();
+    for (const bean of beans) {
+      const copy = localizedProductCopy(bean, translations, undefined, locale);
+      index.set(
+        bean.slug,
+        buildBeanSearchText(bean, copy, [t(`coffee.filters.${bean.tag}`, bean.tag)]),
+      );
+    }
+    return index;
+  }, [beans, locale, translations, t]);
+
+  const tokens = useMemo(() => tokenizeQuery(deferredQuery), [deferredQuery]);
+  const searching = tokens.length > 0;
+
   const visibleBeans = useMemo(
     () =>
       beans.filter((b) => {
+        if (!matchesSearchTokens(searchIndex.get(b.slug) ?? "", tokens)) return false;
         if (active !== "All" && b.tag !== active) return false;
         if (variety !== ALL && !b.variety.includes(variety)) return false;
         if (country !== ALL && !b.country.includes(country)) return false;
@@ -150,7 +201,7 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
         if (elevation !== ALL && !b.elevation.includes(elevation)) return false;
         return true;
       }),
-    [active, variety, country, process, elevation, beans],
+    [active, variety, country, process, elevation, beans, searchIndex, tokens],
   );
 
   // Counts only the secondary (dropdown) filters — the primary Single
@@ -160,12 +211,56 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
     .length;
   const hasActiveFilters = active !== "All" || activeSecondaryCount > 0;
 
+  // Keep `?q=` in step with the field so the URL is shareable and survives a
+  // language switch (LanguageSwitcher carries the query string over). Native
+  // history is deliberate: router.replace would re-run this page's live
+  // WooCommerce fetch (cache: "no-store") and reset scroll on every pause.
+  useEffect(() => {
+    const term = query.trim();
+    const timer = window.setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      if ((params.get("q") ?? "") === term) return;
+      if (term) params.set("q", term);
+      else params.delete("q");
+      const search = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`,
+      );
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+
+  // One `view_search_results` per distinct query rather than per keystroke;
+  // trackEvent itself is a no-op until analytics consent is granted.
+  const lastTrackedQuery = useRef("");
+  const resultCount = visibleBeans.length;
+  useEffect(() => {
+    const term = deferredQuery.trim();
+    if (tokens.length === 0 || !term || term === lastTrackedQuery.current) return;
+    const timer = window.setTimeout(() => {
+      lastTrackedQuery.current = term;
+      trackEvent("view_search_results", {
+        search_term: term,
+        results_count: resultCount,
+        source: "catalog",
+      });
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [deferredQuery, tokens, resultCount]);
+
+  function clearSearch() {
+    setQuery("");
+  }
+
   function clearFilters() {
     setActive("All");
     setVariety(ALL);
     setCountry(ALL);
     setProcessFilter(ALL);
     setElevation(ALL);
+    setQuery("");
   }
 
   return (
@@ -178,6 +273,51 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
         <p className="max-w-[620px] text-[15px] leading-[1.6] text-body md:text-[17px]">
           {t("coffee.body")}
         </p>
+
+        {/* Filters the catalogue already on the page — no request while
+            typing, and every taxonomy attribute (plus both the localized and
+            the raw WooCommerce product name) is searchable. */}
+        <form
+          role="search"
+          onSubmit={(event) => event.preventDefault()}
+          className="mt-6 max-w-[440px]"
+        >
+          <label htmlFor="coffee-search" className="sr-only">
+            {t("coffee.searchLabel", "Search coffees")}
+          </label>
+          <div className="relative">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-4 h-[17px] w-[17px] -translate-y-1/2 text-body-muted" />
+            <input
+              id="coffee-search"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && query) {
+                  event.preventDefault();
+                  clearSearch();
+                }
+              }}
+              placeholder={t("coffee.searchPlaceholder", "Search by name, flavour, origin…")}
+              aria-describedby="coffee-search-status"
+              autoComplete="off"
+              enterKeyHint="search"
+              spellCheck={false}
+              className="h-11 w-full appearance-none rounded-full border border-border-strong bg-transparent pr-12 pl-11 font-mono text-[13px] tracking-[0.02em] text-ink transition-colors placeholder:text-muted focus:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-orange/40 [&::-webkit-search-cancel-button]:appearance-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label={t("coffee.searchClear", "Clear search")}
+                className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-body-muted transition-colors hover:text-ink"
+              >
+                <CloseIcon className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </form>
+
         <div className="mt-[30px] flex flex-wrap gap-[10px]">
           {coffeeFilters.map((f) => {
             const isActive = active === f;
@@ -276,24 +416,47 @@ export function CoffeeShop({ beans, loadError }: { beans: Bean[]; loadError: boo
         </div>
       </div>
 
+      {/* Always rendered so the field's aria-describedby never dangles —
+          visually hidden when there is nothing to announce. */}
+      {!(loadError && beans.length === 0) && (
+        <div
+          id="coffee-search-status"
+          className={
+            visibleBeans.length > 0
+              ? "px-5 pt-7 font-mono text-[12px] text-body-muted md:px-14"
+              : "sr-only"
+          }
+          aria-live="polite"
+        >
+          {searching
+            ? t("coffee.searchResultCount", "{} results for “{q}”")
+                .replace("{}", String(visibleBeans.length))
+                .replace("{q}", deferredQuery.trim())
+            : t("coffee.resultCount", "{} coffees").replace("{}", String(visibleBeans.length))}
+        </div>
+      )}
+
       {loadError && beans.length === 0 ? (
         <p className="px-5 md:px-14 py-16 text-[15px] text-orange-dark">{t("coffee.loadError")}</p>
       ) : visibleBeans.length === 0 ? (
-        <div className="px-5 md:px-14 py-16 text-[15px] text-body-muted">
-          {t("coffee.noResults", "No coffees match these filters.")}{" "}
+        <div className="px-5 py-16 text-[15px] text-body-muted md:px-14">
+          {searching
+            ? t("coffee.noSearchResults", "No coffees match your search.")
+            : t("coffee.noResults", "No coffees match these filters.")}{" "}
           <button
             type="button"
-            onClick={clearFilters}
+            onClick={searching && !hasActiveFilters ? clearSearch : clearFilters}
             className="cursor-pointer text-orange-dark underline-offset-2 hover:underline"
           >
-            {t("coffee.clearFilters", "Clear filters")}
+            {searching && hasActiveFilters
+              ? t("coffee.clearSearchAndFilters", "Clear search and filters")
+              : searching
+                ? t("coffee.clearSearch", "Clear search")
+                : t("coffee.clearFilters", "Clear filters")}
           </button>
         </div>
       ) : (
         <>
-          <div className="px-5 pt-7 font-mono text-[12px] text-body-muted md:px-14" aria-live="polite">
-            {t("coffee.resultCount", "{} coffees").replace("{}", String(visibleBeans.length))}
-          </div>
           <ProductListAnalytics beans={visibleBeans} listName="Shop grid" />
           <div className="grid grid-cols-1 gap-x-7 gap-y-8 px-5 md:px-14 pt-5 pb-24 sm:grid-cols-2 md:grid-cols-4">
             {visibleBeans.map((bean) => <HomeProductCard key={bean.slug} bean={bean} listName="Shop grid" />)}

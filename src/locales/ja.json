@@ -14,6 +14,31 @@
     "account": "アカウント",
     "signIn": "ログイン"
   },
+  "search": {
+    "open": "検索",
+    "close": "検索を閉じる",
+    "title": "EPIC を検索",
+    "placeholder": "コーヒー、記事、ドリンクを検索…",
+    "hint": "2文字以上入力してください",
+    "loading": "検索中…",
+    "error": "現在検索できません。もう一度お試しください。",
+    "noResults": "「{q}」の結果はありません。",
+    "resultCount": "{}件の結果",
+    "resultsLabel": "検索結果",
+    "suggestions": "人気",
+    "suggestCoffee": "私たちのコーヒー",
+    "suggestNews": "記事",
+    "suggestVisit": "カフェを訪れる",
+    "viewAllCoffee": "該当するコーヒーをすべて見る →",
+    "types": {
+      "coffee": "コーヒー",
+      "news": "記事",
+      "menu": "カフェメニュー",
+      "faq": "よくある質問",
+      "store": "店舗",
+      "service": "卸売"
+    }
+  },
   "footer": {
     "tagline": "毎日、より良く。",
     "newsletter": {
@@ -192,7 +217,14 @@
     "moreFilters": "絞り込みを増やす",
     "clearFilters": "絞り込みを解除",
     "noResults": "この条件に合うコーヒーはありません。",
-    "resultCount": "{}種類のコーヒー"
+    "resultCount": "{}種類のコーヒー",
+    "searchLabel": "コーヒーを検索",
+    "searchPlaceholder": "名前・風味・産地で検索…",
+    "searchClear": "検索をクリア",
+    "searchResultCount": "「{q}」の検索結果 {}件",
+    "noSearchResults": "検索に合うコーヒーはありません。",
+    "clearSearch": "検索をクリア",
+    "clearSearchAndFilters": "検索と絞り込みをクリア"
   },
   "productDetail": {
     "breadcrumbLabel": "パンくず",

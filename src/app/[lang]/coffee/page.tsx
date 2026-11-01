@@ -75,11 +75,20 @@ export async function generateMetadata({
 
 export default async function CoffeePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ lang: Locale }>;
+  searchParams: Promise<{ q?: string | string[] }>;
 }) {
-  const { lang } = await params;
+  const [{ lang }, search] = await Promise.all([params, searchParams]);
   const dict = getTranslations(lang);
+
+  // A shared/search-engine link can arrive with `?q=`; read it on the server
+  // (rather than through useSearchParams in the grid) so the first paint is
+  // already narrowed and no Suspense boundary is needed around a page that
+  // is dynamic anyway (getProducts is cache: "no-store").
+  const rawQuery = Array.isArray(search.q) ? search.q[0] : search.q;
+  const initialQuery = typeof rawQuery === "string" ? rawQuery : "";
 
   let beans: Bean[];
   let loadError = false;
@@ -103,7 +112,7 @@ export default async function CoffeePage({
         />
       )}
       {lang === "vi" && <CoffeeMonthBanner />}
-      <CoffeeShop beans={beans} loadError={loadError} />
+      <CoffeeShop beans={beans} loadError={loadError} initialQuery={initialQuery} />
       <FaqSection
         eyebrow={t(dict, "faq.eyebrow")}
         title={t(dict, "faq.title")}

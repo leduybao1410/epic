@@ -14,6 +14,31 @@
     "account": "खाता",
     "signIn": "साइन इन"
   },
+  "search": {
+    "open": "खोजें",
+    "close": "खोज बंद करें",
+    "title": "EPIC पर खोजें",
+    "placeholder": "कॉफ़ी, लेख, पेय खोजें…",
+    "hint": "कम से कम 2 अक्षर लिखें",
+    "loading": "खोज रहे हैं…",
+    "error": "खोज अभी उपलब्ध नहीं है — कृपया फिर कोशिश करें।",
+    "noResults": "“{q}” के लिए कोई परिणाम नहीं।",
+    "resultCount": "{} परिणाम",
+    "resultsLabel": "खोज परिणाम",
+    "suggestions": "लोकप्रिय",
+    "suggestCoffee": "हमारी कॉफ़ी",
+    "suggestNews": "लेख",
+    "suggestVisit": "कैफ़े पर आएँ",
+    "viewAllCoffee": "सभी मिलती कॉफ़ी देखें →",
+    "types": {
+      "coffee": "कॉफ़ी",
+      "news": "लेख",
+      "menu": "कैफ़े मेन्यू",
+      "faq": "सामान्य प्रश्न",
+      "store": "स्टोर",
+      "service": "थोक"
+    }
+  },
   "footer": {
     "tagline": "हर दिन बेहतर।",
     "newsletter": {
@@ -192,7 +217,14 @@
     "moreFilters": "और फ़िल्टर",
     "clearFilters": "फ़िल्टर हटाएँ",
     "noResults": "इन फ़िल्टर से कोई कॉफ़ी मेल नहीं खाती।",
-    "resultCount": "{} कॉफ़ी"
+    "resultCount": "{} कॉफ़ी",
+    "searchLabel": "कॉफ़ी खोजें",
+    "searchPlaceholder": "नाम, स्वाद या मूल से खोजें…",
+    "searchClear": "खोज हटाएँ",
+    "searchResultCount": "“{q}” के लिए {} परिणाम",
+    "noSearchResults": "आपकी खोज से कोई कॉफ़ी मेल नहीं खाती।",
+    "clearSearch": "खोज हटाएँ",
+    "clearSearchAndFilters": "खोज और फ़िल्टर हटाएँ"
   },
   "productDetail": {
     "breadcrumbLabel": "ब्रेडक्रम्ब",

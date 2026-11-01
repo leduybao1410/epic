@@ -14,6 +14,31 @@
     "account": "账户",
     "signIn": "登录"
   },
+  "search": {
+    "open": "搜索",
+    "close": "关闭搜索",
+    "title": "在 EPIC 搜索",
+    "placeholder": "搜索咖啡、文章、饮品…",
+    "hint": "请输入至少 2 个字符",
+    "loading": "搜索中…",
+    "error": "暂时无法搜索，请稍后再试。",
+    "noResults": "“{q}”没有结果。",
+    "resultCount": "{} 个结果",
+    "resultsLabel": "搜索结果",
+    "suggestions": "热门",
+    "suggestCoffee": "我们的咖啡",
+    "suggestNews": "文章",
+    "suggestVisit": "到店一访",
+    "viewAllCoffee": "查看所有匹配的咖啡 →",
+    "types": {
+      "coffee": "咖啡",
+      "news": "文章",
+      "menu": "门店菜单",
+      "faq": "常见问题",
+      "store": "门店",
+      "service": "批发"
+    }
+  },
   "footer": {
     "tagline": "日复一日，做得更好。",
     "newsletter": {
@@ -192,7 +217,14 @@
     "moreFilters": "更多筛选",
     "clearFilters": "清除筛选",
     "noResults": "没有符合这些筛选条件的咖啡。",
-    "resultCount": "{} 款咖啡"
+    "resultCount": "{} 款咖啡",
+    "searchLabel": "搜索咖啡",
+    "searchPlaceholder": "按名称、风味或产地搜索…",
+    "searchClear": "清除搜索",
+    "searchResultCount": "“{q}”的 {} 个结果",
+    "noSearchResults": "没有符合搜索的咖啡。",
+    "clearSearch": "清除搜索",
+    "clearSearchAndFilters": "清除搜索和筛选"
   },
   "productDetail": {
     "breadcrumbLabel": "面包屑导航",

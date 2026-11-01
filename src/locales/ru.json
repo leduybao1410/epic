@@ -14,6 +14,31 @@
     "account": "Аккаунт",
     "signIn": "Войти"
   },
+  "search": {
+    "open": "Поиск",
+    "close": "Закрыть поиск",
+    "title": "Поиск по EPIC",
+    "placeholder": "Искать кофе, статьи, напитки…",
+    "hint": "Введите минимум 2 символа",
+    "loading": "Ищем…",
+    "error": "Поиск временно недоступен — попробуйте ещё раз.",
+    "noResults": "Ничего не найдено по запросу «{q}».",
+    "resultCount": "{} результатов",
+    "resultsLabel": "Результаты поиска",
+    "suggestions": "Популярное",
+    "suggestCoffee": "Наш кофе",
+    "suggestNews": "Журнал",
+    "suggestVisit": "Посетить кафе",
+    "viewAllCoffee": "Показать весь подходящий кофе →",
+    "types": {
+      "coffee": "Кофе",
+      "news": "Журнал",
+      "menu": "Меню кафе",
+      "faq": "Вопросы",
+      "store": "Магазин",
+      "service": "Опт"
+    }
+  },
   "footer": {
     "tagline": "С каждым днём — лучше.",
     "newsletter": {
@@ -192,7 +217,14 @@
     "moreFilters": "Больше фильтров",
     "clearFilters": "Сбросить фильтры",
     "noResults": "Ни один кофе не подходит под эти фильтры.",
-    "resultCount": "{} сортов кофе"
+    "resultCount": "{} сортов кофе",
+    "searchLabel": "Поиск кофе",
+    "searchPlaceholder": "Поиск по названию, вкусу, происхождению…",
+    "searchClear": "Очистить поиск",
+    "searchResultCount": "{} результатов по запросу «{q}»",
+    "noSearchResults": "Ни один кофе не подходит под этот запрос.",
+    "clearSearch": "Очистить поиск",
+    "clearSearchAndFilters": "Очистить поиск и фильтры"
   },
   "productDetail": {
     "breadcrumbLabel": "Навигационная цепочка",

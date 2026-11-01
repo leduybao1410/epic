@@ -14,6 +14,31 @@
     "account": "계정",
     "signIn": "로그인"
   },
+  "search": {
+    "open": "검색",
+    "close": "검색 닫기",
+    "title": "EPIC 검색",
+    "placeholder": "커피, 아티클, 음료 검색…",
+    "hint": "2자 이상 입력하세요",
+    "loading": "검색 중…",
+    "error": "지금은 검색할 수 없습니다. 다시 시도해 주세요.",
+    "noResults": "“{q}”에 대한 결과가 없습니다.",
+    "resultCount": "결과 {}개",
+    "resultsLabel": "검색 결과",
+    "suggestions": "인기",
+    "suggestCoffee": "우리의 커피",
+    "suggestNews": "아티클",
+    "suggestVisit": "카페 방문",
+    "viewAllCoffee": "일치하는 커피 모두 보기 →",
+    "types": {
+      "coffee": "커피",
+      "news": "아티클",
+      "menu": "카페 메뉴",
+      "faq": "자주 묻는 질문",
+      "store": "매장",
+      "service": "도매"
+    }
+  },
   "footer": {
     "tagline": "매일, 더 나아지게.",
     "newsletter": {
@@ -192,7 +217,14 @@
     "moreFilters": "필터 더보기",
     "clearFilters": "필터 초기화",
     "noResults": "이 필터에 맞는 커피가 없습니다.",
-    "resultCount": "커피 {}종"
+    "resultCount": "커피 {}종",
+    "searchLabel": "커피 검색",
+    "searchPlaceholder": "이름, 풍미, 원산지로 검색…",
+    "searchClear": "검색 지우기",
+    "searchResultCount": "“{q}” 검색 결과 {}개",
+    "noSearchResults": "검색어에 맞는 커피가 없습니다.",
+    "clearSearch": "검색 지우기",
+    "clearSearchAndFilters": "검색과 필터 지우기"
   },
   "productDetail": {
     "breadcrumbLabel": "브레드크럼",

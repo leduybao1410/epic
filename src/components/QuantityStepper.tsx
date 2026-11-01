@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * Quantity stepper shared by the product detail page and the cart sidebar:
- * a pill of quick-step buttons (−10/−5/−1/…/+1/+5/+10) around a numeric
+ * Quantity stepper shared by the product detail page (retail mode) and the
+ * quick-view dialog (quick mode): a pill of quick-step buttons
+ * (−10/−5/−1/…/+1/+5/+10) around a numeric
  * input, clamped to [1, 999] (raised from 99 for large bulk orders, entered
  * as that many 1kg bags via the numeric input, not by clicking +1/+5/+10
  * hundreds of times). Every child
@@ -11,7 +12,7 @@
  * get long for 3-digit quantities) must never be able to squeeze the
  * quantity digits down to invisible — that's what happened before this
  * fix. All edits funnel through a single `onChange` so callers control the
- * state (ProductPurchase's `quantity`, CartSidebar's `updateQuantity`).
+ * state (ProductPurchase's `quantity`, QuickViewModal's `quantity`).
  */
 export function QuantityStepper({
   value,

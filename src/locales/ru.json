@@ -622,6 +622,7 @@
     "subtotal": "Подытог",
     "checkoutBtn": "Перейти к оформлению →",
     "viewProduct": "Посмотреть товар",
+    "changeOptions": "Изменить параметры",
     "decreaseQty": "Уменьшить количество",
     "increaseQty": "Увеличить количество"
   },

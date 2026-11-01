@@ -622,6 +622,7 @@
     "subtotal": "小計",
     "checkoutBtn": "レジへ進む →",
     "viewProduct": "商品を見る",
+    "changeOptions": "オプションを変更",
     "decreaseQty": "数量を減らす",
     "increaseQty": "数量を増やす"
   },

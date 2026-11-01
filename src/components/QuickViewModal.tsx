@@ -34,7 +34,7 @@ const getServerPortalReady = () => false;
  *
  * Kept mounted (one per HomeProductCard) rather than conditionally rendered
  * so it can fade/scale in and out, the same pattern CartSidebar.tsx uses for
- * its slide transition.
+ * its slide-up transition.
  */
 export function QuickViewModal({
   bean,
@@ -63,7 +63,6 @@ export function QuickViewModal({
     bean.variations.length > 0 ? "ready" : "idle",
   );
   const [retryKey, setRetryKey] = useState(0);
-  const [justAdded, setJustAdded] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
   const portalReady = useSyncExternalStore(
@@ -71,7 +70,6 @@ export function QuickViewModal({
     getClientPortalReady,
     getServerPortalReady,
   );
-  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const prevOpenRef = useRef(false);
@@ -113,12 +111,6 @@ export function QuickViewModal({
     });
     return () => { cancelled = true; };
   }, [bean.id, bean.variations, open, productType, retryKey]);
-
-  useEffect(() => {
-    return () => {
-      if (resetTimer.current) clearTimeout(resetTimer.current);
-    };
-  }, []);
 
   // Record the current quick view once per opening. A late consent grant
   // records the state the customer is viewing, never pre-consent history.
@@ -195,9 +187,10 @@ export function QuickViewModal({
     } else {
       addToBag(bean, quantity, grind, roasting);
     }
-    setJustAdded(true);
-    if (resetTimer.current) clearTimeout(resetTimer.current);
-    resetTimer.current = setTimeout(() => setJustAdded(false), 1500);
+    // addToBag opens the bag sheet, which sits below this dialog (z-200 vs
+    // z-210) — close the quick view so the sheet is what the customer sees
+    // confirming the add, instead of two stacked modals.
+    onClose();
   }
 
   const purchaseSummary = getPurchaseSummary({
@@ -216,9 +209,7 @@ export function QuickViewModal({
     (productType !== "variable" || variationStatus === "ready") && purchaseSummary.canAdd;
   const addLabel = !canAdd
     ? t("coffee.outOfStock")
-    : justAdded
-      ? t("coffee.added", "Added ✓")
-      : `${t("productDetail.addToBag", "Add to bag")} — ${totalPrice}`;
+    : `${t("productDetail.addToBag", "Add to bag")} — ${totalPrice}`;
 
   // Product cards can live inside `content-visibility: auto` sections, which
   // create a containing block for fixed descendants. Render both dialogs at
@@ -437,9 +428,7 @@ export function QuickViewModal({
             onClick={handleAdd}
             disabled={!canAdd}
             aria-live="polite"
-            className={`mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-[13px] text-[13px] tracking-[0.08em] uppercase transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:bg-alt disabled:text-body-muted ${
-              justAdded ? "bg-ink text-kraft" : "bg-orange text-white hover:opacity-90"
-            }`}
+            className="mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-orange px-6 py-[13px] text-[13px] tracking-[0.08em] text-white uppercase transition-all duration-200 hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:bg-alt disabled:text-body-muted"
           >
             {addLabel}
           </button>

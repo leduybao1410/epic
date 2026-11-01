@@ -622,6 +622,7 @@
     "subtotal": "소계",
     "checkoutBtn": "결제하기 →",
     "viewProduct": "상품 보기",
+    "changeOptions": "옵션 변경",
     "decreaseQty": "수량 줄이기",
     "increaseQty": "수량 늘리기"
   },

@@ -149,36 +149,6 @@ type CartContextValue = {
     variationId: number | null,
     quantity: number,
   ) => void;
-  /** Moves a line's quantity to a different grind, merging into an existing
-   *  line for that (slug, newGrind, roasting, variationId) quadruple if one is already in the bag. */
-  updateGrind: (
-    slug: string,
-    oldGrind: GrindType,
-    newGrind: GrindType,
-    roasting: RoastType,
-    variationId: number | null,
-  ) => void;
-  /** Moves a line's quantity to a different roasting profile, merging into
-   *  an existing line for that (slug, grind, newRoasting, variationId)
-   *  quadruple if one is already in the bag — mirrors updateGrind above. */
-  updateRoasting: (
-    slug: string,
-    grind: GrindType,
-    oldRoasting: RoastType,
-    newRoasting: RoastType,
-    variationId: number | null,
-  ) => void;
-  /** Swaps a line's pack-size variation for another one of the same product,
-   *  merging into an existing line for that (slug, grind, roasting,
-   *  newVariationId) quadruple if one is already in the bag — the sidebar's
-   *  size switcher. */
-  updateVariation: (
-    slug: string,
-    grind: GrindType,
-    roasting: RoastType,
-    oldVariationId: number | null,
-    newVariation: CartItemVariation | null,
-  ) => void;
   removeItem: (slug: string, grind: GrindType, roasting: RoastType, variationId: number | null) => void;
   clear: () => void;
   /**
@@ -412,84 +382,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
-  const updateGrind = useCallback(
-    (slug: string, oldGrind: GrindType, newGrind: GrindType, roasting: RoastType, variationId: number | null) => {
-      if (oldGrind === newGrind) return;
-      setItems((prev) => {
-        const source = prev.find((i) => sameLine(i, slug, oldGrind, roasting, variationId));
-        if (!source) return prev;
-        const target = prev.find((i) => sameLine(i, slug, newGrind, roasting, variationId));
-        if (!target) {
-          return prev.map((i) => (i === source ? { ...i, grind: newGrind } : i));
-        }
-        // A line for (slug, newGrind, roasting, variationId) already exists
-        // — merge quantities into it and drop the source line, rather than
-        // ending up with two lines for the same bean+grind+roasting+variation
-        // quadruple.
-        return prev
-          .map((i) => (i === target ? { ...i, quantity: i.quantity + source.quantity } : i))
-          .filter((i) => i !== source);
-      });
-    },
-    [],
-  );
-
-  const updateRoasting = useCallback(
-    (slug: string, grind: GrindType, oldRoasting: RoastType, newRoasting: RoastType, variationId: number | null) => {
-      if (oldRoasting === newRoasting) return;
-      setItems((prev) => {
-        const source = prev.find((i) => sameLine(i, slug, grind, oldRoasting, variationId));
-        if (!source) return prev;
-        const target = prev.find((i) => sameLine(i, slug, grind, newRoasting, variationId));
-        if (!target) {
-          return prev.map((i) => (i === source ? { ...i, roasting: newRoasting } : i));
-        }
-        // A line for (slug, grind, newRoasting, variationId) already exists
-        // — merge quantities into it and drop the source line, same as
-        // updateGrind above.
-        return prev
-          .map((i) => (i === target ? { ...i, quantity: i.quantity + source.quantity } : i))
-          .filter((i) => i !== source);
-      });
-    },
-    [],
-  );
-
   const removeItem = useCallback((slug: string, grind: GrindType, roasting: RoastType, variationId: number | null) => {
     const removed = itemsRef.current.find((i) => sameLine(i, slug, grind, roasting, variationId));
     if (removed) trackRemoveFromCart(removed);
     setItems((prev) => prev.filter((i) => !sameLine(i, slug, grind, roasting, variationId)));
   }, []);
-
-  const updateVariation = useCallback(
-    (
-      slug: string,
-      grind: GrindType,
-      roasting: RoastType,
-      oldVariationId: number | null,
-      newVariation: CartItemVariation | null,
-    ) => {
-      const newVariationId = newVariation?.variationId ?? null;
-      if (oldVariationId === newVariationId) return;
-      setItems((prev) => {
-        const source = prev.find((i) => sameLine(i, slug, grind, roasting, oldVariationId));
-        if (!source) return prev;
-        const target = prev.find((i) => sameLine(i, slug, grind, roasting, newVariationId));
-        if (!target) {
-          // No line for the new size yet — swap this line's variation in
-          // place, keeping its quantity, grind, and roasting.
-          return prev.map((i) => (i === source ? { ...i, variation: newVariation } : i));
-        }
-        // A line for (slug, grind, roasting, newVariationId) already exists
-        // — merge quantities into it and drop the source line, same as
-        // updateGrind.
-        return prev
-          .map((i) => (i === target ? { ...i, quantity: i.quantity + source.quantity } : i))
-          .filter((i) => i !== source);
-      });
-    },
-    [],
-  );
 
   const clear = useCallback(() => setItems([]), []);
 
@@ -524,9 +421,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       totalWeightGrams,
       addToBag,
       updateQuantity,
-      updateGrind,
-      updateRoasting,
-      updateVariation,
       removeItem,
       clear,
       pulse,
@@ -544,9 +438,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     items,
     addToBag,
     updateQuantity,
-    updateGrind,
-    updateRoasting,
-    updateVariation,
     removeItem,
     clear,
     pulse,

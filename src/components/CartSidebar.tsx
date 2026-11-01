@@ -1,38 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ReliableImage } from "@/components/ReliableImage";
 import { useCart } from "@/components/CartContext";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
-import { GRIND_OPTIONS, PACK_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice, type PackVariation } from "@/lib/data";
+import { GRIND_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
+import { formatWeight } from "@/lib/product-purchase-model";
 import { localizedProductCopy } from "@/lib/product-copy";
 import { setUiOverlayActive } from "@/lib/ui-overlays";
 
 /**
- * Slide-out cart panel, shared across every page via CartProvider's
- * isSidebarOpen state. Opens automatically on addToBag() (see
- * CartContext.tsx) and can also be toggled from the nav's Bag control.
- * Kept mounted at all times (not conditionally rendered) so the
- * slide/fade transition can play in both directions.
+ * The bag, as a slide-up sheet anchored to the bottom of the viewport on every
+ * breakpoint (centered and max 560px wide from `md` up). Kept mounted at all
+ * times — and marked `inert` while closed — so the slide/fade can play in both
+ * directions without leaving focusable controls behind the backdrop. Opens on
+ * addToBag() (see CartContext.tsx) and from the nav's Bag control.
  *
- * V2 layout: each line is a small card — thumbnail top-left, name + unit
- * price, a dismiss control top-right, then labelled Grind / Roasting / Pack
- * rows, with the quantity stepper and line total on the bottom rule. The row
- * labels come from the same `productDetail.*Label` strings the product page
- * uses, so the two never drift.
+ * The sheet is a READ-ONLY summary of what was bought: grind, roasting and
+ * pack size are chosen on the product detail page (ProductPurchase.tsx) and in
+ * QuickViewModal, and shown here as one `size · grind · roasting` meta line per
+ * item. Changing them means going back to the product page — hence the
+ * "Change options" link on each row — so there is no option-switching code in
+ * the cart at all, and no per-product variations fetch on open.
  */
 export function CartSidebar() {
   const {
     items,
     subtotal,
     updateQuantity,
-    updateGrind,
-    updateRoasting,
-    updateVariation,
     removeItem,
     isSidebarOpen,
     closeSidebar,
@@ -57,66 +55,6 @@ export function CartSidebar() {
   // the checkout page's own couponInput/appliedCode.
   const [couponInput, setCouponInput] = useState("");
 
-  // Per-line pack-size choice for still-simple products (see PACK_OPTIONS in
-  // src/lib/data.ts), kept deliberately separate from the `quantity` field.
-  // The pack buttons below are quantity shortcuts, but which one shows as
-  // "selected" is frozen — from the line's first render (an enabled option
-  // its starting quantity matches, e.g. 250g at quantity 1) or the first
-  // explicit click — and never re-derived. The +/- stepper writes only to
-  // `quantity`, so changing the bag count can't silently "auto-select" a
-  // different pack size just because it happens to share a bag-count
-  // multiple (e.g. quantity 2 must not light up "500g"). In the future,
-  // once each size carries its own price tag, "2 × 500g" and "1 × 1kg"
-  // will be distinct purchasable lines; this keeps the fallback row from
-  // blurring them together today. A disabled "coming soon" option can never
-  // show as selected (see the `opt.enabled` gate below).
-  const [pickedPackByLine, setPickedPackByLine] = useState<Record<string, number>>({});
-
-  // Live pack-size variations for the products in the cart, keyed by product
-  // id — fetched on open so the size-switch buttons work even for lines whose
-  // bean came from the shop grid (bulk-listed beans carry an empty
-  // `variations` array; see /api/products/variations). Missing product ids
-  // simply have no entry here, in which case the line falls back to the
-  // PACK_OPTIONS row (a genuinely simple product) or the plain label.
-  const [variationsByProduct, setVariationsByProduct] = useState<Record<number, PackVariation[]>>({});
-
-  useEffect(() => {
-    if (!isSidebarOpen || items.length === 0) return;
-    // Only fetch the products we don't have variations for yet — refetching
-    // everything on every open would be wasteful and could flicker the row
-    // back to the fallback while it loads.
-    const missingIds = Array.from(new Set(items.map((i) => i.bean.id))).filter(
-      (id) => variationsByProduct[id] === undefined,
-    );
-    if (missingIds.length === 0) return;
-    let cancelled = false;
-    fetch("/api/products/variations", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productIds: missingIds }),
-    })
-      .then(async (r) => {
-        if (cancelled) return;
-        const data = await r.json();
-        if (!r.ok) return;
-        const incoming = (data.variations ?? {}) as Record<number, PackVariation[]>;
-        setVariationsByProduct((prev) => {
-          const next = { ...prev };
-          for (const [id, variations] of Object.entries(incoming)) {
-            next[Number(id)] = variations;
-          }
-          return next;
-        });
-      })
-      .catch(() => {
-        // Network/parse failure — leave the id(s) unfetched so the fallback
-        // PACK_OPTIONS/label rendering stays put rather than a broken row.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [isSidebarOpen, items, variationsByProduct]);
-
   // Whether the customer's typed-and-applied code actually landed as a
   // discount — matched by code rather than the `autoApplied` flag, so a
   // typed code that also independently qualifies as auto-apply still shows
@@ -130,6 +68,19 @@ export function CartSidebar() {
   const freeShippingCoupon =
     coupon.status === "ready" ? coupon.items.find((i) => i.freeShipping) : undefined;
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  // Where focus came from, so closing the sheet puts the customer back on the
+  // control that opened it (nav Bag button, add-to-bag button, …).
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+    lastFocusedRef.current = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+    return () => lastFocusedRef.current?.focus?.();
+  }, [isSidebarOpen]);
+
   useEffect(() => {
     if (!isSidebarOpen) return;
     document.body.style.overflow = "hidden";
@@ -141,53 +92,63 @@ export function CartSidebar() {
   useEffect(() => {
     if (!isSidebarOpen) return;
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") closeSidebar();
+      if (e.key === "Escape") {
+        closeSidebar();
+        return;
+      }
+      // Keep Tab inside the sheet — it covers the page, so the controls
+      // behind it must not be reachable while it is open.
+      if (e.key !== "Tab") return;
+      const controls = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isSidebarOpen, closeSidebar]);
 
-  // Drop pack-choice bookkeeping for lines that left the cart, so a
-  // re-added line with a different starting quantity re-freezes fresh
-  // instead of inheriting a stale pack highlight.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPickedPackByLine((prev) => {
-      const liveKeys = new Set(
-        items.map((i) => `${i.bean.slug}-${i.grind}-${i.roasting}-${i.variation?.variationId ?? "base"}`),
-      );
-      let changed = false;
-      const next: Record<string, number> = {};
-      for (const [key, value] of Object.entries(prev)) {
-        if (liveKeys.has(key)) {
-          next[key] = value;
-        } else {
-          changed = true;
-        }
-      }
-      return changed ? next : prev;
-    });
-  }, [items]);
-
   return (
     <div
-      className={`fixed inset-0 z-[200] ${isSidebarOpen ? "" : "pointer-events-none"}`}
+      className={`fixed inset-0 z-[200] flex items-end justify-center md:pb-6 ${
+        isSidebarOpen ? "" : "pointer-events-none"
+      }`}
       aria-hidden={!isSidebarOpen}
+      inert={!isSidebarOpen}
     >
       <div
         onClick={closeSidebar}
         aria-hidden="true"
-        className={`absolute inset-0 bg-ink/40 transition-opacity duration-300 ${isSidebarOpen ? "opacity-100" : "opacity-0"
-          }`}
+        className={`absolute inset-0 bg-ink/45 transition-opacity duration-300 ${
+          isSidebarOpen ? "opacity-100" : "opacity-0"
+        }`}
       />
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={t("cart.title")}
-        className={`absolute top-0 right-0 flex h-full w-full max-w-[420px] flex-col border-l border-border bg-kraft shadow-2xl transition-transform duration-300 ease-out ${isSidebarOpen ? "translate-x-0" : "translate-x-full"
-          }`}
+        className={`relative flex max-h-[85dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[20px] border border-border bg-kraft shadow-lift transition-transform duration-300 ease-out md:rounded-2xl ${
+          isSidebarOpen ? "translate-y-0" : "translate-y-[calc(100%+2rem)]"
+        }`}
       >
-        <div className="flex items-center justify-between border-b border-border px-6 py-5">
+        {/* Drag-affordance only — this sheet is closed with the button,
+            the backdrop or Escape (no swipe gesture). */}
+        <div
+          aria-hidden="true"
+          className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-border-strong md:hidden"
+        />
+
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-6 pt-3 pb-4">
           <h2 className="font-display text-[22px] font-normal">
             {t("cart.title")}
             {itemCount > 0 && (
@@ -197,10 +158,11 @@ export function CartSidebar() {
             )}
           </h2>
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={closeSidebar}
             aria-label={t("nav.closeMenu", "Close")}
-            className="-mr-1.5 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-alt"
+            className="-mr-1.5 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-alt"
           >
             <svg
               width="20"
@@ -219,7 +181,7 @@ export function CartSidebar() {
         </div>
 
         {items.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-5 px-8 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center gap-5 px-8 pb-10 text-center">
             <span
               aria-hidden="true"
               className="flex h-16 w-16 items-center justify-center rounded-full bg-alt text-muted"
@@ -236,57 +198,33 @@ export function CartSidebar() {
           </div>
         ) : (
           <>
-            <div className="flex-1 divide-y divide-border overflow-y-auto px-6">
+            <div className="min-h-0 flex-1 divide-y divide-border overflow-y-auto overscroll-contain px-6">
               {items.map(({ bean, quantity, grind, roasting, variation }) => {
                 const copy = localizedProductCopy(bean, translations, t, locale);
                 const variationId = variation?.variationId ?? null;
                 const lineKey = `${bean.slug}-${grind}-${roasting}-${variationId ?? "base"}`;
 
-                // Live pack-size variations for this product — from the
-                // on-open fetch first (so grid-added lines get real buttons
-                // too), falling back to the bean's own variations (product-
-                // detail adds already carry them). Empty for a genuinely
-                // simple product, which keeps using the PACK_OPTIONS row.
-                const variations = (variationsByProduct[bean.id] ?? bean.variations ?? [])
-                  .slice()
-                  .sort((a, b) => a.weightGrams - b.weightGrams);
-                const hasVariations = variations.length > 0;
-
-                // The size this line is currently charged at: its own
-                // variation when set, otherwise what the checkout resolver
-                // will pick for a variation-less line on a variable product
-                // (cheapest in-stock) — matching resolveCartLines' fallback.
-                const effectiveVariation = variation
-                  ? variations.find((v) => v.variationId === variationId) ?? null
-                  : (variations.filter((v) => v.inStock).sort((a, b) => parseVndPrice(a.price) - parseVndPrice(b.price))[0] ??
-                    variations[0] ??
-                    null);
-
-                const weightGrams = effectiveVariation?.weightGrams ?? bean.weightGrams;
-                const baseUnitPrice = effectiveVariation
-                  ? parseVndPrice(effectiveVariation.price)
-                  : parseVndPrice(bean.price);
-                // Show the wholesale tier price when this 1kg line qualifies
-                // — the same math the checkout resolver applies
-                // (wholesaleTierUnitPrice), so the sidebar matches what the
-                // customer is actually charged.
+                // Mirrors what the checkout page and CartContext.subtotal
+                // price the line off: the variation's own price/weight when
+                // the line has one, otherwise the bean's. A variable product
+                // added without a variation (news sidebar, reorder fallback)
+                // therefore reads exactly like it does at checkout.
+                const weightGrams = variation?.weightGrams ?? bean.weightGrams;
                 const unitPriceNumber =
-                  wholesaleTierUnitPrice(bean, weightGrams, quantity) ?? baseUnitPrice;
-                const unitPrice = formatVnd(unitPriceNumber);
+                  wholesaleTierUnitPrice(bean, weightGrams, quantity) ??
+                  parseVndPrice(variation?.price ?? bean.price);
                 const lineTotal = formatVnd(unitPriceNumber * quantity);
 
-                // Freeze this line's initial pack-size match the first time
-                // it renders — see the pickedPackByLine comment above. Same
-                // "adjust state during render" pattern ProductPurchase.tsx
-                // uses to reset its variation selection on a product change.
-                if (!hasVariations && pickedPackByLine[lineKey] === undefined) {
-                  const match = PACK_OPTIONS.find((o) => o.enabled && o.value === quantity);
-                  setPickedPackByLine((prev) =>
-                    prev[lineKey] !== undefined
-                      ? prev
-                      : { ...prev, [lineKey]: match ? match.value : -1 },
-                  );
-                }
+                const grindLabel = GRIND_OPTIONS.find((o) => o.value === grind);
+                const roastingLabel = ROASTING_OPTIONS.find((o) => o.value === roasting);
+                const meta = [
+                  variation?.weightLabel ?? formatWeight(bean.weightGrams),
+                  grindLabel ? t(grindLabel.labelKey, grindLabel.fallback) : "",
+                  roastingLabel ? t(roastingLabel.labelKey, roastingLabel.fallback) : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+
                 return (
                   <div key={lineKey} className="flex items-start gap-4 py-5">
                     <Link
@@ -317,21 +255,18 @@ export function CartSidebar() {
                           >
                             {copy.name}
                           </Link>
-                          <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[12px] text-body-muted">
-                            <span>{unitPrice}</span>
-                            {effectiveVariation && (
-                              <span className="rounded-full border border-border-strong px-2 py-[1px] text-[10px] tracking-[0.03em] uppercase">
-                                {effectiveVariation.weightLabel}
-                              </span>
-                            )}
-                          </div>
+                          {/* Read-only: the choices were made on the product
+                              page and are fixed for this line. */}
+                          <p className="mt-1 font-mono text-[11px] leading-[1.5] tracking-[0.02em] text-body-muted">
+                            {meta}
+                          </p>
                         </div>
                         <button
                           type="button"
                           onClick={() => removeItem(bean.slug, grind, roasting, variationId)}
                           aria-label={t("cart.remove")}
                           title={t("cart.remove")}
-                          className="-mt-1 -mr-1 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-alt hover:text-orange"
+                          className="-mt-1 -mr-1 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-alt hover:text-orange"
                         >
                           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
                             <line x1="6" y1="6" x2="18" y2="18" />
@@ -340,108 +275,32 @@ export function CartSidebar() {
                         </button>
                       </div>
 
-                      <div className="mt-3 space-y-2">
-                        <OptionRow label={t("productDetail.grindLabel", "Grind")}>
-                          {GRIND_OPTIONS.map((opt) => (
-                            <ChipButton
-                              key={opt.value}
-                              active={grind === opt.value}
-                              onClick={() => updateGrind(bean.slug, grind, opt.value, roasting, variationId)}
-                            >
-                              {t(opt.labelKey, opt.fallback)}
-                            </ChipButton>
-                          ))}
-                        </OptionRow>
+                      <Link
+                        href={localizedPath(`/coffee/${bean.slug}`)}
+                        onClick={closeSidebar}
+                        className="mt-1.5 inline-block text-[11px] tracking-[0.04em] text-orange-dark uppercase transition-colors hover:text-ink"
+                      >
+                        {t("cart.changeOptions", "Change options")} →
+                      </Link>
 
-                        <OptionRow label={t("productDetail.roastingLabel", "Roasting")}>
-                          {ROASTING_OPTIONS.map((opt) => (
-                            <ChipButton
-                              key={opt.value}
-                              active={roasting === opt.value}
-                              onClick={() => updateRoasting(bean.slug, grind, roasting, opt.value, variationId)}
-                            >
-                              {t(opt.labelKey, opt.fallback)}
-                            </ChipButton>
-                          ))}
-                        </OptionRow>
-
-                        {/* Pack-size row. For a product with real variations:
-                            buttons that switch THIS line to a different size
-                            variation (updateVariation merges into an existing
-                            line for the new size if one is already in the bag).
-                            The +/- stepper below still only changes quantity, so
-                            switching sizes is a deliberate, separate action. For
-                            a still-simple product, falls back to the PACK_OPTIONS
-                            quantity-multiplier buttons (see PACK_OPTIONS in
-                            src/lib/data.ts). */}
-                        {hasVariations ? (
-                          <OptionRow label={t("productDetail.packLabel", "Pack size")}>
-                            {variations.map((v) => {
-                              const isActive =
-                                (variation?.variationId ?? effectiveVariation?.variationId) === v.variationId;
-                              return (
-                                <ChipButton
-                                  key={v.variationId}
-                                  active={isActive}
-                                  disabled={!bean.inStock || !v.inStock}
-                                  title={v.inStock ? undefined : t("coffee.outOfStock")}
-                                  onClick={() =>
-                                    updateVariation(bean.slug, grind, roasting, variationId, {
-                                      variationId: v.variationId,
-                                      weightLabel: v.weightLabel,
-                                      price: v.price,
-                                      weightGrams: v.weightGrams,
-                                    })
-                                  }
-                                >
-                                  {v.weightLabel}
-                                </ChipButton>
-                              );
-                            })}
-                          </OptionRow>
-                        ) : (
-                          PACK_OPTIONS.length > 1 && (
-                            <OptionRow label={t("productDetail.packLabel", "Pack size")}>
-                              {PACK_OPTIONS.map((opt) => {
-                                const isActive = opt.enabled && pickedPackByLine[lineKey] === opt.value;
-                                return (
-                                  <ChipButton
-                                    key={opt.value}
-                                    active={isActive}
-                                    disabled={!opt.enabled}
-                                    title={opt.enabled ? undefined : t("productDetail.packComingSoon", "Coming soon")}
-                                    onClick={() => {
-                                      setPickedPackByLine((prev) => ({ ...prev, [lineKey]: opt.value }));
-                                      updateQuantity(bean.slug, grind, roasting, null, opt.value);
-                                    }}
-                                  >
-                                    {t(opt.labelKey, opt.fallback)}
-                                  </ChipButton>
-                                );
-                              })}
-                            </OptionRow>
-                          )
-                        )}
-                      </div>
-
-                      <div className="mt-3.5 flex items-center justify-between gap-3 border-t border-border pt-3">
+                      <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
                         <div className="flex items-center rounded-full border border-border-strong">
                           <button
                             type="button"
                             onClick={() => updateQuantity(bean.slug, grind, roasting, variationId, quantity - 1)}
                             aria-label={t("cart.decreaseQty")}
-                            className="w-8 cursor-pointer py-1 text-[14px] leading-none transition-colors hover:text-orange"
+                            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[14px] leading-none transition-colors hover:text-orange"
                           >
                             –
                           </button>
-                          <span className="min-w-[20px] text-center font-mono text-[12px] tabular-nums">
+                          <span className="min-w-[22px] text-center font-mono text-[12px] tabular-nums">
                             {quantity}
                           </span>
                           <button
                             type="button"
                             onClick={() => updateQuantity(bean.slug, grind, roasting, variationId, quantity + 1)}
                             aria-label={t("cart.increaseQty")}
-                            className="w-8 cursor-pointer py-1 text-[14px] leading-none transition-colors hover:text-orange"
+                            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[14px] leading-none transition-colors hover:text-orange"
                           >
                             +
                           </button>
@@ -454,7 +313,7 @@ export function CartSidebar() {
               })}
             </div>
 
-            <div className="border-t border-border px-6 py-6">
+            <div className="shrink-0 border-t border-border px-6 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               <div className="mb-4">
                 <label className="mb-1.5 block font-mono text-[12px] tracking-[0.05em] text-body-muted uppercase">
                   {t("checkout.couponLabel")}
@@ -547,53 +406,6 @@ export function CartSidebar() {
           </>
         )}
       </div>
-    </div>
-  );
-}
-
-/** Toggle chip used for every Grind / Roasting / Pack choice in a cart line.
- *  One definition keeps the active/inactive/disabled treatment identical
- *  across the three rows (previously the className was copy-pasted per row). */
-function ChipButton({
-  active,
-  disabled,
-  title,
-  onClick,
-  children,
-}: {
-  active?: boolean;
-  disabled?: boolean;
-  title?: string;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={title}
-      aria-pressed={active}
-      className={`cursor-pointer rounded-full border px-2.5 py-[3px] text-[10px] tracking-[0.02em] uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-        active
-          ? "border-ink bg-ink text-kraft"
-          : "border-border-strong text-body-muted hover:border-ink hover:text-ink"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
-/** A labelled row of chips — a narrow mono label column keeps the four
- *  option axes scannable instead of reading as one undifferentiated block. */
-function OptionRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-start gap-2.5">
-      <span className="mt-[3px] w-[56px] shrink-0 font-mono text-[9px] leading-[1.4] tracking-[0.06em] whitespace-nowrap text-muted uppercase">
-        {label}
-      </span>
-      <div className="flex flex-wrap gap-1.5">{children}</div>
     </div>
   );
 }

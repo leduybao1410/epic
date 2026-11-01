@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Bean, PackVariation } from "@/lib/data";
+import type { ReactNode } from "react";
+import type { Bean, GrindType, PackVariation, RoastType } from "@/lib/data";
 import {
   DEFAULT_GRIND,
   DEFAULT_ROASTING,
+  GRIND_OPTIONS,
   PACK_OPTIONS,
+  ROASTING_OPTIONS,
   wholesaleTierUnitPrice,
 } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
@@ -24,10 +27,11 @@ import { hasActiveUiOverlay, UI_OVERLAY_CHANGE_EVENT } from "@/lib/ui-overlays";
  * rest of the page — image, copy, description, related products — can stay a
  * plain server component.
  *
- * The grind-type and roasting option rows are intentionally NOT rendered
- * here — the product page shows only the pack sizes (250g / 500g / 1kg) with
- * their price tags. Orders still carry the site defaults (see DEFAULT_GRIND /
- * DEFAULT_ROASTING) as the prep note for the roastery.
+ * Grind type, roasting profile and pack size are all chosen HERE rather than
+ * in the cart: the bag sheet is a read-only summary of what was picked (see
+ * CartSidebar.tsx), so this is the only place a line's options are set. The
+ * rows render in the same order as QuickViewModal's, and the defaults match
+ * the site defaults (see DEFAULT_GRIND / DEFAULT_ROASTING in src/lib/data.ts).
  *
  * Pack size works one of two ways, depending on whether this product has
  * been converted to a real WooCommerce variable product (see
@@ -50,10 +54,11 @@ import { hasActiveUiOverlay, UI_OVERLAY_CHANGE_EVENT } from "@/lib/ui-overlays";
 export function ProductPurchase({ bean, productName }: { bean: Bean; productName?: string }) {
   const { addToBag } = useCart();
   const { t, locale } = useI18n();
-  // Grind/roasting selectors aren't shown on the product page (see the class
-  // doc comment), so these stay at the site defaults.
-  const grind = DEFAULT_GRIND;
-  const roasting = DEFAULT_ROASTING;
+  // Both are part of the cart line's identity (see CartItem in
+  // CartContext.tsx): the same bean bought as whole bean and as phin filter
+  // are two separate lines, each with its own roastery prep note.
+  const [grind, setGrind] = useState<GrindType>(DEFAULT_GRIND);
+  const [roasting, setRoasting] = useState<RoastType>(DEFAULT_ROASTING);
 
   const hasVariations = bean.variations.length > 0;
   const sortedVariations = useMemo(
@@ -70,22 +75,26 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
   // (same ceiling as resolveCartLines). Hidden for simple products, where
   // the PACK_OPTIONS picker below already IS the quantity.
   const [quantity, setQuantity] = useState<number>(1);
+  const [packSize, setPackSize] = useState<number>(PACK_OPTIONS[0]?.value ?? 1);
   // Product data (and therefore its variations) can change between
   // navigations of this same client component instance (React can reuse
   // this component across a client-side Link to a different product) —
   // reset the selection during render rather than in an effect (the
   // react.dev-recommended "adjusting state when a prop changes" pattern)
-  // so it never briefly points at a variation from the previous product.
+  // so it never briefly carries a variation or brew choice from the
+  // previous product.
   const [lastBeanId, setLastBeanId] = useState(bean.id);
   if (bean.id !== lastBeanId) {
     setLastBeanId(bean.id);
     setVariationId(defaultVariationId);
     setQuantity(1);
+    setPackSize(PACK_OPTIONS[0]?.value ?? 1);
+    setGrind(DEFAULT_GRIND);
+    setRoasting(DEFAULT_ROASTING);
   }
   const selectedVariation: PackVariation | null =
     sortedVariations.find((v) => v.variationId === variationId) ?? null;
 
-  const [packSize, setPackSize] = useState<number>(PACK_OPTIONS[0]?.value ?? 1);
   const [justAdded, setJustAdded] = useState(false);
   const [purchaseVisible, setPurchaseVisible] = useState(true);
   const [overlayOpen, setOverlayOpen] = useState(() => hasActiveUiOverlay());
@@ -192,6 +201,15 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
   }
 
   const totalPrice = formatVnd(purchaseSummary.total);
+  // Sticky bar summary — weight plus the two prep choices, so the mobile bar
+  // matches what the main panel has selected.
+  const grindOption = GRIND_OPTIONS.find((o) => o.value === grind);
+  const roastingOption = ROASTING_OPTIONS.find((o) => o.value === roasting);
+  const choiceSummary = [
+    selectedWeight >= 1000 ? `${selectedWeight / 1000}kg` : `${selectedWeight}g`,
+    grindOption ? t(grindOption.labelKey, grindOption.fallback) : "",
+    roastingOption ? t(roastingOption.labelKey, roastingOption.fallback) : "",
+  ].filter(Boolean).join(" · ");
   const label = !canAdd
     ? t("coffee.outOfStock")
     : justAdded
@@ -209,6 +227,42 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
           {t("productDetail.netWeight", "Net weight")}: {selectedWeight >= 1000 ? `${selectedWeight / 1000}kg` : `${selectedWeight}g`}
         </div>
       </div>
+      <div>
+        <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
+          {t("productDetail.grindLabel", "Grind")}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {GRIND_OPTIONS.map((opt) => (
+            <ChoiceChip
+              key={opt.value}
+              active={grind === opt.value}
+              disabled={!bean.inStock}
+              onClick={() => setGrind(opt.value)}
+            >
+              {t(opt.labelKey, opt.fallback)}
+            </ChoiceChip>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
+          {t("productDetail.roastingLabel", "Roasting")}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {ROASTING_OPTIONS.map((opt) => (
+            <ChoiceChip
+              key={opt.value}
+              active={roasting === opt.value}
+              disabled={!bean.inStock}
+              onClick={() => setRoasting(opt.value)}
+            >
+              {t(opt.labelKey, opt.fallback)}
+            </ChoiceChip>
+          ))}
+        </div>
+      </div>
+
       {hasVariations ? (
         <div>
           <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
@@ -216,21 +270,15 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
           </div>
           <div className="flex flex-wrap gap-2">
             {sortedVariations.map((v) => (
-              <button
+              <ChoiceChip
                 key={v.variationId}
-                type="button"
-                onClick={() => setVariationId(v.variationId)}
+                active={variationId === v.variationId}
                 disabled={!bean.inStock || !v.inStock}
-                aria-pressed={variationId === v.variationId}
                 title={v.inStock ? undefined : t("coffee.outOfStock")}
-                className={`cursor-pointer rounded-full border px-4 py-2 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                  variationId === v.variationId
-                    ? "border-ink bg-ink text-kraft"
-                    : "border-border-strong text-ink hover:border-ink"
-                }`}
+                onClick={() => setVariationId(v.variationId)}
               >
                 {v.weightLabel} · {v.price}
-              </button>
+              </ChoiceChip>
             ))}
           </div>
         </div>
@@ -246,21 +294,15 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
             </div>
             <div className="flex flex-wrap gap-2">
               {PACK_OPTIONS.map((opt) => (
-                <button
+                <ChoiceChip
                   key={opt.value}
-                  type="button"
-                  onClick={() => setPackSize(opt.value)}
+                  active={packSize === opt.value}
                   disabled={!bean.inStock || !opt.enabled}
-                  aria-pressed={packSize === opt.value}
                   title={opt.enabled ? undefined : t("productDetail.packComingSoon", "Coming soon")}
-                  className={`cursor-pointer rounded-full border px-4 py-2 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                    packSize === opt.value
-                      ? "border-ink bg-ink text-kraft"
-                      : "border-border-strong text-ink hover:border-ink"
-                  }`}
+                  onClick={() => setPackSize(opt.value)}
                 >
                   {t(opt.labelKey, opt.fallback)}
-                </button>
+                </ChoiceChip>
               ))}
             </div>
           </div>
@@ -382,8 +424,8 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
       <div className="mx-auto flex max-w-xl items-center gap-3">
         <div className="min-w-0 flex-1">
           <div className="truncate font-display text-[14px] text-ink">{productName ?? bean.name}</div>
-          <div className="font-mono text-[12px] tabular-nums text-body-muted">
-            {formatVnd(effectiveUnitPrice)} · {selectedWeight >= 1000 ? `${selectedWeight / 1000}kg` : `${selectedWeight}g`}
+          <div className="truncate font-mono text-[12px] tabular-nums text-body-muted">
+            {formatVnd(effectiveUnitPrice)} · {choiceSummary}
           </div>
         </div>
         <button
@@ -395,5 +437,40 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
       </div>
     </div>
     </>
+  );
+}
+
+/** One selectable pill in the Grind / Roasting / Pack-size rows. A single
+ *  definition keeps the three rows' active, hover and disabled treatments
+ *  identical — the same reasoning behind CartSidebar's old ChipButton, which
+ *  this replaces now that options live on the product page. */
+function ChoiceChip({
+  active,
+  disabled,
+  title,
+  onClick,
+  children,
+}: {
+  active?: boolean;
+  disabled?: boolean;
+  title?: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      title={title}
+      aria-pressed={active}
+      className={`cursor-pointer rounded-full border px-4 py-2 text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+        active
+          ? "border-ink bg-ink text-kraft"
+          : "border-border-strong text-ink hover:border-ink"
+      }`}
+    >
+      {children}
+    </button>
   );
 }

@@ -265,153 +265,159 @@ export function CoffeeShop({
 
   return (
     <div>
-      <div className="border-b border-border px-5 pt-12 pb-8 md:px-14 md:pt-[76px] md:pb-10">
+      <div className="border-b border-border px-5 pt-8 pb-6 md:px-14 md:pt-12 md:pb-8">
         <div className="eyebrow text-orange-dark">{t("coffee.eyebrow")}</div>
-        <h1 className="my-[10px] font-display text-[clamp(2.8rem,12vw,4.25rem)] leading-[1.02] font-normal md:my-[14px] md:text-[68px]">
+        <h1 className="mt-2 mb-2.5 font-display text-[clamp(2.6rem,11vw,3.6rem)] leading-[1.02] font-normal md:mt-3 md:mb-3 md:text-[56px]">
           {t("coffee.title")}
         </h1>
-        <p className="max-w-[620px] text-[15px] leading-[1.6] text-body md:text-[17px]">
+        <p className="max-w-[620px] text-[15px] leading-[1.55] text-body md:text-[16px]">
           {t("coffee.body")}
         </p>
 
-        {/* Filters the catalogue already on the page — no request while
-            typing, and every taxonomy attribute (plus both the localized and
-            the raw WooCommerce product name) is searchable. */}
-        <form
-          role="search"
-          onSubmit={(event) => event.preventDefault()}
-          className="mt-6 max-w-[440px]"
-        >
-          <label htmlFor="coffee-search" className="sr-only">
-            {t("coffee.searchLabel", "Search coffees")}
-          </label>
-          <div className="relative">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-4 h-[17px] w-[17px] -translate-y-1/2 text-body-muted" />
-            <input
-              id="coffee-search"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape" && query) {
-                  event.preventDefault();
-                  clearSearch();
-                }
-              }}
-              placeholder={t("coffee.searchPlaceholder", "Search by name, flavour, origin…")}
-              aria-describedby="coffee-search-status"
-              autoComplete="off"
-              enterKeyHint="search"
-              spellCheck={false}
-              className="h-11 w-full appearance-none rounded-full border border-border-strong bg-transparent pr-12 pl-11 font-mono text-[13px] tracking-[0.02em] text-ink transition-colors placeholder:text-muted focus:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-orange/40 [&::-webkit-search-cancel-button]:appearance-none"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={clearSearch}
-                aria-label={t("coffee.searchClear", "Clear search")}
-                className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-body-muted transition-colors hover:text-ink"
-              >
-                <CloseIcon className="h-4 w-4" />
-              </button>
-            )}
+        {/* Search, tier chips and the advanced-filters toggle share one
+            wrapping toolbar row instead of stacking three separate rows —
+            the catalogue starts ~130px higher while the chips still wrap
+            freely (no clipped single row, so every label stays readable).
+            Search filters the catalogue already on the page: no request
+            while typing, and every taxonomy attribute (plus both the
+            localized and the raw WooCommerce product name) is searchable. */}
+        <div className="mt-5 md:mt-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <form
+              role="search"
+              onSubmit={(event) => event.preventDefault()}
+              className="w-full shrink-0 sm:w-[360px] lg:w-[380px]"
+            >
+              <label htmlFor="coffee-search" className="sr-only">
+                {t("coffee.searchLabel", "Search coffees")}
+              </label>
+              <div className="relative">
+                <SearchIcon className="pointer-events-none absolute top-1/2 left-4 h-[17px] w-[17px] -translate-y-1/2 text-body-muted" />
+                <input
+                  id="coffee-search"
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && query) {
+                      event.preventDefault();
+                      clearSearch();
+                    }
+                  }}
+                  placeholder={t("coffee.searchPlaceholder", "Search by name, flavour, origin…")}
+                  aria-describedby="coffee-search-status"
+                  autoComplete="off"
+                  enterKeyHint="search"
+                  spellCheck={false}
+                  className="h-11 w-full appearance-none rounded-full border border-border-strong bg-transparent pr-12 pl-11 font-mono text-[13px] tracking-[0.02em] text-ink transition-colors placeholder:text-muted focus:border-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-orange/40 [&::-webkit-search-cancel-button]:appearance-none"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    aria-label={t("coffee.searchClear", "Clear search")}
+                    className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-body-muted transition-colors hover:text-ink"
+                  >
+                    <CloseIcon className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            </form>
+
+            {coffeeFilters.map((f) => {
+              const isActive = active === f;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => { setActive(f); trackUxClick("catalog_filter", "catalog", locale); }}
+                  className={`min-h-11 cursor-pointer rounded-full border border-border-strong px-[18px] py-[9px] font-mono text-[12px] tracking-[0.06em] uppercase transition-colors ${
+                    isActive
+                      ? "border-ink bg-ink text-kraft"
+                      : "bg-transparent text-body hover:border-ink"
+                  }`}
+                >
+                  {t(`coffee.filters.${f}`)}
+                </button>
+              );
+            })}
+
+            {/* Secondary filters, one row per WooCommerce attribute — tucked
+                behind a toggle so the page opens uncluttered, and only expands
+                when someone actually wants to narrow the list down. Options
+                come straight from the beans on the page, so a new attribute
+                term in WooCommerce shows up here automatically. */}
+            <button
+              type="button"
+              onClick={() => { setFiltersOpen((open) => !open); trackUxClick("catalog_filter", "catalog", locale); }}
+              aria-expanded={filtersOpen}
+              className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 font-mono text-[12px] tracking-[0.06em] uppercase transition-colors ${
+                filtersOpen
+                  ? "border-ink bg-ink text-kraft"
+                  : "border-border-strong bg-transparent text-body hover:border-ink"
+              }`}
+            >
+              <SlidersIcon className="h-[15px] w-[15px]" />
+              {t("coffee.moreFilters", "More filters")}
+              {activeSecondaryCount > 0 && (
+                <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-orange px-1 font-mono text-[10px] text-white">
+                  {activeSecondaryCount}
+                </span>
+              )}
+              <ChevronIcon
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${filtersOpen ? "rotate-180" : ""}`}
+              />
+            </button>
           </div>
-        </form>
 
-        <div className="mt-[30px] flex flex-wrap gap-[10px]">
-          {coffeeFilters.map((f) => {
-            const isActive = active === f;
-            return (
-              <button
-                key={f}
-                type="button"
-                onClick={() => { setActive(f); trackUxClick("catalog_filter", "catalog", locale); }}
-                className={`min-h-11 cursor-pointer rounded-full border border-border-strong px-[18px] py-[9px] font-mono text-[12px] tracking-[0.06em] uppercase transition-colors ${
-                  isActive
-                    ? "border-ink bg-ink text-kraft"
-                    : "bg-transparent text-body hover:border-ink"
-                }`}
-              >
-                {t(`coffee.filters.${f}`)}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Secondary filters, one row per WooCommerce attribute — tucked
-            behind a toggle so the page opens uncluttered, and only expands
-            when someone actually wants to narrow the list down. Options
-            come straight from the beans on the page, so a new attribute
-            term in WooCommerce shows up here automatically. */}
-        <button
-          type="button"
-          onClick={() => { setFiltersOpen((open) => !open); trackUxClick("catalog_filter", "catalog", locale); }}
-          aria-expanded={filtersOpen}
-          className={`mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-[9px] font-mono text-[12px] tracking-[0.06em] uppercase transition-colors ${
-            filtersOpen
-              ? "border-ink bg-ink text-kraft"
-              : "border-border-strong bg-transparent text-body hover:border-ink"
-          }`}
-        >
-          <SlidersIcon className="h-[15px] w-[15px]" />
-          {t("coffee.moreFilters", "More filters")}
-          {activeSecondaryCount > 0 && (
-            <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-orange px-1 font-mono text-[10px] text-white">
-              {activeSecondaryCount}
-            </span>
-          )}
-          <ChevronIcon
-            className={`h-3.5 w-3.5 transition-transform duration-200 ${filtersOpen ? "rotate-180" : ""}`}
-          />
-        </button>
-
-        <div
-          className={`grid transition-all duration-300 ease-in-out ${
-            filtersOpen ? "mt-4 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-          }`}
-        >
-          <div className="flex flex-col gap-3 overflow-hidden">
-            <FilterChipGroup
-              icon={<BeanIcon className="h-[15px] w-[15px]" />}
-              color={FILTER_COLORS.variety}
-              label={t("coffee.filterVariety", "Variety")}
-              options={varietyOptions}
-              active={variety}
-              onChange={setVariety}
-            />
-            <FilterChipGroup
-              icon={<GlobeIcon className="h-[15px] w-[15px]" />}
-              color={FILTER_COLORS.country}
-              label={t("coffee.filterCountry", "Country")}
-              options={countryOptions}
-              active={country}
-              onChange={setCountry}
-            />
-            <FilterChipGroup
-              icon={<DropletIcon className="h-[15px] w-[15px]" />}
-              color={FILTER_COLORS.process}
-              label={t("coffee.filterProcess", "Process")}
-              options={processOptions}
-              active={process}
-              onChange={setProcessFilter}
-            />
-            <FilterChipGroup
-              icon={<MountainIcon className="h-[15px] w-[15px]" />}
-              color={FILTER_COLORS.elevation}
-              label={t("coffee.filterElevation", "Elevation")}
-              options={elevationOptions}
-              active={elevation}
-              onChange={setElevation}
-            />
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="w-fit cursor-pointer font-mono text-[11px] tracking-[0.06em] text-orange-dark underline-offset-2 hover:underline"
-              >
-                {t("coffee.clearFilters", "Clear filters")}
-              </button>
-            )}
+          <div
+            className={`grid transition-all duration-300 ease-in-out ${
+              filtersOpen ? "mt-3 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+            }`}
+          >
+            <div className="flex flex-col gap-3 overflow-hidden">
+              <FilterChipGroup
+                icon={<BeanIcon className="h-[15px] w-[15px]" />}
+                color={FILTER_COLORS.variety}
+                label={t("coffee.filterVariety", "Variety")}
+                options={varietyOptions}
+                active={variety}
+                onChange={setVariety}
+              />
+              <FilterChipGroup
+                icon={<GlobeIcon className="h-[15px] w-[15px]" />}
+                color={FILTER_COLORS.country}
+                label={t("coffee.filterCountry", "Country")}
+                options={countryOptions}
+                active={country}
+                onChange={setCountry}
+              />
+              <FilterChipGroup
+                icon={<DropletIcon className="h-[15px] w-[15px]" />}
+                color={FILTER_COLORS.process}
+                label={t("coffee.filterProcess", "Process")}
+                options={processOptions}
+                active={process}
+                onChange={setProcessFilter}
+              />
+              <FilterChipGroup
+                icon={<MountainIcon className="h-[15px] w-[15px]" />}
+                color={FILTER_COLORS.elevation}
+                label={t("coffee.filterElevation", "Elevation")}
+                options={elevationOptions}
+                active={elevation}
+                onChange={setElevation}
+              />
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="w-fit cursor-pointer font-mono text-[11px] tracking-[0.06em] text-orange-dark underline-offset-2 hover:underline"
+                >
+                  {t("coffee.clearFilters", "Clear filters")}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -423,7 +429,7 @@ export function CoffeeShop({
           id="coffee-search-status"
           className={
             visibleBeans.length > 0
-              ? "px-5 pt-7 font-mono text-[12px] text-body-muted md:px-14"
+              ? "px-5 pt-5 font-mono text-[12px] text-body-muted md:px-14"
               : "sr-only"
           }
           aria-live="polite"

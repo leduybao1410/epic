@@ -187,6 +187,8 @@ export type CreateWcOrderInput = {
    */
   customerNote?: string;
   internalNote: string;
+  /** Skip the synchronous note request when the route schedules it after its response. */
+  deferInternalNote?: boolean;
   /** Defaults to COD, unpaid — pass an explicit prepaid method (e.g. SePay) to override. */
   paymentMethod?: WcPaymentMethod;
   /** Order status on creation. Defaults to "processing" (matches the existing COD flow). */
@@ -231,6 +233,7 @@ export function createOrder(input: CreateWcOrderInput) {
       meta_data: input.metaData,
     },
   }).then(async (order) => {
+    if (input.deferInternalNote) return order;
     // Order note is a separate endpoint; failures here shouldn't block the
     // order itself, so this is best-effort.
     try {
@@ -242,6 +245,14 @@ export function createOrder(input: CreateWcOrderInput) {
       // best-effort only
     }
     return order;
+  });
+}
+
+/** Adds an internal WooCommerce order note, used for best-effort post-response checkout work. */
+export function addOrderNote(orderId: number, note: string) {
+  return wcFetch(`/orders/${orderId}/notes`, {
+    method: "POST",
+    body: { note, customer_note: false },
   });
 }
 

@@ -80,12 +80,12 @@ export function NavBar() {
           className="shrink-0 font-display text-2xl font-semibold tracking-[0.02em] whitespace-nowrap text-ink md:text-[28px]"
         >
           EPIC{" "}
-          <span className="hidden font-sans text-[13px] font-medium tracking-[0.32em] text-muted sm:inline">
+          <span className="hidden font-sans text-[13px] font-medium tracking-[0.32em] text-muted sm:inline xl:hidden 2xl:inline">
             COFFEE ROASTER
           </span>
         </Link>
 
-        <div className="hidden items-center gap-6 text-sm tracking-[0.05em] whitespace-nowrap md:flex xl:gap-8">
+        <div className="hidden items-center gap-6 text-sm tracking-[0.05em] whitespace-nowrap xl:flex xl:gap-8">
           {navItems.map((item) => {
             const active = activePath === item.href;
             const childActive = item.children?.some(
@@ -146,10 +146,10 @@ export function NavBar() {
           })}
         </div>
 
-        <div className="hidden items-center gap-5 md:flex">
+        <div className="hidden items-center gap-4 xl:flex">
           <SearchTrigger
             onOpen={openSearch}
-            className="hidden h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-ink text-ink transition-colors hover:border-orange hover:text-orange lg:flex"
+            className="flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-ink text-ink transition-colors hover:border-orange hover:text-orange"
           />
           {/* LanguageSwitcher reads useSearchParams; Suspense keeps it from
               forcing the (now statically prerendered) routes to bail out to
@@ -157,9 +157,14 @@ export function NavBar() {
           <Suspense fallback={<LanguageSwitcherFallback />}>
             <LanguageSwitcher />
           </Suspense>
-          <Link href={localizedPath("/track")} className="btn btn-outline btn-sm">
+          <Link
+            href={localizedPath("/track")}
+            aria-label={t("nav.trackOrder")}
+            title={t("nav.trackOrder")}
+            className="btn btn-outline btn-sm"
+          >
             <LuPackageSearch size={16} strokeWidth={1.5} />
-            {t("nav.trackOrder")}
+            <span className="hidden 2xl:inline">{t("nav.trackOrder")}</span>
           </Link>
           <Link href={localizedPath("/coffee")} className="btn btn-outline btn-sm">
             {t("nav.shopBtn")}
@@ -186,14 +191,14 @@ export function NavBar() {
 
         <SearchTrigger
           onOpen={openSearch}
-          className="relative ml-auto flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center text-ink lg:hidden"
+          className="relative ml-auto flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center text-ink xl:hidden"
         />
 
         <button
           type="button"
           onClick={toggleSidebar}
           aria-label={t("nav.cart")}
-          className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center text-ink md:hidden"
+          className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center text-ink xl:hidden"
         >
           <svg
             width="22"
@@ -224,7 +229,7 @@ export function NavBar() {
           aria-label={t("nav.openMenu", "Open menu")}
           aria-expanded={isMenuOpen}
           aria-controls="mobile-menu"
-          className="relative flex h-10 w-10 shrink-0 items-center justify-center text-ink md:hidden"
+          className="relative flex h-10 w-10 shrink-0 items-center justify-center text-ink xl:hidden"
         >
           <svg
             width="24"
@@ -254,7 +259,7 @@ export function NavBar() {
       {/* Backdrop + sidebar for the mobile menu. Kept mounted (rather than
           conditionally rendered) so the slide/fade transitions can play. */}
       <div
-        className={`fixed inset-0 z-[110] md:hidden ${isMenuOpen ? "" : "pointer-events-none"}`}
+        className={`fixed inset-0 z-[110] xl:hidden ${isMenuOpen ? "" : "pointer-events-none"}`}
       >
         <div
           onClick={() => setIsMenuOpen(false)}

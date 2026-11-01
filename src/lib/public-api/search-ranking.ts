@@ -8,6 +8,10 @@ export type SearchDocument = {
 
 export type RankedSearchDocument = SearchDocument & { score: number; matchedTerms: string[] };
 
+/** Shortest term that is allowed to match a word prefix. Two-letter prefixes
+ *  ("ca") match too much of the catalogue to be useful. */
+const PREFIX_MIN_LENGTH = 3;
+
 export function normalizeSearchText(value: string): string {
   return value
     .toLocaleLowerCase()
@@ -38,19 +42,47 @@ function termsFor(query: string): string[] {
   return [...terms];
 }
 
-function fieldScore(text: string, query: string, terms: string[], weight: number): number {
+function fieldScore(
+  text: string,
+  query: string,
+  terms: string[],
+  weight: number,
+  prefix: boolean,
+): number {
   const normalized = normalizeSearchText(text);
   if (!normalized) return 0;
   const words = new Set(normalized.split(" "));
   let score = normalized === query ? weight * 8 : 0;
   if (query.length >= 2 && (` ${normalized} `).includes(` ${query} `)) score += weight * 5;
-  for (const term of terms) if (words.has(term)) score += weight * Math.min(3, 1 + term.length / 8);
+  for (const term of terms) {
+    if (words.has(term)) {
+      score += weight * Math.min(3, 1 + term.length / 8);
+      continue;
+    }
+    // Opt-in prefix matching for incremental search UIs (the header dialog):
+    // "robust" → Robusta, "eth" → Ethiopia. Weighted below an exact word hit
+    // so complete matches always outrank partial ones. Left off by default so
+    // the public API keeps its strict, deterministic matching.
+    if (prefix && term.length >= PREFIX_MIN_LENGTH && [...words].some((word) => word.startsWith(term))) {
+      score += weight * 0.6;
+    }
+  }
   return score;
 }
 
-export function rankSearchDocuments<T extends SearchDocument>(documents: T[], query: string): Array<T & { score: number; matchedTerms: string[] }> {
+export type SearchRankOptions = {
+  /** Allow a query term to match the start of a word. Default false. */
+  prefix?: boolean;
+};
+
+export function rankSearchDocuments<T extends SearchDocument>(
+  documents: T[],
+  query: string,
+  options: SearchRankOptions = {},
+): Array<T & { score: number; matchedTerms: string[] }> {
   const normalized = normalizeSearchText(query);
   const terms = termsFor(query);
+  const prefix = options.prefix === true;
   if (terms.length === 0) return [];
 
   return documents
@@ -58,11 +90,15 @@ export function rankSearchDocuments<T extends SearchDocument>(documents: T[], qu
       const title = normalizeSearchText(document.title);
       const keywords = document.keywords.map(normalizeSearchText).join(" ");
       const body = normalizeSearchText(document.body);
-      const score = fieldScore(document.title, normalized, terms, 10)
-        + fieldScore(keywords, normalized, terms, 5)
-        + fieldScore(document.body, normalized, terms, 1);
+      const score = fieldScore(document.title, normalized, terms, 10, prefix)
+        + fieldScore(keywords, normalized, terms, 5, prefix)
+        + fieldScore(document.body, normalized, terms, 1, prefix);
+      const haystack = title + " " + keywords + " " + body;
+      const haystackWords = new Set(haystack.split(" "));
       const matchedTerms = terms.filter((term) =>
-        (` ${title} ${keywords} ${body} `).includes(` ${term} `),
+        (` ${haystack} `).includes(` ${term} `)
+        || (prefix && term.length >= PREFIX_MIN_LENGTH
+          && [...haystackWords].some((word) => word.startsWith(term))),
       );
       return { ...document, score, matchedTerms };
     })

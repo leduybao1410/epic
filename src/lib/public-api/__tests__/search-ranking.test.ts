@@ -56,4 +56,23 @@ describe("site search ranking", () => {
     expect(evaluationQueries).toHaveLength(40);
     expect(hits).toEqual([]);
   });
+
+  it("matches word prefixes only when prefix mode is requested", () => {
+    expect(rankSearchDocuments(docs, "rob")).toHaveLength(0);
+    expect(rankSearchDocuments(docs, "rob", { prefix: true }).map((item) => item.id)).toContain(
+      "coffee:robusta-phin",
+    );
+    expect(rankSearchDocuments(docs, "ethio", { prefix: true }).map((item) => item.id)).toContain(
+      "coffee:arabica",
+    );
+  });
+
+  it("ranks a whole-word hit above a prefix-only hit in prefix mode", () => {
+    const prefixDocs = [
+      { id: "coffee:robustas", type: "coffee", title: "Robustas from Brazil", keywords: [], body: "" },
+      { id: "coffee:robusta", type: "coffee", title: "Robusta Natural", keywords: [], body: "" },
+    ];
+    const ids = rankSearchDocuments(prefixDocs, "robusta", { prefix: true }).map((item) => item.id);
+    expect(ids[0]).toBe("coffee:robusta");
+  });
 });

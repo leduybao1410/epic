@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/types";
 import { getClientIp } from "@/lib/public-api/core";
 import { normalizeSearchText } from "@/lib/public-api/search-ranking";
 import { searchSite } from "@/lib/public-api/site-search";
+import { mergeHeaderResults } from "@/lib/header-search";
 
 /**
  * Backing endpoint for the header's site search (src/components/SiteSearch.tsx).
@@ -123,24 +124,51 @@ export async function GET(request: Request) {
   }
 
   try {
-    const found = await searchSite({
-      query,
-      types: [...HEADER_SEARCH_TYPES],
-      lang,
-      limit: RESULT_LIMIT,
-    });
+    // One query per corpus, in the dialog's display order. Ranking each type
+    // separately is what keeps a coffee keyword from being buried by journal
+    // articles that happen to mention it — mergeHeaderResults then applies the
+    // per-type quotas (coffee first) to the window.
+    const settled = await Promise.all(
+      HEADER_SEARCH_TYPES.map(async (type) => {
+        try {
+          const found = await searchSite({
+            query,
+            types: [type],
+            lang,
+            limit: RESULT_LIMIT,
+            // Typing in the dialog is incremental: "robust" should already
+            // surface Robusta. The public API keeps strict whole-word matching.
+            prefix: true,
+          });
+          return { type, found };
+        } catch (error) {
+          console.error(`[search] ${type} failed`, error);
+          return { type, found: null };
+        }
+      }),
+    );
+
+    if (settled.every((source) => source.found === null)) {
+      throw new Error("all search sources failed");
+    }
+
+    const results = mergeHeaderResults(
+      settled.map((source) => ({ type: source.type, results: source.found?.results ?? [] })),
+      RESULT_LIMIT,
+    ).map((result) => ({
+      id: result.id,
+      type: result.type,
+      title: result.title,
+      snippet: result.snippet,
+      path: result.path,
+    }));
+
     const payload: SearchPayload = {
-      query: found.query,
+      query,
       lang,
-      total: found.total,
-      results: found.results.map((result) => ({
-        id: result.id,
-        type: result.type,
-        title: result.title,
-        snippet: result.snippet,
-        path: result.path,
-      })),
-      failedSources: found.failedSources,
+      total: settled.reduce((sum, source) => sum + (source.found?.total ?? 0), 0),
+      results,
+      failedSources: settled.filter((source) => source.found === null).map((source) => source.type),
     };
     writeCache(key, payload);
     return NextResponse.json(payload, { headers: { "Cache-Control": "no-store" } });

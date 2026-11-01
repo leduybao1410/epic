@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/seo";
 import { getAllPosts } from "@/lib/news";
 import { getProducts } from "@/lib/products";
 import { localizedProductCopy } from "@/lib/product-copy";
-import { getTranslations } from "@/i18n/locales";
+import { getTranslations, t } from "@/i18n/locales";
 import { buildFaqs } from "@/lib/public-api/faqs";
 import { buildStoreInfo } from "@/lib/public-api/store";
 import { buildCafeMenu } from "@/lib/public-api/menu";
@@ -43,8 +43,9 @@ async function loadSource(type: SiteSearchType, lang: Locale): Promise<SiteDocum
   if (type === "coffee") {
     const beans = await getProducts(); // Live prices and stock remain uncached.
     return beans.flatMap((bean) => {
+      const dict = getTranslations(lang);
       const coffee = toPublicCoffee(bean, lang);
-      const copy = localizedProductCopy(bean, getTranslations(lang), undefined, lang);
+      const copy = localizedProductCopy(bean, dict, undefined, lang);
       const id = `coffee:${bean.slug}`;
       const metadata = {
         slug: bean.slug,
@@ -57,7 +58,24 @@ async function loadSource(type: SiteSearchType, lang: Locale): Promise<SiteDocum
       const content = [copy.description.join(" "), copy.excerpt.join(" "), coffee.notes].join(" ");
       return [makeDocument({
         id, type, title: coffee.name,
-        keywords: [coffee.origin, coffee.tag, ...coffee.country, ...coffee.region, ...coffee.process, ...coffee.variety, ...coffee.brewMethods, coffee.pricing.packs.map((p) => p.priceVnd).join(" ")],
+        keywords: [
+          coffee.origin,
+          coffee.tag,
+          ...coffee.country,
+          ...coffee.region,
+          ...coffee.process,
+          ...coffee.variety,
+          ...coffee.brewMethods,
+          ...coffee.elevation,
+          // Raw catalogue copy stays searchable when a locale override
+          // replaces the display text (e.g. translated tasting notes), plus
+          // the slug and the translated tier label people actually read.
+          bean.name,
+          bean.notes,
+          bean.slug,
+          t(dict, `coffee.filters.${bean.tag}`, bean.tag),
+          coffee.pricing.packs.map((p) => p.priceVnd).join(" "),
+        ],
         body: content, content: coffee.name + ". Origin: " + coffee.origin + ". Notes: " + coffee.notes + ". " + copy.description.join(" ") + " " + copy.excerpt.join(" ") + " Prices VND: " + coffee.pricing.packs.map((pack) => pack.weightLabel + " " + pack.priceVnd).join(", ") + ". In stock: " + (coffee.inStock ? "yes" : "no") + ".",
         snippet: content.slice(0, 500), path, metadata,
       })];
@@ -120,7 +138,15 @@ async function loadSource(type: SiteSearchType, lang: Locale): Promise<SiteDocum
   }));
 }
 
-export async function searchSite(input: { query: string; types?: string[]; lang: Locale; limit?: number; offset?: number }) {
+export async function searchSite(input: {
+  query: string;
+  types?: string[];
+  lang: Locale;
+  limit?: number;
+  offset?: number;
+  /** Opt-in word-prefix matching for incremental UIs (the header dialog). */
+  prefix?: boolean;
+}) {
   const query = input.query.trim();
   if (!query || query.length > MAX_QUERY) throw new PublicApiError(400, "invalid_query", `query must contain 1-${MAX_QUERY} characters.`);
   const types = input.types?.length ? [...new Set(input.types)] : [...SITE_SEARCH_TYPES];
@@ -133,7 +159,7 @@ export async function searchSite(input: { query: string; types?: string[]; lang:
   const failedSources = settled.filter((source) => !("documents" in source)).map((source) => source.type);
   if (available.length === 0 && failedSources.length > 0) throw new PublicApiError(503, "search_unavailable", "Search is temporarily unavailable.", 30);
   const byId = new Map(available.map((document) => [document.id, document] as const));
-  const ranked = rankSearchDocuments(available, query).map((item) => {
+  const ranked = rankSearchDocuments(available, query, { prefix: input.prefix }).map((item) => {
     const document = byId.get(item.id)!;
     return { id: item.id, type: item.type, title: item.title, snippet: document.snippet.slice(0, 500), url: document.url, path: document.path,
       matchedTerms: item.matchedTerms, metadata: document.metadata };

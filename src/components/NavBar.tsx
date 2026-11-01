@@ -10,6 +10,7 @@ import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { stripLocaleSegment } from "@/i18n/paths";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { SearchTrigger, SiteSearchDialog } from "@/components/SiteSearch";
 import { AccountButton } from "@/components/AccountButton";
 import { setUiOverlayActive } from "@/lib/ui-overlays";
 
@@ -33,7 +34,13 @@ export function NavBar() {
   const localizedPath = useLocalizedPath();
   const activePath = stripLocaleSegment(pathname);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const closeMenu = () => setIsMenuOpen(false);
+  const openSearch = () => {
+    // The drawer and the search overlay both lock scrolling; never stack them.
+    setIsMenuOpen(false);
+    setIsSearchOpen(true);
+  };
 
   // Bump the cart badge whenever an item is added — tied to CartContext's
   // `pulse` counter (which only fires on addToBag) rather than `count`, so
@@ -140,6 +147,10 @@ export function NavBar() {
         </div>
 
         <div className="hidden items-center gap-5 md:flex">
+          <SearchTrigger
+            onOpen={openSearch}
+            className="hidden h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-ink text-ink transition-colors hover:border-orange hover:text-orange lg:flex"
+          />
           {/* LanguageSwitcher reads useSearchParams; Suspense keeps it from
               forcing the (now statically prerendered) routes to bail out to
               client rendering at the boundary. */}
@@ -172,6 +183,11 @@ export function NavBar() {
             )}
           </button>
         </div>
+
+        <SearchTrigger
+          onOpen={openSearch}
+          className="relative ml-auto flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center text-ink lg:hidden"
+        />
 
         <button
           type="button"
@@ -368,6 +384,12 @@ export function NavBar() {
           </div>
         </div>
       </div>
+
+      <SiteSearchDialog
+        open={isSearchOpen}
+        onOpen={openSearch}
+        onClose={() => setIsSearchOpen(false)}
+      />
     </>
   );
 }

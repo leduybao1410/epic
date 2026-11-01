@@ -323,7 +323,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           ],
           responses: {
             "200": {
-              description: "Ranked snippets with stable IDs, source URLs, matched terms and partial-source warnings.",
+              description: "Ranked snippets with stable IDs, absolute source URLs, locale-prefixed relative paths (`path`, for in-app navigation), matched terms and partial-source warnings.",
               content: {
                 "application/json": {
                   schema: {

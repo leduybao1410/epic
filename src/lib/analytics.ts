@@ -90,8 +90,8 @@ export function trackEvent(name: string, params: Record<string, unknown> = {}): 
 }
 
 export function trackUxClick(
-  action: "browse_coffee" | "quick_view" | "view_details" | "add_to_cart" | "brew_method" | "catalog_filter" | "retry_variations",
-  placement: "home_hero" | "brew_showcase" | "home_product_card" | "catalog" | "quick_view" | "product_detail" | "checkout",
+  action: "browse_coffee" | "quick_view" | "view_details" | "add_to_cart" | "brew_method" | "catalog_filter" | "retry_variations" | "site_search_select",
+  placement: "home_hero" | "brew_showcase" | "home_product_card" | "catalog" | "quick_view" | "product_detail" | "checkout" | "header_search",
   locale: string,
 ) {
   return trackEvent("ux_click", { action, placement, locale });

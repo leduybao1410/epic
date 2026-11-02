@@ -15,9 +15,11 @@ import {
 /**
  * Server-side source for administrator-managed FAQ content.
  *
- * `SUPPORT_FAQ_SOURCE=wordpress` switches the site and the chat bot onto the
- * bundle compiled by the `epic-support-faq` plugin. Until then, and on any
- * failure, the shipped locale dictionaries remain the source of truth.
+ * `SUPPORT_FAQ_SOURCE=wordpress` forces the bundle compiled by the
+ * `epic-support-faq` plugin; `static` forces the shipped dictionaries. When the
+ * variable is unset, production uses WordPress as soon as the credentials
+ * exist and local development stays static. Any fetch failure falls back to
+ * the shipped locale dictionaries.
  */
 const CACHE_TTL_MS = 60_000;
 const REQUEST_TIMEOUT_MS = 3000;
@@ -25,7 +27,9 @@ const REQUEST_TIMEOUT_MS = 3000;
 const cache = new Map<string, { bundle: FaqBundle; at: number }>();
 
 function config() {
-  if (process.env.SUPPORT_FAQ_SOURCE !== "wordpress") return null;
+  const mode = process.env.SUPPORT_FAQ_SOURCE?.trim();
+  if (mode === "static") return null;
+  if (mode !== "wordpress" && process.env.NODE_ENV !== "production") return null;
   const root = process.env.WC_URL?.replace(/\/$/, "");
   const secret = process.env.EPIC_AGENT_SHARED_SECRET;
   return root && secret ? { root, secret } : null;

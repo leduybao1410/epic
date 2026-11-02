@@ -21,6 +21,7 @@ export function buildStaticFaqs(lang: Locale) {
     { id: "general", items: dict.faq.home.items },
     { id: "coffee", items: dict.faq.coffee.items },
     { id: "visit", items: dict.faq.visit.items },
+    { id: "contact", items: dict.faq.contact.items },
     { id: "roastery", items: dict.faq.roastery.items },
     { id: "wholesale", items: dict.faq.wholesale.items },
   ].map((group) => ({

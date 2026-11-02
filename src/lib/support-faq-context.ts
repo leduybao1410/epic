@@ -30,17 +30,31 @@ export type FaqBundle = {
 export type FaqCatalogItem = { question: string; answer: string };
 export type FaqCatalog = { count: number; groups: { id: string; items: FaqCatalogItem[] }[] };
 
-export const SITE_FAQ_GROUPS = ["home", "coffee", "visit", "contact", "roastery", "wholesale"] as const;
+export const SITE_FAQ_GROUPS = ["general", "coffee", "visit", "contact", "roastery", "wholesale"] as const;
 
 const GROUP_PATHS: Record<string, string> = {
   home: "",
+  general: "",
+  assistant: "contact",
   coffee: "coffee",
   visit: "visit",
   contact: "contact",
   roastery: "roastery",
   wholesale: "wholesale",
-  general: "contact",
 };
+
+/**
+ * The public FAQ catalogue has always called the homepage group `general`,
+ * while the administrator module stores it as `home`. Normalise in one place
+ * so the bundle, the visible section and the public API cannot drift.
+ */
+export function normalizedFaqGroup(group: string | undefined): string {
+  return group === "home" ? "general" : group ?? "";
+}
+
+function bundleGroupFor(siteGroup: string): string {
+  return siteGroup === "general" ? "home" : siteGroup;
+}
 
 const QUESTION_LIMIT = 300;
 const ANSWER_LIMIT = 2000;
@@ -96,7 +110,7 @@ export function parseFaqBundle(value: unknown): FaqBundle | null {
 export function catalogFromBundle(bundle: FaqBundle, staticCatalog: FaqCatalog): FaqCatalog {
   const mapped = staticCatalog.groups.map((group) => {
     const items = bundle.items
-      .filter((item) => item.group === group.id && item.site)
+      .filter((item) => item.group === bundleGroupFor(group.id) && item.site)
       .map(({ question, answer }) => ({ question, answer }));
     return { id: group.id, items: items.length ? items : group.items };
   });
@@ -105,7 +119,8 @@ export function catalogFromBundle(bundle: FaqBundle, staticCatalog: FaqCatalog):
 
 /** @param {FaqCatalog} catalog @param {string} id */
 export function faqGroupItems(catalog: FaqCatalog, id: string): FaqCatalogItem[] {
-  return catalog.groups.find((group) => group.id === id)?.items ?? [];
+  const target = id === "home" ? "general" : id;
+  return catalog.groups.find((group) => group.id === target)?.items ?? [];
 }
 
 /** @param {string} group @param {string} lang */
@@ -134,8 +149,8 @@ export function chatItemsFromBundle(bundle: FaqBundle, lang: string): ChatFaqIte
  * translations) is filled from the static catalogue.
  */
 export function mergeChatFaqs(bundled: ChatFaqItem[], fallback: ChatFaqItem[]): ChatFaqItem[] {
-  const groups = new Set(bundled.map((item) => item.group).filter(Boolean));
-  return [...bundled, ...fallback.filter((item) => item.group && !groups.has(item.group))];
+  const groups = new Set(bundled.map((item) => normalizedFaqGroup(item.group)).filter(Boolean));
+  return [...bundled, ...fallback.filter((item) => item.group && !groups.has(normalizedFaqGroup(item.group)))];
 }
 
 function terms(value: string): string[] {

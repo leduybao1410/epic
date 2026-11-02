@@ -30,7 +30,7 @@ const bundle: FaqBundle = {
 const staticCatalog = {
   count: 4,
   groups: [
-    { id: "home", items: [{ question: "Static home?", answer: "Static home answer." }] },
+    { id: "general", items: [{ question: "Static home?", answer: "Static home answer." }] },
     { id: "coffee", items: [{ question: "Static coffee?", answer: "Static coffee answer." }] },
     { id: "visit", items: [] },
     { id: "contact", items: [{ question: "Static contact?", answer: "Static contact answer." }] },
@@ -67,7 +67,7 @@ describe("FAQ bundle projection", () => {
   it("builds public URLs per group and keeps the general group on the contact page", () => {
     expect(faqGroupUrl("home", "vi")).toBe("/vi");
     expect(faqGroupUrl("wholesale", "en")).toBe("/en/wholesale");
-    expect(faqGroupUrl("general", "ja")).toBe("/ja/contact");
+    expect(faqGroupUrl("general", "ja")).toBe("/ja");
   });
 
   it("keeps static FAQs for groups that are still missing from the bundle", () => {

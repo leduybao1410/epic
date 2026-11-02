@@ -26,6 +26,13 @@ type FeeRequestBody = {
   newWardName?: string;
   streetAddress?: string;
   items: CartLine[];
+  /**
+   * Checkout payment method. COD collects the goods value on delivery, and
+   * ViettelPost excludes some cheap services from COD parcels, so the quote
+   * must use the same collection amount the booking will use. Defaults to
+   * "cod" because that is the storefront's default.
+   */
+  paymentMethod?: "cod" | "sepay";
 };
 
 export async function POST(request: Request) {
@@ -80,6 +87,9 @@ export async function POST(request: Request) {
         receiverProvinceName: address.provinceName,
         receiverAddress: formatDeliveryAddress(address),
         insuranceValue: subtotal,
+        // COD parcels collect the goods value; ViettelPost excludes some
+        // cheap services for them, so quote with the real collection amount.
+        moneyCollection: body.paymentMethod === "sepay" ? 0 : subtotal,
         items: lines.map((l) => ({
           name: l.bean.name,
           quantity: l.quantity,

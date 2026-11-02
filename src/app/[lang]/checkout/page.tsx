@@ -14,7 +14,7 @@ import { isValidVnPhone } from "@/lib/phone";
 import { SHIPPING_NOTE_MAX_LENGTH } from "@/lib/shippingNote";
 import { GRIND_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
 import { Turnstile } from "@/components/Turnstile";
-import { trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout } from "@/lib/analytics";
+import { GA_CONSENT_EVENT, trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout, trackCheckoutError } from "@/lib/analytics";
 import { localizedProductCopy } from "@/lib/product-copy";
 import { readCampaignAttribution } from "@/lib/attribution";
 import { CoffeeMonthBanner } from "@/components/CoffeeMonthBanner";
@@ -153,9 +153,14 @@ export default function CheckoutPage() {
 
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "sepay">("cod");
   const [submitting, setSubmitting] = useState(false);
+  const submitLockRef = useRef(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [turnstileError, setTurnstileError] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const errorSummaryRef = useRef<HTMLDivElement>(null);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [captchaKey, setCaptchaKey] = useState(0);
+  const [feeRetryKey, setFeeRetryKey] = useState(0);
   const beganCheckoutRef = useRef(false);
   const shippingInfoSentRef = useRef(false);
   // Flipped true once the order is submitted, so CheckoutDraftGuard stops
@@ -165,22 +170,37 @@ export default function CheckoutPage() {
   // GA4 funnel — fire begin_checkout once when the page mounts with a
   // non-empty bag.
   useEffect(() => {
-    if (items.length === 0 || beganCheckoutRef.current) return;
-    beganCheckoutRef.current = true;
-    trackBeginCheckout(items);
+    const maybeTrack = () => {
+      if (items.length > 0 && !beganCheckoutRef.current && trackBeginCheckout(items)) {
+        beganCheckoutRef.current = true;
+      }
+    };
+    const onConsentChange = (event: Event) => {
+      if ((event as CustomEvent<"granted" | "denied">).detail === "granted") maybeTrack();
+    };
+    maybeTrack();
+    window.addEventListener(GA_CONSENT_EVENT, onConsentChange);
+    return () => window.removeEventListener(GA_CONSENT_EVENT, onConsentChange);
   }, [items]);
 
   // GA4's event value is merchandise only; shipping is reported separately.
   useEffect(() => {
-    if (fee.status !== "ready" || shippingInfoSentRef.current) return;
-    if (appliedCouponCode && coupon.status === "loading") return;
-    shippingInfoSentRef.current = true;
-    trackAddShippingInfo(
-      items,
-      fee.shippingFee === 0 ? "Free shipping" : "Standard",
-      coupon.status === "ready" ? coupon.discountAmount : 0,
-      coupon.status === "ready" ? coupon.items.map((item) => item.code).join(",") : undefined,
-    );
+    const maybeTrack = () => {
+      if (fee.status !== "ready" || shippingInfoSentRef.current) return;
+      if (appliedCouponCode && coupon.status === "loading") return;
+      if (trackAddShippingInfo(
+        items,
+        fee.shippingFee === 0 ? "Free shipping" : "Standard",
+        coupon.status === "ready" ? coupon.discountAmount : 0,
+        coupon.status === "ready" ? coupon.items.map((item) => item.code).join(",") : undefined,
+      )) shippingInfoSentRef.current = true;
+    };
+    const onConsentChange = (event: Event) => {
+      if ((event as CustomEvent<"granted" | "denied">).detail === "granted") maybeTrack();
+    };
+    maybeTrack();
+    window.addEventListener(GA_CONSENT_EVENT, onConsentChange);
+    return () => window.removeEventListener(GA_CONSENT_EVENT, onConsentChange);
   }, [appliedCouponCode, coupon, fee, items]);
 
   const cartLines = useMemo(
@@ -241,6 +261,11 @@ export default function CheckoutPage() {
       newWardName,
       streetAddress: debouncedStreet,
       items: cartLines,
+      // COD is collected by the courier, and ViettelPost refuses some cheap
+      // services for collect-on-delivery parcels — the same ones the booking
+      // plugin can't pick. Quote the method the customer chose so the preview
+      // matches the final charge.
+      paymentMethod,
     };
 
     fetch("/api/shipping/fee", {
@@ -269,7 +294,7 @@ export default function CheckoutPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [newProvinceId, newProvinceName, newWardId, newWardName, debouncedStreet, cartKey, campaignRevision]);
+  }, [newProvinceId, newProvinceName, newWardId, newWardName, debouncedStreet, cartKey, campaignRevision, feeRetryKey, paymentMethod]);
 
   // Coupon quoting itself (fetch, debounce, auto-apply/typed-code state)
   // lives in CartContext, shared with the cart sidebar. This page only
@@ -295,16 +320,22 @@ export default function CheckoutPage() {
 
   const addressComplete = !!newProvinceId && !!newWardId;
   const phoneValid = isValidVnPhone(phone);
+  const emailValid = !email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
-  const canSubmit =
-    items.length > 0 &&
-    name.trim() &&
-    phoneValid &&
-    streetAddress.trim() &&
-    addressComplete &&
-    fee.status === "ready" &&
-    !!turnstileToken &&
-    !submitting;
+  const invalidCheckoutFields = [
+    !name.trim() ? { id: "checkout-name", label: t("checkout.name") } : null,
+    !phoneValid ? { id: "checkout-phone", label: t("checkout.phone") } : null,
+    !emailValid ? { id: "checkout-email", label: t("checkout.email") } : null,
+    !streetAddress.trim() ? { id: "checkout-street", label: t("checkout.street") } : null,
+    !newProvinceId ? { id: "checkout-province", label: t("checkout.newProvince") } : null,
+    !newWardId ? { id: "checkout-ward", label: t("checkout.newWard") } : null,
+    fee.status !== "ready" ? { id: "checkout-shipping", label: t("checkout.shippingFee") } : null,
+    !turnstileToken ? { id: "checkout-verification", label: t("checkout.verification", "Order verification") } : null,
+  ].filter((field): field is { id: string; label: string } => field !== null);
+
+  function focusErrorSummary() {
+    requestAnimationFrame(() => errorSummaryRef.current?.focus());
+  }
 
   // Snapshot of the details CheckoutDraftGuard may save, and whether the
   // customer has entered enough for it to be worth prompting about.
@@ -324,7 +355,29 @@ export default function CheckoutPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!canSubmit) return;
+    if (submitLockRef.current || submitting) return;
+    setSubmitAttempted(true);
+    const emailInput = document.getElementById("checkout-email") as HTMLInputElement | null;
+    const invalidFields = invalidCheckoutFields.filter((field) => field.id !== "checkout-email" || !emailInput?.checkValidity());
+    if (items.length === 0 || invalidFields.length > 0) {
+      const first = invalidFields[0];
+      const code = first?.id === "checkout-phone" ? "invalid_phone" : first?.id === "checkout-shipping" ? "shipping_quote" : first?.id === "checkout-verification" ? "turnstile" : "missing_fields";
+      const field = first?.id === "checkout-phone" ? "phone" : first?.id === "checkout-street" || first?.id === "checkout-province" || first?.id === "checkout-ward" ? "address" : first?.id === "checkout-shipping" ? "shipping" : first?.id === "checkout-verification" ? "verification" : "form";
+      trackCheckoutError(code, field, locale);
+      focusErrorSummary();
+      return;
+    }
+    if (fee.status !== "ready") {
+      trackCheckoutError("shipping_quote", "shipping", locale);
+      focusErrorSummary();
+      return;
+    }
+    if (!turnstileToken) {
+      trackCheckoutError("turnstile", "verification", locale);
+      focusErrorSummary();
+      return;
+    }
+    submitLockRef.current = true;
     trackAddPaymentInfo(
       items,
       paymentMethod,
@@ -337,6 +390,9 @@ export default function CheckoutPage() {
     const endpoint = paymentMethod === "sepay" ? "/api/sepay/checkout" : "/api/checkout";
 
     try {
+      if (paymentMethod === "cod") {
+        sessionStorage.setItem("epic.checkout.codStartedAt", String(Date.now()));
+      }
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -362,7 +418,10 @@ export default function CheckoutPage() {
         // Tokens are single-use — remount the widget so the visitor gets a
         // fresh challenge on their next attempt.
         setCaptchaKey((k) => k + 1);
+        clearCheckoutTiming();
         setSubmitError(data?.error ?? t("checkout.errorGeneric"));
+        trackCheckoutError("server_rejected", "payment", locale);
+        submitLockRef.current = false;
         setSubmitting(false);
         return;
       }
@@ -442,10 +501,14 @@ export default function CheckoutPage() {
         eta: data.eta ?? "",
         total: String(data.total ?? 0),
       });
+      params.set("measure", "cod");
       if (data.warning) params.set("warning", "1");
       router.push(`${localizedPath("/checkout/success")}?${params.toString()}`);
     } catch {
+      clearCheckoutTiming();
       setSubmitError(t("checkout.errorGeneric"));
+      trackCheckoutError("submit_failed", "form", locale);
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   }
@@ -490,8 +553,16 @@ export default function CheckoutPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="grid max-w-[960px] grid-cols-1 gap-12 md:grid-cols-2">
-        <div className="space-y-8">
+      <form noValidate onSubmit={handleSubmit} className="grid max-w-[960px] grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
+        {submitAttempted && invalidCheckoutFields.length > 0 && (
+          <div ref={errorSummaryRef} tabIndex={-1} role="alert" aria-live="assertive" className="order-0 rounded-xl border border-orange/50 bg-alt p-4 text-[14px] text-ink md:col-span-2">
+            <p className="font-medium">{t("checkout.fixFields", "Check these details before placing your order:")}</p>
+            <ul className="mt-2 list-disc pl-5">
+              {invalidCheckoutFields.map((field) => <li key={field.id}><a className="underline underline-offset-2" href={`#${field.id}`}>{field.label}</a></li>)}
+            </ul>
+          </div>
+        )}
+        <div className="order-2 space-y-8 md:order-1">
           <fieldset className="space-y-4">
             <legend className="mb-1 font-mono text-[12px] tracking-[0.1em] text-orange-dark uppercase">
               {t("checkout.contact")}
@@ -503,18 +574,21 @@ export default function CheckoutPage() {
             )}
             <Field label={t("checkout.name")} required>
               <input
-                required
+                id="checkout-name"
+                autoComplete="name"
                 value={name}
                 onChange={(e) => {
                   setTouched(true);
                   setName(e.target.value);
                 }}
-                className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
+                aria-invalid={submitAttempted && !name.trim()}
+                className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[16px]"
               />
+              {submitAttempted && !name.trim() && <p className="mt-1 text-[12px] text-orange-dark">{t("checkout.fieldRequired", "Please enter this information.")}</p>}
             </Field>
             <Field label={t("checkout.phone")} required>
               <input
-                required
+                id="checkout-phone"
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
@@ -524,23 +598,28 @@ export default function CheckoutPage() {
                   setPhone(e.target.value);
                 }}
                 onBlur={() => setPhoneBlurred(true)}
-                aria-invalid={phoneBlurred && !phoneValid}
-                className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
+                aria-invalid={(phoneBlurred || submitAttempted) && !phoneValid}
+                aria-describedby={(phoneBlurred || submitAttempted) && !phoneValid ? "checkout-phone-error" : undefined}
+                className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[16px]"
               />
-              {phoneBlurred && phone.trim() !== "" && !phoneValid && (
-                <p className="mt-1.5 text-[12px] text-orange-dark">{t("checkout.phoneInvalid")}</p>
+              {(phoneBlurred || submitAttempted) && !phoneValid && (
+                <p id="checkout-phone-error" role="alert" className="mt-1.5 text-[12px] text-orange-dark">{phone.trim() ? t("checkout.phoneInvalid") : t("checkout.fieldRequired", "Please enter this information.")}</p>
               )}
             </Field>
             <Field label={t("checkout.email")}>
               <input
+                id="checkout-email"
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => {
                   setTouched(true);
                   setEmail(e.target.value);
                 }}
-                className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
+                aria-invalid={submitAttempted && !emailValid}
+                className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[16px]"
               />
+              {submitAttempted && !emailValid && <p className="mt-1 text-[12px] text-orange-dark">{t("checkout.emailInvalid", "Enter a valid email address or leave this field empty.")}</p>}
             </Field>
           </fieldset>
 
@@ -554,18 +633,21 @@ export default function CheckoutPage() {
             </p>
 
             <Field label={t("checkout.newProvince")} required>
-              <NewProvinceSelect
+                <NewProvinceSelect
+                  id="checkout-province"
                 value={newProvinceId}
                 onChange={handleNewProvinceChange}
                 placeholder={t("checkout.selectNewProvince")}
               />
+              {submitAttempted && !newProvinceId && <p id="checkout-province-error" role="alert" className="mt-1 text-[12px] text-orange-dark">{t("checkout.fieldRequired", "Please choose a province or city.")}</p>}
             </Field>
 
             <Field label={t("checkout.newWard")} required>
               {newProvinceId === "" ? (
-                <DisabledSelect placeholder={t("checkout.selectNewProvinceFirst")} />
+                <DisabledSelect id="checkout-ward" placeholder={t("checkout.selectNewProvinceFirst")} />
               ) : (
                 <NewWardSelect
+                  id="checkout-ward"
                   key={newProvinceId}
                   provinceId={newProvinceId}
                   value={newWardId}
@@ -573,19 +655,23 @@ export default function CheckoutPage() {
                   placeholder={t("checkout.searchNewWard")}
                 />
               )}
+              {submitAttempted && !newWardId && <p id="checkout-ward-error" role="alert" className="mt-1 text-[12px] text-orange-dark">{t("checkout.fieldRequired", "Please choose a ward or commune.")}</p>}
             </Field>
 
             <Field label={t("checkout.street")} required>
               <input
-                required
+                id="checkout-street"
+                autoComplete="street-address"
                 value={streetAddress}
                 onChange={(e) => {
                   setTouched(true);
                   setStreetAddress(e.target.value);
                 }}
                 placeholder={t("checkout.streetPlaceholder")}
-                className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
+                aria-invalid={submitAttempted && !streetAddress.trim()}
+                className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[16px]"
               />
+              {submitAttempted && !streetAddress.trim() && <p className="mt-1 text-[12px] text-orange-dark">{t("checkout.fieldRequired", "Please enter this information.")}</p>}
             </Field>
 
             <Field label={t("checkout.shippingNote")}>
@@ -598,19 +684,33 @@ export default function CheckoutPage() {
                 placeholder={t("checkout.shippingNotePlaceholder")}
                 maxLength={SHIPPING_NOTE_MAX_LENGTH}
                 rows={2}
-                className="w-full resize-y rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px]"
+                className="w-full resize-y rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[16px]"
               />
             </Field>
           </fieldset>
         </div>
 
-        <div>
+        <div className="order-1 md:order-2">
           <div className="rounded-2xl border border-border p-6">
             <h2 className="mb-4 font-mono text-[12px] tracking-[0.1em] text-orange-dark uppercase">
               {t("checkout.orderSummary")}
             </h2>
 
-            <ul className="mb-4 -mt-1 divide-y divide-border">
+            <details className="mb-4 rounded-lg border border-border px-3 py-2 md:hidden">
+              <summary className="min-h-11 cursor-pointer content-center text-[13px] text-ink">
+                {items.length} · {t("checkout.orderItems", "Order items")}
+              </summary>
+              <ul className="divide-y divide-border text-[13px]">
+                {items.map((item) => (
+                  <li key={`${item.bean.slug}-${item.variation?.variationId ?? "base"}`} className="py-2">
+                    <span>{localizedProductCopy(item.bean, translations, t, locale).name}</span>
+                    <span className="ml-2 text-body-muted">× {item.quantity} · {item.variation?.weightLabel ?? formatWeight(item.bean.weightGrams)}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+
+            <ul className="mb-4 -mt-1 hidden divide-y divide-border md:block">
               {items.map((i) => {
                 const grindOpt = GRIND_OPTIONS.find((g) => g.value === i.grind);
                 const grindLabel = grindOpt ? t(grindOpt.labelKey, grindOpt.fallback) : "";
@@ -630,7 +730,7 @@ export default function CheckoutPage() {
                 // A real variation carries its own size label; a still-simple
                 // product falls back to the quantity-multiplier total weight.
                 const weightLabel =
-                  i.variation?.weightLabel ?? formatWeight(i.bean.weightGrams * i.quantity);
+                  i.variation?.weightLabel ?? formatWeight(i.bean.weightGrams);
                 const copy = localizedProductCopy(i.bean, translations, t, locale);
                 return (
                   <li
@@ -716,18 +816,19 @@ export default function CheckoutPage() {
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
                     placeholder={t("checkout.couponPlaceholder")}
-                    className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[8px] text-[13px] uppercase"
+                    className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[8px] text-[16px] uppercase"
                   />
                   <button
                     type="button"
                     disabled={!couponInput.trim() || coupon.status === "loading"}
                     onClick={() => applyCoupon(couponInput)}
-                    className="shrink-0 rounded-lg border border-border-strong px-3 py-[8px] text-[12px] tracking-[0.05em] uppercase disabled:opacity-40"
+                    className="min-h-11 shrink-0 rounded-lg border border-border-strong px-3 py-[8px] text-[12px] tracking-[0.05em] uppercase disabled:opacity-40"
                   >
                     {coupon.status === "loading" ? t("checkout.couponApplying") : t("checkout.couponApply")}
                   </button>
                 </div>
               )}
+              {submitAttempted && !newWardId && <p className="mt-1 text-[12px] text-orange-dark">{t("checkout.fieldRequired", "Please choose a ward or commune.")}</p>}
               {appliedCouponCode && coupon.status === "ready" && !typedCodeApplied && (
                 <p className="mt-1.5 text-[12px] text-orange-dark">
                   {coupon.message ?? t("checkout.errorGeneric")}
@@ -771,9 +872,14 @@ export default function CheckoutPage() {
               ) : fee.status === "loading" ? (
                 <p className="text-body-muted">{t("checkout.calculatingFee")}</p>
               ) : fee.status === "error" ? (
-                <p className="text-orange-dark">{fee.message}</p>
+                <div id="checkout-shipping" className="space-y-2 text-orange-dark">
+                  <p>{fee.message}</p>
+                  <button type="button" onClick={() => setFeeRetryKey((key) => key + 1)} className="min-h-11 rounded-full border border-border-strong px-4 text-[12px] uppercase underline underline-offset-2">{t("common.retry", "Try again")}</button>
+                </div>
               ) : (
-                <p className="text-body-muted">{t("checkout.selectAddressForFee")}</p>
+                <p id="checkout-shipping" className="text-body-muted">
+                  {addressComplete && streetAddress.trim() ? t("checkout.shippingFeePending", "Shipping fee has not been confirmed yet.") : t("checkout.selectAddressForFee")}
+                </p>
               )}
             </div>
 
@@ -810,24 +916,45 @@ export default function CheckoutPage() {
             </p>
 
             {submitError && (
-              <p className="mt-4 text-[13px] text-orange-dark">{submitError}</p>
+              <p role="alert" className="mt-4 text-[13px] text-orange-dark">{submitError}</p>
             )}
 
             <div className="mt-6">
-              <Turnstile key={captchaKey} action="checkout" onVerify={setTurnstileToken} />
+              <Turnstile
+                key={captchaKey}
+                action="checkout"
+                onVerify={(token) => { setTurnstileToken(token); setTurnstileError(false); }}
+                onError={() => { setTurnstileToken(""); setTurnstileError(true); trackCheckoutError("turnstile", "verification", locale); }}
+              />
+              {turnstileError && <p id="checkout-verification" role="alert" className="mt-2 text-[12px] text-orange-dark">{t("checkout.verificationError", "Order verification needs to be refreshed. Please try again.")}</p>}
             </div>
 
             <button
               type="submit"
-              disabled={!canSubmit}
+              disabled={submitting}
+              aria-busy={submitting}
               className="mt-4 w-full cursor-pointer rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
+              {submitting && (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="mr-2 inline-block size-4 animate-spin align-[-3px] motion-reduce:animate-none"
+                  fill="none"
+                >
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.3" strokeWidth="3" />
+                  <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeLinecap="round" strokeWidth="3" />
+                </svg>
+              )}
               {submitting
                 ? t("checkout.placingOrder")
                 : paymentMethod === "sepay"
                   ? t("checkout.continueToPayment")
                   : t("checkout.placeOrder")}
             </button>
+            {submitAttempted && invalidCheckoutFields.some((field) => field.id === "checkout-verification") && !turnstileError && (
+              <p id="checkout-verification" className="mt-2 text-[12px] text-body-muted">{t("checkout.verificationPending", "Complete order verification to continue.")}</p>
+            )}
           </div>
         </div>
       </form>
@@ -840,6 +967,14 @@ export default function CheckoutPage() {
       />
     </div>
   );
+}
+
+function clearCheckoutTiming() {
+  try {
+    sessionStorage.removeItem("epic.checkout.codStartedAt");
+  } catch {
+    // Browser storage can be disabled; checkout itself can still continue.
+  }
 }
 
 function Field({
@@ -876,11 +1011,11 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 const selectClassName =
-  "w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[14px] disabled:opacity-40";
+  "w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[16px] disabled:opacity-40";
 
-function DisabledSelect({ placeholder }: { placeholder: string }) {
+function DisabledSelect({ id, placeholder }: { id?: string; placeholder: string }) {
   return (
-    <select disabled value="" className={selectClassName}>
+    <select id={id} disabled value="" className={selectClassName}>
       <option value="">{placeholder}</option>
     </select>
   );
@@ -898,10 +1033,12 @@ type NewWard = { code: string; name: string };
  * server-side).
  */
 function NewProvinceSelect({
+  id,
   value,
   onChange,
   placeholder,
 }: {
+  id: string;
   value: string;
   onChange: (id: string, name: string) => void;
   placeholder: string;
@@ -973,6 +1110,7 @@ function NewProvinceSelect({
   return (
     <span className="relative block">
       <input
+        id={id}
         type="text"
         required
         autoComplete="off"
@@ -1042,11 +1180,13 @@ function NewProvinceSelect({
  * /api/viettelpost/new-wards.
  */
 function NewWardSelect({
+  id,
   provinceId,
   value,
   onChange,
   placeholder,
 }: {
+  id: string;
   provinceId: string;
   value: string;
   onChange: (code: string, name: string) => void;
@@ -1118,6 +1258,7 @@ function NewWardSelect({
   return (
     <span className="relative block">
       <input
+        id={id}
         type="text"
         required
         autoComplete="off"

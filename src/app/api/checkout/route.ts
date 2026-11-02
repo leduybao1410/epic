@@ -172,6 +172,10 @@ async function handleCheckout(request: Request, requestId: string) {
       receiverProvinceName: address.provinceName,
       receiverAddress: formatDeliveryAddress(address),
       insuranceValue: subtotal,
+      // This route always creates a COD order, so the courier collects the
+      // goods value. Quoting without it picks a service ViettelPost refuses
+      // for COD and under-quotes the real booking.
+      moneyCollection: subtotal,
       items: lines.map((l) => ({
         name: l.bean.name,
         quantity: l.quantity,

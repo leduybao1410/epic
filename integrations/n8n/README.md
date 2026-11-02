@@ -1,0 +1,128 @@
+# EPIC content automation on n8n
+
+Two workflows on the shared n8n instance that write and publish EPIC journal
+articles without an agent session. They replace nothing: the manual
+`epic-content-writer` skill scripts still work and remain the fallback.
+
+Instance: `https://n8n.onto.vn` (same server as `epic-n8n.n1.tinhgon.xyz`).
+Workflow timezone is `Asia/Ho_Chi_Minh`.
+
+| Workflow | ID | Trigger | Job |
+|---|---|---|---|
+| `EPIC Content Generator (Tue 09:00)` | `9PINB9jyIt58j9Wo` | cron `0 9 * * 2` | Pick one topic, write 7 locales, create 7 WordPress drafts |
+| `EPIC Auto Publisher (Thu 09:00)` | `vC843aMTrDah4cSn` | cron `0 9 * * 4` | Preflight the set, publish VI + EN, verify, roll back on failure |
+
+## Credentials used
+
+| Name | Type | Notes |
+|---|---|---|
+| `EPIC WordPress (n8n automation)` | HTTP Basic Auth | WP user `epiccoffee` + the WordPress **Application Password** `epic-n8n-automation`. Revoke from wp-admin → Users → Profile → Application Passwords without touching the account password. |
+| `DeepSeek API (ONTO)` | DeepSeek API | Reused from the ONTO KB Chat workflow. Create a separate EPIC key when one is available. |
+
+`api.deepseek.com` is called through the LangChain `DeepSeek Chat Model` node, so
+the raw key never appears in node parameters.
+
+## State table
+
+n8n Data Table `epic_content_runs` (id `LTwLHtSgBhVUVvp6`, project
+`MBJV4eHCabJRY8d2`):
+
+| Column | Meaning |
+|---|---|
+| `run_id` | `epic-YYYYMMDD-HHmm` |
+| `run_date` | Local date, used by the rolling 7-day cap |
+| `base_slug` | Master (VI) slug; locale siblings are `{base_slug}-en` … `-ja` |
+| `pillar_id` / `category_id` | 0–5 and WordPress category 84–89 |
+| `post_ids` | JSON array of `{locale, slug, id}` |
+| `status` | `dry-run`, `drafted`, `published`, `partial`, `failed`, `void` |
+| `created_at` / `published_at` | ISO timestamps |
+| `notes` | Human-readable outcome |
+
+`Pick Run` parses `created_at` with `Date.parse` — never compare these strings
+lexicographically, because rows can be written in different UTC offsets.
+
+## Generator pipeline
+
+1. **Load Recent Runs** — reads every row of the state table.
+2. **Check Cap** — counts rows with `run_date` inside the last 7 days and status
+   `drafted`/`published`. Two is the cap; over the cap the run records `skipped`
+   and stops.
+3. **Fetch Existing Posts** — 100 newest posts in categories 84–89, for slug and
+   title de-duplication.
+4. **Select Topic** — DeepSeek picks one pillar + slug + angle, grounded only on
+   the brand-facts block embedded in the `Check Cap` Code node.
+5. **Parse Topic** — validates the slug, rejects duplicates, and expands into
+   seven locale items (image id is chosen from the pillar pool by day-of-month).
+6. **Generate Article** — one DeepSeek call per locale, batched 2 at a time.
+7. **Build WP Payload** — validation gates (see below) and the REST payload.
+8. **Create Draft** — `POST /wp-json/wp/v2/posts`, `status=draft`, 2 requests per
+   batch.
+9. **Save Run** — inserts the run row (`drafted` only when all 7 drafts exist).
+
+`dryRun` is a constant in the `Check Cap` Code node. While it is `true` the
+workflow generates and validates everything but creates no WordPress post.
+
+## Publisher pipeline
+
+1. **Load Drafted Runs** → **Pick Run** — newest `drafted` row created within
+   72 hours with exactly 7 posts.
+2. **Fetch Posts** — one request with `include=<ids>&status=any`.
+3. **Preflight Set** — all-or-nothing gate: every post must still be a draft, in
+   category 84–89, have a featured image, ≥800 characters of body, an inline
+   `<img src="…">` with double quotes, and the expected locale slug.
+4. **Publish Post** — publishes only `vi` and `en`. The other five locales stay
+   as drafts for human review (policy Q1b).
+5. **Wait For Cache** — 75 s, because the storefront caches WordPress reads for
+   60 s.
+6. **Fetch Public Page** — 3 retries, 25 s apart, non-fatal on failure.
+7. **Finalize → All Public OK?** — on success the row becomes `published`; on any
+   failure every published post is set back to `draft`, the row becomes `failed`.
+
+## Validation gates (`Build WP Payload`)
+
+| Gate | Rule |
+|---|---|
+| Slug | `^[a-z0-9]+(-[a-z0-9]+){1,12}$`, 8–95 chars, not already used |
+| Script | `ru` Cyrillic, `hi` Devanagari, `zh` Han, `ko` Hangul, `ja` Kana/Han — title, excerpt and body |
+| Title | 10–150 chars |
+| Excerpt | ≥60 chars (≥40 for zh/ja/ko) |
+| Body | ≥2,500 chars of HTML |
+| Image | inline `<img src="…">` with **double** quotes (single quotes are invisible to `firstImageSrc()`) |
+| Claims | rejects `chứng nhận`, `ISO`, `HACCP`, `Fair Trade`, customer counts, and any price/`đ`/`VND` amount |
+
+## Operating
+
+- **Run now:** `execute_workflow` over MCP, or *Execute workflow* in the editor.
+  Both run the published version, so redeploy after editing.
+- **Redeploy:** `PUT /api/v1/workflows/{id}` with `X-N8N-API-KEY`, then
+  `publish_workflow` — an update alone does not change what executes.
+- **Stop everything:** unpublish both workflows. No content is written.
+- **Recover a stuck set:** set the row's `status` to `void` (or to `drafted` to
+  retry) and re-run the publisher.
+
+## Known limitations
+
+- **No Search Console gate.** Topic choice is brand-facts + de-duplication only.
+  Add a GSC credential and a topic-selection step before treating this as an SEO
+  pipeline.
+- **Slug-level de-duplication only** — two different slugs can still cover the
+  same intent.
+- **DeepSeek language drift** — the script gate catches wrong-script output but
+  cannot judge translation quality. That is why only VI + EN auto-publish.
+- **No notification channel.** Outcomes live in the state table and in the n8n
+  execution list.
+- The publisher does not consult WooCommerce, so an article can never quote a
+  price — by design.
+
+## Support chat and FAQ translation
+
+- `epic-support-chat.workflow.json` — the storefront support webhook
+  (`POST /webhook/epic-support-chat`, header `X-EPIC-Support-Key`). It accepts
+  FAQ and product-advice payloads; the FAQ payload now optionally includes
+  `faqBundle {version,count,bytes,truncated}` and an ordered `faqs[]`, and the
+  prompt trims the least relevant FAQs before the oldest history turns.
+- `epic-faq-translate.workflow.json` — `POST /webhook/epic-faq-translate`,
+  header `X-EPIC-Faq-Key`. The WordPress `epic-support-faq` plugin sends the
+  Vietnamese FAQ and receives `{translations:{en,ru,hi,zh,ko,ja}}`; the admin
+  reviews the draft before publishing. Configure the URL and secret at
+  wp-admin → Settings → EPIC Support FAQ.

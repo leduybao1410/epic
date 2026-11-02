@@ -1,0 +1,171 @@
+{
+  "name": "EPIC FAQ translation",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "epic-faq-translate",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CONFIGURE_EPIC_FAQ_TRANSLATE_CREDENTIAL_IN_N8N",
+          "name": "EPIC FAQ translate webhook secret"
+        }
+      },
+      "id": "f1a2b3c4-0001-4a00-9000-000000000001",
+      "name": "FAQ translate webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -520,
+        0
+      ],
+      "webhookId": "epic-faq-translate"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body ?? $input.first().json;\nconst targets = ['en','ru','hi','zh','ko','ja'];\nif (typeof b.question !== 'string' || typeof b.answer !== 'string') throw new Error('Invalid FAQ translation request');\nconst question = b.question.trim();\nconst answer = b.answer.trim();\nif (!question || !answer || question.length > 300 || answer.length > 2000) throw new Error('Invalid FAQ translation request');\nconst system = [\n  'You are a professional translator for EPIC Coffee Roaster\\u2019s help centre. Translate the Vietnamese FAQ question and answer into English (en), Russian (ru), Hindi (hi), Simplified Chinese (zh), Korean (ko) and Japanese (ja).',\n  'Keep brand names (EPIC, Epic Coffee Roaster), Vietnamese addresses and place names, phone numbers, URLs and product names unchanged. Preserve every fact, number, condition and call to action; do not add, remove or soften information. Use natural, concise customer-service language.',\n  'Return JSON only, with exactly this shape: {\"en\":{\"question\":\"...\",\"answer\":\"...\"},\"ru\":{...},\"hi\":{...},\"zh\":{...},\"ko\":{...},\"ja\":{...}}. No markdown, no code fences, no commentary.'\n].join('\\n\\n');\nreturn [{json:{messages:[{role:'system',content:system},{role:'user',content:JSON.stringify({question,answer})}],targets}}];"
+      },
+      "id": "f1a2b3c4-0002-4a00-9000-000000000002",
+      "name": "Validate and prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.deepseek.com/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ model: 'deepseek-flash', messages: $json.messages, temperature: 0.2, max_tokens: 2000, stream: false, thinking: { type: 'disabled' }, response_format: { type: 'json_object' } }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": false
+            }
+          }
+        },
+        "nodeCredentialType": "deepSeekApi"
+      },
+      "id": "f1a2b3c4-0003-4a00-9000-000000000003",
+      "name": "DeepSeek translation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -20,
+        0
+      ],
+      "credentials": {
+        "deepSeekApi": {
+          "id": "CONFIGURE_DEEPSEEK_CREDENTIAL_IN_N8N",
+          "name": "DeepSeek API key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst prep = $('Validate and prompt').first().json;\nconst raw = d.choices?.[0]?.message?.content;\nif (typeof raw !== 'string' || !raw.trim()) throw new Error('DeepSeek returned no translation');\nlet parsed;\ntry { parsed = JSON.parse(raw); } catch { const match = raw.match(/\\{[\\s\\S]*\\}/); if (!match) throw new Error('DeepSeek returned invalid JSON'); parsed = JSON.parse(match[0]); }\nconst out = {};\nfor (const lang of prep.targets) {\n  const entry = parsed?.[lang];\n  if (!entry || typeof entry.question !== 'string' || typeof entry.answer !== 'string') continue;\n  const question = entry.question.trim().slice(0, 300);\n  const answer = entry.answer.trim().slice(0, 2000);\n  if (!question || !answer) continue;\n  out[lang] = { question, answer };\n}\nconst missing = prep.targets.filter((lang) => !out[lang]);\nif (missing.length) throw new Error('Incomplete translations: ' + missing.join(','));\nreturn [{json:{translations:out}}];"
+      },
+      "id": "f1a2b3c4-0004-4a00-9000-000000000004",
+      "name": "Parse translations",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "f1a2b3c4-0005-4a00-9000-000000000005",
+      "name": "Return translations",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "FAQ translate webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate and prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and prompt": {
+      "main": [
+        [
+          {
+            "node": "DeepSeek translation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek translation": {
+      "main": [
+        [
+          {
+            "node": "Parse translations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse translations": {
+      "main": [
+        [
+          {
+            "node": "Return translations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveExecutionProgress": false
+  },
+  "staticData": null,
+  "tags": []
+}

@@ -3,6 +3,8 @@ import Image from "next/image";
 import { services } from "@/lib/data";
 import { WholesaleForm } from "@/components/WholesaleForm";
 import { FaqSection } from "@/components/FaqSection";
+import { loadFaqCatalog } from "@/lib/support-faq-source";
+import { faqGroupItems } from "@/lib/support-faq-context";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
@@ -66,6 +68,7 @@ export default async function WholesalePage({
 }) {
   const { lang } = await params;
   const dict = getTranslations(lang);
+  const faq = await loadFaqCatalog(lang);
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
 
   return (
@@ -133,7 +136,7 @@ export default async function WholesalePage({
       <FaqSection
         eyebrow={tt("faq.eyebrow")}
         title={tt("faq.title")}
-        items={dict.faq.wholesale.items}
+        items={faqGroupItems(faq, "wholesale")}
       />
     </div>
   );

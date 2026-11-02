@@ -7,6 +7,8 @@ import type { Locale } from "@/i18n/types";
 import { absoluteUrl, buildAlternates, buildOpenGraph, buildTwitter, toJsonLdScript, SITE_NAME, SITE_ORG_ID, SITE_ADDRESS, SITE_PHONE, SITE_FOUNDING_DATE, SITE_SAME_AS, CAFE_GEO, ROASTERY_GEO, ROASTERY_ADDRESS as ROASTERY_NAP } from "@/lib/seo";
 import { PostServicesFooter } from "@/components/PostServicesFooter";
 import { FaqSection } from "@/components/FaqSection";
+import { loadFaqCatalog } from "@/lib/support-faq-source";
+import { faqGroupItems } from "@/lib/support-faq-context";
 import { WholesaleForm } from "@/components/WholesaleForm";
 
 // Single source of truth for the café's postal address — feeds both the
@@ -151,6 +153,7 @@ export default async function VisitPage({
 }) {
   const { lang } = await params;
   const dict = getTranslations(lang);
+  const faq = await loadFaqCatalog(lang);
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
 
   return (
@@ -290,7 +293,7 @@ export default async function VisitPage({
       <FaqSection
         eyebrow={tt("faq.eyebrow")}
         title={tt("faq.title")}
-        items={dict.faq.visit.items}
+        items={faqGroupItems(faq, "visit")}
       />
     </div>
   );

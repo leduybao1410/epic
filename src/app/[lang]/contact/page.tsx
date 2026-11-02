@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ContactForm } from "@/components/ContactForm";
 import { FaqSection } from "@/components/FaqSection";
+import { loadFaqCatalog } from "@/lib/support-faq-source";
+import { faqGroupItems } from "@/lib/support-faq-context";
 import { PostServicesFooter } from "@/components/PostServicesFooter";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
@@ -79,6 +81,7 @@ export default async function ContactPage({
 }) {
   const { lang } = await params;
   const dict = getTranslations(lang);
+  const faq = await loadFaqCatalog(lang);
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
 
   const cafeAddress = `${SITE_ADDRESS.streetAddress}, ${SITE_ADDRESS.addressLocality}, ${SITE_ADDRESS.addressRegion}`;
@@ -181,7 +184,7 @@ export default async function ContactPage({
       <FaqSection
         eyebrow={tt("faq.eyebrow")}
         title={tt("faq.title")}
-        items={dict.faq.contact.items}
+        items={faqGroupItems(faq, "contact")}
       />
     </div>
   );

@@ -14,7 +14,7 @@ import { getTranslations } from "@/i18n/locales";
 export type PublicFaq = { question: string; answer: string };
 export type PublicFaqGroup = { id: string; items: PublicFaq[] };
 
-export function buildFaqs(lang: Locale) {
+export function buildStaticFaqs(lang: Locale) {
   const dict = getTranslations(lang);
 
   const groups: PublicFaqGroup[] = [
@@ -33,3 +33,6 @@ export function buildFaqs(lang: Locale) {
     groups,
   };
 }
+
+/** Fallback-only alias kept for callers that still read the shipped dictionary. */
+export const buildFaqs = buildStaticFaqs;

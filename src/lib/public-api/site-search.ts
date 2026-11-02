@@ -5,7 +5,7 @@ import { getAllPosts } from "@/lib/news";
 import { getProducts } from "@/lib/products";
 import { localizedProductCopy } from "@/lib/product-copy";
 import { getTranslations, t } from "@/i18n/locales";
-import { buildFaqs } from "@/lib/public-api/faqs";
+import { loadFaqCatalog } from "@/lib/support-faq-source";
 import { buildStoreInfo } from "@/lib/public-api/store";
 import { buildCafeMenu } from "@/lib/public-api/menu";
 import { toPublicCoffee } from "@/lib/public-api/coffee";
@@ -95,7 +95,7 @@ async function loadSource(type: SiteSearchType, lang: Locale): Promise<SiteDocum
     });
   }
   if (type === "faq") {
-    const faqs = buildFaqs(lang);
+    const faqs = await loadFaqCatalog(lang);
     return faqs.groups.flatMap((group) => group.items.flatMap((item, index) => {
       const id = `faq:${group.id}:${index}`;
       const metadata = { group: group.id, index };

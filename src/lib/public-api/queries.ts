@@ -33,7 +33,7 @@ import {
 } from "@/lib/public-api/coffee";
 import { buildStoreInfo } from "@/lib/public-api/store";
 import { buildCafeMenu } from "@/lib/public-api/menu";
-import { buildFaqs } from "@/lib/public-api/faqs";
+import { loadFaqCatalog } from "@/lib/support-faq-source";
 import { getProductReviews } from "@/lib/reviews";
 import { buildProductFaq } from "@/lib/faq";
 import {
@@ -158,8 +158,8 @@ export function getCafeMenu(lang: Locale) {
   return buildCafeMenu(lang);
 }
 
-export function getFaqs(lang: Locale) {
-  return buildFaqs(lang);
+export async function getFaqs(lang: Locale) {
+  return loadFaqCatalog(lang);
 }
 
 export type NewsQueryResult = {

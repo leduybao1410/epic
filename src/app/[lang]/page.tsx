@@ -15,6 +15,8 @@ import { Marquee } from "@/components/Marquee";
 import { NewsCard } from "@/components/NewsCard";
 import { TrackedLink } from "@/components/TrackedLink";
 import { buildAlternates, buildOpenGraph, buildTwitter } from "@/lib/seo";
+import { loadFaqCatalog } from "@/lib/support-faq-source";
+import { faqGroupItems } from "@/lib/support-faq-context";
 
 export async function generateMetadata({
   params,
@@ -49,10 +51,11 @@ export default async function HomePage({
   // parallel instead of one-after-another, since none depends on another's
   // result. This alone cuts homepage TTFB by roughly the two slowest
   // round-trips that used to run in series.
-  const [featuredBeans, allBeans, recentPosts] = await Promise.all([
+  const [featuredBeans, allBeans, recentPosts, faq] = await Promise.all([
     getFeaturedProducts().catch(() => []),
     getProducts({ revalidateSeconds: 60 }).catch(() => []),
     getRecentPosts(lang, 3).catch(() => []),
+    loadFaqCatalog(lang),
   ]);
 
   // The hero's signature ticker: the origins actually in the catalog right
@@ -329,7 +332,7 @@ export default async function HomePage({
       {/* FAQ — answer-first Q&A + FAQPage structured data. Placed last so it
           answers the remaining "what/where/does Epic…" questions a visitor or
           an AI answer engine has after the story sections. */}
-      <FaqSection eyebrow={tt("faq.eyebrow")} title={tt("faq.title")} items={dict.faq.home.items} />
+      <FaqSection eyebrow={tt("faq.eyebrow")} title={tt("faq.title")} items={faqGroupItems(faq, "home")} />
     </div>
   );
 }

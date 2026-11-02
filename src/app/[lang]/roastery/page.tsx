@@ -10,6 +10,8 @@ import {
 import { HomeBrewVideo } from "@/components/HomeBrewVideo";
 import { SampleForm } from "@/components/SampleForm";
 import { FaqSection } from "@/components/FaqSection";
+import { loadFaqCatalog } from "@/lib/support-faq-source";
+import { faqGroupItems } from "@/lib/support-faq-context";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
@@ -94,6 +96,7 @@ export default async function RoasteryPage({
 }) {
   const { lang } = await params;
   const dict = getTranslations(lang);
+  const faq = await loadFaqCatalog(lang);
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
   const path = (href: string) => localizePath(href, lang);
 
@@ -288,7 +291,7 @@ export default async function RoasteryPage({
       <FaqSection
         eyebrow={tt("faq.eyebrow")}
         title={tt("faq.title")}
-        items={dict.faq.roastery.items}
+        items={faqGroupItems(faq, "roastery")}
       />
     </div>
   );

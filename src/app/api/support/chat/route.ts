@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHmac } from "node:crypto";
 import type { Locale } from "@/i18n/types";
-import { getFaqs, getStoreInfo } from "@/lib/public-api/queries";
+import { getStoreInfo } from "@/lib/public-api/queries";
 import { checkAgentGuard } from "@/lib/public-api/guard";
 import { lookupOrder, OrderLookupApiError, OrderLookupConfigError } from "@/lib/orderLookup";
 import { verifyTurnstileForRequest } from "@/lib/turnstile";
@@ -10,6 +10,8 @@ import { finishSupportChatRecording, startSupportChatRecording } from "@/lib/sup
 import { getSupportTranscriptCards } from "@/lib/support-chat-recording";
 import { getSupportProductCatalog } from "@/lib/support-product-catalog";
 import { getCheaperSupportProducts, getSupportProductSearch, isCheaperSupportProductQuestion, isCoffeeProductQuestion, isSupportProductAdviceQuestion, parseSupportProductFiltersFromMessage } from "@/lib/support-products";
+import { loadBotFaqs } from "@/lib/support-faq-source";
+import { capChatFaqs, orderChatFaqs } from "@/lib/support-faq-context";
 
 const SUPPORT = {
   en: { needCode: "Please send your EPIC order code (EPIC- plus 6 characters).", notFound: "I couldn't find that order code. Please check it and try again.", failed: "Order tracking is temporarily unavailable. Please try again shortly.", contact: "For more help, contact EPIC at +84 528 390 442 or visit our contact page." },
@@ -42,16 +44,6 @@ function publicTrackingUrl(value: string | null): string | undefined {
   } catch {
     return undefined;
   }
-}
-
-function rankFaqs(lang: Locale, query: string) {
-  const terms = query.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^\p{L}\p{N}]+/u).filter((word) => word.length > 1);
-  const all = getFaqs(lang).groups.flatMap((group) => group.items.map((item) => ({ ...item, url: `/${lang}/${group.id === "general" ? "" : group.id}` })));
-  const ranked = all.map((item) => ({ item, score: terms.reduce((n, term) => n + (item.question.toLocaleLowerCase().includes(term) ? 3 : 0) + (item.answer.toLocaleLowerCase().includes(term) ? 1 : 0), 0) }))
-    .filter(({ score }) => score > 0).sort((a, b) => b.score - a.score).slice(0, 6).map(({ item }) => item);
-  // If keyword matching misses a paraphrase, let the grounded model select
-  // from the localized FAQ catalogue instead of returning contact details early.
-  return ranked.length ? ranked : all;
 }
 
 function approvedStoreFacts(lang: Locale) {
@@ -203,8 +195,12 @@ export async function POST(request: Request) {
   const webhook = process.env.N8N_SUPPORT_CHAT_WEBHOOK_URL;
   const webhookSecret = process.env.N8N_SUPPORT_CHAT_SECRET;
   if (!webhook || !webhookSecret) return recordedJson({ error: "Chat is temporarily unavailable.", contact: SUPPORT[input.lang as keyof typeof SUPPORT].contact }, { status: 503 });
-  const faq = rankFaqs(input.lang as Locale, input.message);
   const context = buildSupportChatContext(input.context);
+  // A tab-scoped session starts with no sanitized history: that first message
+  // revalidates the administrator-managed FAQ bundle before it is cached.
+  const { items: faqPool, bundle } = await loadBotFaqs(input.lang as Locale, { fresh: context.length === 0 });
+  // Rank first, then cap so the most relevant FAQs survive the prompt budget.
+  const faq = capChatFaqs(orderChatFaqs(faqPool, input.message));
   if (!faq.length && !context.length) return recordedJson({ output: SUPPORT[input.lang as keyof typeof SUPPORT].contact, kind: "fallback" });
   if (!await reserveAiCent(input.sessionId, input.requestId)) return recordedJson({ output: SUPPORT[input.lang as keyof typeof SUPPORT].contact, kind: "budget" });
 
@@ -215,6 +211,7 @@ export async function POST(request: Request) {
       method: "POST", headers: { "Content-Type": "application/json", "X-EPIC-Support-Key": webhookSecret },
       body: JSON.stringify({ message: input.message, lang: input.lang,
         context, faqs: faq,
+        ...(bundle ? { faqBundle: { version: bundle.version, count: bundle.item_count, bytes: bundle.bytes, truncated: bundle.truncated } } : {}),
         facts: approvedStoreFacts(input.lang as Locale),
         contactUrl: `${origin}/${input.lang}/contact` }),
       cache: "no-store", signal: controller.signal,

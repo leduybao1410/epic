@@ -337,7 +337,7 @@ async function callTool(
     case "get_menu":
       return getCafeMenu(lang);
     case "get_faqs":
-      return getFaqs(lang);
+      return await getFaqs(lang);
     case "search_news": {
       const url = new URL("https://mcp.local/");
       if (typeof args.query === "string" && args.query.trim()) {

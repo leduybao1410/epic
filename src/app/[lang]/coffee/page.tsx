@@ -3,6 +3,8 @@ import { getProducts } from "@/lib/products";
 import { CoffeeShop } from "@/components/CoffeeShop";
 import { CoffeeMonthBanner } from "@/components/CoffeeMonthBanner";
 import { FaqSection } from "@/components/FaqSection";
+import { loadFaqCatalog } from "@/lib/support-faq-source";
+import { faqGroupItems } from "@/lib/support-faq-context";
 import type { Bean } from "@/lib/data";
 import type { Locale } from "@/i18n/types";
 import { getTranslations, t } from "@/i18n/locales";
@@ -82,6 +84,7 @@ export default async function CoffeePage({
 }) {
   const [{ lang }, search] = await Promise.all([params, searchParams]);
   const dict = getTranslations(lang);
+  const faq = await loadFaqCatalog(lang);
 
   // A shared/search-engine link can arrive with `?q=`; read it on the server
   // (rather than through useSearchParams in the grid) so the first paint is
@@ -116,7 +119,7 @@ export default async function CoffeePage({
       <FaqSection
         eyebrow={t(dict, "faq.eyebrow")}
         title={t(dict, "faq.title")}
-        items={dict.faq.coffee.items}
+        items={faqGroupItems(faq, "coffee")}
       />
     </>
   );

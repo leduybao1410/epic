@@ -1455,6 +1455,8 @@
       "errorGeneric": "Không thể hoàn tất đăng ký. Vui lòng thử lại.",
       "alreadyRegistered": "Liên hệ này đã đăng ký trước đó. Mã của bạn",
       "emailNotice": "Nhập email để nhận xác nhận. Số điện thoại chỉ để đội ngũ liên hệ và không được xác thực."
-    }
+    },
+    "productsHeading": "Cà phê trong buổi nếm thử",
+    "viewAllCoffee": "Xem tất cả cà phê →"
   }
 }

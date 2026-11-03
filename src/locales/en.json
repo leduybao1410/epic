@@ -1455,6 +1455,8 @@
       "errorGeneric": "Registration could not be completed. Please try again.",
       "alreadyRegistered": "This contact is already registered. Your code",
       "emailNotice": "Add an email address to receive a confirmation. Phone numbers are kept for our team to contact you and are not verified."
-    }
+    },
+    "productsHeading": "Coffee from this tasting",
+    "viewAllCoffee": "All coffee →"
   }
 }

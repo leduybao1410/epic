@@ -1405,6 +1405,8 @@
       "upcoming": "即将举行",
       "ongoing": "进行中",
       "ended": "已结束"
-    }
+    },
+    "productsHeading": "本次品鉴的咖啡",
+    "viewAllCoffee": "全部咖啡 →"
   }
 }

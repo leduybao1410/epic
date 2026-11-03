@@ -1405,6 +1405,8 @@
       "upcoming": "예정",
       "ongoing": "진행 중",
       "ended": "종료"
-    }
+    },
+    "productsHeading": "이번 테이스팅의 커피",
+    "viewAllCoffee": "전체 커피 →"
   }
 }

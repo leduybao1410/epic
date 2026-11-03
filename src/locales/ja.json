@@ -12,7 +12,8 @@
     "closeMenu": "メニューを閉じる",
     "cart": "バッグ",
     "account": "アカウント",
-    "signIn": "ログイン"
+    "signIn": "ログイン",
+    "events": "イベント"
   },
   "search": {
     "open": "検索",
@@ -1354,6 +1355,56 @@
           ]
         }
       ]
+    }
+  },
+  "events": {
+    "eyebrow": "イベント",
+    "title": "EPIC のコーヒーイベント",
+    "body": "カッピング、抽出クラス、ロースタリーの夜。席を予約するか、終了したイベントをご覧ください。",
+    "upcoming": "開催予定",
+    "past": "過去のイベント",
+    "empty": "現在予定されているイベントはありません。しばらくしてからご確認ください。",
+    "viewDetails": "詳細を見る →",
+    "backToEvents": "← すべてのイベント",
+    "schedule": "日時",
+    "location": "場所",
+    "openMap": "地図を開く ↗",
+    "galleryHeading": "イベントの写真",
+    "registration": {
+      "heading": "参加申し込み",
+      "name": "お名前",
+      "namePlaceholder": "お名前を入力",
+      "email": "メールアドレス",
+      "phone": "電話番号",
+      "contactHint": "メールアドレスか電話番号のいずれかが必要です。",
+      "note": "ご要望があればお書きください",
+      "notePlaceholder": "任意",
+      "submit": "申し込む",
+      "submitting": "送信中…",
+      "successTitle": "お申し込みを受け付けました",
+      "successWaitlisted": "キャンセル待ちに登録しました",
+      "successConfirmed": "お席を確保しました。当日お会いしましょう。",
+      "successWaitlistBody": "満席のため、空席が出次第ご連絡します。",
+      "code": "申し込みコード",
+      "waitlistPosition": "キャンセル待ち順",
+      "closed": "このイベントの受付は終了しました。",
+      "required": "必須",
+      "chooseOne": "1つ選択",
+      "chooseMany": "1つ以上選択",
+      "errorGeneric": "申し込みを完了できませんでした。もう一度お試しください。",
+      "alreadyRegistered": "この連絡先はすでに登録されています。コード",
+      "emailNotice": "メールアドレスを入力すると確認メールが届きます。電話番号は連絡用で、認証は行いません。"
+    },
+    "seats": {
+      "unlimited": "定員なし",
+      "remaining": "席に余裕あり",
+      "full": "満席",
+      "waitlist": "キャンセル待ち"
+    },
+    "state": {
+      "upcoming": "開催予定",
+      "ongoing": "開催中",
+      "ended": "終了"
     }
   }
 }

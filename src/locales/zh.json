@@ -12,7 +12,8 @@
     "closeMenu": "关闭菜单",
     "cart": "购物袋",
     "account": "账户",
-    "signIn": "登录"
+    "signIn": "登录",
+    "events": "活动"
   },
   "search": {
     "open": "搜索",
@@ -1354,6 +1355,56 @@
           ]
         }
       ]
+    }
+  },
+  "events": {
+    "eyebrow": "活动",
+    "title": "EPIC 咖啡活动",
+    "body": "杯测、冲煮课程与烘焙工坊之夜。预约席位，或回顾已结束的活动。",
+    "upcoming": "即将举行",
+    "past": "往期活动",
+    "empty": "暂无活动 — 请稍后再来。",
+    "viewDetails": "查看详情 →",
+    "backToEvents": "← 全部活动",
+    "schedule": "时间",
+    "location": "地点",
+    "openMap": "打开地图 ↗",
+    "galleryHeading": "活动现场照片",
+    "registration": {
+      "heading": "报名参加",
+      "name": "姓名",
+      "namePlaceholder": "您的姓名",
+      "email": "邮箱",
+      "phone": "电话号码",
+      "contactHint": "填写邮箱或电话号码 — 至少一项。",
+      "note": "有什么需要我们知道的？",
+      "notePlaceholder": "选填",
+      "submit": "报名",
+      "submitting": "提交中…",
+      "successTitle": "报名成功",
+      "successWaitlisted": "您已进入候补名单",
+      "successConfirmed": "座位已为您保留，活动现场见！",
+      "successWaitlistBody": "活动已满，一有空位我们会立即联系您。",
+      "code": "报名编号",
+      "waitlistPosition": "候补顺序",
+      "closed": "该活动已截止报名。",
+      "required": "必填",
+      "chooseOne": "单选",
+      "chooseMany": "可多选",
+      "errorGeneric": "报名未能完成，请重试。",
+      "alreadyRegistered": "该联系方式已报名，您的编号",
+      "emailNotice": "填写邮箱可收到确认邮件。电话号码仅用于联系，不做验证。"
+    },
+    "seats": {
+      "unlimited": "不限人数",
+      "remaining": "个空位",
+      "full": "已满",
+      "waitlist": "人在候补"
+    },
+    "state": {
+      "upcoming": "即将举行",
+      "ongoing": "进行中",
+      "ended": "已结束"
     }
   }
 }

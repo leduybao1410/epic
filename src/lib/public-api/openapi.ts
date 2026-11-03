@@ -44,6 +44,53 @@ const wholesaleSchema = {
   },
 } as const;
 
+const eventSchema = {
+  type: "object",
+  properties: {
+    slug: { type: "string" },
+    title: { type: "string" },
+    summary: { type: "string" },
+    state: { type: "string", enum: ["upcoming", "ongoing", "ended"] },
+    starts_at: { type: "string", description: "ISO-8601 UTC." },
+    ends_at: { type: "string" },
+    location_name: { type: "string" },
+    location_address: { type: "string" },
+    cover_url: { type: "string" },
+    registration_open: { type: "boolean" },
+    capacity: { type: ["integer", "null"], description: "null means no seat limit." },
+    remaining: { type: ["integer", "null"] },
+    gallery_count: { type: "integer" },
+    url: { type: "string" },
+  },
+} as const;
+
+const eventRegistrationRequest = {
+  type: "object",
+  required: ["event", "name"],
+  description:
+    "At least one of email or phone is required. A phone number is stored as given and is never verified (no OTP, no SMS); only email registrations receive a confirmation message.",
+  properties: {
+    event: { type: "string", description: "Event slug (or numeric id)." },
+    name: { type: "string", maxLength: 200 },
+    email: { type: "string", format: "email" },
+    phone: { type: "string", description: "Vietnamese mobile, 10 digits starting with 0 (+84 accepted)." },
+    note: { type: "string", maxLength: 1000 },
+    lang: { type: "string", enum: [...SUPPORTED_LOCALES] },
+    turnstileToken: { type: "string", description: "Required when the deployment configures Cloudflare Turnstile." },
+    answers: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          question_id: { type: "integer" },
+          text: { type: "string", maxLength: 2000 },
+          options: { type: "array", items: { type: "string" } },
+        },
+      },
+    },
+  },
+} as const;
+
 const coffeeSchema = {
   type: "object",
   properties: {
@@ -579,6 +626,69 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             "201": { description: "Received", content: { "application/json": { schema: { type: "object", properties: { data: { type: "object" } } } } } },
             ...errorResponses,
           },
+        },
+      },
+      "/events": {
+        get: {
+          tags: ["Events"],
+          operationId: "listEvents",
+          summary: "Published coffee events (upcoming and past).",
+          description:
+            "Cuppings, brew classes and roastery nights. Content is authored in Vietnamese and English only; other languages return the Vietnamese master.",
+          parameters: [
+            langParam,
+            { name: "status", in: "query", schema: { type: "string", enum: ["upcoming", "past", "all"], default: "all" } },
+          ],
+          responses: { "200": listResponse(eventSchema), ...errorResponses },
+        },
+      },
+      "/events/{slug}": {
+        get: {
+          tags: ["Events"],
+          operationId: "getEvent",
+          summary: "One event with its description, gallery and registration questions.",
+          parameters: [
+            { name: "slug", in: "path", required: true, schema: { type: "string" } },
+            langParam,
+          ],
+          responses: {
+            "200": {
+              description: "Event detail, including the questions the registration form renders.",
+            },
+            ...errorResponses,
+          },
+        },
+      },
+      "/events/registrations": {
+        post: {
+          tags: ["Events"],
+          operationId: "registerForEvent",
+          summary: "Register for an event (no account required).",
+          description:
+            "A repeat submission from the same email/phone returns status already_registered with the original code. When the event is full and the waitlist is enabled the registration becomes waitlisted with a position.",
+          requestBody: {
+            required: true,
+            content: { "application/json": { schema: eventRegistrationRequest } },
+          },
+          responses: {
+            "201": { description: "{ status: confirmed|waitlisted, code, waitlist_position, contact_channel, email_status }" },
+            "200": { description: "{ status: already_registered, code }" },
+            ...errorResponses,
+          },
+        },
+      },
+      "/events/registrations/{code}": {
+        get: {
+          tags: ["Events"],
+          operationId: "getEventRegistration",
+          summary: "Look up a registration by code plus the email or phone used.",
+          parameters: [
+            { name: "code", in: "path", required: true, schema: { type: "string" } },
+            { name: "email", in: "query", schema: { type: "string", format: "email" } },
+            { name: "phone", in: "query", schema: { type: "string" } },
+            langParam,
+          ],
+          responses: { "200": { description: "Registration status and waitlist position." }, ...errorResponses },
         },
       },
       "/newsletter-subscriptions": {

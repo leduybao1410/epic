@@ -13,7 +13,8 @@
     "closeMenu": "Close menu",
     "cart": "Bag",
     "account": "Account",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "events": "Events"
   },
   "search": {
     "open": "Search",
@@ -1403,6 +1404,57 @@
           ]
         }
       ]
+    }
+  },
+  "events": {
+    "eyebrow": "Events",
+    "title": "Coffee events at EPIC",
+    "body": "Cuppings, brew classes and roastery nights. Reserve a seat or browse what already happened.",
+    "upcoming": "Upcoming",
+    "past": "Past events",
+    "empty": "No events announced yet — check back soon.",
+    "unavailable": "Events couldn't be loaded right now — please try again shortly.",
+    "viewDetails": "View details →",
+    "backToEvents": "← All events",
+    "schedule": "When",
+    "location": "Where",
+    "openMap": "Open map ↗",
+    "galleryHeading": "Photos from the event",
+    "seats": {
+      "unlimited": "No seat limit",
+      "remaining": "seats left",
+      "full": "Full",
+      "waitlist": "on the waitlist"
+    },
+    "state": {
+      "upcoming": "Upcoming",
+      "ongoing": "Happening now",
+      "ended": "Finished"
+    },
+    "registration": {
+      "heading": "Register to join",
+      "name": "Full name",
+      "namePlaceholder": "Your name",
+      "email": "Email",
+      "phone": "Phone number",
+      "contactHint": "Enter an email address or a phone number — at least one is required.",
+      "note": "Anything we should know?",
+      "notePlaceholder": "Optional",
+      "submit": "Register",
+      "submitting": "Sending…",
+      "successTitle": "You're registered",
+      "successWaitlisted": "You're on the waitlist",
+      "successConfirmed": "We saved your seat. See you there!",
+      "successWaitlistBody": "The event is full. We'll contact you as soon as a seat opens up.",
+      "code": "Registration code",
+      "waitlistPosition": "Waitlist position",
+      "closed": "Registration is closed for this event.",
+      "required": "Required",
+      "chooseOne": "Choose one",
+      "chooseMany": "Choose one or more",
+      "errorGeneric": "Registration could not be completed. Please try again.",
+      "alreadyRegistered": "This contact is already registered. Your code",
+      "emailNotice": "Add an email address to receive a confirmation. Phone numbers are kept for our team to contact you and are not verified."
     }
   }
 }

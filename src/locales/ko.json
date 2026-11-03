@@ -12,7 +12,8 @@
     "closeMenu": "메뉴 닫기",
     "cart": "쇼핑백",
     "account": "계정",
-    "signIn": "로그인"
+    "signIn": "로그인",
+    "events": "이벤트"
   },
   "search": {
     "open": "검색",
@@ -1354,6 +1355,56 @@
           ]
         }
       ]
+    }
+  },
+  "events": {
+    "eyebrow": "이벤트",
+    "title": "EPIC 커피 이벤트",
+    "body": "커핑, 브루 클래스, 로스터리 나이트. 자리를 예약하거나 지난 이벤트를 둘러보세요.",
+    "upcoming": "예정",
+    "past": "지난 이벤트",
+    "empty": "아직 예정된 이벤트가 없습니다 — 곧 다시 확인해 주세요.",
+    "viewDetails": "자세히 보기 →",
+    "backToEvents": "← 전체 이벤트",
+    "schedule": "시간",
+    "location": "장소",
+    "openMap": "지도 열기 ↗",
+    "galleryHeading": "이벤트 사진",
+    "registration": {
+      "heading": "참가 신청",
+      "name": "이름",
+      "namePlaceholder": "이름을 입력하세요",
+      "email": "이메일",
+      "phone": "전화번호",
+      "contactHint": "이메일 또는 전화번호 중 하나는 필수입니다.",
+      "note": "알려주실 내용이 있나요?",
+      "notePlaceholder": "선택 사항",
+      "submit": "신청하기",
+      "submitting": "전송 중…",
+      "successTitle": "신청이 완료되었습니다",
+      "successWaitlisted": "대기 명단에 등록되었습니다",
+      "successConfirmed": "자리를 확보했습니다. 현장에서 만나요!",
+      "successWaitlistBody": "정원이 찼습니다. 자리가 나면 바로 연락드리겠습니다.",
+      "code": "신청 코드",
+      "waitlistPosition": "대기 순번",
+      "closed": "이 이벤트는 신청이 마감되었습니다.",
+      "required": "필수",
+      "chooseOne": "하나 선택",
+      "chooseMany": "하나 이상 선택",
+      "errorGeneric": "신청을 완료하지 못했습니다. 다시 시도해 주세요.",
+      "alreadyRegistered": "이미 신청된 연락처입니다. 코드",
+      "emailNotice": "이메일을 입력하면 확인 메일을 받습니다. 전화번호는 연락용으로만 저장됩니다."
+    },
+    "seats": {
+      "unlimited": "인원 제한 없음",
+      "remaining": "자리 남음",
+      "full": "마감",
+      "waitlist": "대기 중"
+    },
+    "state": {
+      "upcoming": "예정",
+      "ongoing": "진행 중",
+      "ended": "종료"
     }
   }
 }

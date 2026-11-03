@@ -13,7 +13,8 @@
     "closeMenu": "Đóng menu",
     "cart": "Giỏ Hàng",
     "account": "Tài Khoản",
-    "signIn": "Đăng Nhập"
+    "signIn": "Đăng Nhập",
+    "events": "Sự Kiện"
   },
   "search": {
     "open": "Tìm kiếm",
@@ -1403,6 +1404,57 @@
           ]
         }
       ]
+    }
+  },
+  "events": {
+    "eyebrow": "Sự kiện",
+    "title": "Sự kiện cà phê tại EPIC",
+    "body": "Cupping, lớp pha chế và những buổi tối ở xưởng rang. Giữ chỗ hoặc xem lại những gì đã diễn ra.",
+    "upcoming": "Sắp diễn ra",
+    "past": "Đã diễn ra",
+    "empty": "Chưa có sự kiện nào — hãy quay lại sau.",
+    "unavailable": "Không thể tải sự kiện lúc này — vui lòng thử lại sau.",
+    "viewDetails": "Xem chi tiết →",
+    "backToEvents": "← Tất cả sự kiện",
+    "schedule": "Thời gian",
+    "location": "Địa điểm",
+    "openMap": "Mở bản đồ ↗",
+    "galleryHeading": "Hình ảnh sự kiện",
+    "seats": {
+      "unlimited": "Không giới hạn số chỗ",
+      "remaining": "chỗ trống",
+      "full": "Đã đầy",
+      "waitlist": "đang chờ"
+    },
+    "state": {
+      "upcoming": "Sắp diễn ra",
+      "ongoing": "Đang diễn ra",
+      "ended": "Đã kết thúc"
+    },
+    "registration": {
+      "heading": "Đăng ký tham gia",
+      "name": "Họ và tên",
+      "namePlaceholder": "Tên của bạn",
+      "email": "Email",
+      "phone": "Số điện thoại",
+      "contactHint": "Nhập email hoặc số điện thoại — cần ít nhất một.",
+      "note": "Bạn muốn chúng tôi biết điều gì?",
+      "notePlaceholder": "Không bắt buộc",
+      "submit": "Đăng ký",
+      "submitting": "Đang gửi…",
+      "successTitle": "Bạn đã đăng ký",
+      "successWaitlisted": "Bạn đang trong danh sách chờ",
+      "successConfirmed": "Chúng tôi đã giữ chỗ cho bạn. Hẹn gặp tại sự kiện!",
+      "successWaitlistBody": "Sự kiện đã đủ chỗ. Chúng tôi sẽ liên hệ ngay khi có chỗ trống.",
+      "code": "Mã đăng ký",
+      "waitlistPosition": "Vị trí chờ",
+      "closed": "Sự kiện đã đóng đăng ký.",
+      "required": "Bắt buộc",
+      "chooseOne": "Chọn 1",
+      "chooseMany": "Chọn một hoặc nhiều",
+      "errorGeneric": "Không thể hoàn tất đăng ký. Vui lòng thử lại.",
+      "alreadyRegistered": "Liên hệ này đã đăng ký trước đó. Mã của bạn",
+      "emailNotice": "Nhập email để nhận xác nhận. Số điện thoại chỉ để đội ngũ liên hệ và không được xác thực."
     }
   }
 }

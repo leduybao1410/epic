@@ -529,6 +529,7 @@ export const navItems: NavItem[] = [
   },
   { href: "/shop", key: "shop" },
   { href: "/news", key: "news" },
+  { href: "/events", key: "events" },
   { href: "/visit", key: "visit" },
   { href: "/contact", key: "contact" },
 ];

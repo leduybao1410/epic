@@ -44,6 +44,8 @@ export function GET(request: Request) {
             `${PUBLIC_API_BASE}/faqs`,
             `${PUBLIC_API_BASE}/news`,
             `${PUBLIC_API_BASE}/news/{slug}`,
+            `${PUBLIC_API_BASE}/events`,
+            `${PUBLIC_API_BASE}/events/{slug}`,
             `${PUBLIC_API_BASE}/samples/options`,
             `${PUBLIC_API_BASE}/quotes/options`,
             `${PUBLIC_API_BASE}/orders/{code}`,
@@ -52,6 +54,7 @@ export function GET(request: Request) {
             `${PUBLIC_API_BASE}/sample-requests`,
             `${PUBLIC_API_BASE}/quote-requests`,
             `${PUBLIC_API_BASE}/newsletter-subscriptions`,
+            `${PUBLIC_API_BASE}/events/registrations`,
           ],
           samples: {
             options: `${PUBLIC_API_BASE}/samples/options`,

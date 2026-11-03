@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/seo";
 import { SUPPORTED_LOCALES } from "@/i18n/paths";
 import { getProducts } from "@/lib/products";
 import { getAllPostSlugs } from "@/lib/news";
+import { getEventLists } from "@/lib/events";
 // Shared with src/lib/catalog.ts (the /catalog.json twin) so both enumerate
 // the exact same static URL set.
 import { STATIC_PATHS } from "@/lib/site-paths";
@@ -51,6 +52,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: new Date(modified),
         changeFrequency: "monthly",
         priority: 0.5,
+      });
+    }
+  }
+
+  // Events exist in Vietnamese and English only; other locales serve the
+  // Vietnamese master with noindex, so they are not listed here.
+  const eventLocales = ["vi", "en"] as const;
+  for (const locale of eventLocales) {
+    entries.push({ url: `${SITE_URL}/${locale}/events`, changeFrequency: "weekly", priority: 0.7 });
+  }
+  const { upcoming, past } = await getEventLists("vi").catch(() => ({ upcoming: [], past: [] }));
+  for (const event of [...upcoming, ...past]) {
+    for (const locale of eventLocales) {
+      entries.push({
+        url: `${SITE_URL}/${locale}/events/${event.slug}`,
+        changeFrequency: "weekly",
+        priority: 0.6,
       });
     }
   }

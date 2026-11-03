@@ -100,9 +100,9 @@ export default async function EventPage({ params }: { params: Promise<{ lang: Lo
 
   // Products sit below the event; the same curated set the homepage uses, so
   // an event page can send visitors straight into the shop without a CMS link.
-  // Same curated set and card the homepage uses (up to five items).
+  // Same curated set and card the homepage uses, four items in one row.
   const products = await getFeaturedProducts()
-    .then((beans) => beans.slice(0, 5))
+    .then((beans) => beans.slice(0, 4))
     .catch(() => []);
 
   const schedule = formatEventSchedule(event.starts_at, event.ends_at, lang);
@@ -114,7 +114,7 @@ export default async function EventPage({ params }: { params: Promise<{ lang: Lo
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLdScript(buildEventJsonLd(event, lang)) }} />
 
-      <div className="mx-auto max-w-[1180px] px-5 pt-8 md:px-14">
+      <div className="mx-auto max-w-[1180px] px-5 pt-8 pb-24 md:px-14">
         <Link
           href={path("/events")}
           className="inline-flex items-center gap-2 font-mono text-[12px] tracking-[0.06em] text-body-muted uppercase transition-colors hover:text-orange"
@@ -199,7 +199,7 @@ export default async function EventPage({ params }: { params: Promise<{ lang: Lo
         <EventGallery items={event.gallery} heading={tt("events.galleryHeading")} />
 
         {products.length > 0 && (
-          <section aria-labelledby="event-products" className="mt-20">
+          <section aria-labelledby="event-products" className="mt-20 mb-4">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-border pb-3">
               <h2 id="event-products" className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">
                 {tt("events.productsHeading")}
@@ -208,8 +208,8 @@ export default async function EventPage({ params }: { params: Promise<{ lang: Lo
                 {tt("events.viewAllCoffee")}
               </Link>
             </div>
-            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-              {products.map((bean) => <HomeProductCard key={bean.id} bean={bean} listName="event_detail" />)}
+            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {products.map((bean) => <HomeProductCard key={bean.id} bean={bean} listName="event_detail" clampTitle />)}
             </div>
           </section>
         )}

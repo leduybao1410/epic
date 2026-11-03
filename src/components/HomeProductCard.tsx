@@ -14,10 +14,13 @@ export function HomeProductCard({
   bean,
   showBestSellerBadge = false,
   listName = "homepage",
+  clampTitle = false,
 }: {
   bean: Bean;
   showBestSellerBadge?: boolean;
   listName?: string;
+  /** Limit the product name to two lines with an ellipsis (event rails). */
+  clampTitle?: boolean;
 }) {
   const { t, locale, translations } = useI18n();
   const copy = localizedProductCopy(bean, translations, t, locale);
@@ -65,7 +68,12 @@ export function HomeProductCard({
       </div>
       <Link href={productPath} onClick={() => trackSelectItem(beanToGaItem(bean), listName)} className="mt-4 flex flex-1 flex-col">
         <span className="font-mono text-[11px] tracking-[0.12em] text-orange-dark">{bean.origin}</span>
-        <span className="mt-1 mb-0.5 font-display text-[27px] transition-colors group-hover:text-orange">{copy.name}</span>
+        <span
+          className={`mt-1 mb-0.5 font-display text-[27px] transition-colors group-hover:text-orange${clampTitle ? " line-clamp-2" : ""}`}
+          title={clampTitle ? copy.name : undefined}
+        >
+          {copy.name}
+        </span>
         <span className="mb-3 text-[14px] text-body-muted">{copy.notes}</span>
         <span className="mt-auto border-t border-border pt-3 font-mono text-[15px]">{bean.price}</span>
       </Link>

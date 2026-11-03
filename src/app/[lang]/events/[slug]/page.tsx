@@ -172,7 +172,7 @@ export default async function EventPage({ params }: { params: Promise<{ lang: Lo
                 </div>
               )}
               <div>
-                <dt className="font-mono text-[10px] tracking-[0.12em] text-muted uppercase">{tt("events.registration.heading")}</dt>
+                <dt className="font-mono text-[10px] tracking-[0.12em] text-muted uppercase">{tt("events.seatsLabel")}</dt>
                 <dd className="mt-1 text-[15px] leading-snug text-ink">{seatText}</dd>
               </div>
             </dl>

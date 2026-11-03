@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
+import { GA_MEASUREMENT_ID, openAnalyticsConsent } from "@/lib/analytics";
 import { NewsletterSubscribe } from "@/components/NewsletterSubscribe";
 import { PreferredSourceButton } from "@/components/PreferredSourceButton";
 
@@ -65,6 +66,19 @@ export function Footer() {
                 ))}
               </div>
             </div>
+
+            {/* Analytics consent entry point. It used to float sticky in the
+                bottom-left corner on every page; living in the footer keeps the
+                choice reachable without a permanent overlay. */}
+            {GA_MEASUREMENT_ID && (
+              <button
+                type="button"
+                onClick={() => openAnalyticsConsent()}
+                className="mt-2 self-start font-mono text-[12px] tracking-[0.08em] text-body-muted transition-colors hover:text-orange"
+              >
+                {t("footer.cookieSettings", "Cookie settings")}
+              </button>
+            )}
           </div>
 
           <div className="flex flex-col gap-6 text-right">

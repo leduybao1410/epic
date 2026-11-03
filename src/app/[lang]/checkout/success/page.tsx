@@ -13,7 +13,9 @@ import {
   claimPurchaseEvent,
   GA_CONSENT_EVENT,
   hasAnalyticsConsent,
+  hasClaimedPurchaseEvent,
   receiptToGaItems,
+  trackEvent,
   trackPurchase,
 } from "@/lib/analytics";
 import { loadOrderReceipt, type OrderReceipt } from "@/lib/orderReceipt";
@@ -33,6 +35,7 @@ function CheckoutSuccessContent() {
   const { t } = useI18n();
   const localizedPath = useLocalizedPath();
   const clearedRef = useRef(false);
+  const purchaseTrackedRef = useRef("");
 
   const orderNumber = params.get("order") ?? "";
   const urlTracking = params.get("tracking") ?? "";
@@ -67,14 +70,22 @@ function CheckoutSuccessContent() {
     setReceipt(loadOrderReceipt(orderNumber));
   }, [orderNumber]);
 
-  // The order was already placed server-side by the time this page loads —
-  // the bag's job is done, so clear it once. This is also the single place a
-  // purchase event fires for both payment paths (SePay redirects here too
-  // once the transfer is confirmed), so an order is never double-counted.
-  // On a client-side arrival (the normal flow) `items` is already in context;
-  // on a fresh page load it hydrates from localStorage in the parent
-  // CartProvider effect right after this one, so the effect re-runs once
-  // `items` appears. The ref keeps it single-fire either way.
+  useEffect(() => {
+    if (params.get("measure") !== "cod") return;
+    try {
+      const startedAt = Number(sessionStorage.getItem("epic.checkout.codStartedAt"));
+      if (!Number.isFinite(startedAt) || startedAt <= 0) return;
+      sessionStorage.removeItem("epic.checkout.codStartedAt");
+      const durationMs = Math.max(0, Date.now() - startedAt);
+      console.info("[checkout-client-timing]", { durationMs });
+      trackEvent("checkout_latency", { duration_ms: durationMs, payment_method: "cod" });
+    } catch {
+      // Checkout still succeeds when browser storage is unavailable.
+    }
+  }, [params]);
+
+  // Clear the cart after arrival. Purchase tracking is receipt-based below,
+  // so it does not depend on cart hydration timing.
   useEffect(() => {
     if (clearedRef.current) return;
     if (items.length === 0) return;
@@ -84,7 +95,7 @@ function CheckoutSuccessContent() {
   }, [items]);
 
   useEffect(() => {
-    if (!analyticsAllowed || !orderNumber || !receipt || !claimPurchaseEvent(orderNumber)) return;
+    if (!analyticsAllowed || !orderNumber || !receipt || purchaseTrackedRef.current === orderNumber || hasClaimedPurchaseEvent(orderNumber)) return;
     const gaItems = receiptToGaItems(
       receipt.items,
       items,
@@ -95,13 +106,17 @@ function CheckoutSuccessContent() {
       (sum, item) => sum + (item.price ?? 0) * (item.quantity ?? 1),
       0,
     );
-    trackPurchase({
+    const accepted = trackPurchase({
       transactionId: orderNumber,
       value: merchandiseValue,
       shipping: receipt.shippingFee,
       coupon: receipt.couponCodes.join(",") || undefined,
       items: gaItems,
     });
+    if (accepted) {
+      purchaseTrackedRef.current = orderNumber;
+      claimPurchaseEvent(orderNumber);
+    }
   }, [analyticsAllowed, items, orderNumber, receipt]);
 
   if (!orderNumber) {

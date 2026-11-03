@@ -22,10 +22,21 @@ export const GA_MEASUREMENT_ID = /^G-[A-Z0-9]+$/.test(configuredMeasurementId)
   : "";
 export const GA_CONSENT_STORAGE_KEY = "epic.analytics.consent";
 export const GA_CONSENT_EVENT = "epic:analytics-consent-change";
+/** Fired by any surface (e.g. the footer's "Cookie settings" link) that wants
+ *  to reopen the consent prompt. The prompt itself lives in
+ *  src/components/AnalyticsConsent.tsx and listens for this event, so no
+ *  shared React state is needed between distant parts of the layout. */
+export const GA_CONSENT_OPEN_EVENT = "epic:analytics-consent-open";
 let inMemoryConsent: "granted" | "denied" | null = null;
 
 export function setAnalyticsConsent(choice: "granted" | "denied") {
   inMemoryConsent = choice;
+}
+
+export function openAnalyticsConsent(): boolean {
+  if (typeof window === "undefined" || !GA_MEASUREMENT_ID) return false;
+  window.dispatchEvent(new CustomEvent(GA_CONSENT_OPEN_EVENT));
+  return true;
 }
 
 export function hasAnalyticsConsent(): boolean {

@@ -74,20 +74,20 @@ function splitEvents(bundle: EventBundle): { upcoming: EventItem[]; past: EventI
   };
 }
 
-export async function getEventLists(lang: Locale | string): Promise<{
+export async function getEventLists(lang: Locale | string, options: { fresh?: boolean } = {}): Promise<{
   upcoming: EventItem[];
   past: EventItem[];
   version: string;
   generatedAt: string | null;
 }> {
-  const bundle = await loadEventBundle(lang);
+  const bundle = await loadEventBundle(lang, options);
   if (!bundle) return { upcoming: [], past: [], version: "", generatedAt: null };
   const { upcoming, past } = splitEvents(bundle);
   return { upcoming, past, version: bundle.version, generatedAt: bundle.generated_at };
 }
 
-export async function getEventBySlug(lang: Locale | string, slug: string): Promise<EventItem | null> {
-  const bundle = await loadEventBundle(lang);
+export async function getEventBySlug(lang: Locale | string, slug: string, options: { fresh?: boolean } = {}): Promise<EventItem | null> {
+  const bundle = await loadEventBundle(lang, options);
   const fromBundle = bundle?.items.find((item) => item.slug === slug);
   if (fromBundle) return fromBundle;
 
@@ -99,7 +99,7 @@ export async function getEventBySlug(lang: Locale | string, slug: string): Promi
   try {
     const response = await fetch(`${conf.root}/wp-json/epic-events/v1/events/${encodeURIComponent(slug)}?lang=${apiLang}`, {
       headers: { "X-Epic-Secret": conf.secret, Accept: "application/json" },
-      next: { revalidate: ISR_SECONDS },
+      ...(options.fresh ? { cache: "no-store" as RequestCache } : { next: { revalidate: ISR_SECONDS } }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) return null;

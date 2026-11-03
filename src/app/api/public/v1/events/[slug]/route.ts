@@ -18,7 +18,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
   return run(async () => {
     const lang = resolveLang(request);
     const { slug } = await params;
-    const event = await getEventBySlug(lang, decodeURIComponent(slug));
+    // API reads are always live; only the pages use the 300 s ISR window.
+    const event = await getEventBySlug(lang, decodeURIComponent(slug), { fresh: true });
     if (!event) {
       throw new PublicApiError(404, "event_not_found", "This event could not be found.");
     }

@@ -21,7 +21,8 @@ export async function GET(request: Request) {
   return run(async () => {
     const lang = resolveLang(request);
     const status = new URL(request.url).searchParams.get("status")?.toLowerCase() ?? "all";
-    const { upcoming, past, version, generatedAt } = await getEventLists(lang);
+    // API reads are always live; only the pages use the 300 s ISR window.
+    const { upcoming, past, version, generatedAt } = await getEventLists(lang, { fresh: true });
     const items = status === "upcoming" ? upcoming : status === "past" ? past : [...upcoming, ...past];
     return jsonResponse(
       withMeta(

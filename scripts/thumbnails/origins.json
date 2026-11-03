@@ -1,0 +1,63 @@
+{
+  "_comment": "Bag data for the event poster. Colours are sampled from each product's real label artwork; name/process/notes come from the matching WooCommerce product so the poster cannot drift from the shop.",
+  "brazil": {
+    "country": "Brazil",
+    "region": "Cerrado Mineiro",
+    "variety": "Yellow Catuaí",
+    "process": "Natural",
+    "altitude": "800–1.300m",
+    "notes": [
+      "Dark cherry",
+      "Toffee"
+    ],
+    "label": "#0FB4D8",
+    "labelInk": "#062A33",
+    "labelNote": "rgba(6,42,51,0.78)",
+    "product": "brazil-guima-cafe-rodomunho-32248"
+  },
+  "ethiopia": {
+    "country": "Ethiopia",
+    "region": "Yirgacheffe",
+    "variety": "Heirloom",
+    "process": "Washed",
+    "altitude": "1.700–2.000m",
+    "notes": [
+      "Apricot",
+      "Lime"
+    ],
+    "label": "#E8D71B",
+    "labelInk": "#2A2400",
+    "labelNote": "rgba(42,36,0,0.78)",
+    "product": "ethiopia"
+  },
+  "peru": {
+    "country": "Peru",
+    "region": "Cajamarca · T2722 Gesha",
+    "variety": "T2722 Gesha",
+    "process": "Honey",
+    "altitude": "1.850–1.900m",
+    "notes": [
+      "Peach",
+      "Frangipani"
+    ],
+    "label": "#D98A80",
+    "labelInk": "#2A1108",
+    "labelNote": "rgba(42,17,8,0.78)",
+    "product": "peru-cajamarca-gesha-honey"
+  },
+  "colombia": {
+    "country": "Colombia",
+    "region": "Cauca · Gesha + Castillo",
+    "variety": "50% Gesha + Castillo",
+    "process": "Washed",
+    "altitude": "1.800–2.000m",
+    "notes": [
+      "Lychee",
+      "Peach jelly"
+    ],
+    "label": "#4F87C7",
+    "labelInk": "#FFF6E4",
+    "labelNote": "rgba(255,246,228,0.82)",
+    "product": "colombia-cauca-jelly-lychee"
+  }
+}

@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="vi" data-format="square">
+<head>
+<meta charset="utf-8">
+<title>EPIC event poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;600&display=swap&subset=vietnamese" rel="stylesheet">
+<style>
+  :root {
+    --kraft: #faf7f2;
+    --ink: #1a1512;
+    --orange: #c2410c;
+    --orange-light: #f6c9a4;
+    --panel-body: #cfc6b8;
+    --muted: #9c9184;
+
+    --w: 1200px;
+    --h: 1200px;
+    --pad: 64px;
+    --safe-bottom: 0px;
+
+    --h1: 118px;
+    --sub: 28px;
+    --bag-w: 258px;
+    --bag-h: 344px;
+    --bag-gap: 10px;
+    --bag-scale: 1;
+
+    --date: 42px;
+    --venue: 21px;
+    --recur: 16px;
+    --photo-fade: 74%;
+  }
+
+  html[data-format="story"] {
+    --w: 1080px;
+    --h: 1920px;
+    --pad: 56px;
+    --safe-bottom: 200px;
+
+    --h1: 118px;
+    --sub: 27px;
+    --bag-w: 320px;
+    --bag-h: 427px;
+    --bag-gap: 18px;
+    --bag-scale: 1.2;
+
+    --date: 46px;
+    --venue: 22px;
+    --recur: 17px;
+    --photo-fade: 64%;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { background: var(--ink); }
+
+  body {
+    width: var(--w);
+    height: var(--h);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stage {
+    position: relative;
+    width: var(--w);
+    height: var(--h);
+    overflow: hidden;
+    background: var(--ink);
+    isolation: isolate;
+  }
+
+  .photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--photo-position, center 46%);
+    filter: saturate(0.92) contrast(1.04);
+  }
+
+  .veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(20, 16, 13, 0.78) 0%,
+      rgba(20, 16, 13, 0.34) 16%,
+      rgba(20, 16, 13, 0.52) 34%,
+      rgba(22, 18, 15, 0.8) 48%,
+      rgba(26, 21, 18, 0.95) 58%,
+      #1a1512 70%,
+      #1a1512 100%
+    );
+  }
+
+  /* Extra scrim so the headline keeps its contrast over the bright left edge. */
+  .veil::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, rgba(20, 16, 13, 0.55) 0%, rgba(20, 16, 13, 0.16) 42%, rgba(20, 16, 13, 0) 68%);
+  }
+
+  html[data-format="story"] .veil {
+    background: linear-gradient(
+      180deg,
+      rgba(20, 16, 13, 0.72) 0%,
+      rgba(20, 16, 13, 0.22) 18%,
+      rgba(20, 16, 13, 0.58) 36%,
+      rgba(26, 21, 18, 0.96) 48%,
+      #1a1512 56%,
+      #1a1512 100%
+    );
+  }
+
+  .content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    padding: var(--pad);
+    padding-bottom: calc(var(--pad) + var(--safe-bottom));
+  }
+
+  .top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .wm-epic {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: 26px;
+    line-height: 1;
+    letter-spacing: 0.17em;
+    color: var(--kraft);
+  }
+
+  .wm-sub {
+    display: block;
+    margin-top: 6px;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 400;
+    font-size: 8px;
+    letter-spacing: 0.36em;
+    color: var(--kraft);
+    opacity: 0.68;
+  }
+
+  .badge {
+    flex: none;
+    padding: 13px 24px;
+    border-radius: 999px;
+    background: var(--orange);
+    color: var(--kraft);
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 600;
+    font-size: 19px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    box-shadow:
+      0 14px 30px rgba(0, 0, 0, 0.45),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+
+  html[data-format="story"] .badge {
+    padding: 15px 28px;
+    font-size: 21px;
+  }
+
+  .eyebrow {
+    margin-top: 0;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    color: var(--orange-light);
+    opacity: 0.95;
+  }
+
+  h1 {
+    margin-top: 14px;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 400;
+    font-size: var(--h1);
+    line-height: 1.0;
+    letter-spacing: -0.012em;
+    color: var(--kraft);
+  }
+
+  h1 span { display: block; }
+  h1 span + span { color: var(--orange-light); }
+
+  .subline {
+    margin-top: 20px;
+    font-family: "Inter", system-ui, sans-serif;
+    font-weight: 400;
+    font-size: var(--sub);
+    line-height: 1.4;
+    color: var(--panel-body);
+  }
+
+  .bags {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: var(--bag-gap);
+    margin-top: 54px;
+  }
+
+  html[data-format="story"] .bags {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    align-items: flex-end;
+    gap: 18px;
+    margin-top: 60px;
+  }
+
+  .bag {
+    position: relative;
+    flex: none;
+    width: var(--bag-w);
+    height: var(--bag-h);
+    border-radius: 9px;
+    isolation: isolate;
+    background: linear-gradient(100deg, #ffffff 0%, #fdfbf6 44%, #ece5d9 100%);
+    box-shadow:
+      0 26px 52px rgba(0, 0, 0, 0.55),
+      0 2px 6px rgba(0, 0, 0, 0.42),
+      inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+    transform: rotate(var(--rot, 0deg));
+  }
+
+  .bag::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: 9px;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.07) 0%, rgba(0, 0, 0, 0) 12%),
+      linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0) 7%),
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.1) 0%,
+        rgba(0, 0, 0, 0) 13%,
+        rgba(255, 255, 255, 0.42) 50%,
+        rgba(0, 0, 0, 0) 87%,
+        rgba(0, 0, 0, 0.1) 100%
+      );
+    pointer-events: none;
+  }
+
+  .bag::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 1;
+    height: 3.6%;
+    border-radius: 9px 9px 0 0;
+    background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.13) 0 2px, rgba(0, 0, 0, 0) 2px 7px);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .zip,
+  .valve,
+  .label,
+  .stamp { z-index: 2; }
+
+  .zip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 3.2%;
+    height: 7.2%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1.5px dashed rgba(0, 0, 0, 0.38);
+    font-family: "JetBrains Mono", monospace;
+    color: rgba(0, 0, 0, 0.45);
+  }
+
+  .zip b {
+    font-weight: 600;
+    font-size: calc(6.5px * var(--bag-scale));
+    letter-spacing: 0.18em;
+  }
+
+  .valve {
+    position: absolute;
+    top: 20.6%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.16);
+  }
+
+  .bagbrand {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 11.6%;
+    z-index: 2;
+    text-align: center;
+  }
+
+  .bagbrand .b1 {
+    display: block;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: calc(17px * var(--bag-scale));
+    line-height: 1;
+    letter-spacing: 0.2em;
+    color: rgba(0, 0, 0, 0.84);
+  }
+
+  .bagbrand .b2 {
+    display: block;
+    margin-top: calc(2.5px * var(--bag-scale));
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 400;
+    font-size: calc(4.6px * var(--bag-scale));
+    letter-spacing: 0.3em;
+    color: rgba(0, 0, 0, 0.5);
+  }
+
+  .label {
+    position: absolute;
+    left: 5.2%;
+    right: 5.2%;
+    top: 26.5%;
+    height: 54%;
+    padding: calc(12px * var(--bag-scale)) calc(13px * var(--bag-scale));
+    display: flex;
+    flex-direction: column;
+    background: var(--lab);
+    color: var(--lab-ink);
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.08),
+      0 2px 4px rgba(0, 0, 0, 0.12);
+  }
+
+  .seal {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: 5.4%;
+    height: 1px;
+    background: rgba(0, 0, 0, 0.14);
+    z-index: 2;
+  }
+
+  .country {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    font-size: calc(27px * var(--bag-scale));
+    line-height: 1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .region {
+    margin-top: 5px;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 400;
+    font-size: calc(8px * var(--bag-scale));
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.82;
+  }
+
+  .lab-rule {
+    height: 1px;
+    margin: calc(5px * var(--bag-scale)) 0;
+    background: currentColor;
+    opacity: 0.3;
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: calc(2px * var(--bag-scale));
+    font-family: "JetBrains Mono", monospace;
+    font-size: calc(6.8px * var(--bag-scale));
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+  }
+
+  .row { display: flex; gap: calc(6px * var(--bag-scale)); }
+
+  .row b {
+    flex: none;
+    min-width: calc(46px * var(--bag-scale));
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    opacity: 0.6;
+  }
+
+  .row span {
+    flex: 1;
+    text-transform: uppercase;
+    opacity: 0.9;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .notes {
+    margin-top: auto;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 400;
+    font-size: calc(8.5px * var(--bag-scale));
+    line-height: 1.5;
+    color: var(--lab-note);
+  }
+
+  .note { display: flex; gap: 5px; }
+
+  .stamp {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 3.4%;
+    text-align: center;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 400;
+    font-size: calc(6.5px * var(--bag-scale));
+    letter-spacing: 0.13em;
+    color: rgba(0, 0, 0, 0.42);
+  }
+
+  .foot { margin-top: 0; }
+
+  .rule {
+    height: 1px;
+    background: linear-gradient(90deg, var(--orange) 0%, rgba(194, 65, 12, 0.15) 62%, rgba(194, 65, 12, 0) 100%);
+  }
+
+  .date {
+    margin-top: 26px;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 400;
+    font-size: var(--date);
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+    color: var(--kraft);
+  }
+
+  .venue {
+    margin-top: 12px;
+    font-family: "Inter", system-ui, sans-serif;
+    font-weight: 400;
+    font-size: var(--venue);
+    line-height: 1.4;
+    color: var(--panel-body);
+  }
+
+  .recurrence {
+    margin-top: 10px;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 400;
+    font-size: var(--recur);
+    line-height: 1.3;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .cta {
+    margin-top: 18px;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: 0.06em;
+    color: var(--orange-light);
+  }
+
+  html[data-format="story"] .cta {
+    font-size: 26px;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <img class="photo" id="photo" alt="">
+    <div class="veil"></div>
+    <div class="content">
+      <header class="top">
+        <div>
+          <span class="wm-epic">EPIC</span>
+          <span class="wm-sub">COFFEE ROASTER</span>
+        </div>
+        <div class="badge" id="badge"></div>
+      </header>
+
+      <div class="mid">
+        <div class="eyebrow" id="eyebrow"></div>
+        <h1 id="headline"></h1>
+        <p class="subline" id="subline"></p>
+        <div class="bags" id="bags"></div>
+      </div>
+
+      <footer class="foot">
+        <div class="rule"></div>
+        <div class="date" id="date"></div>
+        <div class="venue" id="venue"></div>
+        <div class="recurrence" id="recurrence"></div>
+        <div class="cta" id="cta"></div>
+      </footer>
+    </div>
+  </div>
+
+  <script type="application/json" id="poster-data">__POSTER_DATA__</script>
+  <script>
+    (function () {
+      var data = JSON.parse(document.getElementById("poster-data").textContent);
+      var root = document.documentElement;
+
+      root.setAttribute("data-format", data.format || "square");
+      document.body.style.setProperty("--photo-position", data.photoPosition || "center 46%");
+
+      document.getElementById("photo").src = data.photoUrl;
+      document.getElementById("badge").textContent = data.badge || "";
+      document.getElementById("eyebrow").textContent = data.eyebrow || "";
+      document.getElementById("subline").textContent = data.subline || "";
+      document.getElementById("date").textContent = data.date || "";
+      document.getElementById("venue").textContent = data.venue || "";
+      document.getElementById("recurrence").textContent = data.recurrence || "";
+
+      var cta = document.getElementById("cta");
+      if (data.format === "story" && data.cta) {
+        cta.textContent = data.cta;
+      } else {
+        cta.remove();
+      }
+
+      var headline = document.getElementById("headline");
+      (data.headline || []).forEach(function (line) {
+        var span = document.createElement("span");
+        span.textContent = line;
+        headline.appendChild(span);
+      });
+
+      var rotations = [-2.5, 1.5, -1, 2.5];
+      var zIndex = [1, 3, 2, 4];
+      var bags = document.getElementById("bags");
+
+      (data.origins || []).forEach(function (origin, index) {
+        var bag = document.createElement("div");
+        bag.className = "bag";
+        bag.style.setProperty("--rot", rotations[index % rotations.length] + "deg");
+        bag.style.setProperty("--lab", origin.label);
+        bag.style.setProperty("--lab-ink", origin.labelInk);
+        bag.style.setProperty("--lab-note", origin.labelNote);
+        bag.style.zIndex = String(zIndex[index % zIndex.length]);
+
+        var zip = document.createElement("div");
+        zip.className = "zip";
+        zip.innerHTML = '<b>PULL TAB TO OPEN</b>';
+        bag.appendChild(zip);
+
+        var valve = document.createElement("div");
+        valve.className = "valve";
+        bag.appendChild(valve);
+
+        var brand = document.createElement("div");
+        brand.className = "bagbrand";
+        var brandName = document.createElement("span");
+        brandName.className = "b1";
+        brandName.textContent = "EPIC";
+        var brandSub = document.createElement("span");
+        brandSub.className = "b2";
+        brandSub.textContent = "COFFEE ROASTERS";
+        brand.appendChild(brandName);
+        brand.appendChild(brandSub);
+        bag.appendChild(brand);
+
+        var label = document.createElement("div");
+        label.className = "label";
+
+        var country = document.createElement("div");
+        country.className = "country";
+        country.textContent = origin.country;
+        label.appendChild(country);
+
+        var region = document.createElement("div");
+        region.className = "region";
+        region.textContent = origin.region;
+        label.appendChild(region);
+
+        var rule = document.createElement("div");
+        rule.className = "lab-rule";
+        label.appendChild(rule);
+
+        var rows = document.createElement("div");
+        rows.className = "rows";
+        [
+          ["Process", origin.process],
+          ["Variety", origin.variety],
+          ["Altitude", origin.altitude],
+        ].forEach(function (pair) {
+          var row = document.createElement("div");
+          row.className = "row";
+          var key = document.createElement("b");
+          key.textContent = pair[0];
+          var value = document.createElement("span");
+          value.textContent = pair[1];
+          row.appendChild(key);
+          row.appendChild(value);
+          rows.appendChild(row);
+        });
+        label.appendChild(rows);
+
+        var rule2 = document.createElement("div");
+        rule2.className = "lab-rule";
+        label.appendChild(rule2);
+
+        var notes = document.createElement("div");
+        notes.className = "notes";
+        (origin.notes || []).forEach(function (note) {
+          var row = document.createElement("div");
+          row.className = "note";
+          row.textContent = note;
+          notes.appendChild(row);
+        });
+        label.appendChild(notes);
+
+        bag.appendChild(label);
+
+        var seal = document.createElement("div");
+        seal.className = "seal";
+        bag.appendChild(seal);
+
+        var stamp = document.createElement("div");
+        stamp.className = "stamp";
+        stamp.textContent = "EPIC COFFEE ROASTER · 250G";
+        bag.appendChild(stamp);
+
+        bags.appendChild(bag);
+      });
+    })();
+  </script>
+</body>
+</html>

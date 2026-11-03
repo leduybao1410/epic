@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "thumbnails": "node scripts/thumbnails/render.mjs",
     "test:e2e:coffee-month": "node scripts/e2e/coffee-month.mjs"
   },
   "dependencies": {

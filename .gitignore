@@ -42,3 +42,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# thumbnail renderer scratch (generated HTML + Chrome profiles)
+/scripts/thumbnails/.tmp/
+
+# local render / operation outputs (regenerated, never shipped)
+/outputs/

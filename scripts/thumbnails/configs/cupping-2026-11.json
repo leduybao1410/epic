@@ -1,0 +1,15 @@
+{
+  "slug": "monthly-cupping-session",
+  "basename": "monthly-cupping-2026-11",
+  "photo": "public/assets/pourover.jpg",
+  "photoPosition": "center 46%",
+  "eyebrow": "CUPPING CỘNG ĐỒNG · THÁNG 11",
+  "headline": ["Tham gia cupping", "cùng tụi mình."],
+  "subline": "4 loại cà đặc sản từ 4 quốc gia · hoàn toàn miễn phí",
+  "badge": "FREE TO JOIN",
+  "origins": ["brazil", "ethiopia", "peru", "colombia"],
+  "date": "CN 08.11.2026 · 15:00 – 16:00",
+  "venue": "Epic Coffee · 49 Ngô Thời Nhiệm, Q.3",
+  "recurrence": "Chủ nhật tuần 2 mỗi tháng",
+  "cta": "Đăng ký tại epicroastery.coffee"
+}

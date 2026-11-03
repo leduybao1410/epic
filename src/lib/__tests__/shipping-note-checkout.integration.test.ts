@@ -14,7 +14,17 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 
 const state = vi.hoisted(() => ({
   createOrderInputs: [] as Array<Record<string, unknown>>,
+  orderNotes: [] as Array<{ orderId: number; note: string }>,
+  afterTasks: [] as Array<() => Promise<void> | void>,
+  parallelGate: false,
+  parallelStarted: [] as string[],
+  parallelResolvers: {} as Record<string, (value: unknown) => void>,
   pending: null as Record<string, unknown> | null,
+}));
+
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  after: (task: () => Promise<void> | void) => state.afterTasks.push(task),
 }));
 
 vi.mock("@/lib/turnstile", () => ({
@@ -34,6 +44,9 @@ vi.mock("@/lib/woocommerce", () => ({
     state.createOrderInputs.push(input);
     return { id: 1, number: "9001", status: "processing" };
   },
+  addOrderNote: async (orderId: number, note: string) => {
+    state.orderNotes.push({ orderId, note });
+  },
 }));
 
 vi.mock("@/lib/products", () => ({
@@ -42,8 +55,8 @@ vi.mock("@/lib/products", () => ({
 
 vi.mock("@/lib/cart", () => ({
   InvalidCartError: class InvalidCartError extends Error {},
-  resolveCartLines: async () => [
-    {
+  resolveCartLines: () => {
+    const lines = [{
       bean: { id: 21, name: "Cozy Blend" },
       variationId: undefined,
       quantity: 2,
@@ -53,8 +66,11 @@ vi.mock("@/lib/cart", () => ({
       grindLabel: "Nguyên hạt",
       roastingLabel: "Medium",
       packLabel: "500g",
-    },
-  ],
+    }];
+    if (!state.parallelGate) return Promise.resolve(lines);
+    state.parallelStarted.push("catalog");
+    return new Promise((resolve) => { state.parallelResolvers.catalog = resolve; });
+  },
   cartSubtotal: () => 200000,
   cartWeightGrams: () => 500,
   isBulkFreeShippingEligible: () => false,
@@ -64,12 +80,12 @@ vi.mock("@/lib/cart", () => ({
 vi.mock("@/lib/viettelpost-address", () => ({
   InvalidAddressError: class InvalidAddressError extends Error {},
   UnresolvableAddressError: class UnresolvableAddressError extends Error {},
-  normalizeCheckoutAddress: async () => ({
-    provinceName: "Ho Chi Minh",
-    wardName: "Phường 1",
-    streetAddress: "123 Test Street",
-    vtpProvinceId: 79,
-  }),
+  normalizeCheckoutAddress: () => {
+    const address = { provinceName: "Ho Chi Minh", wardName: "Phường 1", streetAddress: "123 Test Street", vtpProvinceId: 79 };
+    if (!state.parallelGate) return Promise.resolve(address);
+    state.parallelStarted.push("address");
+    return new Promise((resolve) => { state.parallelResolvers.address = resolve; });
+  },
   formatDeliveryAddress: () => "123 Test Street, Phường 1, Ho Chi Minh",
 }));
 
@@ -87,7 +103,11 @@ vi.mock("@/lib/coupon", () => ({
   feeLinesFromQuote: () => [],
 }));
 
-vi.mock("@/lib/auth", () => ({ readSessionCookie: async () => null }));
+vi.mock("@/lib/auth", () => ({ readSessionCookie: () => {
+  if (!state.parallelGate) return Promise.resolve(null);
+  state.parallelStarted.push("session");
+  return new Promise((resolve) => { state.parallelResolvers.session = resolve; });
+} }));
 
 vi.mock("@/lib/attribution", () => ({
   campaignAttributionMetaData: () => [],
@@ -146,10 +166,36 @@ const baseCheckoutBody = {
 
 beforeEach(() => {
   state.createOrderInputs = [];
+  state.orderNotes = [];
+  state.afterTasks = [];
+  state.parallelGate = false;
+  state.parallelStarted = [];
+  state.parallelResolvers = {};
   state.pending = null;
 });
 
 describe("COD checkout carries the shipping note as customer_note", () => {
+  it("starts address, catalog, and session lookups concurrently", async () => {
+    state.parallelGate = true;
+    const pendingResponse = checkoutPOST(jsonRequest("http://localhost/api/checkout", baseCheckoutBody));
+
+    await vi.waitFor(() => expect(state.parallelStarted).toHaveLength(3));
+    expect(state.parallelStarted.sort()).toEqual(["address", "catalog", "session"]);
+
+    state.parallelResolvers.address({
+      provinceName: "Ho Chi Minh", wardName: "Phường 1", streetAddress: "123 Test Street", vtpProvinceId: 79,
+    });
+    state.parallelResolvers.catalog([{
+      bean: { id: 21, name: "Cozy Blend" }, variationId: undefined, quantity: 2,
+      lineTotal: 200000, unitWeightGrams: 250, unitPrice: 100000,
+      grindLabel: "Nguyên hạt", roastingLabel: "Medium", packLabel: "500g",
+    }]);
+    state.parallelResolvers.session(null);
+
+    const res = await pendingResponse;
+    expect(res.status).toBe(200);
+  });
+
   it("sanitizes and passes the note through to createOrder", async () => {
     const res = await checkoutPOST(
       jsonRequest("http://localhost/api/checkout", {
@@ -162,8 +208,16 @@ describe("COD checkout carries the shipping note as customer_note", () => {
 
     expect(state.createOrderInputs).toHaveLength(1);
     const input = state.createOrderInputs[0];
+    expect(input.deferInternalNote).toBe(true);
     expect(input.customerNote).toBe("Gọi trước khi giao ngoài giờ");
     expect(String(input.internalNote)).toContain("Delivery note: Gọi trước khi giao ngoài giờ.");
+    expect(state.orderNotes).toHaveLength(0);
+    expect(state.afterTasks).toHaveLength(1);
+    expect(JSON.stringify(input.metaData)).toContain("ViettelPost — receiver province:");
+
+    await state.afterTasks[0]();
+    expect(state.orderNotes).toHaveLength(1);
+    expect(state.orderNotes[0]).toEqual({ orderId: 1, note: input.internalNote });
   });
 
   it("omits customerNote and the internal note line when no note is sent", async () => {

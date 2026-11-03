@@ -29,13 +29,13 @@ export function EventCard({
 
   return (
     <Link href={localizePath(`/events/${event.slug}`, lang)} className="group block">
-      <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-2xl bg-alt font-mono text-[12px] text-muted">
+      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-alt font-mono text-[12px] text-muted">
         {event.cover_url ? (
           <CmsImage
             src={event.cover_url}
             alt={event.title}
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
           />
         ) : (
           <span>[ {event.title} ]</span>

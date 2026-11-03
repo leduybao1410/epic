@@ -126,13 +126,13 @@ export default async function EventPage({ params }: { params: Promise<{ lang: Lo
       </div>
 
       <div className="px-5 pb-12 md:px-14">
-        <div className="relative flex aspect-[21/9] items-center justify-center overflow-hidden rounded-2xl bg-alt font-mono text-[12px] text-muted">
+        <div className="relative flex aspect-square max-h-[560px] items-center justify-center overflow-hidden rounded-2xl bg-alt font-mono text-[12px] text-muted">
           {event.cover_url ? (
             <CmsImage
               src={event.cover_url}
               alt={event.title}
               sizes="(min-width: 1180px) 1180px, 94vw"
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
               loading="eager"
             />
           ) : (

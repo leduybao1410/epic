@@ -54,6 +54,7 @@
       "success": "Cảm ơn — bạn đã vào danh sách. Theo dõi hộp thư nhé."
     },
     "track": "Tra cứu đơn hàng",
+    "cookieSettings": "Cài đặt cookie",
     "roasteryLabel": "Xưởng rang",
     "cafeLabel": "Quán cà phê",
     "policies": {
@@ -105,6 +106,20 @@
     "news": {
       "title": "Mới nhất từ nhật ký",
       "viewAll": "Xem nhật ký →"
+    },
+    "quickNav": {
+      "label": "Điều hướng nhanh",
+      "coffee": "Cà phê",
+      "events": "Sự kiện",
+      "roastery": "Xưởng rang",
+      "farm": "Nông trại",
+      "cafe": "Quán cà phê"
+    },
+    "events": {
+      "eyebrow": "Lịch sự kiện",
+      "title": "Sự kiện cà phê tại EPIC",
+      "viewAll": "Xem tất cả sự kiện →",
+      "empty": "Chưa có sự kiện nào được công bố — hãy quay lại sau nhé."
     },
     "cafeStrip": {
       "eyebrow": "Quán cà phê · Quận 3",

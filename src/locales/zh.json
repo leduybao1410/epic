@@ -53,6 +53,7 @@
       "success": "谢谢——你已加入名单，请留意收件箱。"
     },
     "track": "查询订单",
+    "cookieSettings": "Cookie 设置",
     "roasteryLabel": "烘焙坊",
     "cafeLabel": "咖啡馆",
     "policies": {
@@ -147,6 +148,20 @@
     "news": {
       "title": "最新日志",
       "viewAll": "阅读日志 →"
+    },
+    "quickNav": {
+      "label": "快速导航",
+      "coffee": "咖啡",
+      "events": "活动",
+      "roastery": "烘焙工坊",
+      "farm": "农场",
+      "cafe": "咖啡馆"
+    },
+    "events": {
+      "eyebrow": "活动日历",
+      "title": "EPIC 咖啡活动",
+      "viewAll": "查看全部活动 →",
+      "empty": "暂无活动公告，敬请稍后查看。"
     },
     "cafeStrip": {
       "eyebrow": "咖啡馆 · Quận 3",

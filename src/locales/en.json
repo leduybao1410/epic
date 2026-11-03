@@ -54,6 +54,7 @@
       "success": "Thanks — you're on the list. Watch your inbox."
     },
     "track": "Track order",
+    "cookieSettings": "Cookie settings",
     "roasteryLabel": "Roastery",
     "cafeLabel": "Café",
     "policies": {
@@ -105,6 +106,20 @@
     "news": {
       "title": "Latest from the journal",
       "viewAll": "Read the journal →"
+    },
+    "quickNav": {
+      "label": "Quick navigation",
+      "coffee": "Coffee",
+      "events": "Events",
+      "roastery": "Roastery",
+      "farm": "Farm",
+      "cafe": "The café"
+    },
+    "events": {
+      "eyebrow": "The calendar",
+      "title": "Coffee events at EPIC",
+      "viewAll": "See all events →",
+      "empty": "No events announced yet — check back soon."
     },
     "cafeStrip": {
       "eyebrow": "The café · Quận 3",

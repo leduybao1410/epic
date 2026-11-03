@@ -4,10 +4,12 @@ import Link from "next/link";
 import { LuPackageSearch } from "react-icons/lu";
 import { getFeaturedProducts, getProducts } from "@/lib/products";
 import { getRecentPosts } from "@/lib/news";
+import { getEventLists } from "@/lib/events";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
 import { BrewMethodShowcase } from "@/components/BrewMethodShowcase";
+import { EventCard } from "@/components/EventCard";
 import { FaqSection } from "@/components/FaqSection";
 import { HomeBrewVideo } from "@/components/HomeBrewVideo";
 import { HomeStoryBand } from "@/components/HomeStoryBand";
@@ -51,12 +53,17 @@ export default async function HomePage({
   // parallel instead of one-after-another, since none depends on another's
   // result. This alone cuts homepage TTFB by roughly the two slowest
   // round-trips that used to run in series.
-  const [featuredBeans, allBeans, recentPosts, faq] = await Promise.all([
+  const [featuredBeans, allBeans, recentPosts, faq, eventLists] = await Promise.all([
     getFeaturedProducts().catch(() => []),
     getProducts({ revalidateSeconds: 60 }).catch(() => []),
     getRecentPosts(lang, 3).catch(() => []),
     loadFaqCatalog(lang),
+    getEventLists(lang).catch(() => null),
   ]);
+
+  // Only the next few upcoming events: the homepage is a doorway into the
+  // calendar, not the calendar itself. Past events stay on /events.
+  const upcomingEvents = (eventLists?.upcoming ?? []).slice(0, 3);
 
   // The hero's signature ticker: the origins actually in the catalog right
   // now (data-driven, so it stays honest), or the three story words when the
@@ -92,6 +99,20 @@ export default async function HomePage({
       alt: tt("home.intro.mosaic.cupAlt", "Pour-over drippers lined up on the café bar"),
       caption: tt("home.intro.mosaic.cup", "Cup"),
     },
+  ];
+
+  // Jump links in the hero. Every target is a section that is always on the
+  // page, so the quick navigation never leads to a dead anchor; the coffee
+  // entry drops out only when the live catalogue is unreachable (that section
+  // renders nothing in that case).
+  const quickNav = [
+    ...(allBeans.length > 0
+      ? [{ href: "#home-coffee-selection", label: tt("home.quickNav.coffee") }]
+      : []),
+    { href: "#home-events", label: tt("home.quickNav.events") },
+    { href: "#home-roastery", label: tt("home.quickNav.roastery") },
+    { href: "#home-farm", label: tt("home.quickNav.farm") },
+    { href: "#home-cafe", label: tt("home.quickNav.cafe") },
   ];
 
   return (
@@ -136,6 +157,27 @@ export default async function HomePage({
               {tt("home.hero.ctaTrack")}
             </TrackedLink>
           </div>
+
+          {/* Quick navigation — the hero's promise, turned into jump links so
+              a first-time visitor can reach the part of the page they came
+              for without scrolling through the story. */}
+          <nav aria-label={tt("home.quickNav.label")} className="mt-10 max-w-[660px]">
+            <div className="font-mono text-[11px] tracking-[0.18em] text-kraft/60 uppercase">
+              {tt("home.quickNav.label")}
+            </div>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {quickNav.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    className="inline-flex items-center rounded-full border border-kraft/25 px-3.5 py-1.5 font-mono text-[11px] tracking-[0.12em] text-kraft/85 uppercase transition-colors hover:border-kraft hover:bg-kraft/10 hover:text-kraft"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
         <div className="relative z-10 border-t border-kraft/15 bg-ink/30 backdrop-blur-sm">
           <Marquee
@@ -200,6 +242,7 @@ export default async function HomePage({
 
       {/* The roastery — first of the three destination bands. */}
       <HomeStoryBand
+        id="home-roastery"
         tone="dark"
         mediaSide="left"
         eyebrow={tt("home.roasteryBand.eyebrow")}
@@ -239,6 +282,7 @@ export default async function HomePage({
       {/* The farm — second destination band, media on the right so the page
           alternates rather than reading as one repeated template. */}
       <HomeStoryBand
+        id="home-farm"
         tone="light"
         mediaSide="right"
         eyebrow={tt("home.farmBand.eyebrow")}
@@ -271,6 +315,40 @@ export default async function HomePage({
         secondaryCta={{ href: path("/roastery"), label: tt("home.farmBand.ctaSecondary") }}
       />
 
+      {/* Events — the next few dates from the administrator-managed calendar.
+          Kept on the page even when the calendar is empty so the hero's quick
+          navigation always has a real target, and so a visitor learns Epic
+          runs events at all. */}
+      <section id="home-events" className="reveal scroll-mt-24 px-5 py-[90px] md:px-14">
+        <div className="mb-9 flex flex-wrap items-baseline justify-between gap-3 border-t border-border pt-[30px]">
+          <div>
+            <div className="font-mono text-[11px] tracking-[0.14em] text-orange-dark uppercase">
+              {tt("home.events.eyebrow")}
+            </div>
+            <h2 className="mt-2 font-display text-[40px] leading-[1.1] font-normal">
+              {tt("home.events.title")}
+            </h2>
+          </div>
+          <Link
+            href={path("/events")}
+            className="text-[14px] tracking-[0.06em] text-orange-dark uppercase hover:text-ink"
+          >
+            {tt("home.events.viewAll")}
+          </Link>
+        </div>
+        {upcomingEvents.length > 0 ? (
+          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3">
+            {upcomingEvents.map((event) => (
+              <EventCard key={event.id} event={event} lang={lang} dict={dict} t={t} />
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-2xl border border-border bg-alt/50 px-6 py-8 text-[15px] leading-[1.7] text-body-muted">
+            {tt("home.events.empty")}
+          </p>
+        )}
+      </section>
+
       {/* Latest from the journal — 3 most recent posts; section is skipped
           entirely if WordPress couldn't be reached, same as the WooCommerce
           sections above. */}
@@ -297,6 +375,7 @@ export default async function HomePage({
           so it carries two doors: the visit page (address, hours, map) and
           the menu. */}
       <HomeStoryBand
+        id="home-cafe"
         tone="dark"
         mediaSide="left"
         eyebrow={tt("home.cafeStrip.eyebrow")}

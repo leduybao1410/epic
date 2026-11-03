@@ -53,6 +53,7 @@
       "success": "Спасибо — вы в списке. Проверьте почту."
     },
     "track": "Отследить заказ",
+    "cookieSettings": "Настройки cookie",
     "roasteryLabel": "Обжарочный цех",
     "cafeLabel": "Кафе",
     "policies": {
@@ -147,6 +148,20 @@
     "news": {
       "title": "Последнее из журнала",
       "viewAll": "Читать журнал →"
+    },
+    "quickNav": {
+      "label": "Быстрый переход",
+      "coffee": "Кофе",
+      "events": "События",
+      "roastery": "Обжарка",
+      "farm": "Ферма",
+      "cafe": "Кафе"
+    },
+    "events": {
+      "eyebrow": "Календарь",
+      "title": "Кофейные события в EPIC",
+      "viewAll": "Все события →",
+      "empty": "Пока событий нет — загляните позже."
     },
     "cafeStrip": {
       "eyebrow": "Кафе · Quận 3",

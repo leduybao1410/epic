@@ -53,6 +53,7 @@
       "success": "ありがとうございます — 登録が完了しました。受信箱をご確認ください。"
     },
     "track": "注文を追跡",
+    "cookieSettings": "Cookie設定",
     "roasteryLabel": "ロースタリー",
     "cafeLabel": "カフェ",
     "policies": {
@@ -147,6 +148,20 @@
     "news": {
       "title": "ジャーナルの最新記事",
       "viewAll": "ジャーナルを読む →"
+    },
+    "quickNav": {
+      "label": "クイックナビ",
+      "coffee": "コーヒー",
+      "events": "イベント",
+      "roastery": "焙煎所",
+      "farm": "農園",
+      "cafe": "カフェ"
+    },
+    "events": {
+      "eyebrow": "カレンダー",
+      "title": "EPICのコーヒーイベント",
+      "viewAll": "すべてのイベント →",
+      "empty": "現在予定されているイベントはありません。またご確認ください。"
     },
     "cafeStrip": {
       "eyebrow": "カフェ · Quận 3",

@@ -30,6 +30,7 @@ export type StoryBandCta = {
  * compete with the hero's own LCP fetch (see PAGESPEED_PLAN.md).
  */
 export function HomeStoryBand({
+  id,
   eyebrow,
   title,
   body,
@@ -41,6 +42,9 @@ export function HomeStoryBand({
   tone = "light",
   mediaSide = "left",
 }: {
+  /** Optional in-page anchor target, so the hero's quick navigation can jump
+   *  straight to this band. */
+  id?: string;
   eyebrow: string;
   title: string;
   body: string;
@@ -55,7 +59,10 @@ export function HomeStoryBand({
   const dark = tone === "dark";
 
   return (
-    <section className={`reveal cv-auto ${dark ? "bg-panel text-kraft" : "bg-alt/60"}`}>
+    <section
+      id={id}
+      className={`reveal cv-auto scroll-mt-24 ${dark ? "bg-panel text-kraft" : "bg-alt/60"}`}
+    >
       <div className="grid grid-cols-1 items-center gap-10 px-5 md:px-14 py-[88px] lg:grid-cols-2 lg:gap-[72px]">
         {/* Media column. On mobile it always stacks first (the photos are
             the point of the section); the left/right swap only kicks in at

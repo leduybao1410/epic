@@ -53,6 +53,7 @@
       "success": "감사합니다 — 구독이 완료되었어요. 받은편지함을 확인하세요."
     },
     "track": "주문 조회",
+    "cookieSettings": "쿠키 설정",
     "roasteryLabel": "로스터리",
     "cafeLabel": "카페",
     "policies": {
@@ -147,6 +148,20 @@
     "news": {
       "title": "저널 최신 글",
       "viewAll": "저널 읽기 →"
+    },
+    "quickNav": {
+      "label": "빠른 이동",
+      "coffee": "커피",
+      "events": "이벤트",
+      "roastery": "로스터리",
+      "farm": "농장",
+      "cafe": "카페"
+    },
+    "events": {
+      "eyebrow": "캘린더",
+      "title": "EPIC 커피 이벤트",
+      "viewAll": "모든 이벤트 보기 →",
+      "empty": "아직 예정된 이벤트가 없습니다. 곧 다시 확인해 주세요."
     },
     "cafeStrip": {
       "eyebrow": "카페 · Quận 3",

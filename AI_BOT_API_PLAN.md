@@ -416,7 +416,7 @@ Existing secrets (`EPIC_SAMPLE_SHARED_SECRET`, `EPIC_WHOLESALE_SHARED_SECRET`,
 
 Implemented in full, with three deliberate deviations from the draft, documented here.
 
-**Website (`website/`)**
+**Website (`Product/website/`)**
 - `src/lib/public-api/core.ts` — envelope, `{error,code}` errors, CORS/`OPTIONS`,
   `lang` resolution, pagination, 10KB JSON body guard, honeypot + client-IP helpers.
 - `src/lib/public-api/coffee.ts` — public `Bean` projection that never emits

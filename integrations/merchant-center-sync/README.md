@@ -47,6 +47,6 @@ account-level steps, not part of running the local tests.
 ## Local checks
 
 Run `node --test integrations/merchant-center-sync/test/mapper.test.cjs` from
-the `website/` directory. The tests exercise product mapping, source-country
+the `Product/website/` directory. The tests exercise product mapping, source-country
 and destination guards, and safe retry/cleanup ordering without contacting
 Google or WooCommerce.

@@ -7,7 +7,7 @@
 #
 # Usage:
 #   ./rotate_epic_secrets.sh            # dry run: print new values + WP commands
-#   ./rotate_epic_secrets.sh --apply    # rewrite website/.env in place
+#   ./rotate_epic_secrets.sh --apply    # rewrite Product/website/.env in place
 #
 # After applying, update the WordPress side using the printed wp-cli commands
 # (or paste each value into the plugin's settings screen).

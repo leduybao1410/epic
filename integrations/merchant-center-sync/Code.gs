@@ -2,7 +2,7 @@
  * Free-listings sync from EPIC's public WooCommerce Store API to Merchant Center.
  *
  * Product URLs and the base price mirror the canonical Product/Offer markup
- * served by website/src/app/[lang]/coffee/[slug]/page.tsx. Pack-size variants
+ * served by Product/website/src/app/[lang]/coffee/[slug]/page.tsx. Pack-size variants
  * are intentionally not split into separate offers: the storefront does not
  * encode a selected pack size in the landing-page URL.
  */

@@ -4,10 +4,10 @@
 Same site, same content: Home, Our Coffee (shop), The Roastery, Café & Menu, Wholesale, Visit, plus Cart/Checkout. This supersedes the **"Warm Editorial"** direction (kraft/cream background, Cormorant Garamond serif, color-coded product tags, flat rectilinear geometry) with a **Minimal Modern** direction: neutral near-white/near-black palette, a single grotesk sans typeface, soft rounded geometry, and flat neutral photography placeholders instead of decorative texture.
 
 ## About This File
-Unlike the original handoff (a standalone `.dc.html` prototype), this direction was designed and implemented **directly in the production codebase** at `website/` (Next.js 16, Tailwind v4, App Router). There is no separate prototype file — the live site *is* the reference. This document records the intent and token values so the pattern can be maintained or extended consistently.
+Unlike the original handoff (a standalone `.dc.html` prototype), this direction was designed and implemented **directly in the production codebase** at `Product/website/` (Next.js 16, Tailwind v4, App Router). There is no separate prototype file — the live site *is* the reference. This document records the intent and token values so the pattern can be maintained or extended consistently.
 
 ## Fidelity
-**High-fidelity, already implemented.** Colors, typography, and component-level radius/spacing described below are live in `website/src`. Copy, product data, cart/checkout logic, i18n, and routing were left untouched — this was a visual-layer restyle, not a content or functionality change.
+**High-fidelity, already implemented.** Colors, typography, and component-level radius/spacing described below are live in `Product/website/src`. Copy, product data, cart/checkout logic, i18n, and routing were left untouched — this was a visual-layer restyle, not a content or functionality change.
 
 ## What Changed From Warm Editorial
 
@@ -19,7 +19,7 @@ Unlike the original handoff (a standalone `.dc.html` prototype), this direction 
 - **Dark sections** (café strip, wholesale contact band, roastery CTA): warm dark brown (`#221a10`/`#2c2519`) → flat near-black (`#121212`/`#1c1c1c`), gradient overlays on hero photography shifted from warm brown rgba to neutral black rgba.
 
 ## Design Tokens
-All defined in `website/src/app/globals.css` under `@theme`, using the **same token names** as before so every component's existing `bg-kraft` / `text-orange` / `border-border`-style className kept working — only the underlying values changed.
+All defined in `Product/website/src/app/globals.css` under `@theme`, using the **same token names** as before so every component's existing `bg-kraft` / `text-orange` / `border-border`-style className kept working — only the underlying values changed.
 
 **Colors**
 - `--color-kraft` (page bg): `#fafaf8`

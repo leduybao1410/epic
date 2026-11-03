@@ -18,15 +18,15 @@ so there's no real shipping cost.
 
 ## Prerequisites
 
-- `npm run dev` already running in `website/` (confirmed — the user has it
+- `npm run dev` already running in `Product/website/` (confirmed — the user has it
   up on `http://localhost:3000`).
 - `jq` installed (`brew install jq` if `which jq` comes back empty).
-- Run everything below from the `website/` directory so `.env` loads
+- Run everything below from the `Product/website/` directory so `.env` loads
   correctly.
 
 ## The script
 
-Save this as `website/scripts/sepay-round-trip-test.sh`, `chmod +x` it, and
+Save this as `Product/website/scripts/sepay-round-trip-test.sh`, `chmod +x` it, and
 run `./scripts/sepay-round-trip-test.sh` (optionally pass a different base
 URL as `$1`, e.g. if testing against a tunnel instead of localhost).
 
@@ -41,7 +41,7 @@ through.
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/.."   # repo root (website/), so .env resolves
+cd "$(dirname "$0")/.."   # repo root (Product/website/), so .env resolves
 set -a
 source .env
 set +a
@@ -213,7 +213,7 @@ echo "(the amount-mismatch test made no order, so there's nothing to clean up fo
    address, and the `_vtp_order_code` / ViettelPost tracking note look right.
 3. Run the cleanup `curl -X DELETE ...` command the script prints, or delete
    the order manually in wp-admin.
-4. If everything passes, update `website/SEPAY_NEXT_STEPS.md` — check off
+4. If everything passes, update `Product/website/SEPAY_NEXT_STEPS.md` — check off
    step 1 in Phase 1, and note that it also covered two of step 3's
    failure-path cases (duplicate webhook, amount mismatch). Step 3 still has
    one more worth doing separately: an expired pending order (needs the ~15 min

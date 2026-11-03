@@ -11,7 +11,7 @@
 #   scripts/convert-pack-sizes.sh          # dry-run
 #   scripts/convert-pack-sizes.sh --apply  # real changes
 set -euo pipefail
-cd "$(dirname "$0")/.."   # repo root (website/), so .env resolves
+cd "$(dirname "$0")/.."   # repo root (Product/website/), so .env resolves
 set -a
 source .env
 set +a

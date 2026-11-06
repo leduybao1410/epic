@@ -11,6 +11,7 @@ import {
 import { COFFEE_MONTH_COUPON_CODE, isCoffeeMonthCampaignActive } from "@/lib/coffee-month-campaign";
 import { ProductsUnavailableError } from "@/lib/products";
 import { sanitizeCampaignAttribution } from "@/lib/attribution";
+import { sanitizePromotionExposure } from "@/lib/promotion";
 import {
   formatDeliveryAddress,
   InvalidAddressError,
@@ -50,6 +51,10 @@ type SepayCheckoutRequestBody = {
   /** Optional customer-typed coupon code — validated/priced here and FROZEN into the pending order; see the coupon-quoting block below and PendingOrderCoupon in lib/pendingOrders.ts. */
   couponCode?: string;
   attribution?: unknown;
+  /** Last promotion seen before checkout — sanitized and frozen into the pending record. */
+  promotion?: unknown;
+  /** Anonymous PostHog distinct id, only present when analytics was consented. */
+  analyticsId?: string;
   turnstileToken?: string;
   /** Locale the customer is checking out in — used to build the gateway's return URLs so SePay sends the browser back to the right language. */
   locale?: string;
@@ -283,6 +288,11 @@ export async function POST(request: Request) {
             }
           : undefined,
       attribution: sanitizeCampaignAttribution(body.attribution),
+      promotion: sanitizePromotionExposure(body.promotion) ?? undefined,
+      analyticsId:
+        typeof body.analyticsId === "string" && /^[A-Za-z0-9-]{8,64}$/.test(body.analyticsId)
+          ? body.analyticsId
+          : undefined,
       lineItems: lines.map((l) => ({
         product_id: l.bean.id,
         variation_id: l.variationId,

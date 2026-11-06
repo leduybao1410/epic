@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { permanentRedirect } from "next/navigation";
 import Script from "next/script";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import "../globals.css";
 import {
   DEFAULT_LOCALE,
@@ -30,7 +29,7 @@ import {
   SITE_KNOWS_ABOUT,
   toJsonLdScript,
 } from "@/lib/seo";
-import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { PostHogAnalytics } from "@/components/PostHogAnalytics";
 import { AnalyticsConsent } from "@/components/AnalyticsConsent";
 import { AttributionCapture } from "@/components/AttributionCapture";
 import { CoffeeMonthPromotionModal } from "@/components/CoffeeMonthPromotionModal";
@@ -291,9 +290,8 @@ export default async function RootLayout({
             </CartProvider>
           </AuthProvider>
         </LocaleProvider>
-        <GoogleAnalytics />
+        <PostHogAnalytics locale={lang} />
         <GoogleCustomerReviewsWidget />
-        <SpeedInsights />
         {/* Subscribe-with-Google publisher SDK — only powers the
             PreferredSourceButton in the footer/article pages, never anything
             above the fold. `lazyOnload` keeps its ~120KB off the critical

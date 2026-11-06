@@ -1,7 +1,8 @@
-import Link from "next/link";
 import { getTranslations, t } from "@/i18n/locales";
 import type { Locale } from "@/i18n/types";
 import { flashSaleBannerHref, type FlashSaleOffer } from "@/lib/flash-sale";
+import { flashSalePromotion } from "@/lib/promotion";
+import { PromotionLink, PromotionSurface } from "@/components/PromotionTracking";
 
 /**
  * Slim, full-width flash-sale strip above the homepage hero.
@@ -42,10 +43,16 @@ export function FlashSaleBanner({
     "{weight}",
     offer.weightLabel,
   );
+  const promotion = flashSalePromotion(offer, "home_top_strip");
 
   return (
-    <div className="bg-orange text-white" data-epic-flash-sale>
-      <Link
+    <PromotionSurface
+      promotion={promotion}
+      className="bg-orange text-white"
+      data-epic-flash-sale
+    >
+      <PromotionLink
+        promotion={promotion}
         href={flashSaleBannerHref(locale, offer)}
         className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-5 py-2.5 text-[13px] leading-tight transition-colors hover:text-kraft md:px-14"
       >
@@ -74,7 +81,7 @@ export function FlashSaleBanner({
         <span className="font-mono text-[11px] tracking-[0.12em] uppercase underline decoration-white/50 underline-offset-4">
           {tt("flashSale.cta", "Shop now")} →
         </span>
-      </Link>
-    </div>
+      </PromotionLink>
+    </PromotionSurface>
   );
 }

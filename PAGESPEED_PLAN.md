@@ -1,4 +1,8 @@
 # EPIC Roastery — Mobile PageSpeed Plan
+> Ghi chú 06/11/2026: `@vercel/speed-insights` đã được gỡ (production chạy trên
+> Vibehost nên script không hoạt động). RUM hiện lấy từ `$web_vitals` của
+> PostHog — xem `PLAN_MONITORING.md`. Các số liệu Lighthouse bên dưới vẫn là
+> baseline lịch sử.
 Report analyzed: https://pagespeed.web.dev/analysis/https-epicroastery-coffee/bab833iv9z?form_factor=mobile
 Captured: Aug 28, 2026, mobile (Moto G Power emulation, Slow 4G, Lighthouse 13.4.1)
 URL tested: https://www.epicroastery.coffee/en

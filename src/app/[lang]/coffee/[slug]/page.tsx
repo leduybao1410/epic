@@ -325,7 +325,7 @@ export default async function ProductDetailPage({
             </div>
 
             <div className="min-w-0 self-start md:pt-2">
-              {lang === "vi" && <CoffeeMonthBanner />}
+              {lang === "vi" && <CoffeeMonthBanner slot="product_banner" />}
               <div className="eyebrow text-orange-dark">{bean.origin}</div>
               <h1 className="mt-3 mb-4 font-display text-[36px] leading-[1.08] font-normal md:text-[44px]">
                 {copy?.name ?? bean.name}

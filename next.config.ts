@@ -1,6 +1,24 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // PostHog's ingest calls include paths that would otherwise get a trailing
+  // slash redirect, which breaks the proxy.
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    return [
+      // Same-origin proxy for PostHog ingest (see src/lib/analytics.ts). Ad
+      // blockers that drop *.posthog.com still let these through, so campaign
+      // impressions and purchases are not silently halved.
+      {
+        source: "/ingest/static/:path*",
+        destination: "https://us-assets.i.posthog.com/static/:path*",
+      },
+      {
+        source: "/ingest/:path*",
+        destination: "https://us.i.posthog.com/:path*",
+      },
+    ];
+  },
   async redirects() {
     return [
       {

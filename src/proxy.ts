@@ -38,5 +38,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next|api|assets|favicon.ico|.*\\..*).*)"],
+  // `ingest` is the PostHog proxy (next.config.ts). It must never be
+  // locale-prefixed, or analytics would be redirected to /vi/ingest/... and drop.
+  matcher: ["/((?!_next|api|assets|ingest|favicon.ico|.*\\..*).*)"],
 };

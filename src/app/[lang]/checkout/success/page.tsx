@@ -11,7 +11,7 @@ import { formatVnd } from "@/lib/currency";
 import { GRIND_OPTIONS, ROASTING_OPTIONS } from "@/lib/data";
 import {
   claimPurchaseEvent,
-  GA_CONSENT_EVENT,
+  ANALYTICS_CONSENT_EVENT,
   hasAnalyticsConsent,
   hasClaimedPurchaseEvent,
   receiptToGaItems,
@@ -19,6 +19,7 @@ import {
   trackPurchase,
 } from "@/lib/analytics";
 import { loadOrderReceipt, type OrderReceipt } from "@/lib/orderReceipt";
+import { readPromotionExposure } from "@/lib/promotion";
 import GoogleCustomerReviewsOptIn from "@/components/GoogleCustomerReviewsOptIn";
 
 export default function CheckoutSuccessPage() {
@@ -58,8 +59,8 @@ function CheckoutSuccessContent() {
     const onConsentChange = (event: Event) => {
       setAnalyticsAllowed((event as CustomEvent<"granted" | "denied">).detail === "granted");
     };
-    window.addEventListener(GA_CONSENT_EVENT, onConsentChange);
-    return () => window.removeEventListener(GA_CONSENT_EVENT, onConsentChange);
+    window.addEventListener(ANALYTICS_CONSENT_EVENT, onConsentChange);
+    return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, onConsentChange);
   }, []);
 
   useEffect(() => {
@@ -106,12 +107,14 @@ function CheckoutSuccessContent() {
       (sum, item) => sum + (item.price ?? 0) * (item.quantity ?? 1),
       0,
     );
+    const exposure = readPromotionExposure();
     const accepted = trackPurchase({
       transactionId: orderNumber,
       value: merchandiseValue,
       shipping: receipt.shippingFee,
       coupon: receipt.couponCodes.join(",") || undefined,
       items: gaItems,
+      promotion: exposure ? { promotion_id: exposure.id, creative_slot: exposure.slot } : null,
     });
     if (accepted) {
       purchaseTrackedRef.current = orderNumber;

@@ -2,11 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { localizePath } from "@/i18n/paths";
 import { useI18n } from "@/i18n/use-locale";
 import type { Locale } from "@/i18n/types";
 import { flashSalePackSizeQuery, type FlashSaleOffer } from "@/lib/flash-sale";
+import { flashSalePromotion, rememberPromotionExposure } from "@/lib/promotion";
+import { trackPromotionDismiss, trackPromotionSelect } from "@/lib/analytics";
+import { trackPromotionViewOnce } from "@/components/PromotionTracking";
 import { setUiOverlayActive } from "@/lib/ui-overlays";
 
 /**
@@ -80,10 +83,18 @@ export function FlashSalePromotionModal({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const shownAtRef = useRef<number | null>(null);
   const { t: tt } = useI18n();
 
   const productHref = `${localizePath(`/coffee/${offer.slug}`, locale)}?${flashSalePackSizeQuery(offer)}`;
   const label = tt("flashSale.popupLabel", "Flash sale offer");
+  const { slug, weightLabel, discountPercent } = offer;
+  const promotion = useMemo(
+    () => flashSalePromotion({ slug, weightLabel, discountPercent }, "home_modal"),
+    // The promotion id only depends on these three fields; keying the memo on
+    // them keeps the open-once effect from restarting on unrelated re-renders.
+    [slug, weightLabel, discountPercent],
+  );
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -95,15 +106,35 @@ export function FlashSalePromotionModal({
       dialog.showModal();
       setUiOverlayActive("flash-sale-promotion", true);
       closeButtonRef.current?.focus();
+      shownAtRef.current = Date.now();
+      trackPromotionViewOnce(promotion);
     }, OPEN_DELAY_MS);
 
     return () => window.clearTimeout(timer);
-  }, [offer]);
+  }, [offer, promotion]);
 
-  function dismiss() {
+  function dismiss(
+    method: "button" | "backdrop" | "escape" = "button",
+    options?: { select?: boolean },
+  ) {
+    const openedAt = shownAtRef.current;
+    if (openedAt) {
+      shownAtRef.current = null;
+      // A click-through is measured as select_promotion; counting it as a
+      // dismissal would double-report the same interaction.
+      if (!options?.select) {
+        trackPromotionDismiss(promotion, method, Date.now() - openedAt);
+      }
+    }
     remember(offer);
     if (dialogRef.current?.open) dialogRef.current.close();
     setUiOverlayActive("flash-sale-promotion", false);
+  }
+
+  function selectOffer() {
+    trackPromotionSelect(promotion);
+    rememberPromotionExposure(promotion);
+    dismiss("button", { select: true });
   }
 
   return (
@@ -112,7 +143,7 @@ export function FlashSalePromotionModal({
       aria-label={label}
       onCancel={(event) => {
         event.preventDefault();
-        dismiss();
+        dismiss("escape");
       }}
       onClose={() => {
         remember(offer);
@@ -120,7 +151,7 @@ export function FlashSalePromotionModal({
       }}
       onClick={(event) => {
         // A click on the backdrop lands on the dialog itself, never on the card.
-        if (event.target === dialogRef.current) dismiss();
+        if (event.target === dialogRef.current) dismiss("backdrop");
       }}
       className="m-auto w-[calc(100%-3rem)] max-w-[440px] overflow-visible bg-transparent p-0 text-ink backdrop:bg-ink/70 backdrop:backdrop-blur-sm"
     >
@@ -129,7 +160,7 @@ export function FlashSalePromotionModal({
         <button
           ref={closeButtonRef}
           type="button"
-          onClick={dismiss}
+          onClick={() => dismiss()}
           aria-label={tt("flashSale.popupClose", "Close offer")}
           className="absolute -top-12 right-0 flex size-10 items-center justify-center !rounded-full rounded-full bg-kraft/95 text-ink shadow-lg transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kraft"
         >
@@ -151,14 +182,14 @@ export function FlashSalePromotionModal({
           <div className="flex items-center gap-3 border-t border-border bg-kraft px-4 py-4">
             <Link
               href={productHref}
-              onClick={dismiss}
+              onClick={selectOffer}
               className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-ink px-5 text-[13px] font-semibold tracking-[0.08em] !text-kraft transition-colors hover:bg-orange-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
             >
               {tt("flashSale.cta", "Shop now")} →
             </Link>
             <button
               type="button"
-              onClick={dismiss}
+              onClick={() => dismiss()}
               className="min-h-11 rounded-full px-4 text-[13px] font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-orange-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
             >
               {tt("flashSale.popupDismiss", "Maybe later")}

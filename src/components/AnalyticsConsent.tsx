@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { useLocale } from "@/context/LocaleContext";
 import {
-  GA_CONSENT_EVENT,
-  GA_CONSENT_OPEN_EVENT,
-  GA_CONSENT_STORAGE_KEY,
-  GA_MEASUREMENT_ID,
+  ANALYTICS_CONSENT_EVENT,
+  ANALYTICS_CONSENT_OPEN_EVENT,
+  ANALYTICS_CONSENT_STORAGE_KEY,
+  POSTHOG_KEY,
   setAnalyticsConsent,
 } from "@/lib/analytics";
 import { setUiOverlayActive } from "@/lib/ui-overlays";
@@ -67,9 +67,9 @@ export function AnalyticsConsent() {
   }, [open]);
 
   useEffect(() => {
-    if (!GA_MEASUREMENT_ID) return;
+    if (!POSTHOG_KEY) return;
     try {
-      const saved = window.localStorage.getItem(GA_CONSENT_STORAGE_KEY);
+      const saved = window.localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY);
       if (saved === "granted" || saved === "denied") return;
     } catch {
       // Keep the prompt visible when browser storage is disabled.
@@ -79,25 +79,25 @@ export function AnalyticsConsent() {
   }, []);
 
   // The persistent entry point lives in the footer now; any surface can reopen
-  // the prompt by dispatching GA_CONSENT_OPEN_EVENT (see openAnalyticsConsent).
+  // the prompt by dispatching ANALYTICS_CONSENT_OPEN_EVENT (see openAnalyticsConsent).
   useEffect(() => {
     const reopen = () => setOpen(true);
-    window.addEventListener(GA_CONSENT_OPEN_EVENT, reopen);
-    return () => window.removeEventListener(GA_CONSENT_OPEN_EVENT, reopen);
+    window.addEventListener(ANALYTICS_CONSENT_OPEN_EVENT, reopen);
+    return () => window.removeEventListener(ANALYTICS_CONSENT_OPEN_EVENT, reopen);
   }, []);
 
   function chooseConsent(next: "granted" | "denied") {
     setAnalyticsConsent(next);
     try {
-      window.localStorage.setItem(GA_CONSENT_STORAGE_KEY, next);
+      window.localStorage.setItem(ANALYTICS_CONSENT_STORAGE_KEY, next);
     } catch {
       // If storage is unavailable, the current choice still applies in memory.
     }
     setOpen(false);
-    window.dispatchEvent(new CustomEvent(GA_CONSENT_EVENT, { detail: next }));
+    window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: next }));
   }
 
-  if (!GA_MEASUREMENT_ID) return null;
+  if (!POSTHOG_KEY) return null;
 
   return (
     <>

@@ -4,6 +4,7 @@ import { verifyInboundWebhook } from "@/lib/sepay";
 import { claimPendingOrder, putCompletedOrder, type PendingOrder } from "@/lib/pendingOrders";
 import { formatVnd } from "@/lib/currency";
 import { campaignAttributionMetaData } from "@/lib/attribution";
+import { promotionMetaData } from "@/lib/promotion";
 import {
   COFFEE_MONTH_COUPON_CODE,
   COFFEE_MONTH_ENDS_AT,
@@ -185,6 +186,10 @@ export async function POST(request: Request) {
             ]
           : []),
         ...campaignAttributionMetaData(pending.attribution),
+        ...promotionMetaData(pending.promotion),
+        ...(pending.analyticsId
+          ? [{ key: "_epic_analytics_id", value: pending.analyticsId }]
+          : []),
       ],
     });
   } catch (err) {

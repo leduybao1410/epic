@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { usePathname } from "next/navigation";
 import type { Bean } from "@/lib/data";
-import { GA_CONSENT_EVENT, beanToGaItem, trackViewItemList } from "@/lib/analytics";
+import { ANALYTICS_CONSENT_EVENT, beanToGaItem, trackViewItemList } from "@/lib/analytics";
 
 /** Measures a product list once it reaches the viewport and only after consent. */
 export function ProductListAnalytics({ beans, listName }: { beans: Bean[]; listName: string }) {
@@ -30,7 +30,7 @@ export function ProductListAnalytics({ beans, listName }: { beans: Bean[]; listN
     const onConsentChange = (event: Event) => {
       if ((event as CustomEvent<"granted" | "denied">).detail === "granted") maybeTrack();
     };
-    window.addEventListener(GA_CONSENT_EVENT, onConsentChange);
+    window.addEventListener(ANALYTICS_CONSENT_EVENT, onConsentChange);
 
     const observer = typeof IntersectionObserver === "undefined"
       ? null
@@ -49,7 +49,7 @@ export function ProductListAnalytics({ beans, listName }: { beans: Bean[]; listN
 
     return () => {
       observer?.disconnect();
-      window.removeEventListener(GA_CONSENT_EVENT, onConsentChange);
+      window.removeEventListener(ANALYTICS_CONSENT_EVENT, onConsentChange);
     };
   }, [beans, key, listName]);
 

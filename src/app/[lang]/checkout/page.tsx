@@ -14,9 +14,10 @@ import { isValidVnPhone } from "@/lib/phone";
 import { SHIPPING_NOTE_MAX_LENGTH } from "@/lib/shippingNote";
 import { GRIND_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
 import { Turnstile } from "@/components/Turnstile";
-import { GA_CONSENT_EVENT, trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout, trackCheckoutError } from "@/lib/analytics";
+import { ANALYTICS_CONSENT_EVENT, trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout, trackCheckoutError, getAnalyticsDistinctId } from "@/lib/analytics";
 import { localizedProductCopy } from "@/lib/product-copy";
 import { readCampaignAttribution } from "@/lib/attribution";
+import { readPromotionExposure } from "@/lib/promotion";
 import { CoffeeMonthBanner } from "@/components/CoffeeMonthBanner";
 import {
   buildReceiptItems,
@@ -179,8 +180,8 @@ export default function CheckoutPage() {
       if ((event as CustomEvent<"granted" | "denied">).detail === "granted") maybeTrack();
     };
     maybeTrack();
-    window.addEventListener(GA_CONSENT_EVENT, onConsentChange);
-    return () => window.removeEventListener(GA_CONSENT_EVENT, onConsentChange);
+    window.addEventListener(ANALYTICS_CONSENT_EVENT, onConsentChange);
+    return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, onConsentChange);
   }, [items]);
 
   // GA4's event value is merchandise only; shipping is reported separately.
@@ -199,8 +200,8 @@ export default function CheckoutPage() {
       if ((event as CustomEvent<"granted" | "denied">).detail === "granted") maybeTrack();
     };
     maybeTrack();
-    window.addEventListener(GA_CONSENT_EVENT, onConsentChange);
-    return () => window.removeEventListener(GA_CONSENT_EVENT, onConsentChange);
+    window.addEventListener(ANALYTICS_CONSENT_EVENT, onConsentChange);
+    return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, onConsentChange);
   }, [appliedCouponCode, coupon, fee, items]);
 
   const cartLines = useMemo(
@@ -408,6 +409,8 @@ export default function CheckoutPage() {
           items: cartLines,
           couponCode: appliedCouponCode || undefined,
           attribution: readCampaignAttribution(),
+          promotion: readPromotionExposure(),
+          analyticsId: getAnalyticsDistinctId() ?? undefined,
           turnstileToken,
           locale,
           shippingNote: shippingNote.trim() || undefined,
@@ -535,7 +538,7 @@ export default function CheckoutPage() {
       <h1 className="mb-10 font-display text-[52px] leading-[1.02] font-normal">
         {t("checkout.title")}
       </h1>
-      {locale === "vi" && <CoffeeMonthBanner />}
+      {locale === "vi" && <CoffeeMonthBanner slot="checkout_banner" />}
 
       {draftRestored && (
         <div className="mb-6 flex max-w-[960px] flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-alt px-4 py-3 text-[13px] text-body-muted">

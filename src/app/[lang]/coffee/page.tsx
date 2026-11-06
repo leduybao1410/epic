@@ -114,7 +114,7 @@ export default async function CoffeePage({
           }}
         />
       )}
-      {lang === "vi" && <CoffeeMonthBanner />}
+      {lang === "vi" && <CoffeeMonthBanner slot="catalog_banner" />}
       <CoffeeShop beans={beans} loadError={loadError} initialQuery={initialQuery} />
       <FaqSection
         eyebrow={t(dict, "faq.eyebrow")}

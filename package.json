@@ -10,12 +10,14 @@
     "test": "vitest run",
     "thumbnails": "node scripts/thumbnails/render.mjs",
     "social-posts": "node scripts/social-posts/render.mjs",
-    "test:e2e:coffee-month": "node scripts/e2e/coffee-month.mjs"
+    "name-cards": "node scripts/name-cards/render.mjs",
+    "test:e2e:coffee-month": "node scripts/e2e/coffee-month.mjs",
+    "publish-post": "node scripts/social-posts/publish.mjs"
   },
   "dependencies": {
-    "@vercel/speed-insights": "^2.0.0",
     "jose": "^5.9.6",
     "next": "16.2.12",
+    "posthog-js": "^1.447.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-icons": "^5.7.0",

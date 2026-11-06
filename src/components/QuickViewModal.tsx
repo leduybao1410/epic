@@ -11,7 +11,7 @@ import { QuantityStepper } from "@/components/QuantityStepper";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
-import { GA_CONSENT_EVENT, beanToGaItem, trackSelectItem, trackUxClick, trackViewItem } from "@/lib/analytics";
+import { ANALYTICS_CONSENT_EVENT, beanToGaItem, trackSelectItem, trackUxClick, trackViewItem } from "@/lib/analytics";
 import { localizedProductCopy } from "@/lib/product-copy";
 import { fetchProductVariations } from "@/lib/product-variations-client";
 import { formatWeight, getPurchaseSummary, resolveProductType } from "@/lib/product-purchase-model";
@@ -137,8 +137,8 @@ export function QuickViewModal({
     const onConsentChange = (event: Event) => {
       if ((event as CustomEvent<"granted" | "denied">).detail === "granted") trackCurrentView();
     };
-    window.addEventListener(GA_CONSENT_EVENT, onConsentChange);
-    return () => window.removeEventListener(GA_CONSENT_EVENT, onConsentChange);
+    window.addEventListener(ANALYTICS_CONSENT_EVENT, onConsentChange);
+    return () => window.removeEventListener(ANALYTICS_CONSENT_EVENT, onConsentChange);
   }, [open, bean, listName, quantity, grind, selectedVariation, roasting, productType, variationStatus]);
 
   useEffect(() => {

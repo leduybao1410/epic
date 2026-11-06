@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
-import { GA_MEASUREMENT_ID, openAnalyticsConsent } from "@/lib/analytics";
+import { POSTHOG_KEY, openAnalyticsConsent } from "@/lib/analytics";
 import { NewsletterSubscribe } from "@/components/NewsletterSubscribe";
 import { PreferredSourceButton } from "@/components/PreferredSourceButton";
 
@@ -70,7 +70,7 @@ export function Footer() {
             {/* Analytics consent entry point. It used to float sticky in the
                 bottom-left corner on every page; living in the footer keeps the
                 choice reachable without a permanent overlay. */}
-            {GA_MEASUREMENT_ID && (
+            {POSTHOG_KEY && (
               <button
                 type="button"
                 onClick={() => openAnalyticsConsent()}

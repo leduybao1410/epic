@@ -1,6 +1,7 @@
 import "server-only";
 import { fetchWithRetry } from "@/lib/httpRetry";
 import type { CampaignAttribution } from "@/lib/attribution";
+import type { PromotionExposure } from "@/lib/promotion";
 
 /**
  * Holds SePay checkout state that must NOT become a WooCommerce order until
@@ -178,6 +179,10 @@ export type PendingOrder = {
   coupon?: PendingOrderCoupon;
   /** Sanitized UTM attribution captured before redirecting to SePay. */
   attribution?: CampaignAttribution;
+  /** Last promotion seen before checkout (sanitized; see src/lib/promotion.ts). */
+  promotion?: PromotionExposure;
+  /** Anonymous PostHog distinct id, only when analytics was consented. */
+  analyticsId?: string;
   lineItems: PendingOrderLineItem[];
   billing: PendingOrderAddress & { email?: string };
   shipping: PendingOrderAddress;

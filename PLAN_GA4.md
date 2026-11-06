@@ -1,5 +1,10 @@
 # Kế hoạch hoàn thiện GA4 cho website EPIC
 
+> **Đã ngừng áp dụng (06/11/2026).** GA4 đã được gỡ khỏi mã nguồn và thay bằng
+> PostHog — xem `PLAN_MONITORING.md`. Tài liệu này giữ lại làm lịch sử quyết
+> định và tham chiếu cho các quy tắc vẫn còn giá trị (consent, không gửi PII,
+> đối soát với WooCommerce, nguyên tắc money/items).
+
 Ngày khảo sát: 07/10/2026; cập nhật triển khai: 08/10/2026. Trạng thái: property riêng đã cấu hình, mã GA4 đã lên preview và build thành công; chưa phát hành production.
 
 Yêu cầu đã chốt: dùng tài khoản Google Analytics và property GA4 riêng do người dùng sở hữu/quản trị. Không dùng Vercel Web Analytics làm hệ thống đo lường của kế hoạch này. Các số liệu Vercel bên dưới chỉ phục vụ kiểm tra chi phí hosting.

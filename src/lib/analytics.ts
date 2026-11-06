@@ -1,32 +1,49 @@
 import type { CartItem } from "@/components/CartContext";
 import type { Bean, GrindType, PackVariation, RoastType } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
+import { readPromotionExposure } from "@/lib/promotion";
 
 /**
- * GA4 (Google Analytics 4) event helpers.
+ * PostHog product analytics.
  *
- * Loader + pageview handling live in src/components/GoogleAnalytics.tsx (the
- * gtag.js snippet is only injected when NEXT_PUBLIC_GA_MEASUREMENT_ID is
- * set, mirroring the Turnstile fail-closed pattern). This module is the
- * typed client-side API the rest of the app calls to fire e-commerce and
- * engagement events. All helpers are no-ops on the server and when the
- * snippet hasn't loaded, so they're safe to call unconditionally.
+ * The event names below are unchanged from the GA4 era on purpose: every
+ * storefront component already calls these helpers, so switching the transport
+ * must not change the measurement contract. PostHog receives the same
+ * e-commerce events (`view_item`, `add_to_cart`, `purchase`, …) plus the
+ * promotion events that GA4 never got (`view_promotion`, `select_promotion`,
+ * `promotion_dismiss`).
+ *
+ * How it loads:
+ *  - Nothing is sent, and posthog-js is never even imported, until the visitor
+ *    accepts analytics. The consent prompt lives in
+ *    src/components/AnalyticsConsent.tsx; the loader lives in
+ *    src/components/PostHogAnalytics.tsx.
+ *  - posthog-js is a dynamic import so its ~150KB never blocks the hero. While
+ *    it downloads, events queue in memory here and flush as soon as the client
+ *    is ready — calls made before consent are dropped, not queued.
+ *  - Requests go through the same-origin `/ingest` rewrite (next.config.ts) so
+ *    ad blockers don't silently remove the site's own analytics.
  *
  * Every price is a raw number in VND (see src/lib/currency.ts) with
- * currency: "VND", per the GA4 e-commerce recommendation schema.
+ * `currency: "VND"`, so the PostHog revenue dashboards can use event revenue.
  */
 
-const configuredMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
-export const GA_MEASUREMENT_ID = /^G-[A-Z0-9]+$/.test(configuredMeasurementId)
-  ? configuredMeasurementId
-  : "";
-export const GA_CONSENT_STORAGE_KEY = "epic.analytics.consent";
-export const GA_CONSENT_EVENT = "epic:analytics-consent-change";
+const configuredKey = process.env.NEXT_PUBLIC_POSTHOG_KEY ?? "";
+/** PostHog public project key — browser-safe by design (write-only ingest). */
+export const POSTHOG_KEY = /^phc_[A-Za-z0-9]+$/.test(configuredKey) ? configuredKey : "";
+/** Same-origin proxy path; next.config.ts forwards it to PostHog US Cloud. */
+export const POSTHOG_HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST || "/ingest";
+/** Human-facing host, used for links from events (not for ingestion). */
+export const POSTHOG_UI_HOST = "https://us.posthog.com";
+
+export const ANALYTICS_CONSENT_STORAGE_KEY = "epic.analytics.consent";
+export const ANALYTICS_CONSENT_EVENT = "epic:analytics-consent-change";
 /** Fired by any surface (e.g. the footer's "Cookie settings" link) that wants
  *  to reopen the consent prompt. The prompt itself lives in
  *  src/components/AnalyticsConsent.tsx and listens for this event, so no
  *  shared React state is needed between distant parts of the layout. */
-export const GA_CONSENT_OPEN_EVENT = "epic:analytics-consent-open";
+export const ANALYTICS_CONSENT_OPEN_EVENT = "epic:analytics-consent-open";
+
 let inMemoryConsent: "granted" | "denied" | null = null;
 
 export function setAnalyticsConsent(choice: "granted" | "denied") {
@@ -34,8 +51,8 @@ export function setAnalyticsConsent(choice: "granted" | "denied") {
 }
 
 export function openAnalyticsConsent(): boolean {
-  if (typeof window === "undefined" || !GA_MEASUREMENT_ID) return false;
-  window.dispatchEvent(new CustomEvent(GA_CONSENT_OPEN_EVENT));
+  if (typeof window === "undefined" || !POSTHOG_KEY) return false;
+  window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_OPEN_EVENT));
   return true;
 }
 
@@ -43,61 +60,130 @@ export function hasAnalyticsConsent(): boolean {
   if (typeof window === "undefined") return false;
   if (inMemoryConsent) return inMemoryConsent === "granted";
   try {
-    return window.localStorage.getItem(GA_CONSENT_STORAGE_KEY) === "granted";
+    return window.localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY) === "granted";
   } catch {
     return false;
   }
 }
 
-/** GA4 e-commerce item object (recommended schema), prices numeric in VND. */
-export type GaItem = {
-  item_id: string;
-  item_name: string;
-  item_variant?: string;
-  price?: number;
-  quantity?: number;
-};
+type QueuedEvent = { name: string; params: Record<string, unknown> };
+type PostHogClient = import("posthog-js").PostHogInterface;
 
-declare global {
-  interface Window {
-    dataLayer?: unknown[];
-    gtag?: (...args: unknown[]) => void;
-    __epicGaConfigured?: string;
+let client: PostHogClient | null = null;
+let loading: Promise<PostHogClient | null> | null = null;
+const pending: QueuedEvent[] = [];
+/** Enough for a burst of clicks during the first paint, small enough to never
+ *  hold an unbounded amount of data if the script is blocked by the network. */
+const MAX_PENDING = 50;
+
+function flushPending(instance: PostHogClient) {
+  while (pending.length > 0) {
+    const next = pending.shift();
+    if (!next) break;
+    instance.capture(next.name, next.params);
   }
 }
 
-/** Prepare Google's standard queue only after consent, before any event is pushed. */
-export function initializeGoogleTag(): boolean {
-  if (typeof window === "undefined" || !GA_MEASUREMENT_ID || !hasAnalyticsConsent()) return false;
-  // Keep events in Google's standard queue while the lazy-loaded script is
-  // still downloading. Calls made before consent are never queued.
-  window.dataLayer = window.dataLayer ?? [];
-  // Match Google's gtag bootstrap queue format (`dataLayer.push(arguments)`).
-  window.gtag = window.gtag ?? function gtag() {
-    // eslint-disable-next-line prefer-rest-params
-    window.dataLayer?.push(arguments);
-  };
-  if (window.__epicGaConfigured !== GA_MEASUREMENT_ID) {
-    window.gtag("consent", "default", {
-      analytics_storage: "granted",
-      ad_storage: "denied",
-      ad_user_data: "denied",
-      ad_personalization: "denied",
+function loadClient(): Promise<PostHogClient | null> {
+  if (loading) return loading;
+  loading = import("posthog-js")
+    .then(({ default: posthog }) => {
+      posthog.init(POSTHOG_KEY, {
+        api_host: POSTHOG_HOST,
+        ui_host: POSTHOG_UI_HOST,
+        // Pageviews are captured by PostHogAnalytics so campaign parameters can
+        // be sanitized first (see sanitizeCampaignAttribution).
+        capture_pageview: false,
+        capture_pageleave: true,
+        // People profiles only when the visitor signs in; anonymous sessions
+        // stay anonymous rather than minting a profile per browser.
+        person_profiles: "identified_only",
+        persistence: "localStorage+cookie",
+        // Autocapture would collect form field values on checkout/account
+        // pages. The site never sends customer name/phone/address to
+        // analytics, so it stays off and we rely on the explicit events below.
+        autocapture: false,
+        // Session replay would record checkout, account and order pages. Off
+        // until it is configured with masking for input + text.
+        disable_session_recording: true,
+        // Web vitals + page load timings, replacing @vercel/speed-insights.
+        capture_performance: true,
+        cross_subdomain_cookie: false,
+        loaded: (ph) => {
+          client = ph;
+          flushPending(ph);
+        },
+      });
+      // `loaded` is async; capture is safe before it fires because posthog-js
+      // queues internally. Keep a reference so trackPageview can read the id,
+      // and flush now so a click in the same tick isn't held back.
+      client = posthog;
+      flushPending(posthog);
+      return posthog;
+    })
+    .catch(() => {
+      loading = null;
+      return null;
     });
-    window.gtag("js", new Date());
-    window.gtag("config", GA_MEASUREMENT_ID, { send_page_view: false });
-    window.__epicGaConfigured = GA_MEASUREMENT_ID;
-  }
+  return loading;
+}
+
+/** Start posthog-js if (and only if) analytics is configured and consented. */
+export function initializeAnalytics(): boolean {
+  if (typeof window === "undefined" || !POSTHOG_KEY || !hasAnalyticsConsent()) return false;
+  if (client) return true;
+  void loadClient();
   return true;
 }
 
 /** Queue an event and report whether the browser accepted it. */
 export function trackEvent(name: string, params: Record<string, unknown> = {}): boolean {
-  if (!initializeGoogleTag()) return false;
-  const gtag = window.gtag;
-  if (!gtag) return false;
-  gtag("event", name, params);
+  if (!initializeAnalytics()) return false;
+  if (client) client.capture(name, params);
+  else if (pending.length < MAX_PENDING) pending.push({ name, params });
   return true;
+}
+
+/** React to the consent banner: start capturing, or stop and forget. */
+export function applyAnalyticsConsent(granted: boolean) {
+  if (granted) {
+    if (client) client.opt_in_capturing();
+    initializeAnalytics();
+    return;
+  }
+  pending.length = 0;
+  if (client) {
+    client.opt_out_capturing();
+    client.reset();
+  }
+}
+
+/** Anonymous PostHog id for the current browser, or null without consent.
+ *  Stored on the order as `_epic_analytics_id` so a later server-side purchase
+ *  event (Measurement-Protocol equivalent) can join the same session. */
+export function getAnalyticsDistinctId(): string | null {
+  if (!POSTHOG_KEY || !hasAnalyticsConsent()) return null;
+  return client?.get_distinct_id() ?? null;
+}
+
+export function resetAnalytics() {
+  client?.reset();
+}
+
+/** One pageview per route change — the single source, since the SDK's
+ *  automatic pageview capture is disabled. */
+export function trackPageview(input: {
+  pathname: string;
+  pageLocation: string;
+  title: string;
+  locale?: string;
+}): boolean {
+  return trackEvent("$pageview", {
+    $current_url: input.pageLocation,
+    page_path: input.pathname,
+    page_title: input.title,
+    ...(input.locale ? { site_locale: input.locale } : {}),
+  });
 }
 
 export function trackUxClick(
@@ -122,13 +208,25 @@ export function trackCheckoutError(
  */
 type VariationLike = Pick<PackVariation, "variationId" | "weightLabel" | "price" | "weightGrams">;
 
+/** PostHog event item shape (the historical name `GaItem` is kept as an alias
+ *  so existing imports keep working after the GA4 removal). */
+export type AnalyticsItem = {
+  item_id: string;
+  item_name: string;
+  item_variant?: string;
+  price?: number;
+  quantity?: number;
+};
+
+export type GaItem = AnalyticsItem;
+
 export function beanToGaItem(
   bean: Bean,
   quantity?: number,
   grind?: GrindType,
   variation?: VariationLike | null,
   roasting?: RoastType,
-): GaItem {
+): AnalyticsItem {
   const variant = variation ?? null;
   const variantParts = [variant?.weightLabel, grind, roasting].filter(Boolean).join(" · ");
   return {
@@ -140,11 +238,11 @@ export function beanToGaItem(
   };
 }
 
-export function cartLineToGaItem(item: CartItem): GaItem {
+export function cartLineToGaItem(item: CartItem): AnalyticsItem {
   return beanToGaItem(item.bean, item.quantity, item.grind, item.variation, item.roasting);
 }
 
-export function cartToGaItems(items: CartItem[]): GaItem[] {
+export function cartToGaItems(items: CartItem[]): AnalyticsItem[] {
   return items.map(cartLineToGaItem);
 }
 
@@ -158,18 +256,29 @@ export function cartValue(items: CartItem[]): number {
 
 // --- E-commerce funnel -----------------------------------------------------
 
-export function trackViewItemList(items: GaItem[], listName?: string) {
+/** Any exposure recorded earlier in this browser is attached to the rest of
+ *  the funnel, so PostHog can break down carts, checkouts and purchases by the
+ *  promotion that brought the visitor in. */
+function withPromotion(): Record<string, unknown> {
+  const exposure = readPromotionExposure();
+  return exposure
+    ? { promotion_id: exposure.id, creative_slot: exposure.slot }
+    : {};
+}
+
+export function trackViewItemList(items: AnalyticsItem[], listName?: string) {
   return trackEvent("view_item_list", { item_list_name: listName, items });
 }
 
-export function trackSelectItem(item: GaItem, listName?: string) {
+export function trackSelectItem(item: AnalyticsItem, listName?: string) {
   return trackEvent("select_item", { item_list_name: listName, items: [item] });
 }
 
-export function trackViewItem(item: GaItem) {
+export function trackViewItem(item: AnalyticsItem) {
   return trackEvent("view_item", {
     currency: "VND",
     value: (item.price ?? 0) * (item.quantity ?? 1),
+    ...withPromotion(),
     items: [item],
   });
 }
@@ -178,6 +287,7 @@ export function trackAddToCart(item: CartItem) {
   return trackEvent("add_to_cart", {
     currency: "VND",
     value: lineValue(item),
+    ...withPromotion(),
     items: [cartLineToGaItem(item)],
   });
 }
@@ -194,6 +304,7 @@ export function trackBeginCheckout(items: CartItem[]) {
   return trackEvent("begin_checkout", {
     currency: "VND",
     value: cartValue(items),
+    ...withPromotion(),
     items: cartToGaItems(items),
   });
 }
@@ -209,6 +320,7 @@ export function trackAddShippingInfo(
     value: Math.max(0, cartValue(items) - discountAmount),
     shipping_tier: shippingTier,
     coupon,
+    ...withPromotion(),
     items: cartToGaItems(items),
   });
 }
@@ -224,6 +336,7 @@ export function trackAddPaymentInfo(
     value: Math.max(0, cartValue(items) - discountAmount),
     payment_type: paymentType,
     coupon,
+    ...withPromotion(),
     items: cartToGaItems(items),
   });
 }
@@ -234,12 +347,14 @@ export function trackPurchase({
   shipping,
   coupon,
   items,
+  promotion,
 }: {
   transactionId: string;
   value: number;
   shipping?: number;
   coupon?: string;
-  items: GaItem[];
+  items: AnalyticsItem[];
+  promotion?: { promotion_id: string; creative_slot: string } | null;
 }) {
   return trackEvent("purchase", {
     currency: "VND",
@@ -247,6 +362,9 @@ export function trackPurchase({
     value,
     shipping,
     coupon,
+    ...(promotion
+      ? { promotion_id: promotion.promotion_id, creative_slot: promotion.creative_slot }
+      : withPromotion()),
     items,
   });
 }
@@ -267,7 +385,7 @@ export function receiptToGaItems(
   cartItems: CartItem[],
   subtotal: number,
   discountAmount: number,
-): GaItem[] {
+): AnalyticsItem[] {
   const ratio = subtotal > 0 ? Math.max(0, subtotal - discountAmount) / subtotal : 1;
   return receiptItems.map((line) => {
     const cartMatch = cartItems.find((item) =>
@@ -313,17 +431,61 @@ export function claimPurchaseEvent(transactionId: string): boolean {
   }
 }
 
+// --- Promotion / campaign --------------------------------------------------
+
+/**
+ * Promotion identity is shared by the banner strip, the popup and the order
+ * meta, so a click and the order it produces carry the same id. The shape
+ * lives in src/lib/promotion.ts; this module only knows how to report it.
+ */
+export type PromotionRef = {
+  id: string;
+  name: string;
+  creative: string;
+  slot: string;
+};
+
+function promotionParams(promotion: PromotionRef) {
+  return {
+    promotion_id: promotion.id,
+    promotion_name: promotion.name,
+    creative_name: promotion.creative,
+    creative_slot: promotion.slot,
+  };
+}
+
+export function trackPromotionView(promotion: PromotionRef) {
+  return trackEvent("view_promotion", promotionParams(promotion));
+}
+
+export function trackPromotionSelect(promotion: PromotionRef, items?: AnalyticsItem[]) {
+  return trackEvent("select_promotion", {
+    ...promotionParams(promotion),
+    ...(items && items.length > 0 ? { items } : {}),
+  });
+}
+
+export function trackPromotionDismiss(
+  promotion: PromotionRef,
+  dismissMethod: "button" | "backdrop" | "escape" | "auto",
+  timeVisibleMs: number,
+) {
+  return trackEvent("promotion_dismiss", {
+    ...promotionParams(promotion),
+    dismiss_method: dismissMethod,
+    time_visible_ms: Math.max(0, Math.round(timeVisibleMs)),
+  });
+}
+
+export function trackPromotionSuppressed(promotion: PromotionRef, reason: "frequency_cap" | "out_of_stock") {
+  return trackEvent("promotion_suppressed", {
+    ...promotionParams(promotion),
+    reason,
+  });
+}
+
 // --- Engagement ------------------------------------------------------------
 
 export function trackLead(leadType: string, extra: Record<string, unknown> = {}) {
-  trackEvent("generate_lead", { lead_type: leadType, ...extra });
-}
-
-/** Core Web Vitals as GA4 events (non_interaction so they don't count as bounces). */
-export function trackWebVitals(metric: { name: string; value: number; id: string }) {
-  trackEvent(metric.name, {
-    value: Math.round(metric.name === "CLS" ? metric.value * 1000 : metric.value),
-    event_label: metric.id,
-    non_interaction: true,
-  });
+  return trackEvent("generate_lead", { lead_type: leadType, ...extra });
 }

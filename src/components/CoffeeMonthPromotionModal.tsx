@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useCoffeeMonthRefresh } from "@/hooks/useCoffeeMonthRefresh";
 import { shouldShowCoffeeMonthPromotion } from "@/lib/coffee-month-campaign";
+import { coffeeMonthPromotion, rememberPromotionExposure } from "@/lib/promotion";
+import { trackPromotionDismiss, trackPromotionSelect } from "@/lib/analytics";
+import { trackPromotionViewOnce } from "@/components/PromotionTracking";
 import { setUiOverlayActive } from "@/lib/ui-overlays";
 
 const SEEN_KEY = "epic.coffee_month_2026.promotion_seen";
@@ -36,6 +39,8 @@ export function CoffeeMonthPromotionModal({ locale }: { locale: string }) {
   const campaignRevision = useCoffeeMonthRefresh();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const shownAtRef = useRef<number | null>(null);
+  const promotion = useMemo(() => coffeeMonthPromotion("site_modal"), []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -47,22 +52,47 @@ export function CoffeeMonthPromotionModal({ locale }: { locale: string }) {
         dialog.showModal();
         setUiOverlayActive("coffee-month-promotion", true);
         closeButtonRef.current?.focus();
+        shownAtRef.current = Date.now();
+        trackPromotionViewOnce(promotion);
       }
     } else if (dialog.open) {
       dialog.close();
       setUiOverlayActive("coffee-month-promotion", false);
     }
-  }, [campaignRevision, locale]);
+  }, [campaignRevision, locale, promotion]);
+
+  function finish(method: "button" | "escape" | "auto") {
+    const openedAt = shownAtRef.current;
+    if (openedAt) {
+      shownAtRef.current = null;
+      trackPromotionDismiss(promotion, method, Date.now() - openedAt);
+    }
+    rememberPromotion();
+    if (dialogRef.current?.open) dialogRef.current.close();
+    setUiOverlayActive("coffee-month-promotion", false);
+  }
 
   function dismiss() {
+    finish("button");
+  }
+
+  function selectCoffee() {
+    trackPromotionSelect(promotion);
+    rememberPromotionExposure(promotion);
+    shownAtRef.current = null;
     rememberPromotion();
-    if (dialogRef.current?.open) {
-      dialogRef.current.close();
-    }
+    if (dialogRef.current?.open) dialogRef.current.close();
     setUiOverlayActive("coffee-month-promotion", false);
   }
 
   function handleClose() {
+    // onClose also fires for programmatic closes (campaign ended mid-session):
+    // those are reported as "auto" so the dismissal rate stays honest.
+    if (shownAtRef.current) {
+      const openedAt = shownAtRef.current;
+      shownAtRef.current = null;
+      trackPromotionDismiss(promotion, "auto", Date.now() - openedAt);
+    }
     rememberPromotion();
     setUiOverlayActive("coffee-month-promotion", false);
   }
@@ -74,7 +104,7 @@ export function CoffeeMonthPromotionModal({ locale }: { locale: string }) {
       aria-describedby="coffee-month-promotion-description"
       onCancel={(event) => {
         event.preventDefault();
-        dismiss();
+        finish("escape");
       }}
       onClose={handleClose}
       className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-[560px] overflow-y-auto rounded-[26px] border border-white/80 bg-kraft p-0 text-ink shadow-2xl backdrop:bg-ink/70 backdrop:backdrop-blur-sm"
@@ -130,7 +160,7 @@ export function CoffeeMonthPromotionModal({ locale }: { locale: string }) {
         <div className="relative mt-6 grid gap-3 sm:grid-cols-[1fr_auto]">
           <Link
             href="/vi/coffee"
-            onClick={dismiss}
+            onClick={selectCoffee}
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-6 text-center text-[13px] font-semibold tracking-[0.08em] !text-kraft transition-colors hover:bg-orange-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
           >
             CHỌN CÀ PHÊ EPIC

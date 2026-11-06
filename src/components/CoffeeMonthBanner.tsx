@@ -2,13 +2,18 @@
 
 import { isCoffeeMonthCampaignActive } from "@/lib/coffee-month-campaign";
 import { useCoffeeMonthRefresh } from "@/hooks/useCoffeeMonthRefresh";
+import { coffeeMonthPromotion, type PromotionSlot } from "@/lib/promotion";
+import { PromotionSurface } from "@/components/PromotionTracking";
 
-export function CoffeeMonthBanner() {
+/** Inline campaign banner. The slot is passed in so the same copy on the
+ *  catalog, a product page and checkout is reported separately. */
+export function CoffeeMonthBanner({ slot = "catalog_banner" }: { slot?: PromotionSlot }) {
   useCoffeeMonthRefresh();
   if (!isCoffeeMonthCampaignActive()) return null;
 
   return (
-    <div
+    <PromotionSurface
+      promotion={coffeeMonthPromotion(slot)}
       role="status"
       className="mb-6 rounded-xl border border-orange/30 bg-[#f4e8db] px-4 py-3 text-[13px] leading-relaxed text-ink"
     >
@@ -17,6 +22,6 @@ export function CoffeeMonthBanner() {
       </span>
       <span className="mx-2 text-orange-dark" aria-hidden="true">·</span>
       Freeship mọi đơn toàn quốc, không cần mã — đến hết 31/10.
-    </div>
+    </PromotionSurface>
   );
 }

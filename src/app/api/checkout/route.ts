@@ -31,6 +31,7 @@ import { readSessionCookie } from "@/lib/auth";
 import { isValidVnPhone } from "@/lib/phone";
 import { sanitizeShippingNote } from "@/lib/shippingNote";
 import { campaignAttributionMetaData } from "@/lib/attribution";
+import { promotionMetaData } from "@/lib/promotion";
 import { COFFEE_MONTH_COUPON_CODE, isCoffeeMonthCampaignActive } from "@/lib/coffee-month-campaign";
 import { DEFAULT_LOCALE, isSupportedLocale } from "@/i18n/paths";
 import {
@@ -62,6 +63,10 @@ type CheckoutRequestBody = {
   /** Optional customer-typed coupon code — re-validated and re-priced here, never trusted from an earlier /api/coupon/quote call. */
   couponCode?: string;
   attribution?: unknown;
+  /** Last promotion this browser saw (sanitized server-side in src/lib/promotion.ts). */
+  promotion?: unknown;
+  /** Anonymous PostHog distinct id, only present when analytics was consented. */
+  analyticsId?: string;
   turnstileToken?: string;
   /** Storefront locale the customer checked out in — persisted on the order so customer emails/notes can match it. */
   locale?: string;
@@ -99,6 +104,14 @@ async function handleCheckout(request: Request, requestId: string) {
   // confirmation emails (see the WordPress epic-order-emails plugin, which
   // reads the `_epic_locale` order meta). Falls back to the site default.
   const locale = isSupportedLocale(body?.locale) ? body.locale : DEFAULT_LOCALE;
+
+  // Anonymous PostHog id — a random UUID the browser generated after consent,
+  // never customer data. Used to join a future server-side purchase event to
+  // the same person; dropped when the browser sent nothing or something odd.
+  const analyticsId =
+    typeof body?.analyticsId === "string" && /^[A-Za-z0-9-]{8,64}$/.test(body.analyticsId)
+      ? body.analyticsId
+      : null;
 
   // Optional customer delivery note — sanitized to one line and capped at 250
   // chars here, then stored as the order's native `customer_note` (staff see
@@ -364,6 +377,8 @@ async function handleCheckout(request: Request, requestId: string) {
             ]
           : []),
         ...campaignAttributionMetaData(body.attribution),
+        ...promotionMetaData(body.promotion),
+        ...(analyticsId ? [{ key: "_epic_analytics_id", value: analyticsId }] : []),
       ],
       internalNote,
     }));

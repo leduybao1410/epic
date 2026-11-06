@@ -541,6 +541,26 @@ export async function getProductBySlug(
 }
 
 /**
+ * The product behind the homepage flash-sale banner. The homepage is
+ * pre-rendered/incrementally revalidated, so a single transient WooCommerce
+ * failure during that render would cache a banner-less page for every visitor
+ * until the next revalidation — this retries once before giving up. Returns
+ * null only when the catalogue really is unreachable.
+ */
+export async function getFlashSaleProduct(slug: string): Promise<Bean | null> {
+  const options = { revalidateSeconds: 60 };
+  try {
+    return await getProductBySlug(slug, options);
+  } catch {
+    try {
+      return await getProductBySlug(slug, options);
+    } catch {
+      return null;
+    }
+  }
+}
+
+/**
  * Other beans to show on the product detail page — same tag/category as the
  * current one, current product excluded, capped to `limit`. Falls back to
  * any other in-stock products if the tag has nothing else, so the section

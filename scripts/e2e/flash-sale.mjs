@@ -19,9 +19,29 @@ const VARIATION_250G = 436;
 let failures = 0;
 const results = [];
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * The storefront talks to WooCommerce on every uncached render, and a smoke
+ * run fires dozens of those in a few seconds. A 503 there is upstream load,
+ * not a product bug, so retry it briefly instead of failing the case.
+ */
+function isUpstreamBlip(message) {
+  return /503|catalog|ECONN|fetch failed|ETIMEDOUT/i.test(String(message));
+}
+
 async function check(id, description, run) {
   try {
-    const detail = await run();
+    let detail;
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        detail = await run();
+        break;
+      } catch (error) {
+        if (attempt >= 2 || !isUpstreamBlip(error.message)) throw error;
+        await sleep(3000);
+      }
+    }
     results.push({ id, description, ok: true, detail: detail ?? "" });
     console.log(`PASS ${id} ${description}${detail ? ` — ${detail}` : ""}`);
   } catch (error) {
@@ -29,6 +49,8 @@ async function check(id, description, run) {
     results.push({ id, description, ok: false, detail: error.message });
     console.log(`FAIL ${id} ${description} — ${error.message}`);
   }
+  // Keep the run under WooCommerce's comfort zone.
+  await sleep(700);
 }
 
 async function get(path) {
@@ -65,14 +87,29 @@ const LOCALES = [
 console.log(`Flash-sale smoke test against ${baseUrl}\n`);
 
 // ── TC-B01..B07: the banner is on the homepage in every locale, with the
-//    promotion facts and an absolute product link.
+//    promotion facts and an absolute product link. The homepage is served
+//    from an ISR cache (s-maxage=60), so right after a deploy one locale can
+//    still serve the previous render for a few seconds — retry before
+//    calling it a failure, and report which cache state answered.
+async function getHomepage(locale) {
+  let last = { response: null, html: "", cache: "" };
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const response = await fetch(new URL(`/${locale}`, baseUrl), { redirect: "manual" });
+    const html = await response.text();
+    last = { response, html, cache: response.headers.get("x-nextjs-cache") ?? "" };
+    if (html.includes("data-epic-flash-sale")) return last;
+    if (attempt < 2) await sleep(5000);
+  }
+  return last;
+}
+
 for (const locale of LOCALES) {
   const { code, sample, cta } = locale;
   await check(
     `TC-B-${code}`,
     `Banner on /${code} (sample pack, CTA, price, absolute link)`,
     async () => {
-      const { response, html } = await get(`/${code}`);
+      const { response, html, cache } = await getHomepage(code);
       assert.equal(response.status, 200, `HTTP ${response.status}`);
       assert.ok(html.includes("data-epic-flash-sale"), "banner missing");
       assert.ok(html.includes(sample), `missing "${sample}"`);
@@ -84,7 +121,7 @@ for (const locale of LOCALES) {
         html.includes(`href="${ORIGIN}/${code}/coffee/${SLUG}"`),
         "CTA is not the absolute product URL",
       );
-      return "ok";
+      return cache ? `cache ${cache}` : "ok";
     },
   );
 }
@@ -107,7 +144,8 @@ await check("TC-Q-02", "Removed QR asset is gone (404)", async () => {
 //    the remaining stock, and still opens on the 250g bag. Next.js serialises
 //    the client payload with escaped quotes, hence the `\"` sequences.
 await check("TC-P-01", "12g variation is on the product page with sale + regular price", async () => {
-  const { html } = await get(`/vi/coffee/${SLUG}`);
+  const { response, html } = await get(`/vi/coffee/${SLUG}`);
+  assert.equal(response.status, 200, `HTTP ${response.status}`);
   assert.ok(html.includes('variationId\\":880'), "12g variation missing");
   assert.ok(html.includes('price\\":\\"15.000₫'), "sale price missing in payload");
   assert.ok(html.includes('regularPrice\\":\\"50.000₫'), "struck-through price missing");
@@ -115,13 +153,15 @@ await check("TC-P-01", "12g variation is on the product page with sale + regular
 });
 
 await check("TC-P-02", "12g variation reports 10 packs left", async () => {
-  const { html } = await get(`/vi/coffee/${SLUG}`);
+  const { response, html } = await get(`/vi/coffee/${SLUG}`);
+  assert.equal(response.status, 200, `HTTP ${response.status}`);
   assert.ok(html.includes('stockLeft\\":10'), "stockLeft is not 10");
   return "ok";
 });
 
 await check("TC-P-03", "Product page still opens on the 250g bag", async () => {
-  const { html } = await get(`/vi/coffee/${SLUG}`);
+  const { response, html } = await get(`/vi/coffee/${SLUG}`);
+  assert.equal(response.status, 200, `HTTP ${response.status}`);
   const start = html.indexOf('id="product-purchase"');
   assert.ok(start > 0, "purchase panel missing");
   const panel = html.slice(start, start + 2500);

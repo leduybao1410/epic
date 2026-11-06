@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { LuPackageSearch } from "react-icons/lu";
-import { getFeaturedProducts, getProductBySlug, getProducts } from "@/lib/products";
+import { getFeaturedProducts, getFlashSaleProduct, getProducts } from "@/lib/products";
 import { FLASH_SALE_SLUG, resolveFlashSaleOffer } from "@/lib/flash-sale";
 import { localizedProductCopy } from "@/lib/product-copy";
 import { getRecentPosts } from "@/lib/news";
@@ -14,6 +14,7 @@ import { BrewMethodShowcase } from "@/components/BrewMethodShowcase";
 import { EventCard } from "@/components/EventCard";
 import { FaqSection } from "@/components/FaqSection";
 import { FlashSaleBanner } from "@/components/FlashSaleBanner";
+import { FlashSalePromotionModal } from "@/components/FlashSalePromotionModal";
 import { HomeBrewVideo } from "@/components/HomeBrewVideo";
 import { HomeStoryBand } from "@/components/HomeStoryBand";
 import { Marquee } from "@/components/Marquee";
@@ -62,7 +63,7 @@ export default async function HomePage({
     getRecentPosts(lang, 3).catch(() => []),
     loadFaqCatalog(lang),
     getEventLists(lang).catch(() => null),
-    getProductBySlug(FLASH_SALE_SLUG, { revalidateSeconds: 60 }).catch(() => null),
+    getFlashSaleProduct(FLASH_SALE_SLUG),
   ]);
 
   // Only renders while WooCommerce actually has the promoted sample pack on
@@ -134,6 +135,17 @@ export default async function HomePage({
           are gone (see resolveFlashSaleOffer). */}
       {flashSaleOffer && (
         <FlashSaleBanner offer={flashSaleOffer} productName={flashSaleName} locale={lang} />
+      )}
+
+      {/* Same offer as a one-a-day popup. Kept on the homepage, where the
+          offer is already resolved for the banner, instead of making every
+          page in the layout pay for a WooCommerce round-trip. */}
+      {flashSaleOffer && (
+        <FlashSalePromotionModal
+          offer={flashSaleOffer}
+          productName={flashSaleName}
+          locale={lang}
+        />
       )}
 
       {/* Hero — full-bleed and cinematic, with the origins ticker fused to

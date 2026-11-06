@@ -201,6 +201,36 @@ export function defaultPackVariation<T extends { inStock: boolean; weightGrams: 
 }
 
 /**
+ * Query-string parameter a product link can carry to open the page on a
+ * specific pack instead of the default bag — used by the flash-sale popup,
+ * whose offer is the 12g sample, so "Shop now" must land on 12g and not on
+ * the 250g default. Accepts what a human would write in a URL
+ * (`12g`, `250 g`, `1kg`) as well as a bare gram count (`12`).
+ */
+export const PACK_SIZE_PARAM = "package-size";
+
+/**
+ * The pack a URL asked for, or null when the parameter is absent, unreadable,
+ * not one of this product's packs, or no longer in stock. Returning null
+ * rather than the closest match is deliberate: a link that names a pack the
+ * shopper cannot buy should fall back to `defaultPackVariation`'s normal
+ * behaviour instead of silently opening on some other size.
+ */
+export function packVariationFromSizeParam<
+  T extends { inStock: boolean; weightGrams: number; weightLabel: string },
+>(variations: T[], raw: string | string[] | null | undefined): T | null {
+  const value = (Array.isArray(raw) ? raw[0] : raw)?.trim().toLowerCase();
+  if (!value) return null;
+
+  const grams = parseWeightLabelToGrams(value)
+    ?? (/^\d+(?:\.\d+)?$/.test(value) ? Math.round(Number.parseFloat(value)) : null);
+  const match = grams != null
+    ? variations.find((v) => v.weightGrams === grams && v.inStock)
+    : variations.find((v) => v.weightLabel.trim().toLowerCase() === value && v.inStock);
+  return match ?? null;
+}
+
+/**
  * The first limited pack (stock-managed variation) whose requested quantity
  * exceeds what is left, or null when every line fits. Requests are merged by
  * variation id first, so splitting the same pack across two grinds — or two

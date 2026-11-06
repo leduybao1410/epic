@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { defaultPackVariation, findOverRequestedPack } from "@/lib/data";
+import { defaultPackVariation, findOverRequestedPack, packVariationFromSizeParam } from "@/lib/data";
 import type { PackVariation } from "@/lib/data";
-import { FLASH_SALE_SLUG, flashSaleProductUrl, resolveFlashSaleOffer } from "@/lib/flash-sale";
+import {
+  FLASH_SALE_SLUG,
+  flashSalePackSizeQuery,
+  flashSaleProductUrl,
+  resolveFlashSaleOffer,
+} from "@/lib/flash-sale";
 
 function pack(overrides: Partial<PackVariation> & Pick<PackVariation, "variationId" | "weightGrams">): PackVariation {
   const { variationId, weightGrams, ...rest } = overrides;
@@ -97,6 +102,47 @@ describe("flashSaleProductUrl", () => {
     expect(flashSaleProductUrl("ja", "another-coffee")).toBe(
       "https://epicroastery.coffee/ja/coffee/another-coffee",
     );
+  });
+});
+
+describe("flashSalePackSizeQuery", () => {
+  it("names the promoted pack so the CTA opens on it", () => {
+    const offer = resolveFlashSaleOffer({ slug: FLASH_SALE_SLUG, variations: [sampleOnSale] });
+    expect(offer).not.toBeNull();
+    expect(flashSalePackSizeQuery(offer!)).toBe("package-size=12g");
+  });
+});
+
+describe("packVariationFromSizeParam", () => {
+  const bags = [
+    pack({ variationId: 880, weightGrams: 12, weightLabel: "12g" }),
+    pack({ variationId: 436, weightGrams: 250, weightLabel: "250g" }),
+    pack({ variationId: 500, weightGrams: 1000, weightLabel: "1kg" }),
+  ];
+
+  it("selects the pack a campaign link names, in every form a URL may use", () => {
+    expect(packVariationFromSizeParam(bags, "12g")?.variationId).toBe(880);
+    expect(packVariationFromSizeParam(bags, "12")?.variationId).toBe(880);
+    expect(packVariationFromSizeParam(bags, " 250 G ")?.variationId).toBe(436);
+    expect(packVariationFromSizeParam(bags, "1kg")?.variationId).toBe(500);
+    expect(packVariationFromSizeParam(bags, "1000")?.variationId).toBe(500);
+    expect(packVariationFromSizeParam(bags, ["12g", "250g"])?.variationId).toBe(880);
+  });
+
+  it("falls back to the default pack when the parameter is absent or unusable", () => {
+    expect(packVariationFromSizeParam(bags, null)).toBeNull();
+    expect(packVariationFromSizeParam(bags, undefined)).toBeNull();
+    expect(packVariationFromSizeParam(bags, "")).toBeNull();
+    expect(packVariationFromSizeParam(bags, "999g")).toBeNull();
+    expect(packVariationFromSizeParam([], "12g")).toBeNull();
+  });
+
+  it("ignores a pack that is out of stock", () => {
+    const soldOut = [
+      pack({ variationId: 880, weightGrams: 12, weightLabel: "12g", inStock: false }),
+      pack({ variationId: 436, weightGrams: 250, weightLabel: "250g" }),
+    ];
+    expect(packVariationFromSizeParam(soldOut, "12g")).toBeNull();
   });
 });
 

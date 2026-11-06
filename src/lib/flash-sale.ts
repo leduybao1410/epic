@@ -1,4 +1,4 @@
-import type { PackVariation } from "@/lib/data";
+import { PACK_SIZE_PARAM, type PackVariation } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
 
 /**
@@ -30,6 +30,16 @@ export const SITE_ORIGIN = "https://epicroastery.coffee";
  *  the QR code encodes. */
 export function flashSaleProductUrl(locale: string, slug: string = FLASH_SALE_SLUG): string {
   return `${SITE_ORIGIN}/${locale}/coffee/${slug}`;
+}
+
+/**
+ * Query string that makes a product link open on the promoted pack, e.g.
+ * `package-size=12g` (see PACK_SIZE_PARAM / packVariationFromSizeParam in
+ * src/lib/data.ts). The popup uses it so "Shop now" lands on the 12g sample
+ * the artwork advertises instead of the page's default 250g bag.
+ */
+export function flashSalePackSizeQuery(offer: Pick<FlashSaleOffer, "weightLabel">): string {
+  return `${PACK_SIZE_PARAM}=${encodeURIComponent(offer.weightLabel)}`;
 }
 
 export type FlashSaleOffer = {

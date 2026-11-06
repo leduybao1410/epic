@@ -6,7 +6,7 @@ import { getProductBySlug, getRelatedProducts, ProductsUnavailableError } from "
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
 import type { Locale } from "@/i18n/types";
-import type { Bean } from "@/lib/data";
+import { PACK_SIZE_PARAM, packVariationFromSizeParam, type Bean } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
 import { absoluteUrl, buildAlternates, buildBreadcrumbListJsonLd, buildOpenGraph, buildTwitter, toJsonLdScript, SITE_NAME, GOOGLE_PRODUCT_TAXONOMY_URL, GOOGLE_PRODUCT_CATEGORY_COFFEE } from "@/lib/seo";
 import { buildProductFaq } from "@/lib/faq";
@@ -220,10 +220,12 @@ function buildProductJsonLd(
 
 export default async function ProductDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ lang: Locale; slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { lang, slug } = await params;
+  const [{ lang, slug }, search] = await Promise.all([params, searchParams]);
   const dict = getTranslations(lang);
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
   const path = (href: string) => localizePath(href, lang);
@@ -244,6 +246,15 @@ export default async function ProductDetailPage({
         { name: copy?.name ?? bean.name, path: `/coffee/${bean.slug}` },
       ]
     : [];
+
+  // A campaign link can name the pack it advertises, e.g. the flash-sale
+  // popup's `/vi/coffee/kenya-kiambu-kiratina?package-size=12g`. Read here on
+  // the server rather than through useSearchParams so the panel's first paint
+  // already has that chip selected (no flash of the 250g default) and no
+  // Suspense boundary is needed around a route that is dynamic anyway
+  // (loadBean is a `cache: "no-store"` catalogue fetch). An unknown or
+  // sold-out size resolves to null, so the page simply keeps its default.
+  const requestedPack = packVariationFromSizeParam(bean?.variations ?? [], search[PACK_SIZE_PARAM]);
 
   return (
     <div>
@@ -342,7 +353,11 @@ export default async function ProductDetailPage({
               )}
 
               <div className="mt-7">
-                <ProductPurchase bean={bean} productName={copy?.name ?? bean.name} />
+                <ProductPurchase
+                  bean={bean}
+                  productName={copy?.name ?? bean.name}
+                  initialVariationId={requestedPack?.variationId ?? null}
+                />
               </div>
 
               {/* Facts */}

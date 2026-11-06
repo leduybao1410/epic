@@ -9,11 +9,12 @@
 ```bash
 cd Product/website
 
-# Kiểm tra 17 case qua HTTP (banner, trang sản phẩm, chặn số lượng) — chỉ đọc,
+# Kiểm tra 20 case qua HTTP (banner, popup, trang sản phẩm, chặn số lượng) — chỉ đọc,
 # không tạo đơn. Mặc định trỏ localhost:3100, truyền URL để chạy trên site thật:
 FLASH_SALE_E2E_URL=https://epicroastery.coffee node scripts/e2e/flash-sale.mjs
 
-# Unit test của logic thuần (cửa hàng giới hạn, URL sản phẩm, quy cách mặc định):
+# Unit test của logic thuần (cửa hàng giới hạn, URL sản phẩm, quy cách mặc định,
+# quy cách chỉ định qua query `?package-size=`):
 npm test
 ```
 
@@ -42,6 +43,14 @@ Ký hiệu: ✅ tự động · ☑️ đã kiểm tra thủ công · ⬜ chưa 
 | TC-Q-01 | Đã bỏ QR | Mở trang chủ | Không còn markup QR (`flash-sale/qr`, `qrAlt`) | `TC-Q-01` | ✅ Pass |
 | TC-Q-02 | Đã bỏ QR | Gọi `/assets/flash-sale/qr-vi.svg` | Trả 404 | `TC-Q-02` | ✅ Pass |
 
+## 2b. Popup khuyến mãi (một lần/ngày)
+
+| ID | Tiền điều kiện | Bước | Kết quả mong đợi | Cách kiểm tra | Kết quả |
+|---|---|---|---|---|---|
+| TC-F-01 | Đang trong thời gian sale | Mở `/vi`, chờ ~1,4s | Popup hiện poster; nút "Mua ngay" trỏ `/vi/coffee/kenya-kiambu-kiratina?package-size=12g` | `TC-F-01` | ✅ Pass |
+| TC-F-02 | Như trên | Bấm "Mua ngay" trên popup | Sang trang chi tiết sản phẩm, chip **12g · 15.000₫** đã chọn sẵn (không phải 250g), giá chính 15.000₫, giá gốc 50.000₫ gạch ngang | `TC-P-08` + trình duyệt | ✅ Pass (SSR) · ⬜ bấm tay |
+| TC-F-03 | Đã xem popup hôm nay | Mở lại `/vi` trong cùng ngày | Popup không hiện lại (localStorage `epic.flash-sale.promotion_seen.<variationId>.<ngày>`) | Trình duyệt | ⬜ |
+
 ## 3. Trang sản phẩm & quick view
 
 | ID | Tiền điều kiện | Bước | Kết quả mong đợi | Cách kiểm tra | Kết quả |
@@ -53,6 +62,9 @@ Ký hiệu: ✅ tự động · ☑️ đã kiểm tra thủ công · ⬜ chưa 
 | TC-P-05 | Như trên | Bấm `+` ở ô số lượng | Dừng ở 10, nút `+` bị vô hiệu hoá, hiện "Chỉ còn 10 gói" | Trình duyệt | ⬜ |
 | TC-P-06 | Như trên | Mở quick view từ thẻ sản phẩm | Mặc định 250g; chọn 12g thì ô số lượng cũng dừng ở 10 | Trình duyệt | ⬜ |
 | TC-P-07 | Như trên | Đang để số lượng 50 ở 1kg, chuyển sang 12g | Số lượng tự hạ về 10 | Trình duyệt | ⬜ |
+| TC-P-08 | Như trên | Mở `/vi/coffee/kenya-kiambu-kiratina?package-size=12g` | Trang mở sẵn chip **12g**, giá chính 15.000₫, giá gốc 50.000₫ gạch ngang — ngay ở lần vẽ đầu tiên (server đọc query, không nháy 250g) | `TC-P-08` | ✅ Pass |
+| TC-P-09 | Như trên | Mở `?package-size=999g` (quy cách không tồn tại) | Bỏ qua tham số, mở mặc định **250g · 350.000₫** | `TC-P-09` | ✅ Pass |
+| TC-P-10 | Như trên | Mở `?package-size=1kg` | Trang mở sẵn chip 1kg kèm bảng giá sỉ | Trình duyệt / `?package-size=1kg` | ✅ Pass (SSR) |
 
 ## 4. Giỏ hàng & thanh toán (server)
 
@@ -88,13 +100,14 @@ Chạy `FLASH_SALE_E2E_URL=https://epicroastery.coffee node scripts/e2e/flash-sa
 ```
 PASS TC-B-vi   PASS TC-B-en   PASS TC-B-ru   PASS TC-B-hi
 PASS TC-B-zh   PASS TC-B-ko   PASS TC-B-ja
-PASS TC-Q-01   PASS TC-Q-02
+PASS TC-Q-01   PASS TC-Q-02   PASS TC-F-01
 PASS TC-P-01   PASS TC-P-02   PASS TC-P-03
+PASS TC-P-08   PASS TC-P-09
 PASS TC-C-01   PASS TC-C-02   PASS TC-C-03   PASS TC-C-04
 PASS TC-R-01
-All 17 checks passed.
+All 20 checks passed.
 ```
 
 Trang chủ được cache ISR (`s-maxage=60, stale-while-revalidate`), nên ngay sau khi deploy một ngôn ngữ có thể còn phục vụ bản render cũ vài giây. Script tự thử lại (3 lần × 5 giây) và in trạng thái cache (`HIT`/`STALE`) để phân biệt lỗi thật với cache chưa hâm nóng.
 
-Các case ⬜ cần QA bấm tay trên trình duyệt (hành vi ô số lượng và giỏ hàng); phần logic tương ứng đã được unit test phủ (`findOverRequestedPack`, `defaultPackVariation`, `flashSaleProductUrl`).
+Các case ⬜ cần QA bấm tay trên trình duyệt (hành vi ô số lượng, popup và giỏ hàng); phần logic tương ứng đã được unit test phủ (`findOverRequestedPack`, `defaultPackVariation`, `packVariationFromSizeParam`, `flashSalePackSizeQuery`).

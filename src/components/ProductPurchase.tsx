@@ -52,7 +52,18 @@ import { hasActiveUiOverlay, UI_OVERLAY_CHANGE_EVENT } from "@/lib/ui-overlays";
  * purely as a prep note for the roastery (see resolveCartLines in
  * src/lib/cart.ts).
  */
-export function ProductPurchase({ bean, productName }: { bean: Bean; productName?: string }) {
+export function ProductPurchase({
+  bean,
+  productName,
+  initialVariationId = null,
+}: {
+  bean: Bean;
+  productName?: string;
+  /** Pack asked for by the URL (`?package-size=12g`), already resolved
+   *  against this product by the page (see packVariationFromSizeParam).
+   *  Null → the usual lightest-bag default. */
+  initialVariationId?: number | null;
+}) {
   const { addToBag } = useCart();
   const { t, locale } = useI18n();
   // Both are part of the cart line's identity (see CartItem in
@@ -66,9 +77,18 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
     () => [...bean.variations].sort((a, b) => a.weightGrams - b.weightGrams),
     [bean.variations],
   );
+  // The URL's pack wins over the usual default, but only when it really is
+  // one of this product's packs: React can reuse this component across a
+  // client-side navigation to another product, and a `package-size` left in
+  // the address bar must not leave the picker pointing at nothing.
+  const requestedVariationId =
+    initialVariationId != null
+    && sortedVariations.some((v) => v.variationId === initialVariationId)
+      ? initialVariationId
+      : null;
   const defaultVariationId = useMemo(
-    () => defaultPackVariation(sortedVariations)?.variationId ?? null,
-    [sortedVariations],
+    () => requestedVariationId ?? defaultPackVariation(sortedVariations)?.variationId ?? null,
+    [sortedVariations, requestedVariationId],
   );
 
   const [variationId, setVariationId] = useState<number | null>(defaultVariationId);

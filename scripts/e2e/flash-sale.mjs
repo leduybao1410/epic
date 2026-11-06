@@ -140,6 +140,17 @@ await check("TC-Q-02", "Removed QR asset is gone (404)", async () => {
   return "404";
 });
 
+// ── TC-F-01: the popup's "Shop now" must land on the promoted 12g sample,
+//    not on the page's default 250g bag — it carries ?package-size=12g.
+await check("TC-F-01", "Popup CTA links to the product with ?package-size=12g", async () => {
+  const { html } = await getHomepage("vi");
+  assert.ok(
+    html.includes(`href="/vi/coffee/${SLUG}?package-size=12g"`),
+    "popup CTA does not preselect the 12g sample",
+  );
+  return "ok";
+});
+
 // ── TC-P01..P03: product page carries the sample pack with both prices and
 //    the remaining stock, and still opens on the 250g bag. Next.js serialises
 //    the client payload with escaped quotes, hence the `\"` sequences.
@@ -168,6 +179,30 @@ await check("TC-P-03", "Product page still opens on the 250g bag", async () => {
   assert.ok(panel.includes("350.000₫"), "250g price not rendered");
   assert.ok(panel.includes("250g"), "default pack is not 250g");
   assert.ok(!panel.includes("15.000₫"), "default pack is the 12g sample");
+  return "default 250g · 350.000₫";
+});
+
+// ── TC-P-08: the `package-size` campaign parameter (what the popup CTA uses)
+//    makes the page open straight on the sample pack, in the first paint.
+await check("TC-P-08", "?package-size=12g opens the page on the 12g sample", async () => {
+  const { response, html } = await get(`/vi/coffee/${SLUG}?package-size=12g`);
+  assert.equal(response.status, 200, `HTTP ${response.status}`);
+  const start = html.indexOf('id="product-purchase"');
+  assert.ok(start > 0, "purchase panel missing");
+  const panel = html.slice(start, start + 2500);
+  assert.ok(panel.includes("15.000₫"), "12g price not rendered as the selected pack");
+  assert.ok(panel.includes("50.000₫"), "struck-through 50.000₫ missing");
+  return "preselected 12g · 15.000₫";
+});
+
+await check("TC-P-09", "An unknown package-size falls back to the 250g default", async () => {
+  const { response, html } = await get(`/vi/coffee/${SLUG}?package-size=999g`);
+  assert.equal(response.status, 200, `HTTP ${response.status}`);
+  const start = html.indexOf('id="product-purchase"');
+  assert.ok(start > 0, "purchase panel missing");
+  const panel = html.slice(start, start + 2500);
+  assert.ok(!panel.includes("15.000₫"), "unknown size should not select the 12g sample");
+  assert.ok(panel.includes("350.000₫"), "default 250g price missing");
   return "default 250g · 350.000₫";
 });
 

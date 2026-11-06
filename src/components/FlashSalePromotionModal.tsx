@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import { localizePath } from "@/i18n/paths";
 import { useI18n } from "@/i18n/use-locale";
 import type { Locale } from "@/i18n/types";
-import type { FlashSaleOffer } from "@/lib/flash-sale";
+import { flashSalePackSizeQuery, type FlashSaleOffer } from "@/lib/flash-sale";
 import { setUiOverlayActive } from "@/lib/ui-overlays";
 
 /**
@@ -21,6 +21,10 @@ import { setUiOverlayActive } from "@/lib/ui-overlays";
  * Shown at most once per visitor per day: the sale runs for a few days and a
  * hard "once ever" would hide it from someone who came back to buy. Storage is
  * keyed by the offer's variation and the local date.
+ *
+ * The CTA carries `?package-size=<offer.weightLabel>` so the product page
+ * opens on the pack the artwork advertises (the 12g sample) rather than its
+ * default 250g bag — see packVariationFromSizeParam in src/lib/data.ts.
  */
 
 const SEEN_PREFIX = "epic.flash-sale.promotion_seen";
@@ -78,7 +82,7 @@ export function FlashSalePromotionModal({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const { t: tt } = useI18n();
 
-  const productHref = localizePath(`/coffee/${offer.slug}`, locale);
+  const productHref = `${localizePath(`/coffee/${offer.slug}`, locale)}?${flashSalePackSizeQuery(offer)}`;
   const label = tt("flashSale.popupLabel", "Flash sale offer");
 
   useEffect(() => {

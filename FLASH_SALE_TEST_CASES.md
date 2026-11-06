@@ -83,7 +83,7 @@ Ký hiệu: ✅ tự động · ☑️ đã kiểm tra thủ công · ⬜ chưa 
 
 ## Kết quả chạy mẫu — 06/11/2026
 
-Chạy `FLASH_SALE_E2E_URL=https://epicroastery.coffee node scripts/e2e/flash-sale.mjs` trên bản deploy v59:
+Chạy `FLASH_SALE_E2E_URL=https://epicroastery.coffee node scripts/e2e/flash-sale.mjs` trên bản deploy **v62**:
 
 ```
 PASS TC-B-vi   PASS TC-B-en   PASS TC-B-ru   PASS TC-B-hi
@@ -95,4 +95,6 @@ PASS TC-R-01
 All 17 checks passed.
 ```
 
-Các case ⬜ cần QA bấm tay trên trình duyệt (hành vi ô số lượng và giỏ hàng); phần logic tương ứng đã được unit test phủ (`findOverRequestedPack`, `defaultPackVariation`).
+Trang chủ được cache ISR (`s-maxage=60, stale-while-revalidate`), nên ngay sau khi deploy một ngôn ngữ có thể còn phục vụ bản render cũ vài giây. Script tự thử lại (3 lần × 5 giây) và in trạng thái cache (`HIT`/`STALE`) để phân biệt lỗi thật với cache chưa hâm nóng.
+
+Các case ⬜ cần QA bấm tay trên trình duyệt (hành vi ô số lượng và giỏ hàng); phần logic tương ứng đã được unit test phủ (`findOverRequestedPack`, `defaultPackVariation`, `flashSaleProductUrl`).

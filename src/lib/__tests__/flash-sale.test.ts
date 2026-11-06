@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultPackVariation, findOverRequestedPack } from "@/lib/data";
 import type { PackVariation } from "@/lib/data";
-import { FLASH_SALE_SLUG, resolveFlashSaleOffer } from "@/lib/flash-sale";
+import { FLASH_SALE_SLUG, flashSaleProductUrl, resolveFlashSaleOffer } from "@/lib/flash-sale";
 
 function pack(overrides: Partial<PackVariation> & Pick<PackVariation, "variationId" | "weightGrams">): PackVariation {
   const { variationId, weightGrams, ...rest } = overrides;
@@ -86,6 +86,17 @@ describe("defaultPackVariation", () => {
 
   it("returns null for a product without variations", () => {
     expect(defaultPackVariation([])).toBeNull();
+  });
+});
+
+describe("flashSaleProductUrl", () => {
+  it("builds the absolute product URL on the live domain, per locale", () => {
+    expect(flashSaleProductUrl("vi")).toBe(
+      "https://epicroastery.coffee/vi/coffee/kenya-kiambu-kiratina",
+    );
+    expect(flashSaleProductUrl("ja", "another-coffee")).toBe(
+      "https://epicroastery.coffee/ja/coffee/another-coffee",
+    );
   });
 });
 

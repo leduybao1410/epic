@@ -1477,6 +1477,7 @@
     "seatsLabel": "Seats"
   },
   "flashSale": {
+    "qrAlt": "Scan the QR code to open the product page",
     "eyebrow": "Flash sale",
     "samplePack": "Sample pack {weight}",
     "remaining": "Only {count} packs left",

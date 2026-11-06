@@ -1477,6 +1477,7 @@
     "seatsLabel": "Chỗ ngồi"
   },
   "flashSale": {
+    "qrAlt": "Quét mã QR để mở trang sản phẩm",
     "eyebrow": "Flash sale",
     "samplePack": "Túi mẫu {weight}",
     "remaining": "Chỉ còn {count} gói",

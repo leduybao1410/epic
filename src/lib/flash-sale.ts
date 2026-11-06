@@ -18,6 +18,20 @@ export const FLASH_SALE_SLUG = "kenya-kiambu-kiratina";
 /** Which pack of that product carries the promotion (the 12g sample). */
 export const FLASH_SALE_WEIGHT_GRAMS = 12;
 
+/**
+ * Public storefront origin for the banner's CTA and QR code. The live host is
+ * the non-www domain (www 301s here), and an absolute URL means scanning the
+ * code lands on the real shop even when the banner is seen on another host
+ * (preview deployment) or as a screenshot.
+ */
+export const SITE_ORIGIN = "https://epicroastery.coffee";
+
+/** Absolute product-detail URL for one locale — what the CTA links to and
+ *  the QR code encodes. */
+export function flashSaleProductUrl(locale: string, slug: string = FLASH_SALE_SLUG): string {
+  return `${SITE_ORIGIN}/${locale}/coffee/${slug}`;
+}
+
 export type FlashSaleOffer = {
   slug: string;
   variationId: number;

@@ -1427,6 +1427,7 @@
     "seatsLabel": "सीटें"
   },
   "flashSale": {
+    "qrAlt": "उत्पाद पेज खोलने के लिए QR कोड स्कैन करें",
     "eyebrow": "फ़्लैश सेल",
     "samplePack": "सैंपल पैक {weight}",
     "remaining": "सिर्फ़ {count} पैक बचे",

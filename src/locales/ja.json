@@ -1427,6 +1427,7 @@
     "seatsLabel": "席"
   },
   "flashSale": {
+    "qrAlt": "QRコードを読み取って商品ページを開く",
     "eyebrow": "フラッシュセール",
     "samplePack": "サンプルパック {weight}",
     "remaining": "残り{count}個",

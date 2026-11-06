@@ -1427,7 +1427,6 @@
     "seatsLabel": "좌석"
   },
   "flashSale": {
-    "qrAlt": "QR 코드를 스캔하면 상품 페이지가 열립니다",
     "eyebrow": "플래시 세일",
     "samplePack": "샘플 팩 {weight}",
     "remaining": "{count}개 남음",

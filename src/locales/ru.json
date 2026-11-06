@@ -1427,7 +1427,6 @@
     "seatsLabel": "Места"
   },
   "flashSale": {
-    "qrAlt": "Отсканируйте QR-код, чтобы открыть страницу товара",
     "eyebrow": "Флеш-распродажа",
     "samplePack": "Пробный пакет {weight}",
     "remaining": "Осталось {count} шт.",

@@ -39,7 +39,7 @@ Ký hiệu: ✅ tự động · ☑️ đã kiểm tra thủ công · ⬜ chưa 
 | TC-B-05 | Như trên | Mở `/zh` | Bản tiếng Trung | `TC-B-zh` | ✅ Pass |
 | TC-B-06 | Như trên | Mở `/ko` | Bản tiếng Hàn | `TC-B-ko` | ✅ Pass |
 | TC-B-07 | Như trên | Mở `/ja` | Bản tiếng Nhật | `TC-B-ja` | ✅ Pass |
-| TC-B-08 | Như trên | Bấm "Mua ngay" | Đi tới `https://epicroastery.coffee/<locale>/coffee/kenya-kiambu-kiratina` (URL tuyệt đối, đúng ngôn ngữ) | `TC-B-*` (kiểm tra href) | ✅ Pass |
+| TC-B-08 | Như trên | Bấm "Mua ngay" trên banner | Đi tới `https://epicroastery.coffee/<locale>/coffee/kenya-kiambu-kiratina?package-size=12g` (URL tuyệt đối, đúng ngôn ngữ, mở sẵn chip 12g) | `TC-B-*` (kiểm tra href) | ✅ Pass |
 | TC-Q-01 | Đã bỏ QR | Mở trang chủ | Không còn markup QR (`flash-sale/qr`, `qrAlt`) | `TC-Q-01` | ✅ Pass |
 | TC-Q-02 | Đã bỏ QR | Gọi `/assets/flash-sale/qr-vi.svg` | Trả 404 | `TC-Q-02` | ✅ Pass |
 

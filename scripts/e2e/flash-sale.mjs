@@ -118,8 +118,8 @@ for (const locale of LOCALES) {
       assert.ok(html.includes("50.000₫"), "missing regular price");
       assert.ok(html.includes("−70%"), "missing discount badge");
       assert.ok(
-        html.includes(`href="${ORIGIN}/${code}/coffee/${SLUG}"`),
-        "CTA is not the absolute product URL",
+        html.includes(`href="${ORIGIN}/${code}/coffee/${SLUG}?package-size=12g"`),
+        "CTA is not the absolute product URL with the promoted pack",
       );
       return cache ? `cache ${cache}` : "ok";
     },

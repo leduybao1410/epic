@@ -3,6 +3,7 @@ import { defaultPackVariation, findOverRequestedPack, packVariationFromSizeParam
 import type { PackVariation } from "@/lib/data";
 import {
   FLASH_SALE_SLUG,
+  flashSaleBannerHref,
   flashSalePackSizeQuery,
   flashSaleProductUrl,
   resolveFlashSaleOffer,
@@ -110,6 +111,16 @@ describe("flashSalePackSizeQuery", () => {
     const offer = resolveFlashSaleOffer({ slug: FLASH_SALE_SLUG, variations: [sampleOnSale] });
     expect(offer).not.toBeNull();
     expect(flashSalePackSizeQuery(offer!)).toBe("package-size=12g");
+  });
+});
+
+describe("flashSaleBannerHref", () => {
+  it("points at the absolute product URL with the promoted pack", () => {
+    const offer = resolveFlashSaleOffer({ slug: FLASH_SALE_SLUG, variations: [sampleOnSale] });
+    expect(offer).not.toBeNull();
+    expect(flashSaleBannerHref("en", offer!)).toBe(
+      "https://epicroastery.coffee/en/coffee/kenya-kiambu-kiratina?package-size=12g",
+    );
   });
 });
 

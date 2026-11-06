@@ -35,11 +35,19 @@ export function flashSaleProductUrl(locale: string, slug: string = FLASH_SALE_SL
 /**
  * Query string that makes a product link open on the promoted pack, e.g.
  * `package-size=12g` (see PACK_SIZE_PARAM / packVariationFromSizeParam in
- * src/lib/data.ts). The popup uses it so "Shop now" lands on the 12g sample
- * the artwork advertises instead of the page's default 250g bag.
+ * src/lib/data.ts). The flash-sale CTA (banner strip and popup) uses it so
+ * the product page lands on the 12g sample the copy advertises instead of
+ * its default 250g bag.
  */
 export function flashSalePackSizeQuery(offer: Pick<FlashSaleOffer, "weightLabel">): string {
   return `${PACK_SIZE_PARAM}=${encodeURIComponent(offer.weightLabel)}`;
+}
+
+/** The banner strip's CTA: the absolute product URL on the live shop, plus
+ *  the promoted pack, so scanning/copying or clicking it always lands on the
+ *  pack the banner prices (12g) — see flashSalePackSizeQuery above. */
+export function flashSaleBannerHref(locale: string, offer: FlashSaleOffer): string {
+  return `${flashSaleProductUrl(locale, offer.slug)}?${flashSalePackSizeQuery(offer)}`;
 }
 
 export type FlashSaleOffer = {

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations, t } from "@/i18n/locales";
 import type { Locale } from "@/i18n/types";
-import { flashSaleProductUrl, type FlashSaleOffer } from "@/lib/flash-sale";
+import { flashSaleBannerHref, type FlashSaleOffer } from "@/lib/flash-sale";
 
 /**
  * Slim, full-width flash-sale strip above the homepage hero.
@@ -14,8 +14,10 @@ import { flashSaleProductUrl, type FlashSaleOffer } from "@/lib/flash-sale";
  * price is edited by hand — nothing on this page needs updating to end it.
  *
  * The link is the absolute product URL on epicroastery.coffee (see
- * flashSaleProductUrl), so the banner still points at the real shop when it
- * is shown from a preview host.
+ * flashSaleBannerHref), so the banner still points at the real shop when it
+ * is shown from a preview host — and it carries the promoted pack
+ * (`?package-size=12g`), so the landing page opens on the sample the banner
+ * prices rather than the product's default 250g bag.
  *
  * Server component on purpose: no countdown, no dismissal state, no client
  * JavaScript for a single line of promotional copy.
@@ -44,7 +46,7 @@ export function FlashSaleBanner({
   return (
     <div className="bg-orange text-white" data-epic-flash-sale>
       <Link
-        href={flashSaleProductUrl(locale, offer.slug)}
+        href={flashSaleBannerHref(locale, offer)}
         className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-5 py-2.5 text-[13px] leading-tight transition-colors hover:text-kraft md:px-14"
       >
         <span className="inline-flex items-center gap-2.5">

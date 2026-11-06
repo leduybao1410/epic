@@ -63,7 +63,7 @@ export function FlashSaleBanner({
             {offer.regularPrice}
           </s>
           <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] tracking-[0.06em]">
-            −{offer.discountPercent}%
+            {`−${offer.discountPercent}%`}
           </span>
         </span>
 

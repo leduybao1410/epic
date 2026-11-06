@@ -14,7 +14,6 @@ import { BrewMethodShowcase } from "@/components/BrewMethodShowcase";
 import { EventCard } from "@/components/EventCard";
 import { FaqSection } from "@/components/FaqSection";
 import { FlashSaleBanner } from "@/components/FlashSaleBanner";
-import { FlashSalePromotionModal } from "@/components/FlashSalePromotionModal";
 import { HomeBrewVideo } from "@/components/HomeBrewVideo";
 import { HomeStoryBand } from "@/components/HomeStoryBand";
 import { Marquee } from "@/components/Marquee";
@@ -135,17 +134,6 @@ export default async function HomePage({
           are gone (see resolveFlashSaleOffer). */}
       {flashSaleOffer && (
         <FlashSaleBanner offer={flashSaleOffer} productName={flashSaleName} locale={lang} />
-      )}
-
-      {/* Same offer as a one-a-day popup. Kept on the homepage, where the
-          offer is already resolved for the banner, instead of making every
-          page in the layout pay for a WooCommerce round-trip. */}
-      {flashSaleOffer && (
-        <FlashSalePromotionModal
-          offer={flashSaleOffer}
-          productName={flashSaleName}
-          locale={lang}
-        />
       )}
 
       {/* Hero — full-bleed and cinematic, with the origins ticker fused to

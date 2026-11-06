@@ -1432,6 +1432,10 @@
     "remaining": "सिर्फ़ {count} पैक बचे",
     "remainingUnknown": "सीमित मात्रा",
     "cta": "अभी खरीदें",
-    "originalPrice": "सामान्य कीमत {price}"
+    "originalPrice": "सामान्य कीमत {price}",
+    "popupEyebrow": "सीमित ऑफ़र",
+    "popupDismiss": "बाद में",
+    "popupLabel": "फ़्लैश सेल ऑफ़र",
+    "popupClose": "ऑफ़र बंद करें"
   }
 }

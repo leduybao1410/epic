@@ -46,5 +46,8 @@ next-env.d.ts
 # thumbnail renderer scratch (generated HTML + Chrome profiles)
 /scripts/thumbnails/.tmp/
 
+# social post renderer scratch (generated HTML + Chrome profiles)
+/scripts/social-posts/.tmp/
+
 # local render / operation outputs (regenerated, never shipped)
 /outputs/

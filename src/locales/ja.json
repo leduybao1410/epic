@@ -1432,6 +1432,10 @@
     "remaining": "残り{count}個",
     "remainingUnknown": "数量限定",
     "cta": "今すぐ購入",
-    "originalPrice": "通常価格 {price}"
+    "originalPrice": "通常価格 {price}",
+    "popupEyebrow": "限定オファー",
+    "popupDismiss": "あとで",
+    "popupLabel": "フラッシュセール",
+    "popupClose": "オファーを閉じる"
   }
 }

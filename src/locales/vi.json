@@ -1482,6 +1482,10 @@
     "remaining": "Chỉ còn {count} gói",
     "remainingUnknown": "Số lượng có hạn",
     "cta": "Mua ngay",
-    "originalPrice": "Giá gốc {price}"
+    "originalPrice": "Giá gốc {price}",
+    "popupEyebrow": "Ưu đãi có hạn",
+    "popupDismiss": "Để sau",
+    "popupLabel": "Ưu đãi flash sale",
+    "popupClose": "Đóng ưu đãi"
   }
 }

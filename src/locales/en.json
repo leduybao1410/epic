@@ -1482,6 +1482,10 @@
     "remaining": "Only {count} packs left",
     "remainingUnknown": "Limited quantity",
     "cta": "Shop now",
-    "originalPrice": "Regular price {price}"
+    "originalPrice": "Regular price {price}",
+    "popupEyebrow": "Limited offer",
+    "popupDismiss": "Maybe later",
+    "popupLabel": "Flash sale offer",
+    "popupClose": "Close offer"
   }
 }

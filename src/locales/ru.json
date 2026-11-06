@@ -1432,6 +1432,10 @@
     "remaining": "Осталось {count} шт.",
     "remainingUnknown": "Количество ограничено",
     "cta": "Купить",
-    "originalPrice": "Обычная цена {price}"
+    "originalPrice": "Обычная цена {price}",
+    "popupEyebrow": "Ограниченное предложение",
+    "popupDismiss": "Позже",
+    "popupLabel": "Флеш-распродажа",
+    "popupClose": "Закрыть предложение"
   }
 }

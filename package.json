@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "thumbnails": "node scripts/thumbnails/render.mjs",
+    "social-posts": "node scripts/social-posts/render.mjs",
     "test:e2e:coffee-month": "node scripts/e2e/coffee-month.mjs"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.12",
+    "qrcode": "^1.5.4",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^3.2.7"

@@ -1432,6 +1432,10 @@
     "remaining": "仅剩 {count} 包",
     "remainingUnknown": "数量有限",
     "cta": "立即购买",
-    "originalPrice": "原价 {price}"
+    "originalPrice": "原价 {price}",
+    "popupEyebrow": "限时优惠",
+    "popupDismiss": "稍后再说",
+    "popupLabel": "限时特惠",
+    "popupClose": "关闭优惠"
   }
 }

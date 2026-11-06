@@ -1,0 +1,57 @@
+{
+  "slug": "kenya-flash-sale",
+  "basename": "kenya-flash-sale-2026-11",
+  "photo": "public/assets/roastery-beans-drop.jpg",
+  "photoPosition": "center 58%",
+  "layout": "photo",
+  "heroPhoto": "scripts/social-posts/assets/kenya-kiambu-trio-band.png",
+  "badge": "FLASH SALE",
+  "eyebrow": "Kenya · Single origin · Túi mẫu 12g",
+  "headline": [
+    "Kenya Kiambu",
+    "Kiratina"
+  ],
+  "subline": "SL28 · SL34 · Washed · 1.650–1.800m",
+  "product": {
+    "country": "KENYA",
+    "region": "KIAMBU KIRATINA",
+    "process": "WASHED",
+    "variety": "SL 28, SL 34",
+    "notes": "Berries, Blackcurrant, Plum, Orange Peel, Hawthorn",
+    "roastery": "EPIC COFFEE ROASTERY",
+    "address": "49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, Tp. HCM",
+    "phone": "0902 308 686"
+  },
+  "price": {
+    "was": "50.000đ",
+    "now": "15.000đ",
+    "off": "−70%"
+  },
+  "stock": {
+    "label": "Chỉ còn",
+    "count": "10",
+    "unit": "gói",
+    "note": "Số lượng có hạn"
+  },
+  "cta": "Mua ngay: <em>epicroastery.coffee</em>",
+  "url": "https://epicroastery.coffee/vi/coffee/kenya-kiambu-kiratina",
+  "qrLabel": "Quét để mua",
+  "footline": "Epic Coffee Roastery · 49 Ngô Thời Nhiệm, Q.3 · 0902 308 686",
+  "source": {
+    "productId": 435,
+    "variationId": 880,
+    "sku": "epic-kenya-kiambu-kiratina-12g",
+    "checked": "2026-11-06"
+  },
+  "caption": {
+    "hook": "⚡ FLASH SALE — KENYA KIAMBU KIRATINA · TÚI MẪU 12G",
+    "lines": [
+      "15.000đ thay vì 50.000đ (−70%). Chỉ còn 10 gói.",
+      "SL28 & SL34, sơ chế Washed, vùng Kiambu ở độ cao 1.650–1.800m. Tách cà phê mở ra quả mọng và blackcurrant, tiếp nối bằng mận, vỏ cam, hawthorn, rồi khép lại bằng dark chocolate.",
+      "Túi 12g vừa đủ một tách để thử: pour over, cold brew hay espresso đều được."
+    ],
+    "cta": "👉 Mua ngay tại epicroastery.coffee\nChi tiết: https://epicroastery.coffee/vi/coffee/kenya-kiambu-kiratina",
+    "contact": "📍 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP.HCM\n☎️ 0902 308 686",
+    "hashtags": "#EPICCoffee #KenyaCoffee #SL28 #SL34 #WashedProcess #SpecialtyCoffee #CaPheDacSan #FlashSale"
+  }
+}

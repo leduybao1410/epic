@@ -1432,6 +1432,10 @@
     "remaining": "{count}개 남음",
     "remainingUnknown": "수량 한정",
     "cta": "바로 구매",
-    "originalPrice": "정가 {price}"
+    "originalPrice": "정가 {price}",
+    "popupEyebrow": "한정 혜택",
+    "popupDismiss": "나중에",
+    "popupLabel": "플래시 세일 혜택",
+    "popupClose": "혜택 닫기"
   }
 }

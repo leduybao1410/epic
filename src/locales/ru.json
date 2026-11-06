@@ -243,6 +243,7 @@
     "clearSearchAndFilters": "Очистить поиск и фильтры"
   },
   "productDetail": {
+    "stockLeft": "Осталось {} шт.",
     "breadcrumbLabel": "Навигационная цепочка",
     "shop": "Магазин",
     "netWeight": "Вес нетто",

@@ -243,6 +243,7 @@
     "clearSearchAndFilters": "खोज और फ़िल्टर हटाएँ"
   },
   "productDetail": {
+    "stockLeft": "सिर्फ़ {} पैक बचे",
     "breadcrumbLabel": "ब्रेडक्रम्ब",
     "shop": "दुकान",
     "netWeight": "शुद्ध वज़न",

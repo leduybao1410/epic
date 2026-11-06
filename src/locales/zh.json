@@ -243,6 +243,7 @@
     "clearSearchAndFilters": "清除搜索和筛选"
   },
   "productDetail": {
+    "stockLeft": "仅剩 {} 包",
     "breadcrumbLabel": "面包屑导航",
     "shop": "门店",
     "netWeight": "净重",

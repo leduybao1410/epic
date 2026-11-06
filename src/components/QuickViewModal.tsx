@@ -91,6 +91,12 @@ export function QuickViewModal({
     [loadedVariations],
   );
   const selectedVariation = sortedVariations.find((v) => v.variationId === selectedVariationId) ?? null;
+  // A limited pack (e.g. a 10-pack sample promo) caps how many can go in one
+  // line; the cart resolver re-checks the same ceiling server-side.
+  const maxQuantity = selectedVariation?.stockLeft != null
+    ? Math.max(1, selectedVariation.stockLeft)
+    : 999;
+  const effectiveQuantity = Math.min(quantity, maxQuantity);
 
   // Same fallback as the product detail page's galleryImages: prefer the
   // full images[] from WooCommerce, fall back to the single `image` field.
@@ -183,7 +189,7 @@ export function QuickViewModal({
       (productType === "variable" && (!selectedVariation || !selectedVariation.inStock))) return;
     trackUxClick("add_to_cart", "quick_view", locale);
     if (productType === "variable" && selectedVariation) {
-      addToBag(bean, quantity, grind, roasting, selectedVariation);
+      addToBag(bean, effectiveQuantity, grind, roasting, selectedVariation);
     } else {
       addToBag(bean, quantity, grind, roasting);
     }
@@ -200,8 +206,8 @@ export function QuickViewModal({
     baseUnitPrice: parseVndPrice(bean.price),
     baseWeightGrams: bean.weightGrams,
     simplePackSize: productType === "simple" ? quantity : 1,
-    quantity: productType === "simple" ? 1 : quantity,
-    wholesaleUnitPrice: wholesaleTierUnitPrice(bean, selectedVariation?.weightGrams ?? 0, quantity),
+    quantity: productType === "simple" ? 1 : effectiveQuantity,
+    wholesaleUnitPrice: wholesaleTierUnitPrice(bean, selectedVariation?.weightGrams ?? 0, effectiveQuantity),
   });
   const totalPrice = formatVnd(purchaseSummary.total);
   const originalPrice = selectedVariation?.regularPrice;
@@ -413,7 +419,7 @@ export function QuickViewModal({
               {variationStatus === "ready" && sortedVariations.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {sortedVariations.map((variation) => (
-                    <button key={variation.variationId} type="button" onClick={() => setSelectedVariationId(variation.variationId)} disabled={!variation.inStock} aria-pressed={selectedVariationId === variation.variationId} className={`min-h-11 cursor-pointer rounded-full border px-4 py-2 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${selectedVariationId === variation.variationId ? "border-ink bg-ink text-kraft" : "border-border-strong text-ink hover:border-ink"}`}>
+                    <button key={variation.variationId} type="button" onClick={() => { setSelectedVariationId(variation.variationId); const cap = variation.stockLeft; if (cap != null) setQuantity((q) => Math.min(q, Math.max(1, cap))); }} disabled={!variation.inStock} aria-pressed={selectedVariationId === variation.variationId} className={`min-h-11 cursor-pointer rounded-full border px-4 py-2 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${selectedVariationId === variation.variationId ? "border-ink bg-ink text-kraft" : "border-border-strong text-ink hover:border-ink"}`}>
                       {variation.weightLabel} · {formatVnd(parseVndPrice(variation.price))}
                       {!variation.inStock ? ` · ${t("coffee.outOfStock")}` : ""}
                     </button>
@@ -429,12 +435,17 @@ export function QuickViewModal({
             <div className="mb-2 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
               {t("productDetail.quantityLabel", "Quantity")}
             </div>
-            <QuantityStepper value={quantity} onChange={setQuantity} />
+            <QuantityStepper value={effectiveQuantity} onChange={setQuantity} max={maxQuantity} />
             <p className="mt-1 text-[12px] text-body-muted">
               {productType === "variable" && selectedVariation
-                ? `${selectedVariation.weightLabel} × ${quantity} · ${formatWeight(purchaseSummary.weightGrams)}`
+                ? `${selectedVariation.weightLabel} × ${effectiveQuantity} · ${formatWeight(purchaseSummary.weightGrams)}`
                 : `${formatWeight(bean.weightGrams)} × ${quantity} · ${formatWeight(purchaseSummary.weightGrams)}`}
             </p>
+            {maxQuantity < 999 && (
+              <p className="mt-1 font-mono text-[11px] text-body-muted">
+                {t("productDetail.stockLeft", "Only {} packs left").replace("{}", String(maxQuantity))}
+              </p>
+            )}
           </div>
 
           <button

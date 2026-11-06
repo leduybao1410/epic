@@ -4,6 +4,8 @@ import {
   DEFAULT_ROASTING,
   GRIND_LABELS_VI,
   ROASTING_LABELS_VI,
+  defaultPackVariation,
+  findOverRequestedPack,
   isGrindType,
   isRoastType,
   wholesaleTierUnitPrice,
@@ -92,7 +94,18 @@ export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartL
     ),
   );
 
-  return lines.map((line) => {
+  // Stock is tracked per variation, not per cart line: two lines of the same
+  // limited pack (different grind) still draw from the same units, so the
+  // ceiling is checked across the whole cart after every line is resolved.
+  const limitedPacks: {
+    variationId: number;
+    name: string;
+    weightLabel: string;
+    stockLeft: number;
+    requested: number;
+  }[] = [];
+
+  const resolvedLines = lines.map((line) => {
     const bean = catalog.find((b) => b.slug === line.slug);
     if (!bean) {
       throw new InvalidCartError(`Unknown product: ${line.slug}`);
@@ -121,15 +134,27 @@ export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartL
         }
       } else {
         // No variation chosen (stale client, or a cart line saved before
-        // this product had variations) — default to the cheapest in-stock
-        // size rather than trusting the parent product's own price field.
+        // this product had variations) — open on the same pack the product
+        // page does: the lightest normal bag, never a sample pack, rather
+        // than trusting the parent product's own price field.
         const inStockVariations = variations.filter((v) => v.inStock);
-        variation = (inStockVariations.length > 0 ? inStockVariations : variations)
-          .slice()
-          .sort((a, b) => parseVndPrice(a.price) - parseVndPrice(b.price))[0];
+        variation = defaultPackVariation(inStockVariations.length > 0 ? inStockVariations : variations);
+      }
+      if (!variation) {
+        throw new InvalidCartError(`No pack size is currently available for ${line.slug}.`);
       }
       if (!variation.inStock) {
         throw new InvalidCartError(`${bean.name} (${variation.weightLabel}) is currently out of stock.`);
+      }
+      // Only limited packs (stock-managed variations) carry `stockLeft`.
+      if (variation.stockLeft != null) {
+        limitedPacks.push({
+          variationId: variation.variationId,
+          name: bean.name,
+          weightLabel: variation.weightLabel,
+          stockLeft: variation.stockLeft,
+          requested: quantity,
+        });
       }
     }
 
@@ -164,6 +189,26 @@ export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartL
       variationId: variation?.variationId,
     };
   });
+
+  // Reject a cart that asks for more units of a limited pack than are left.
+  // Lines are merged by variation first (see findOverRequestedPack), so
+  // splitting the quantity across grinds cannot slip past the limit.
+  const overRequested = findOverRequestedPack(
+    limitedPacks.map((pack) => ({
+      variationId: pack.variationId,
+      name: pack.name,
+      weightLabel: pack.weightLabel,
+      quantity: pack.requested,
+      stockLeft: pack.stockLeft,
+    })),
+  );
+  if (overRequested) {
+    throw new InvalidCartError(
+      `${overRequested.name} (${overRequested.weightLabel}) only has ${overRequested.stockLeft} left — reduce that pack size to ${overRequested.stockLeft}.`,
+    );
+  }
+
+  return resolvedLines;
 }
 
 export function cartSubtotal(lines: ResolvedCartLine[]): number {

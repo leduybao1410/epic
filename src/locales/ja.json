@@ -243,6 +243,7 @@
     "clearSearchAndFilters": "検索と絞り込みをクリア"
   },
   "productDetail": {
+    "stockLeft": "残り{}個",
     "breadcrumbLabel": "パンくず",
     "shop": "ショップ",
     "netWeight": "内容量",

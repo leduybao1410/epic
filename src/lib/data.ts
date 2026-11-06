@@ -201,6 +201,49 @@ export function defaultPackVariation<T extends { inStock: boolean; weightGrams: 
 }
 
 /**
+ * The first limited pack (stock-managed variation) whose requested quantity
+ * exceeds what is left, or null when every line fits. Requests are merged by
+ * variation id first, so splitting the same pack across two grinds — or two
+ * cart lines — cannot bypass its remaining stock. Pure (no WooCommerce I/O)
+ * so both the cart resolver and its tests use the same rule.
+ */
+export function findOverRequestedPack(
+  requests: {
+    variationId: number;
+    name: string;
+    weightLabel: string;
+    quantity: number;
+    stockLeft: number | null;
+  }[],
+): { name: string; weightLabel: string; requested: number; stockLeft: number } | null {
+  const merged = new Map<number, { name: string; weightLabel: string; requested: number; stockLeft: number | null }>();
+  for (const request of requests) {
+    const current = merged.get(request.variationId);
+    if (current) {
+      current.requested += request.quantity;
+    } else {
+      merged.set(request.variationId, {
+        name: request.name,
+        weightLabel: request.weightLabel,
+        requested: request.quantity,
+        stockLeft: request.stockLeft,
+      });
+    }
+  }
+  for (const pack of merged.values()) {
+    if (pack.stockLeft != null && pack.requested > pack.stockLeft) {
+      return {
+        name: pack.name,
+        weightLabel: pack.weightLabel,
+        requested: pack.requested,
+        stockLeft: pack.stockLeft,
+      };
+    }
+  }
+  return null;
+}
+
+/**
  * The WooCommerce product/variation attribute name that carries the pack
  * size. Must match exactly (Products → Attributes, or a product-local
  * custom attribute) what's entered in wp-admin when converting a product to

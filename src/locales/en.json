@@ -201,6 +201,7 @@
     "clearSearchAndFilters": "Clear search and filters"
   },
   "productDetail": {
+    "stockLeft": "Only {} packs left",
     "breadcrumbLabel": "Breadcrumb",
     "shop": "Shop",
     "netWeight": "Net weight",

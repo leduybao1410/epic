@@ -95,6 +95,13 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
   }
   const selectedVariation: PackVariation | null =
     sortedVariations.find((v) => v.variationId === variationId) ?? null;
+  // A limited pack (e.g. the 10-pack sample promo) cannot be bought in one
+  // line beyond what is left — the cart resolver enforces the same ceiling
+  // server-side, this only keeps the control honest.
+  const maxQuantity = selectedVariation?.stockLeft != null
+    ? Math.max(1, selectedVariation.stockLeft)
+    : 999;
+  const effectiveQuantity = Math.min(quantity, maxQuantity);
 
   const [justAdded, setJustAdded] = useState(false);
   const [purchaseVisible, setPurchaseVisible] = useState(true);
@@ -160,7 +167,7 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
   const baseUnitPrice = hasVariations && selectedVariation
     ? parseVndPrice(selectedVariation.price)
     : parseVndPrice(bean.price);
-  const wholesaleUnitPrice = wholesaleTierUnitPrice(bean, selectedVariation?.weightGrams ?? 0, quantity);
+  const wholesaleUnitPrice = wholesaleTierUnitPrice(bean, selectedVariation?.weightGrams ?? 0, effectiveQuantity);
   const purchaseSummary = getPurchaseSummary({
     beanInStock: bean.inStock,
     hasVariations,
@@ -168,7 +175,7 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
     baseUnitPrice,
     baseWeightGrams: bean.weightGrams,
     simplePackSize: packSize,
-    quantity,
+    quantity: effectiveQuantity,
     wholesaleUnitPrice,
   });
   const canAdd = purchaseSummary.canAdd;
@@ -186,11 +193,12 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
     if (!canAdd) return;
     trackUxClick("add_to_cart", "product_detail", locale);
     if (hasVariations && selectedVariation) {
-      addToBag(bean, quantity, grind, roasting, {
+      addToBag(bean, effectiveQuantity, grind, roasting, {
         variationId: selectedVariation.variationId,
         weightLabel: selectedVariation.weightLabel,
         price: selectedVariation.price,
         weightGrams: selectedVariation.weightGrams,
+        stockLeft: selectedVariation.stockLeft,
       });
     } else {
       addToBag(bean, packSize, grind, roasting, null);
@@ -295,7 +303,13 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
                 active={variationId === v.variationId}
                 disabled={!bean.inStock || !v.inStock}
                 title={v.inStock ? undefined : t("coffee.outOfStock")}
-                onClick={() => setVariationId(v.variationId)}
+                onClick={() => {
+                  setVariationId(v.variationId);
+                  // A limited pack caps the line, so keep the stepper in range
+                  // when switching from a bigger pack (e.g. 50 × 1kg → 12g).
+                  const cap = v.stockLeft;
+                  if (cap != null) setQuantity((q) => Math.min(q, Math.max(1, cap)));
+                }}
               >
                 {v.weightLabel} · {v.price}
               </ChoiceChip>
@@ -390,8 +404,9 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <QuantityStepper
-              value={quantity}
+              value={effectiveQuantity}
               onChange={setQuantity}
+              max={maxQuantity}
               mode="retail"
               decreaseLabel={t("productDetail.decrement", "Decrease quantity")}
               increaseLabel={t("productDetail.increment", "Increase quantity")}
@@ -403,7 +418,7 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
                   <button
                     key={step}
                     type="button"
-                    onClick={() => setQuantity(Math.min(999, quantity + step))}
+                    onClick={() => setQuantity(Math.min(maxQuantity, effectiveQuantity + step))}
                     aria-label={t("productDetail.addQuantity", "Add {} bags").replace("{}", String(step))}
                     className="min-h-11 min-w-11 rounded-full border border-border-strong px-2 font-mono text-[12px] text-body transition-colors hover:border-ink hover:text-ink"
                   >+{step}</button>
@@ -411,9 +426,16 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
               </div>
             )}
             <span className="font-mono text-[12px] text-body-muted">
-              × {formatVnd(effectiveUnitPrice)} = {formatVnd(effectiveUnitPrice * quantity)}
+              × {formatVnd(effectiveUnitPrice)} = {formatVnd(effectiveUnitPrice * effectiveQuantity)}
             </span>
           </div>
+          {/* Why the + button stops: a limited pack is capped by its real
+              remaining stock (see PackVariation.stockLeft). */}
+          {maxQuantity < 999 && (
+            <p className="mt-2 font-mono text-[11px] text-body-muted">
+              {t("productDetail.stockLeft", "Only {} packs left").replace("{}", String(maxQuantity))}
+            </p>
+          )}
         </div>
       )}
 

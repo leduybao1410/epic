@@ -26,7 +26,7 @@ const STORAGE_KEY = "epic.cart.v1";
 const COUPON_STORAGE_KEY = "epic.coupon.v1";
 
 /** Cached display copy of the WooCommerce variation this line was added as — never trusted for money; the server re-resolves by `variationId` (see resolveCartLines in src/lib/cart.ts). */
-export type CartItemVariation = Pick<PackVariation, "variationId" | "weightLabel" | "price" | "weightGrams">;
+export type CartItemVariation = Pick<PackVariation, "variationId" | "weightLabel" | "price" | "weightGrams" | "stockLeft">;
 
 export type CartItem = {
   bean: Bean;
@@ -348,6 +348,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     ) => {
       setItems((prev) => {
         const variationId = variation?.variationId ?? null;
+        // A limited pack (stock-managed variation) can't be pushed past its
+        // remaining units — not even by splitting the same pack across two
+        // grinds, so the cap is measured across every line of that variation.
+        // resolveCartLines enforces the same ceiling server-side.
+        if (variation?.stockLeft != null) {
+          const limit = Math.max(1, variation.stockLeft);
+          const alreadyInBag = prev
+            .filter((i) => (i.variation?.variationId ?? null) === variationId)
+            .reduce((sum, i) => sum + i.quantity, 0);
+          const addQuantity = Math.min(quantity, Math.max(0, limit - alreadyInBag));
+          if (addQuantity < 1) return prev;
+          const limited = prev.find((i) => sameLine(i, bean.slug, grind, roasting, variationId));
+          if (limited) {
+            return prev.map((i) => (i === limited ? { ...i, quantity: i.quantity + addQuantity } : i));
+          }
+          return [...prev, { bean, quantity: addQuantity, grind, roasting, variation }];
+        }
         const existing = prev.find((i) => sameLine(i, bean.slug, grind, roasting, variationId));
         if (existing) {
           return prev.map((i) =>
@@ -375,7 +392,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       setItems((prev) =>
         prev.map((i) =>
-          sameLine(i, slug, grind, roasting, variationId) ? { ...i, quantity: Math.floor(quantity) } : i,
+          sameLine(i, slug, grind, roasting, variationId)
+            ? {
+                ...i,
+                quantity: i.variation?.stockLeft != null
+                  ? Math.min(Math.floor(quantity), Math.max(1, i.variation.stockLeft))
+                  : Math.floor(quantity),
+              }
+            : i,
         ),
       );
     },

@@ -243,6 +243,7 @@
     "clearSearchAndFilters": "검색과 필터 지우기"
   },
   "productDetail": {
+    "stockLeft": "{}개 남음",
     "breadcrumbLabel": "브레드크럼",
     "shop": "매장",
     "netWeight": "내용량",

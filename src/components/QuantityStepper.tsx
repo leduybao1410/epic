@@ -18,6 +18,7 @@ export function QuantityStepper({
   value,
   onChange,
   mode = "quick",
+  max = 999,
   decreaseLabel = "Decrease quantity",
   increaseLabel = "Increase quantity",
   quantityLabel = "Quantity",
@@ -26,11 +27,18 @@ export function QuantityStepper({
   onChange: (next: number) => void;
   /** Retail uses a quiet +/- control; cart retains its bulk shortcuts. */
   mode?: "quick" | "retail";
+  /**
+   * Highest quantity a line may hold — the remaining stock of a limited pack
+   * (see PackVariation.stockLeft), otherwise the historical 999 ceiling. Only
+   * a hint: the server re-checks the same limit in resolveCartLines.
+   */
+  max?: number;
   decreaseLabel?: string;
   increaseLabel?: string;
   quantityLabel?: string;
 }) {
-  const clamp = (n: number) => Math.min(999, Math.max(1, Math.round(n)));
+  const ceiling = Number.isFinite(max) && max >= 1 ? Math.floor(max) : 999;
+  const clamp = (n: number) => Math.min(ceiling, Math.max(1, Math.round(n)));
 
   if (mode === "retail") {
     return (
@@ -59,7 +67,7 @@ export function QuantityStepper({
         <button
           type="button"
           onClick={() => onChange(clamp(value + 1))}
-          disabled={value >= 999}
+          disabled={value >= ceiling}
           aria-label={increaseLabel}
           className="flex h-12 w-12 cursor-pointer items-center justify-center text-[22px] text-ink transition-colors hover:bg-alt disabled:cursor-not-allowed disabled:text-muted"
         >+</button>

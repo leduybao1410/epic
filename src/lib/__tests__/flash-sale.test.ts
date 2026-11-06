@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultPackVariation } from "@/lib/data";
+import { defaultPackVariation, findOverRequestedPack } from "@/lib/data";
 import type { PackVariation } from "@/lib/data";
 import { FLASH_SALE_SLUG, resolveFlashSaleOffer } from "@/lib/flash-sale";
 
@@ -86,5 +86,32 @@ describe("defaultPackVariation", () => {
 
   it("returns null for a product without variations", () => {
     expect(defaultPackVariation([])).toBeNull();
+  });
+});
+
+describe("findOverRequestedPack", () => {
+  const pack = (quantity: number, variationId = 880) => ({
+    variationId,
+    name: "Kenya — Kiambu Kiratina",
+    weightLabel: "12g",
+    quantity,
+    stockLeft: 10,
+  });
+
+  it("allows up to the remaining stock", () => {
+    expect(findOverRequestedPack([pack(10)])).toBeNull();
+  });
+
+  it("rejects a single line above the remaining stock", () => {
+    expect(findOverRequestedPack([pack(11)])).toMatchObject({ requested: 11, stockLeft: 10 });
+  });
+
+  it("adds up the same pack across cart lines", () => {
+    expect(findOverRequestedPack([pack(6), pack(6)])).toMatchObject({ requested: 12, stockLeft: 10 });
+    expect(findOverRequestedPack([pack(5), pack(5)])).toBeNull();
+  });
+
+  it("ignores packs WooCommerce does not track stock for", () => {
+    expect(findOverRequestedPack([{ ...pack(500), stockLeft: null }])).toBeNull();
   });
 });

@@ -201,6 +201,7 @@
     "clearSearchAndFilters": "Xóa tìm kiếm và bộ lọc"
   },
   "productDetail": {
+    "stockLeft": "Chỉ còn {} gói",
     "breadcrumbLabel": "Đường dẫn",
     "shop": "Cửa hàng",
     "netWeight": "Trọng lượng tịnh",

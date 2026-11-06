@@ -131,6 +131,51 @@ For the Kenya 12 g sample the source of truth is variation **880** of product
 **435** (`epic-kenya-kiambu-kiratina-12g`): 15.000₫ against a 50.000₫ regular
 price, 10 in stock, flash-sale metadata `_epic_flash_sale_qty` = 10.
 
+## Publish
+
+`publish.mjs` posts a finished package to the shop's channels. It is a dry run
+unless you pass `--publish`, and it re-checks the live variation first, so a
+poster that still says 15.000₫ / 10 gói cannot go out after the shop moved on.
+
+```bash
+node scripts/social-posts/publish.mjs                        # dry run, every channel
+node scripts/social-posts/publish.mjs --channel instagram    # one channel
+node scripts/social-posts/publish.mjs --captions-only        # just write the copy
+node scripts/social-posts/publish.mjs --publish              # post for real
+```
+
+It writes `outputs/social-posts/<basename>/publish/`:
+
+| File | Purpose |
+| --- | --- |
+| `<channel>.txt` | The caption for that channel |
+| `plan.json` | Image + caption as they will be sent |
+| `published.json` | Post ids, written only after a real publish |
+
+Channels and their artwork:
+
+| Channel | Image | Notes |
+| --- | --- | --- |
+| `facebook` | 1200×1200 | Page photo post, binary upload |
+| `instagram` | 1080×1350 | Container + publish; the jpg is first uploaded to the WP media library because Instagram needs a public URL |
+| `zalo` | 1200×1200 | Short caption, posted to a webhook you own |
+
+Environment (put it in `Product/website/.env`, which the script loads itself):
+
+```bash
+META_PAGE_ACCESS_TOKEN=...# Page token with pages_manage_posts + instagram_content_publish
+FB_PAGE_ID=...            # Page id
+IG_USER_ID=...            # Instagram business account id linked to that Page
+WP_URL=https://admin.epicroastery.coffee
+EPIC_WP_MCP_USERNAME=...  # already in .env; used to host the IG image
+EPIC_WP_MCP_PASSWORD=...
+ZALO_WEBHOOK_URL=...      # optional
+```
+
+Safety rails: a failed WooCommerce price/stock check aborts the publish
+(`--force` overrides), an already-published channel is skipped unless `--force`,
+and the token is never printed.
+
 ## Website popup
 
 The square export is also the homepage flash-sale popup artwork. Copy it into the

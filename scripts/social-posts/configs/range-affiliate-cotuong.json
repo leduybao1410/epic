@@ -1,0 +1,61 @@
+{
+  "basename": "range-cotuong-2026-11",
+  "affiliateCode": "COTUONG",
+  "baseUrl": "https://epicroastery.coffee/vi",
+  "utm": { "utm_source": "affiliate", "utm_medium": "poster", "utm_campaign": "COTUONG" },
+  "eyebrow": "Rang tại Sài Gòn · Giao toàn quốc",
+  "headline": ["Chọn gói cà phê", "hợp gu của bạn"],
+  "subline": "2 blend dễ uống mỗi ngày · 2 specialty cho người thích khám phá",
+  "cta": "Quét mã để mua tại <em>epicroastery.coffee</em>",
+  "qrLabel": "Quét để mua",
+  "codeLabel": "Mã giới thiệu",
+  "footline": "Epic Coffee Roastery · 49 Ngô Thời Nhiệm, Q.3 · 0902 308 686",
+  "products": [
+    {
+      "tag": "Blend 7:3",
+      "name": "Cozy Blend",
+      "origin": "Brazil + Robusta Honey",
+      "notes": "Chocolate · Cherry · Vanilla",
+      "image": "scripts/social-posts/assets/range/cozy-blend.jpg",
+      "style": "photo",
+      "source": { "slug": "cozy-blend", "checked": "2026-11-06" }
+    },
+    {
+      "tag": "Blend 5:5",
+      "name": "Daily Muse Blend",
+      "origin": "Arabica + Robusta Việt Nam",
+      "notes": "Peanut butter · Raisin · Chocolate",
+      "image": "scripts/social-posts/assets/range/daily-muse-blend.jpg",
+      "style": "photo",
+      "source": { "slug": "daily-muse-blend", "checked": "2026-11-06" }
+    },
+    {
+      "tag": "Single origin",
+      "name": "Ethiopia Yirgacheffe",
+      "origin": "Washed · 1.700–2.000m",
+      "notes": "Apricot · Lime · Trà",
+      "image": "scripts/social-posts/assets/range/ethiopia-yirgacheffe.jpg",
+      "style": "photo",
+      "source": { "slug": "ethiopia", "checked": "2026-11-06" }
+    },
+    {
+      "tag": "Signature",
+      "name": "Kenya Kiambu Kiratina",
+      "origin": "SL28 · SL34 · Washed · 1.650–1.800m",
+      "notes": "Berries · Blackcurrant · Plum",
+      "image": "scripts/social-posts/assets/kenya-kiambu-trio-band.png",
+      "style": "cutout",
+      "source": { "slug": "kenya-kiambu-kiratina", "checked": "2026-11-06" }
+    }
+  ],
+  "caption": {
+    "hook": "☕ 4 gói cà phê Epic cho mọi gu — quét mã là mua được ngay.",
+    "lines": [
+      "Hai blend dễ uống mỗi ngày: Cozy Blend (7:3) với chocolate, cherry, vanilla và Daily Muse Blend (5:5) với peanut butter, raisin, chocolate.",
+      "Hai specialty để khám phá: Ethiopia Yirgacheffe (Washed) thơm apricot, lime, trà và Kenya Kiambu Kiratina (SL28 · SL34) với berries, blackcurrant, mận."
+    ],
+    "cta": "👉 Quét QR trên ảnh hoặc vào: __URL__",
+    "contact": "📍 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3, TP.HCM\n☎️ 0902 308 686",
+    "hashtags": "#EPICCoffee #CaPheRangXay #CaPheDacSan #Blend #Ethiopia #Kenya #SpecialtyCoffee"
+  }
+}

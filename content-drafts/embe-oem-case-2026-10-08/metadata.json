@@ -1,0 +1,30 @@
+{
+  "baseSlug": "oem-embe-coffee-bao-bi-xuat-khau-nga",
+  "pillar": "Đóng Gói OEM",
+  "categoryId": 86,
+  "tagIds": [102, 103],
+  "featuredMedia": 216,
+  "status": "draft",
+  "locales": {
+    "vi": {"slug": "oem-embe-coffee-bao-bi-xuat-khau-nga", "title": "Case study OEM EmBé Coffee: Bao bì cà phê xuất khẩu sang Nga", "metaDescription": "Tìm hiểu cách EmBé Coffee phối hợp với Vinpack chọn túi PET/AL/PE cho cà phê xuất khẩu sang Nga và các bước cần chuẩn bị trước khi sản xuất."},
+    "en": {"slug": "oem-embe-coffee-bao-bi-xuat-khau-nga-en", "title": "EmBé Coffee OEM Case: Packaging Coffee for Export to Russia", "metaDescription": "See how EmBé Coffee and Vinpack approached packaging for coffee shipped to Russia, and the practical export-packaging checks other brands can use."},
+    "ru": {"slug": "oem-embe-coffee-bao-bi-xuat-khau-nga-ru", "title": "OEM-кейс EmBé Coffee: упаковка кофе для экспорта в Россию", "metaDescription": "Как EmBé Coffee и Vinpack подобрали упаковку для кофе в Россию и какие практические проверки другим брендам провести перед запуском партии."},
+    "hi": {"slug": "oem-embe-coffee-bao-bi-xuat-khau-nga-hi", "title": "EmBé Coffee OEM केस: रूस निर्यात के लिए कॉफी पैकेजिंग", "metaDescription": "जानें कि रूस भेजी जाने वाली कॉफी के लिए EmBé Coffee और Vinpack ने पैकेजिंग कैसे चुनी और उत्पादन से पहले कौन-सी जाँच उपयोगी है।"},
+    "zh": {"slug": "oem-embe-coffee-bao-bi-xuat-khau-nga-zh", "title": "EmBé Coffee OEM 案例：面向俄罗斯出口的咖啡包装", "metaDescription": "了解 EmBé Coffee 与 Vinpack 如何为发往俄罗斯的咖啡选择包装，并整理量产前的实用检查清单。"},
+    "ko": {"slug": "oem-embe-coffee-bao-bi-xuat-khau-nga-ko", "title": "EmBé Coffee OEM 사례: 러시아 수출 커피 포장", "metaDescription": "러시아 수출용 커피를 위해 EmBé Coffee와 Vinpack이 검토한 포장 방식과 다른 브랜드가 출고 전 확인할 항목을 소개합니다."},
+    "ja": {"slug": "oem-embe-coffee-bao-bi-xuat-khau-nga-ja", "title": "EmBé CoffeeのOEM事例：ロシア向けコーヒー輸出包装", "metaDescription": "EmBé CoffeeとVinpackがロシア向けコーヒーの包装をどう検討したか、輸出前の実務チェック項目とともに紹介します。"}
+  },
+  "editorialEvidence": {
+    "targetReader": "Vietnamese coffee brand owners and OEM buyers preparing roasted coffee for long-distance export",
+    "readerProblem": "They need to translate a long export route, storage conditions, handling risks and brand presentation into packaging requirements before mass production.",
+    "answer": "Use the EmBé Coffee/Vinpack case as an attributed example, then apply a pre-production checklist covering barrier needs, pouch structure, seal strength, print tolerances and container schedule.",
+    "partnerRelationship": "User confirmed on 2026-10-08 that EmBé Coffee is an EPIC OEM partner.",
+    "source": {"url": "https://vinpack.vn/du-an-tieu-bieu/doi-tac-embe-coffee/", "publisher": "Vinpack", "sourceDate": "2026-08-01", "retrieved": "2026-10-08", "attribution": "Packaging specification and performance figures are attributed to Vinpack's published case study; not independently audited by EPIC."},
+    "marketCitation": {"publisher": "VietnamPlus (TTXVN)", "title": "Xúc tiến thương mại: Lực đẩy đưa càphê Việt tiến sâu vào chuỗi giá trị toàn cầu", "date": "2026-10-07", "url": "https://www.vietnamplus.vn/xuc-tien-thuong-mai-luc-day-dua-caphe-viet-tien-sau-vao-chuoi-gia-tri-toan-cau-post1140478.vnp"},
+    "relatedPosts": ["/vi/news/chon-bao-bi-cho-ca-phe-oem", "/vi/news/quy-trinh-dat-hang-oem-ca-phe-tu-a-den-z", "/vi/news/chon-mo-hinh-quan-ca-phe"],
+    "image": {"mediaId": 216, "url": "https://admin.epicroastery.coffee/wp-content/uploads/2026/08/product-cozy-blend.jpg", "note": "Real EPIC retail-packaging photo, illustrative only; it is not EmBé Coffee's product or the Vinpack case packaging."},
+    "priceSnapshots": "not applicable",
+    "existingPostUpdate": "No update made. This is a proposed new named-partner case-study topic; EPIC already has a general OEM packaging guide at /vi/news/chon-bao-bi-cho-ca-phe-oem.",
+    "publicationState": "Local draft set only; WordPress publishing blocked because the configured authenticated MCP adapter returned HTTP 401. Public epic_site MCP returned HTTP 429."
+  }
+}

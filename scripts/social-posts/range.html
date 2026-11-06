@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="vi" data-format="square">
+<head>
+<meta charset="utf-8">
+<title>EPIC range poster</title>
+<style>
+__FONTS_CSS__
+
+:root {
+  --kraft: #faf7f2;
+  --ink: #1a1512;
+  --orange-hot: #f0560a;
+  --orange-light: #f6c9a4;
+  --muted: #9c9184;
+  --card: #231c17;
+
+  --w: 1200px;
+  --h: 1200px;
+  --pad: 52px;
+  --gap: 20px;
+  --h1: 62px;
+  --tile-h: 196px;
+  --name: 32px;
+  --qr: 150px;
+}
+
+html[data-format="landscape"] {
+  --w: 1920px;
+  --h: 1080px;
+  --pad: 64px;
+  --gap: 24px;
+  --h1: 68px;
+  --tile-h: 262px;
+  --name: 36px;
+  --qr: 190px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--ink); }
+body { width: var(--w); height: var(--h); overflow: hidden; -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
+
+.stage {
+  position: relative; width: var(--w); height: var(--h); overflow: hidden;
+  background:
+    radial-gradient(70% 50% at 12% 0%, rgba(240, 86, 10, 0.22) 0%, rgba(240, 86, 10, 0) 70%),
+    radial-gradient(60% 40% at 100% 100%, rgba(240, 86, 10, 0.12) 0%, rgba(240, 86, 10, 0) 70%),
+    var(--ink);
+}
+
+.content { position: relative; display: flex; width: 100%; height: 100%; padding: var(--pad); gap: 48px; flex-direction: column; }
+html[data-format="landscape"] .content { flex-direction: row; }
+
+.wm-epic { display: block; font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1; letter-spacing: 0.17em; color: var(--kraft); }
+.wm-sub { display: block; margin-top: 7px; font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: 0.36em; color: var(--kraft); opacity: 0.68; }
+
+.eyebrow { font-family: "JetBrains Mono", monospace; font-size: 14px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--orange-light); }
+h1 { margin-top: 14px; font-family: "Fraunces", Georgia, serif; font-weight: 400; font-size: var(--h1); line-height: 1.04; letter-spacing: -0.012em; color: var(--kraft); }
+h1 span { display: block; }
+h1 span + span { color: var(--orange-light); }
+.sub { margin-top: 16px; font-family: "Inter", sans-serif; font-size: 23px; line-height: 1.35; color: var(--muted); }
+
+/* ---------- product grid ---------- */
+.grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--gap); }
+.card { display: flex; flex-direction: column; min-height: 0; border-radius: 22px; background: var(--card); overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.07); }
+.tile { position: relative; flex: none; height: var(--tile-h); background: #f3ead9; background-repeat: no-repeat; }
+.tile.photo { background-size: 100% auto; background-position: center 72%; }
+.tile.cutout { background: radial-gradient(80% 90% at 50% 100%, #f7e9d4 0%, #e9d6b9 100%); }
+.tile.cutout img { position: absolute; left: 50%; bottom: 0; height: 112%; transform: translateX(-50%); }
+.tag { position: absolute; top: 14px; left: 14px; padding: 8px 15px; border-radius: 999px; background: var(--orange-hot); color: #fff8f2; font-family: "JetBrains Mono", monospace; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; box-shadow: 0 8px 18px rgba(0,0,0,.35); }
+.info { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 14px 24px 16px; min-height: 0; }
+.name { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: var(--name); line-height: 1.08; color: var(--kraft); }
+.origin { margin-top: 6px; font-family: "Inter", sans-serif; font-size: 19px; color: var(--orange-light); }
+.notes { margin-top: 6px; font-family: "JetBrains Mono", monospace; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- call to action ---------- */
+.cta-row { display: flex; align-items: center; gap: 28px; }
+.qr-block { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.qr { width: var(--qr); height: var(--qr); padding: 8px; border-radius: 18px; background: #fffdf9; box-shadow: 0 14px 30px rgba(0,0,0,.45); }
+.qr img { display: block; width: 100%; height: 100%; }
+.qr-label { font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange-light); }
+.cta { font-family: "Fraunces", Georgia, serif; font-size: 36px; line-height: 1.15; color: var(--kraft); }
+.cta em { font-style: normal; color: var(--orange-light); }
+.code { display: inline-flex; align-items: center; gap: 14px; margin-top: 16px; padding: 12px 22px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--orange-hot); }
+.code small { font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.code b { font-family: "JetBrains Mono", monospace; font-weight: 400; font-size: 26px; letter-spacing: 0.16em; color: var(--orange-hot); }
+.foot { font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+/* square: header / grid / footer stacked */
+.head { display: flex; flex-direction: column; gap: 18px; }
+.head-row { display: flex; align-items: center; justify-content: space-between; }
+.bottom { display: flex; flex-direction: column; gap: 14px; }
+html[data-format="square"] h1 { margin-top: 0; white-space: nowrap; }
+html[data-format="square"] .content { gap: 28px; }
+.left { display: contents; }
+.left-body, .left-bottom { display: contents; }
+
+/* landscape: copy column + grid */
+html[data-format="landscape"] .left { display: flex; flex-direction: column; justify-content: space-between; flex: none; width: 580px; }
+html[data-format="landscape"] .head { gap: 40px; }
+html[data-format="landscape"] .bottom { gap: 22px; }
+html[data-format="landscape"] .cta-row { flex-direction: column; align-items: flex-start; gap: 22px; }
+html[data-format="landscape"] .cta { font-size: 40px; }
+html[data-format="landscape"] .sub { font-size: 25px; }
+html[data-format="landscape"] .qr-block { align-items: flex-start; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="content" id="root"></div></div>
+<script id="data" type="application/json">__POSTER_DATA__</script>
+<script>
+(function () {
+  var d = JSON.parse(document.getElementById("data").textContent);
+  document.documentElement.setAttribute("data-format", d.format);
+  var land = d.format === "landscape";
+
+  function el(html) { var t = document.createElement("div"); t.innerHTML = html.trim(); return t.firstChild; }
+
+  var logo = '<div><span class="wm-epic">EPIC</span><span class="wm-sub">COFFEE ROASTER</span></div>';
+  var head = land
+    ? el('<div class="head">' + logo +
+        '<div><div class="eyebrow">' + d.eyebrow + '</div>' +
+        '<h1>' + d.headline.map(function (l) { return '<span>' + l + '</span>'; }).join("") + '</h1>' +
+        '<p class="sub">' + d.subline + '</p></div></div>')
+    : el('<div class="head"><div class="head-row">' + logo + '<div class="eyebrow">' + d.eyebrow + '</div></div>' +
+        '<h1>' + d.headline.join(" ") + '</h1></div>');
+
+  var qr = '<div class="qr-block"><div class="qr"><img alt="" src="' + d.qrDataUrl + '"></div><div class="qr-label">' + d.qrLabel + '</div></div>';
+  var copy = '<div><div class="cta">' + d.cta + '</div>' +
+    '<div class="code"><small>' + d.codeLabel + '</small><b>' + d.affiliateCode + '</b></div></div>';
+  var bottom = el('<div class="bottom"><div class="cta-row">' + (land ? copy + qr : qr + copy) + '</div><div class="foot">' + d.footline + '</div></div>');
+
+  var grid = el('<div class="grid"></div>');
+  d.products.forEach(function (p) {
+    var tile = p.style === "cutout"
+      ? '<div class="tile cutout"><img alt="" src="' + p.imageUrl + '">'
+      : '<div class="tile photo" style="background-image:url(\'' + p.imageUrl + '\')">';
+    grid.appendChild(el('<div class="card">' + tile + '<span class="tag">' + p.tag + '</span></div>' +
+      '<div class="info"><div class="name">' + p.name + '</div><div class="origin">' + p.origin + '</div><div class="notes">' + p.notes + '</div></div></div>'));
+  });
+
+  var root = document.getElementById("root");
+  if (land) {
+    var left = el('<div class="left"></div>');
+    left.appendChild(head); left.appendChild(bottom);
+    root.appendChild(left); root.appendChild(grid);
+  } else {
+    root.appendChild(head); root.appendChild(grid); root.appendChild(bottom);
+  }
+})();
+</script>
+</body>
+</html>

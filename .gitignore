@@ -46,6 +46,9 @@ next-env.d.ts
 # thumbnail renderer scratch (generated HTML + Chrome profiles)
 /scripts/thumbnails/.tmp/
 
+# name card renderer scratch (generated HTML + Chrome profiles)
+/scripts/name-cards/.tmp/
+
 # social post renderer scratch (generated HTML + Chrome profiles)
 /scripts/social-posts/.tmp/
 

@@ -1,0 +1,41 @@
+{
+  "_comment": "Source of truth for every printed EPIC name card. Edit a record, run `npm run name-cards -- --card <slug>`, and both faces are rebuilt. Keep slugs short (<= 12 chars): the slug is encoded in the QR, and a longer slug pushes the QR to a higher version with smaller modules. Records flagged `placeholder: true` hold sample contact details — replace them before sending anything to a printer.",
+  "brand": {
+    "wordmark": "EPIC",
+    "descriptor": "COFFEE ROASTER",
+    "siteLabel": "www.epicroastery.coffee",
+    "siteUrl": "https://www.epicroastery.coffee",
+    "hotline": "+84 528 390 442",
+    "addressLines": [
+      "49 Ngô Thời Nhiệm, Phường Võ Thị Sáu",
+      "Quận 3, TP. Hồ Chí Minh"
+    ],
+    "tagline": "Doing better each day",
+    "established": "2014"
+  },
+  "cards": {
+    "lan": {
+      "name": "Nguyễn Thị Lan",
+      "title": "Trưởng phòng Bán sỉ",
+      "phone": "+84 90 123 4567",
+      "email": "lan@epicroastery.coffee",
+      "lang": "vi",
+      "placeholder": true
+    },
+    "vy": {
+      "name": "Nguyễn Phương Thảo Vy",
+      "title": "Senior Wholesale & Partnership Manager",
+      "phone": "+84 28 3900 1234",
+      "email": "vy.nguyen@epicroastery.coffee",
+      "lang": "en",
+      "placeholder": true
+    },
+    "bao": {
+      "name": "Lê Duy Bảo",
+      "title": "Business Development",
+      "phone": "+84 528 390 442",
+      "email": "leduybao1410@gmail.com",
+      "lang": "vi"
+    }
+  }
+}

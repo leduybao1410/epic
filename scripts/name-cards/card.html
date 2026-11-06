@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>EPIC name card</title>
+<link rel="stylesheet" href="../fonts.css">
+<style>
+  /* ---------------------------------------------------------------------
+     EPIC name card — 90 x 55 mm trim, 96 x 61 mm with 3 mm bleed.
+
+     Units: every dimension is expressed in millimetres or points through
+     --mm / --pt, so the same markup renders at two densities:
+
+       screen  : 1 mm = 11.8110 px  (300 dpi at 1 CSS px = 1 output px)
+       print   : 1 mm = 3.7795 px   (96 dpi, what Chrome's PDF writer uses)
+
+     render.mjs screenshots the screen density for the 300 dpi PNGs and
+     prints the A4 sheet with the print density, so both come from one file.
+     --------------------------------------------------------------------- */
+  :root {
+    --mm: 11.811024px;   /* 300 dpi */
+    --pt: 4.1666667px;
+
+    --paper: #faf7f2;
+    --ink: #1a1512;
+    --body: #4a423a;
+    --muted: #6f6659;
+    --rule: #d6cbb9;
+    --orange: #c2410c;
+    --orange-dark: #9a330a;
+    --qr-tile: transparent;
+    --qr-pad: 0px;
+
+    --art-w: 96;
+    --art-h: 61;
+    --trim: 3;           /* bleed, mm */
+    --pad-x: 7;          /* content inset from the art edge, mm */
+    --pad-top: 7;
+    --pad-bottom: 6;
+  }
+
+  /* Dark theme: the favicon's own two colours, nothing invented.
+     #06232D ground · #F89868 accent. Hierarchy comes from tinting the same
+     ink (color-mix), which is exactly what a press does. */
+  html[data-theme="dark"] {
+    --paper: #06232d;
+    --ink: #f89868;
+    --body: color-mix(in srgb, #f89868 86%, transparent);
+    --muted: color-mix(in srgb, #f89868 62%, transparent);
+    --rule: color-mix(in srgb, #f89868 70%, transparent);
+    --orange: #f89868;
+    --orange-dark: #f89868;
+    --qr-tile: #ffffff;
+    --qr-pad: calc(2.4 * var(--mm));
+  }
+
+  @media print {
+    :root {
+      --mm: 3.7795276px; /* 96 dpi */
+      --pt: 1.3333333px;
+    }
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { background: var(--paper); }
+
+  body {
+    width: calc(var(--art-w) * var(--mm));
+    height: calc(var(--art-h) * var(--mm));
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: auto;
+    text-rendering: geometricPrecision;
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding:
+      calc(var(--pad-top) * var(--mm))
+      calc(var(--pad-x) * var(--mm))
+      calc(var(--pad-bottom) * var(--mm));
+  }
+
+  .face {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .face[hidden] { display: none; }
+
+  /* Trim guide — only drawn when render.mjs asks for a proof sheet. */
+  .trim {
+    display: none;
+    position: absolute;
+    inset: calc(var(--trim) * var(--mm));
+    outline: 0.2pt dashed rgba(194, 65, 12, 0.55);
+    pointer-events: none;
+  }
+  html[data-guides="on"] .trim { display: block; }
+
+  /* ---------------------------------------------------------------- front */
+  .brand-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(4 * var(--mm));
+  }
+
+  .brand-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(1.8 * var(--mm));
+    flex: 0 0 auto;
+  }
+
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: calc(2.6 * var(--mm));
+  }
+
+  .mark {
+    display: block;
+    flex: 0 0 auto;
+    width: calc(13 * var(--mm));
+    height: calc(13 * var(--mm));
+  }
+  .mark img { display: block; width: 100%; height: 100%; }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .logo {
+    display: block;
+    width: calc(24 * var(--mm));
+    height: auto;
+  }
+
+  .descriptor {
+    margin-top: calc(1.4 * var(--mm));
+    font-family: "Inter", sans-serif;
+    font-weight: 500;
+    font-size: calc(5.3 * var(--pt));
+    line-height: 1;
+    letter-spacing: 0.32em;
+    color: var(--muted);
+  }
+
+  .established {
+    font-family: "JetBrains Mono", monospace;
+    font-size: calc(3.8 * var(--pt));
+    line-height: 1;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .identity {
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+
+  .name {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 400;
+    font-size: calc(14 * var(--pt));
+    line-height: 1.04;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+  }
+
+  .title {
+    margin-top: calc(1.5 * var(--mm));
+    font-family: "Inter", sans-serif;
+    font-weight: 400;
+    font-size: calc(6.9 * var(--pt));
+    line-height: 1.25;
+    letter-spacing: 0.045em;
+    color: var(--body);
+  }
+
+  .contact {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: calc(1.4 * var(--mm)) calc(4 * var(--mm));
+    border-top: calc(0.6 * var(--pt)) solid var(--orange);
+    padding-top: calc(2.4 * var(--mm));
+    font-family: "JetBrains Mono", monospace;
+    font-size: calc(6.1 * var(--pt));
+    line-height: 1.2;
+    letter-spacing: 0.005em;
+    color: var(--ink);
+  }
+
+  .contact > * { white-space: nowrap; }
+
+  .contact a { color: inherit; text-decoration: none; }
+
+  .contact .email { color: var(--body); }
+
+  /* ----------------------------------------------------------------- back */
+  .back-mark {
+    display: flex;
+    align-items: center;
+    gap: calc(2.2 * var(--mm));
+    flex: 0 0 auto;
+  }
+  .back-mark .mark {
+    width: calc(10.5 * var(--mm));
+    height: calc(10.5 * var(--mm));
+  }
+  .back-mark .logo { width: calc(14 * var(--mm)); }
+
+  .back-row {
+    display: flex;
+    align-items: center;
+    gap: calc(6 * var(--mm));
+    flex: 1 1 auto;
+    padding-top: calc(3 * var(--mm));
+  }
+
+  .qr-tile {
+    flex: 0 0 auto;
+    background: var(--qr-tile);
+    padding: var(--qr-pad);
+  }
+
+  .qr {
+    flex: 0 0 auto;
+    width: calc(22 * var(--mm));
+    height: calc(22 * var(--mm));
+  }
+  .qr svg { display: block; width: 100%; height: 100%; }
+
+  .back-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .scan-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: calc(4 * var(--pt));
+    line-height: 1;
+    letter-spacing: 0.24em;
+    color: var(--orange-dark);
+  }
+
+  .site {
+    margin-top: calc(1.9 * var(--mm));
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 400;
+    font-size: calc(9.6 * var(--pt));
+    line-height: 1.05;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .split {
+    width: 100%;
+    margin: calc(2.4 * var(--mm)) 0 calc(2.2 * var(--mm));
+    border-top: calc(0.6 * var(--pt)) solid var(--rule);
+  }
+
+  .address {
+    font-family: "Inter", sans-serif;
+    font-weight: 400;
+    font-size: calc(5.3 * var(--pt));
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    color: var(--body);
+  }
+
+  .hotline {
+    margin-top: calc(1.2 * var(--mm));
+    font-family: "JetBrains Mono", monospace;
+    font-size: calc(5.5 * var(--pt));
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .tagline {
+    position: absolute;
+    right: calc(var(--pad-x) * var(--mm));
+    bottom: calc(var(--pad-bottom) * var(--mm));
+    font-family: "JetBrains Mono", monospace;
+    font-size: calc(3.8 * var(--pt));
+    line-height: 1;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="trim"></div>
+
+    <!-- FRONT ------------------------------------------------------------ -->
+    <div class="face face-front" hidden>
+      <div class="brand-row">
+        <div class="brand-text">
+          <img class="logo" src="../assets/epic-wordmark.png" alt="EPIC">
+          <span class="descriptor" id="descriptor"></span>
+        </div>
+        <div class="brand-side">
+          <span class="mark"><img src="../assets/epic-badge.png" alt=""></span>
+          <div class="established" id="established"></div>
+        </div>
+      </div>
+
+      <div class="identity">
+        <div class="name" id="name"></div>
+        <div class="title" id="title"></div>
+      </div>
+
+      <div class="contact" id="contact">
+        <a class="phone" id="phone" href="#"></a>
+        <a class="email" id="email" href="#"></a>
+      </div>
+    </div>
+
+    <!-- BACK ------------------------------------------------------------- -->
+    <div class="face face-back" hidden>
+      <div class="back-mark">
+        <span class="mark"><img src="../assets/epic-badge.png" alt=""></span>
+        <img class="logo" src="../assets/epic-wordmark.png" alt="EPIC">
+      </div>
+      <div class="back-row">
+        <div class="qr-tile"><div class="qr" id="qr"></div></div>
+        <div class="back-copy">
+          <div class="scan-label" id="scanLabel"></div>
+          <div class="site" id="site"></div>
+          <div class="split"></div>
+          <div class="address" id="address"></div>
+          <div class="hotline" id="hotline"></div>
+        </div>
+      </div>
+      <div class="tagline" id="tagline"></div>
+    </div>
+
+  </div>
+
+<script>
+  const DATA = __CARD_DATA__;
+
+  const $ = (id) => document.getElementById(id);
+
+  document.documentElement.lang = DATA.card.lang || "vi";
+  document.documentElement.dataset.guides = DATA.guides ? "on" : "off";
+  document.documentElement.dataset.theme = DATA.theme || "light";
+
+  // The wordmark asset is ink-on-transparent; the dark card needs the same
+  // silhouette filled with the logo orange.
+  if (DATA.theme === "dark") {
+    for (const logo of document.querySelectorAll("img.logo")) {
+      logo.src = "../assets/epic-wordmark-accent.png";
+    }
+  }
+
+  $("descriptor").textContent = DATA.brand.descriptor;
+  $("established").textContent = "EST. " + DATA.brand.established;
+  $("name").textContent = DATA.card.name;
+  $("title").textContent = DATA.card.title || "";
+
+  const phone = $("phone");
+  const email = $("email");
+
+  if (DATA.card.phone) {
+    phone.textContent = DATA.card.phone;
+    phone.href = "tel:" + DATA.card.phone.replace(/[^+\d]/g, "");
+  } else {
+    phone.remove();
+  }
+
+  if (DATA.card.email) {
+    email.textContent = DATA.card.email;
+    email.href = "mailto:" + DATA.card.email;
+  } else {
+    email.remove();
+  }
+
+  $("scanLabel").textContent = DATA.labels.scan;
+  $("site").textContent = DATA.brand.siteLabel;
+  $("address").innerHTML = DATA.brand.addressLines.map((line) => `<div>${line}</div>`).join("");
+  $("hotline").textContent = DATA.brand.hotline;
+  $("tagline").textContent = DATA.brand.tagline;
+
+  $("qr").innerHTML = DATA.qrSvg;
+</script>
+
+<script>
+  (function showSide() {
+    const side = DATA.side;
+    document.querySelector(".face-" + side).hidden = false;
+  })();
+</script>
+</body>
+</html>

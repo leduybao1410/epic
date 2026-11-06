@@ -1424,5 +1424,13 @@
     "productsHeading": "इस चखने से कॉफ़ी",
     "viewAllCoffee": "सभी कॉफ़ी →",
     "seatsLabel": "सीटें"
+  },
+  "flashSale": {
+    "eyebrow": "फ़्लैश सेल",
+    "samplePack": "सैंपल पैक {weight}",
+    "remaining": "सिर्फ़ {count} पैक बचे",
+    "remainingUnknown": "सीमित मात्रा",
+    "cta": "अभी खरीदें",
+    "originalPrice": "सामान्य कीमत {price}"
   }
 }

@@ -1424,5 +1424,13 @@
     "productsHeading": "이번 테이스팅의 커피",
     "viewAllCoffee": "전체 커피 →",
     "seatsLabel": "좌석"
+  },
+  "flashSale": {
+    "eyebrow": "플래시 세일",
+    "samplePack": "샘플 팩 {weight}",
+    "remaining": "{count}개 남음",
+    "remainingUnknown": "수량 한정",
+    "cta": "바로 구매",
+    "originalPrice": "정가 {price}"
   }
 }

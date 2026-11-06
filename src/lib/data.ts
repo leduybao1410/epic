@@ -158,7 +158,47 @@ export type PackVariation = {
   weightKnown?: boolean;
   inStock: boolean;
   sku: string;
+  /**
+   * The variation's own regular (pre-sale) price, formatted — set only while
+   * WooCommerce actually has a sale price lower than it. `price` above is
+   * what the shopper pays, so this is purely the struck-through comparison
+   * price (see toPackVariation in src/lib/products.ts).
+   */
+  regularPrice?: string;
+  /** Same comparison price as a number, for "save N%" maths. */
+  regularPriceVnd?: number;
+  /**
+   * Units left when WooCommerce manages stock for this variation (a limited
+   * pack, e.g. a 10-pack sample promo); `null` when stock isn't tracked.
+   */
+  stockLeft?: number | null;
 };
+
+/**
+ * Pack sizes at or below this many grams are samples, not a regular bag.
+ * Used only to pick the pack the product page opens on — a sample pack is a
+ * deliberate extra (usually a promo), so it must not become the default size
+ * a shopper lands on when a normal bag is available.
+ */
+export const SAMPLE_PACK_MAX_GRAMS = 50;
+
+/**
+ * The pack a product page should preselect: the lightest in-stock normal bag,
+ * falling back to the lightest in-stock pack, then to whatever exists (so an
+ * out-of-stock product still opens on a real size rather than nothing).
+ * Shared by the product detail panel and the quick-view modal so both open on
+ * the same pack.
+ */
+export function defaultPackVariation<T extends { inStock: boolean; weightGrams: number }>(
+  variations: T[],
+): T | null {
+  if (variations.length === 0) return null;
+  const inStock = variations.filter((v) => v.inStock);
+  const pool = inStock.length > 0 ? inStock : variations;
+  const regularBags = pool.filter((v) => v.weightGrams > SAMPLE_PACK_MAX_GRAMS);
+  const candidates = regularBags.length > 0 ? regularBags : pool;
+  return [...candidates].sort((a, b) => a.weightGrams - b.weightGrams)[0] ?? null;
+}
 
 /**
  * The WooCommerce product/variation attribute name that carries the pack

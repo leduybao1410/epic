@@ -1424,5 +1424,13 @@
     "productsHeading": "Кофе с этой дегустации",
     "viewAllCoffee": "Весь кофе →",
     "seatsLabel": "Места"
+  },
+  "flashSale": {
+    "eyebrow": "Флеш-распродажа",
+    "samplePack": "Пробный пакет {weight}",
+    "remaining": "Осталось {count} шт.",
+    "remainingUnknown": "Количество ограничено",
+    "cta": "Купить",
+    "originalPrice": "Обычная цена {price}"
   }
 }

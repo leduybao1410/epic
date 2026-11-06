@@ -1474,5 +1474,13 @@
     "productsHeading": "Coffee from this tasting",
     "viewAllCoffee": "All coffee →",
     "seatsLabel": "Seats"
+  },
+  "flashSale": {
+    "eyebrow": "Flash sale",
+    "samplePack": "Sample pack {weight}",
+    "remaining": "Only {count} packs left",
+    "remainingUnknown": "Limited quantity",
+    "cta": "Shop now",
+    "originalPrice": "Regular price {price}"
   }
 }

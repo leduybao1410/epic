@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { LuPackageSearch } from "react-icons/lu";
-import { getFeaturedProducts, getProducts } from "@/lib/products";
+import { getFeaturedProducts, getProductBySlug, getProducts } from "@/lib/products";
+import { FLASH_SALE_SLUG, resolveFlashSaleOffer } from "@/lib/flash-sale";
+import { localizedProductCopy } from "@/lib/product-copy";
 import { getRecentPosts } from "@/lib/news";
 import { getEventLists } from "@/lib/events";
 import { getTranslations, t } from "@/i18n/locales";
@@ -11,6 +13,7 @@ import type { Locale } from "@/i18n/types";
 import { BrewMethodShowcase } from "@/components/BrewMethodShowcase";
 import { EventCard } from "@/components/EventCard";
 import { FaqSection } from "@/components/FaqSection";
+import { FlashSaleBanner } from "@/components/FlashSaleBanner";
 import { HomeBrewVideo } from "@/components/HomeBrewVideo";
 import { HomeStoryBand } from "@/components/HomeStoryBand";
 import { Marquee } from "@/components/Marquee";
@@ -53,13 +56,22 @@ export default async function HomePage({
   // parallel instead of one-after-another, since none depends on another's
   // result. This alone cuts homepage TTFB by roughly the two slowest
   // round-trips that used to run in series.
-  const [featuredBeans, allBeans, recentPosts, faq, eventLists] = await Promise.all([
+  const [featuredBeans, allBeans, recentPosts, faq, eventLists, flashSaleProduct] = await Promise.all([
     getFeaturedProducts().catch(() => []),
     getProducts({ revalidateSeconds: 60 }).catch(() => []),
     getRecentPosts(lang, 3).catch(() => []),
     loadFaqCatalog(lang),
     getEventLists(lang).catch(() => null),
+    getProductBySlug(FLASH_SALE_SLUG, { revalidateSeconds: 60 }).catch(() => null),
   ]);
+
+  // Only renders while WooCommerce actually has the promoted sample pack on
+  // sale and in stock — see resolveFlashSaleOffer. The banner ends itself
+  // when the promoted quantity sells out.
+  const flashSaleOffer = resolveFlashSaleOffer(flashSaleProduct);
+  const flashSaleName = flashSaleProduct && flashSaleOffer
+    ? localizedProductCopy(flashSaleProduct, dict, tt, lang).name
+    : "";
 
   // Only the next few upcoming events: the homepage is a doorway into the
   // calendar, not the calendar itself. Past events stay on /events.
@@ -117,6 +129,13 @@ export default async function HomePage({
 
   return (
     <div>
+      {/* Flash sale strip — sits above the hero so the promotion is the first
+          thing on the page, and disappears by itself once the promoted packs
+          are gone (see resolveFlashSaleOffer). */}
+      {flashSaleOffer && (
+        <FlashSaleBanner offer={flashSaleOffer} productName={flashSaleName} locale={lang} />
+      )}
+
       {/* Hero — full-bleed and cinematic, with the origins ticker fused to
           its bottom edge so the first two things a visitor sees are the
           promise and the proof. */}

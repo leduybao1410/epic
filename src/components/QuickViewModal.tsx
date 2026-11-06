@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ReliableImage } from "@/components/ReliableImage";
 import type { Bean, GrindType, PackVariation, RoastType } from "@/lib/data";
-import { DEFAULT_GRIND, DEFAULT_ROASTING, GRIND_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
+import { DEFAULT_GRIND, DEFAULT_ROASTING, GRIND_OPTIONS, ROASTING_OPTIONS, defaultPackVariation, wholesaleTierUnitPrice } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { useI18n } from "@/i18n/use-locale";
@@ -57,7 +57,7 @@ export function QuickViewModal({
   const [quantity, setQuantity] = useState(1);
   const [loadedVariations, setLoadedVariations] = useState<PackVariation[]>(bean.variations);
   const [selectedVariationId, setSelectedVariationId] = useState<number | null>(
-    (bean.variations.find((variation) => variation.inStock) ?? bean.variations[0])?.variationId ?? null,
+    defaultPackVariation(bean.variations)?.variationId ?? null,
   );
   const [variationStatus, setVariationStatus] = useState<"idle" | "ready" | "error">(
     bean.variations.length > 0 ? "ready" : "idle",
@@ -83,7 +83,7 @@ export function QuickViewModal({
     setZoomOpen(false);
     setQuantity(1);
     setLoadedVariations(bean.variations);
-    setSelectedVariationId((bean.variations.find((variation) => variation.inStock) ?? bean.variations[0])?.variationId ?? null);
+    setSelectedVariationId(defaultPackVariation(bean.variations)?.variationId ?? null);
     setVariationStatus(bean.variations.length > 0 ? "ready" : "idle");
   }
   const sortedVariations = useMemo(
@@ -104,7 +104,7 @@ export function QuickViewModal({
       if (cancelled) return;
       const sorted = [...variations].sort((a, b) => a.weightGrams - b.weightGrams);
       setLoadedVariations(sorted);
-      setSelectedVariationId((sorted.find((v) => v.inStock) ?? sorted[0])?.variationId ?? null);
+      setSelectedVariationId(defaultPackVariation(sorted)?.variationId ?? null);
       setVariationStatus("ready");
     }).catch(() => {
       if (!cancelled) setVariationStatus("error");
@@ -204,6 +204,10 @@ export function QuickViewModal({
     wholesaleUnitPrice: wholesaleTierUnitPrice(bean, selectedVariation?.weightGrams ?? 0, quantity),
   });
   const totalPrice = formatVnd(purchaseSummary.total);
+  const originalPrice = selectedVariation?.regularPrice;
+  const discountPercent = selectedVariation?.regularPriceVnd && selectedVariation.regularPriceVnd > purchaseSummary.unitPrice
+    ? Math.round((1 - purchaseSummary.unitPrice / selectedVariation.regularPriceVnd) * 100)
+    : null;
   const variationsLoading = open && productType === "variable" && variationStatus === "idle";
   const canAdd = productType !== "unknown" &&
     (productType !== "variable" || variationStatus === "ready") && purchaseSummary.canAdd;
@@ -331,7 +335,17 @@ export function QuickViewModal({
             {bean.origin}
           </div>
           <div className="mt-1 font-display text-[26px] leading-tight">{copy.name}</div>
-          <div className="mt-1 font-mono text-[15px]">{formatVnd(purchaseSummary.unitPrice)}</div>
+          <div className="mt-1 flex items-baseline gap-2 font-mono text-[15px]">
+            <span>{formatVnd(purchaseSummary.unitPrice)}</span>
+            {originalPrice && (
+              <>
+                <s className="text-[12px] text-body-muted decoration-border-strong">{originalPrice}</s>
+                {discountPercent !== null && (
+                  <span className="rounded-full bg-orange px-2 py-0.5 text-[10px] text-white">−{discountPercent}%</span>
+                )}
+              </>
+            )}
+          </div>
           <div className="mt-2 text-[13px] leading-[1.5] text-body-muted">
             {copy.notes}
           </div>

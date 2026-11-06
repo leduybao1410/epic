@@ -1424,5 +1424,13 @@
     "productsHeading": "本次品鉴的咖啡",
     "viewAllCoffee": "全部咖啡 →",
     "seatsLabel": "席位"
+  },
+  "flashSale": {
+    "eyebrow": "限时特惠",
+    "samplePack": "样品装 {weight}",
+    "remaining": "仅剩 {count} 包",
+    "remainingUnknown": "数量有限",
+    "cta": "立即购买",
+    "originalPrice": "原价 {price}"
   }
 }

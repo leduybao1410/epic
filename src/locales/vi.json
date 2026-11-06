@@ -1474,5 +1474,13 @@
     "productsHeading": "Cà phê trong buổi nếm thử",
     "viewAllCoffee": "Xem tất cả cà phê →",
     "seatsLabel": "Chỗ ngồi"
+  },
+  "flashSale": {
+    "eyebrow": "Flash sale",
+    "samplePack": "Túi mẫu {weight}",
+    "remaining": "Chỉ còn {count} gói",
+    "remainingUnknown": "Số lượng có hạn",
+    "cta": "Mua ngay",
+    "originalPrice": "Giá gốc {price}"
   }
 }

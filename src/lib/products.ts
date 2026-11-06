@@ -115,9 +115,13 @@ type WcVariation = {
   id: number;
   price: string;
   regular_price: string;
+  sale_price: string;
   weight: string;
   sku: string;
   stock_status: string;
+  /** Present only when the store measures the variation's own stock. */
+  manage_stock?: boolean;
+  stock_quantity?: number | null;
   attributes: WcVariationAttribute[];
 };
 
@@ -165,6 +169,12 @@ function toPackVariation(v: WcVariation): PackVariation | null {
   if (!weightLabel) return null;
 
   const priceNumber = parseVndPrice(v.price || v.regular_price || "0");
+  // WooCommerce's `price` already IS the sale price while a sale runs, so the
+  // only way to show the struck-through "was" price is to compare it with
+  // `regular_price` here. Empty strings are common (no regular price set) and
+  // parse to 0, which never beats the current price.
+  const regularPriceNumber = parseVndPrice(v.regular_price || v.sale_price || "0");
+  const isOnSale = regularPriceNumber > priceNumber && priceNumber > 0;
   const labelGrams = parseWeightLabelToGrams(weightLabel);
   const fieldKg = Number.parseFloat(v.weight);
   const fieldGrams = Number.isFinite(fieldKg) && fieldKg > 0 ? Math.round(fieldKg * 1000) : undefined;
@@ -181,6 +191,9 @@ function toPackVariation(v: WcVariation): PackVariation | null {
     weightKnown: Boolean(labelGrams || fieldGrams),
     inStock: v.stock_status === "instock",
     sku: v.sku ?? "",
+    regularPrice: isOnSale ? formatVnd(regularPriceNumber) : undefined,
+    regularPriceVnd: isOnSale ? regularPriceNumber : undefined,
+    stockLeft: v.manage_stock === true && typeof v.stock_quantity === "number" ? v.stock_quantity : null,
   };
 }
 
@@ -509,15 +522,21 @@ export async function getFeaturedProducts(): Promise<Bean[]> {
  * it (or a stale/deleted product) correctly resolves to "not found" rather
  * than leaking an unrelated WooCommerce product onto the site.
  */
-export async function getProductBySlug(slug: string): Promise<Bean | null> {
+export async function getProductBySlug(
+  slug: string,
+  options?: { revalidateSeconds?: number },
+): Promise<Bean | null> {
   const raw = await fetchWcProducts(
     `slug=${encodeURIComponent(slug)}&category=${PRODUCT_CATEGORY_ID}&status=publish`,
+    options,
   );
   if (!raw[0]) return null;
   // Variations are only fetched here (not in the bulk list functions below)
   // — this is the one place a size picker with real per-size pricing is
   // actually shown, so it's the only place worth the extra API round trip.
-  const variations = raw[0].type === "variable" ? await fetchWcVariations(raw[0].id) : [];
+  const variations = raw[0].type === "variable"
+    ? await fetchWcVariations(raw[0].id, options)
+    : [];
   return toBean(raw[0], variations);
 }
 

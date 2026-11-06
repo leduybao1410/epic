@@ -10,6 +10,7 @@ import {
   GRIND_OPTIONS,
   PACK_OPTIONS,
   ROASTING_OPTIONS,
+  defaultPackVariation,
   wholesaleTierUnitPrice,
 } from "@/lib/data";
 import { useCart } from "@/components/CartContext";
@@ -65,10 +66,10 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
     () => [...bean.variations].sort((a, b) => a.weightGrams - b.weightGrams),
     [bean.variations],
   );
-  const defaultVariationId = useMemo(() => {
-    const firstInStock = sortedVariations.find((v) => v.inStock);
-    return (firstInStock ?? sortedVariations[0])?.variationId ?? null;
-  }, [sortedVariations]);
+  const defaultVariationId = useMemo(
+    () => defaultPackVariation(sortedVariations)?.variationId ?? null,
+    [sortedVariations],
+  );
 
   const [variationId, setVariationId] = useState<number | null>(defaultVariationId);
   // How many bags to add for a real variation — always ≥1, capped at 99
@@ -173,6 +174,13 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
   const canAdd = purchaseSummary.canAdd;
   const effectiveUnitPrice = purchaseSummary.unitPrice;
   const selectedWeight = purchaseSummary.weightGrams;
+  // The "was" price, only when WooCommerce currently has this pack on sale —
+  // the EPIC Flash Sale plugin drops the sale price once the promoted stock
+  // is gone, so this vanishes on its own.
+  const originalPrice = selectedVariation?.regularPrice;
+  const discountPercent = selectedVariation?.regularPriceVnd && selectedVariation.regularPriceVnd > effectiveUnitPrice
+    ? Math.round((1 - effectiveUnitPrice / selectedVariation.regularPriceVnd) * 100)
+    : null;
 
   function handleAdd() {
     if (!canAdd) return;
@@ -223,6 +231,18 @@ export function ProductPurchase({ bean, productName }: { bean: Bean; productName
         <div aria-live="polite" className="font-mono text-[26px] tabular-nums text-ink">
           {formatVnd(effectiveUnitPrice)}
         </div>
+        {originalPrice && (
+          <div className="flex items-baseline gap-2">
+            <s className="font-mono text-[14px] tabular-nums text-body-muted decoration-border-strong">
+              {originalPrice}
+            </s>
+            {discountPercent !== null && (
+              <span className="rounded-full bg-orange px-2 py-0.5 font-mono text-[10px] tracking-[0.06em] text-white">
+                −{discountPercent}%
+              </span>
+            )}
+          </div>
+        )}
         <div className="font-mono text-[12px] text-body-muted">
           {t("productDetail.netWeight", "Net weight")}: {selectedWeight >= 1000 ? `${selectedWeight / 1000}kg` : `${selectedWeight}g`}
         </div>

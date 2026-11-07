@@ -45,7 +45,11 @@ function installBrowser(consent: "granted" | "denied" | null) {
 
 beforeEach(() => {
   vi.resetModules();
-  posthogMock.init.mockClear();
+  posthogMock.init.mockReset();
+  // Mimic the real SDK: `loaded` fires once the remote config resolves.
+  posthogMock.init.mockImplementation((_key: string, config: { loaded?: (ph: unknown) => void }) => {
+    config.loaded?.(posthogMock);
+  });
   posthogMock.capture.mockClear();
   posthogMock.opt_in_capturing.mockClear();
   posthogMock.opt_out_capturing.mockClear();

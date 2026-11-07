@@ -70,6 +70,10 @@ type QueuedEvent = { name: string; params: Record<string, unknown> };
 type PostHogClient = import("posthog-js").PostHogInterface;
 
 let client: PostHogClient | null = null;
+/** True only after posthog-js has finished its own init. Capturing earlier is
+ *  dropped by the SDK (it does not buffer), which silently lost every event
+ *  captured during the first tick — so events stay in our queue until then. */
+let ready = false;
 let loading: Promise<PostHogClient | null> | null = null;
 const pending: QueuedEvent[] = [];
 /** Enough for a burst of clicks during the first paint, small enough to never
@@ -111,14 +115,14 @@ function loadClient(): Promise<PostHogClient | null> {
         cross_subdomain_cookie: false,
         loaded: (ph) => {
           client = ph;
+          ready = true;
           flushPending(ph);
         },
       });
-      // `loaded` is async; capture is safe before it fires because posthog-js
-      // queues internally. Keep a reference so trackPageview can read the id,
-      // and flush now so a click in the same tick isn't held back.
+      // `loaded` fires after the remote config resolves. Keep a reference for
+      // getAnalyticsDistinctId, but do NOT flush here — posthog-js drops
+      // capture() calls made before it is loaded.
       client = posthog;
-      flushPending(posthog);
       return posthog;
     })
     .catch(() => {
@@ -131,7 +135,7 @@ function loadClient(): Promise<PostHogClient | null> {
 /** Start posthog-js if (and only if) analytics is configured and consented. */
 export function initializeAnalytics(): boolean {
   if (typeof window === "undefined" || !POSTHOG_KEY || !hasAnalyticsConsent()) return false;
-  if (client) return true;
+  if (ready) return true;
   void loadClient();
   return true;
 }
@@ -139,7 +143,7 @@ export function initializeAnalytics(): boolean {
 /** Queue an event and report whether the browser accepted it. */
 export function trackEvent(name: string, params: Record<string, unknown> = {}): boolean {
   if (!initializeAnalytics()) return false;
-  if (client) client.capture(name, params);
+  if (ready && client) client.capture(name, params);
   else if (pending.length < MAX_PENDING) pending.push({ name, params });
   return true;
 }

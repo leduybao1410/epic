@@ -267,6 +267,9 @@ export default function CheckoutPage() {
       // plugin can't pick. Quote the method the customer chose so the preview
       // matches the final charge.
       paymentMethod,
+      // A free-shipping coupon waives the fee server-side; the preview only
+      // matches the order when it knows which code is applied.
+      couponCode: appliedCouponCode || undefined,
     };
 
     fetch("/api/shipping/fee", {
@@ -295,7 +298,7 @@ export default function CheckoutPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [newProvinceId, newProvinceName, newWardId, newWardName, debouncedStreet, cartKey, campaignRevision, feeRetryKey, paymentMethod]);
+  }, [newProvinceId, newProvinceName, newWardId, newWardName, debouncedStreet, cartKey, campaignRevision, appliedCouponCode, feeRetryKey, paymentMethod]);
 
   // Coupon quoting itself (fetch, debounce, auto-apply/typed-code state)
   // lives in CartContext, shared with the cart sidebar. This page only

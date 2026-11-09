@@ -33,6 +33,12 @@ type FeeRequestBody = {
    * "cod" because that is the storefront's default.
    */
   paymentMethod?: "cod" | "sepay";
+  /**
+   * The code the customer applied at checkout, if any. A coupon with
+   * WooCommerce's "free shipping" flag waives the fee here too, so the
+   * previewed total matches what /api/checkout actually charges.
+   */
+  couponCode?: string;
 };
 
 export async function POST(request: Request) {
@@ -53,8 +59,10 @@ export async function POST(request: Request) {
     const weightGrams = cartWeightGrams(lines);
     const standardFreeShipping = isBulkFreeShippingEligible(weightGrams);
     let couponFreeShipping = false;
-    if (isCoffeeMonthCampaignActive()) {
+    const campaignActive = isCoffeeMonthCampaignActive();
+    if (campaignActive || body.couponCode) {
       const coupon = await quoteCoupon({
+        code: body.couponCode,
         items: lines.map((line) => ({
           product_id: line.bean.id,
           variation_id: line.variationId,
@@ -62,14 +70,20 @@ export async function POST(request: Request) {
           unit_price: line.unitPrice,
         })),
       });
-      couponFreeShipping = coupon.freeShipping && coupon.items.some(
-        (item) => item.code.trim().toUpperCase() === COFFEE_MONTH_COUPON_CODE,
-      );
-      if (!couponFreeShipping) {
-        return NextResponse.json(
-          { error: "The FREESHIP offer could not be applied. Please try again shortly." },
-          { status: 503 },
+      couponFreeShipping = coupon.valid && coupon.freeShipping;
+      // The campaign guard stays the same as /api/checkout: while the Coffee
+      // Month offer runs, a quote that didn't land the FREESHIP coupon is a
+      // failure, not a fee the customer should pay.
+      if (campaignActive) {
+        const campaignApplied = coupon.items.some(
+          (item) => item.code.trim().toUpperCase() === COFFEE_MONTH_COUPON_CODE,
         );
+        if (!campaignApplied) {
+          return NextResponse.json(
+            { error: "The FREESHIP offer could not be applied. Please try again shortly." },
+            { status: 503 },
+          );
+        }
       }
     }
     const freeShipping = standardFreeShipping || couponFreeShipping;

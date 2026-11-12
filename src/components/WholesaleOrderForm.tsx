@@ -186,7 +186,7 @@ export function WholesaleOrderForm({
                 type="button"
                 onClick={handleSubmit}
                 disabled={state === "submitting" || selected.length === 0}
-                className="rounded-full bg-ink px-8 py-3 text-[13px] tracking-[0.08em] text-kraft uppercase transition-colors hover:bg-orange disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-full bg-ink px-8 py-3 text-[13px] tracking-[0.08em] text-kraft uppercase transition-colors hover:bg-orange-dark disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {state === "submitting" ? t("account.wholesale.submitting") : t("account.wholesale.submit")}
               </button>

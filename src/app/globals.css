@@ -579,3 +579,38 @@ a {
     transform: none !important;
   }
 }
+
+/* WordPress button blocks in news articles need to read as actions. */
+.prose-news :is(.wp-block-button__link, .wp-block-button a, a.btn, a.button, a.cta-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.75rem 1.5rem;
+  border-radius: 9999px;
+  background: var(--color-orange);
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.prose-news :is(.wp-block-button__link, .wp-block-button a, a.btn, a.button, a.cta-button):hover {
+  background: var(--color-orange-dark);
+  color: #fff;
+}
+
+.prose-news :is(.wp-block-button__link, .wp-block-button a, a.btn, a.button, a.cta-button):focus-visible {
+  outline: 3px solid var(--color-orange-dark);
+  outline-offset: 3px;
+}
+
+.prose-news .wp-block-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1.5rem;
+}

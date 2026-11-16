@@ -1,3 +1,5 @@
+import { calculateRetailVat, parseInvoiceDetails, invoiceMetadata } from "@/lib/retail-vat";
+import { hasCoffeePreparationOptions } from "@/lib/product-preparation";
 import { after, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { calculateFee, VtpApiError, VtpConfigError } from "@/lib/viettelpost";
@@ -76,6 +78,8 @@ type CheckoutRequestBody = {
    * ORDER_NOTE by the epic-viettelpost-shipping wp-admin plugin.
    */
   shippingNote?: string;
+  invoiceRequested?: boolean;
+  invoiceDetails?: unknown;
 };
 
 function isNonEmptyString(v: unknown): v is string {
@@ -119,6 +123,10 @@ async function handleCheckout(request: Request, requestId: string) {
   // copies it into the shipment's ORDER_NOTE.
   const customerNote = sanitizeShippingNote(body?.shippingNote);
 
+  let invoice;
+  try { invoice = parseInvoiceDetails(body?.invoiceRequested, body?.invoiceDetails); }
+  catch { return NextResponse.json({ error: "Invalid invoice details" }, { status: 400 }); }
+
   // Block automated submissions first — Turnstile verification happens
   // before any field validation below. This is the endpoint that actually
   // creates a WooCommerce order, so it's the highest-value spam target on
@@ -135,6 +143,10 @@ async function handleCheckout(request: Request, requestId: string) {
       { status: 400 },
     );
   }
+  if (!isNonEmptyString(customer.email) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim())) {
+    return NextResponse.json({ error: "A valid email address is required" }, { status: 400 });
+  }
+
 
   // Normalize the customer's post-merger 2-tier address (province + ward) and
   // resolve it against ViettelPost's master data — every step below (fee
@@ -287,7 +299,7 @@ async function handleCheckout(request: Request, requestId: string) {
   // recorded in the order note below so it isn't lost.
   const shippingFee = freeShipping ? 0 : (realShippingFee as number);
 
-  const total = subtotal + shippingFee - discountAmount;
+  const { vatBase, vatAmount, total } = calculateRetailVat(subtotal, discountAmount, shippingFee);
 
   if (campaignCouponApplied && !isCoffeeMonthCampaignActive()) {
     return NextResponse.json(
@@ -331,8 +343,10 @@ async function handleCheckout(request: Request, requestId: string) {
         quantity: l.quantity,
         total: String(l.lineTotal),
         meta_data: [
-          { key: "Phân loại", value: l.grindLabel },
-          { key: "Kiểu rang", value: l.roastingLabel },
+          ...(hasCoffeePreparationOptions(l.bean) ? [
+            { key: "Phân loại", value: l.grindLabel },
+            { key: "Kiểu rang", value: l.roastingLabel },
+          ] : []),
           { key: "Trọng lượng", value: l.packLabel },
         ],
       })),
@@ -361,13 +375,16 @@ async function handleCheckout(request: Request, requestId: string) {
         country: "VN",
       },
       couponLines: couponLinesFromQuote(couponResult),
-      feeLines: feeLinesFromQuote(couponResult),
+      feeLines: [...feeLinesFromQuote(couponResult), { name: "VAT (8%)", total: String(vatAmount), tax_status: "none" }],
       // Customer's optional delivery note → WooCommerce's native customer_note.
       customerNote: customerNote || undefined,
       // Persist the storefront locale so the customer's order emails render in
       // the language they shopped in.
       deferInternalNote: true,
       metaData: [
+        ...invoiceMetadata(invoice),
+        { key: "_epic_vat_base", value: String(vatBase) },
+        { key: "_epic_vat_rate", value: "8" },
         { key: "_epic_locale", value: locale },
         { key: "_epic_checkout_internal_note", value: internalNote },
         ...(shippingBreakdown
@@ -419,6 +436,7 @@ async function handleCheckout(request: Request, requestId: string) {
     subtotal,
     shippingFee,
     discountAmount,
+    vatBase, vatAmount, vatRate: 8,
     couponCodes: couponResult.items.map((i) => i.code),
     total,
   });

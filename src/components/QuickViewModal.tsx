@@ -1,5 +1,7 @@
 "use client";
 
+import { hasCoffeePreparationOptions } from "@/lib/product-preparation";
+
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -356,7 +358,7 @@ export function QuickViewModal({
             {copy.notes}
           </div>
 
-          <div className="mt-4">
+          {hasCoffeePreparationOptions(bean) && <><div className="mt-4">
             <div className="mb-2 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
               {t("productDetail.grindLabel", "Grind")}
             </div>
@@ -403,6 +405,8 @@ export function QuickViewModal({
               ))}
             </div>
           </div>
+
+          </>}
 
           {productType === "variable" && (
             <div className="mt-3">

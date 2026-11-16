@@ -1,3 +1,4 @@
+import { invoiceMetadata } from "@/lib/retail-vat";
 import { NextResponse } from "next/server";
 import { createOrder, WooCommerceApiError, WooCommerceConfigError } from "@/lib/woocommerce";
 import { verifyInboundWebhook } from "@/lib/sepay";
@@ -167,7 +168,7 @@ export async function POST(request: Request) {
       // (refund? charge more?) — same tradeoff already accepted for
       // subtotal/shippingFee.
       couponLines: pending.coupon?.couponLines,
-      feeLines: pending.coupon?.feeLines,
+      feeLines: [...(pending.coupon?.feeLines ?? []), ...(pending.vatAmount !== undefined ? [{ name: "VAT (8%)", total: String(pending.vatAmount), tax_status: "none" as const }] : [])],
       internalNote:
         `Paid via SePay — orderId ${orderId}, reference ${referenceCode || "n/a"}, amount ${amount}.` +
         (pending.realShippingFee !== undefined && pending.realShippingFee !== pending.shippingFee
@@ -177,6 +178,8 @@ export async function POST(request: Request) {
           ? ` Coupon(s) applied: ${pending.coupon.codes.join(", ")} — ${formatVnd(pending.coupon.discountAmount)} off.`
           : ""),
       metaData: [
+        ...invoiceMetadata(pending.invoice),
+        ...(pending.vatAmount !== undefined ? [{ key: "_epic_vat_rate", value: "8" }, { key: "_epic_vat_base", value: String(pending.vatBase ?? 0) }] : []),
         { key: "_sepay_order_id", value: orderId },
         { key: "_sepay_reference", value: referenceCode },
         ...(pending.shippingBreakdown
@@ -222,6 +225,7 @@ export async function POST(request: Request) {
     subtotal: pending.subtotal,
     shippingFee: pending.shippingFee,
     discountAmount: pending.coupon?.discountAmount,
+    vatAmount: pending.vatAmount,
     total: pending.amount,
     confirmedAt,
   });

@@ -25,6 +25,7 @@ type OrderDetail = {
   line_items: { name: string; quantity: number; total: string; meta: { key: string; value: string }[] }[];
   subtotal: number;
   shipping_total: number;
+  vat_amount?: number | null;
   discount_total: number;
   shipping_method_title: string;
   customer_note: string;
@@ -178,6 +179,7 @@ function DetailCard({ detail }: { detail: OrderDetail }) {
             <span className="text-body-muted">{t("account.shipping")}</span>
             <span className="font-mono text-ink">{formatVnd(detail.shipping_total)}</span>
           </div>
+          {detail.vat_amount != null && <div className="flex justify-between"><span className="text-body-muted">VAT (8%)</span><span className="font-mono text-ink">{formatVnd(detail.vat_amount)}</span></div>}
           <div className="flex justify-between border-t border-border pt-2">
             <span className="text-ink">{t("account.total")}</span>
             <span className="font-mono text-ink">{formatVnd(detail.total)}</span>

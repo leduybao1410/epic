@@ -164,7 +164,7 @@ export type WcCouponLine = { code: string };
  * the plugin's own (WC_Cart-only, inert on this headless site)
  * `Epic_Adv_Coupons_Bxgy::apply_fees()` would have done via `$cart->add_fee()`.
  */
-export type WcFeeLine = { name: string; total: string };
+export type WcFeeLine = { name: string; total: string; tax_status?: "none" };
 
 export type CreateWcOrderInput = {
   lineItems: WcLineItem[];

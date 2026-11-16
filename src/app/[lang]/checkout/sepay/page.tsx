@@ -17,6 +17,7 @@ type StashedCheckout = {
   form: { action: string; fields: Record<string, string> };
   subtotal: number;
   shippingFee: number;
+  vatAmount?: number;
   discountAmount?: number;
   couponCodes?: string[];
   total: number;
@@ -160,6 +161,7 @@ function SepayCheckoutContent() {
         subtotal: stashed?.subtotal ?? 0,
         shippingFee: stashed?.shippingFee ?? 0,
         discountAmount: stashed?.discountAmount ?? 0,
+        vatAmount: stashed?.vatAmount,
         total: status.total ?? stashed?.total ?? 0,
         couponCodes: stashed?.couponCodes ?? [],
         paymentMethod: "sepay",
@@ -319,6 +321,7 @@ function SepayCheckoutContent() {
                 {stashed.shippingFee === 0 ? t("checkout.freeShipping") : formatVnd(stashed.shippingFee)}
               </span>
             </div>
+            {stashed.vatAmount !== undefined && <div className="flex justify-between"><span>VAT (8%)</span><span>{formatVnd(stashed.vatAmount)}</span></div>}
             {stashed.discountAmount ? (
               <div className="flex justify-between gap-4">
                 <span className="text-body-muted">{t("checkout.discount")}</span>

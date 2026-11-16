@@ -1,5 +1,8 @@
 "use client";
 
+import { calculateRetailVat, parseInvoiceDetails } from "@/lib/retail-vat";
+import { hasCoffeePreparationOptions } from "@/lib/product-preparation";
+
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -14,6 +17,7 @@ import { isValidVnPhone } from "@/lib/phone";
 import { SHIPPING_NOTE_MAX_LENGTH } from "@/lib/shippingNote";
 import { GRIND_OPTIONS, ROASTING_OPTIONS, wholesaleTierUnitPrice } from "@/lib/data";
 import { Turnstile } from "@/components/Turnstile";
+import { Checkbox } from "@/components/Checkbox";
 import { ANALYTICS_CONSENT_EVENT, trackAddPaymentInfo, trackAddShippingInfo, trackBeginCheckout, trackCheckoutError, getAnalyticsDistinctId } from "@/lib/analytics";
 import { localizedProductCopy } from "@/lib/product-copy";
 import { readCampaignAttribution } from "@/lib/attribution";
@@ -79,6 +83,8 @@ export default function CheckoutPage() {
   // ORDER_NOTE by the epic-viettelpost-shipping wp-admin plugin. Capped at
   // 250 chars (SHIPPING_NOTE_MAX_LENGTH) on both sides of the boundary.
   const [shippingNote, setShippingNote] = useState("");
+  const [invoiceRequested, setInvoiceRequested] = useState(false);
+  const [invoiceDetails, setInvoiceDetails] = useState({ company: "", taxId: "", address: "", email: "" });
 
   // Whether the customer has edited the form this visit — the draft prompt
   // only fires for data the customer actually entered (not for values
@@ -324,9 +330,12 @@ export default function CheckoutPage() {
 
   const addressComplete = !!newProvinceId && !!newWardId;
   const phoneValid = isValidVnPhone(phone);
-  const emailValid = !email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
+  let invoiceValid = true;
+  try { parseInvoiceDetails(invoiceRequested, invoiceDetails); } catch { invoiceValid = false; }
   const invalidCheckoutFields = [
+    !invoiceValid ? { id: "invoice-company", label: t("retailVat.invoiceRequest") } : null,
     !name.trim() ? { id: "checkout-name", label: t("checkout.name") } : null,
     !phoneValid ? { id: "checkout-phone", label: t("checkout.phone") } : null,
     !emailValid ? { id: "checkout-email", label: t("checkout.email") } : null,
@@ -361,8 +370,7 @@ export default function CheckoutPage() {
     e.preventDefault();
     if (submitLockRef.current || submitting) return;
     setSubmitAttempted(true);
-    const emailInput = document.getElementById("checkout-email") as HTMLInputElement | null;
-    const invalidFields = invalidCheckoutFields.filter((field) => field.id !== "checkout-email" || !emailInput?.checkValidity());
+    const invalidFields = invalidCheckoutFields;
     if (items.length === 0 || invalidFields.length > 0) {
       const first = invalidFields[0];
       const code = first?.id === "checkout-phone" ? "invalid_phone" : first?.id === "checkout-shipping" ? "shipping_quote" : first?.id === "checkout-verification" ? "turnstile" : "missing_fields";
@@ -417,6 +425,7 @@ export default function CheckoutPage() {
           turnstileToken,
           locale,
           shippingNote: shippingNote.trim() || undefined,
+          invoiceRequested, invoiceDetails: invoiceRequested ? invoiceDetails : undefined,
         }),
       });
       const data = await res.json();
@@ -452,6 +461,7 @@ export default function CheckoutPage() {
             subtotal: data.subtotal,
             shippingFee: data.shippingFee,
             discountAmount: data.discountAmount,
+            vatAmount: data.vatAmount,
             couponCodes: data.couponCodes,
             total: data.total,
             expiresInSeconds: data.expiresInSeconds,
@@ -486,6 +496,7 @@ export default function CheckoutPage() {
         subtotal: data.subtotal,
         shippingFee: data.shippingFee,
         discountAmount: data.discountAmount ?? 0,
+        vatAmount: data.vatAmount,
         total: data.total ?? 0,
         couponCodes: data.couponCodes ?? [],
         paymentMethod: "cod",
@@ -559,9 +570,9 @@ export default function CheckoutPage() {
         </div>
       )}
 
-      <form noValidate onSubmit={handleSubmit} className="grid max-w-[960px] grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
+      <form noValidate onSubmit={handleSubmit} className="grid max-w-[1440px] grid-cols-1 gap-8 md:grid-cols-2 md:gap-12 lg:grid-cols-3">
         {submitAttempted && invalidCheckoutFields.length > 0 && (
-          <div ref={errorSummaryRef} tabIndex={-1} role="alert" aria-live="assertive" className="order-0 rounded-xl border border-orange/50 bg-alt p-4 text-[14px] text-ink md:col-span-2">
+          <div ref={errorSummaryRef} tabIndex={-1} role="alert" aria-live="assertive" className="order-0 rounded-xl border border-orange/50 bg-alt p-4 text-[14px] text-ink md:col-span-2 lg:col-span-full">
             <p className="font-medium">{t("checkout.fixFields", "Check these details before placing your order:")}</p>
             <ul className="mt-2 list-disc pl-5">
               {invalidCheckoutFields.map((field) => <li key={field.id}><a className="underline underline-offset-2" href={`#${field.id}`}>{field.label}</a></li>)}
@@ -612,9 +623,11 @@ export default function CheckoutPage() {
                 <p id="checkout-phone-error" role="alert" className="mt-1.5 text-[12px] text-orange-dark">{phone.trim() ? t("checkout.phoneInvalid") : t("checkout.fieldRequired", "Please enter this information.")}</p>
               )}
             </Field>
-            <Field label={t("checkout.email")}>
+            <Field label={t("checkout.email")} required>
               <input
                 id="checkout-email"
+                aria-describedby="checkout-email-note"
+                required
                 type="email"
                 autoComplete="email"
                 value={email}
@@ -625,7 +638,8 @@ export default function CheckoutPage() {
                 aria-invalid={submitAttempted && !emailValid}
                 className="w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[16px]"
               />
-              {submitAttempted && !emailValid && <p className="mt-1 text-[12px] text-orange-dark">{t("checkout.emailInvalid", "Enter a valid email address or leave this field empty.")}</p>}
+              <p id="checkout-email-note" className="mt-1.5 text-[12px] leading-relaxed text-body-muted">{t("retailVat.invoiceEmailNote")}</p>
+              {submitAttempted && !emailValid && <p className="mt-1 text-[12px] text-orange-dark">{t("retailVat.requiredEmailError", "Enter a valid email address.")}</p>}
             </Field>
           </fieldset>
 
@@ -693,10 +707,30 @@ export default function CheckoutPage() {
                 className="w-full resize-y rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[16px]"
               />
             </Field>
+
           </fieldset>
         </div>
 
-        <div className="order-1 md:order-2">
+          <section aria-labelledby="invoice-heading" className="order-3 space-y-4 rounded-2xl border border-border p-6 md:col-span-2 md:order-3 lg:col-span-1 lg:order-2 lg:self-start">
+            <h2 id="invoice-heading" className="font-mono text-[12px] tracking-[0.1em] text-orange-dark uppercase">{t("retailVat.invoiceTitle", "VAT invoice details")}</h2>
+            <Checkbox checked={invoiceRequested} onChange={(e) => setInvoiceRequested(e.target.checked)} aria-controls="invoice-details" aria-expanded={invoiceRequested}>
+              {t("retailVat.invoiceRequest")}
+            </Checkbox>
+            {invoiceRequested && <div id="invoice-details" className="space-y-4">
+            {([
+              ["company", "retailVat.company", "CÔNG TY TNHH ABC"],
+              ["taxId", "retailVat.taxId", "0123456789"],
+              ["address", "retailVat.invoiceAddress", "Số 1 Lê Duẩn, Thành phố Hồ Chí Minh"],
+              ["email", "retailVat.invoiceEmail", "ketoan@example.com"],
+            ] as const).map(([key, label, placeholder]) => <label key={key} className="block text-[13px]">{t(label)} <span aria-hidden="true">*</span>
+              <input id={`invoice-${key}`} type={key === "email" ? "email" : "text"} required value={invoiceDetails[key]} placeholder={placeholder} aria-describedby={key === "email" ? "invoice-email-note" : undefined} onChange={(e) => setInvoiceDetails({ ...invoiceDetails, [key]: e.target.value })} aria-invalid={submitAttempted && !invoiceValid} className="mt-1 w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[16px]" />
+              {key === "email" && <span id="invoice-email-note" className="mt-1.5 block text-[12px] leading-relaxed text-body-muted">{t("retailVat.invoiceEmailNote")}</span>}
+            </label>)}
+            {submitAttempted && !invoiceValid && <p className="text-orange-dark">{t("checkout.fieldRequired", "Please enter valid information.")}</p>}
+            </div>}
+          </section>
+
+        <div className="order-1 md:order-2 lg:order-3">
           <div className="rounded-2xl border border-border p-6">
             <h2 className="mb-4 font-mono text-[12px] tracking-[0.1em] text-orange-dark uppercase">
               {t("checkout.orderSummary")}
@@ -719,9 +753,9 @@ export default function CheckoutPage() {
             <ul className="mb-4 -mt-1 hidden divide-y divide-border md:block">
               {items.map((i) => {
                 const grindOpt = GRIND_OPTIONS.find((g) => g.value === i.grind);
-                const grindLabel = grindOpt ? t(grindOpt.labelKey, grindOpt.fallback) : "";
+                const grindLabel = hasCoffeePreparationOptions(i.bean) && grindOpt ? t(grindOpt.labelKey, grindOpt.fallback) : "";
                 const roastingOpt = ROASTING_OPTIONS.find((r) => r.value === i.roasting);
-                const roastingLabel = roastingOpt ? t(roastingOpt.labelKey, roastingOpt.fallback) : "";
+                const roastingLabel = hasCoffeePreparationOptions(i.bean) && roastingOpt ? t(roastingOpt.labelKey, roastingOpt.fallback) : "";
                 const unitPrice = parseVndPrice(i.variation?.price ?? i.bean.price);
                 // Same wholesale tier math the server applies at checkout
                 // (wholesaleTierUnitPrice) — a 1kg line past the ≥5kg
@@ -866,11 +900,12 @@ export default function CheckoutPage() {
                   {coupon.status === "ready" && coupon.discountAmount > 0 && (
                     <Row label={t("checkout.discount")} value={`−${formatVnd(coupon.discountAmount)}`} />
                   )}
+                  <Row label="VAT (8%)" value={formatVnd(calculateRetailVat(fee.subtotal, coupon.status === "ready" ? coupon.discountAmount : 0, fee.shippingFee).vatAmount)} />
                   <div className="flex justify-between border-t border-border pt-2 text-[18px]">
                     <span>{t("checkout.total")}</span>
                     <span>
                       {formatVnd(
-                        fee.total - (coupon.status === "ready" ? coupon.discountAmount : 0),
+                        calculateRetailVat(fee.subtotal, coupon.status === "ready" ? coupon.discountAmount : 0, fee.shippingFee).total,
                       )}
                     </span>
                   </div>

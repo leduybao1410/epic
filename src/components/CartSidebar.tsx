@@ -1,5 +1,7 @@
 "use client";
 
+import { hasCoffeePreparationOptions } from "@/lib/product-preparation";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ReliableImage } from "@/components/ReliableImage";
@@ -219,8 +221,8 @@ export function CartSidebar() {
                 const roastingLabel = ROASTING_OPTIONS.find((o) => o.value === roasting);
                 const meta = [
                   variation?.weightLabel ?? formatWeight(bean.weightGrams),
-                  grindLabel ? t(grindLabel.labelKey, grindLabel.fallback) : "",
-                  roastingLabel ? t(roastingLabel.labelKey, roastingLabel.fallback) : "",
+                  hasCoffeePreparationOptions(bean) && grindLabel ? t(grindLabel.labelKey, grindLabel.fallback) : "",
+                  hasCoffeePreparationOptions(bean) && roastingLabel ? t(roastingLabel.labelKey, roastingLabel.fallback) : "",
                 ]
                   .filter(Boolean)
                   .join(" · ");
@@ -386,7 +388,7 @@ export function CartSidebar() {
                     </div>
                     <div className="flex items-center justify-between border-t border-border pt-1.5">
                       <span className="font-mono text-[13px] tracking-[0.05em] text-body-muted uppercase">
-                        {t("checkout.total")}
+                        {t("retailVat.afterDiscount")}
                       </span>
                       <span className="font-mono text-[18px]">
                         {formatVnd(subtotal - coupon.discountAmount)}
@@ -395,6 +397,7 @@ export function CartSidebar() {
                   </>
                 )}
               </div>
+              <p className="mb-3 text-[12px] text-body-muted">{t("retailVat.excludes")}. {t("retailVat.cartNote")}</p>
               <Link
                 href={localizedPath("/checkout")}
                 onClick={closeSidebar}

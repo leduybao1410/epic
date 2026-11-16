@@ -297,6 +297,7 @@ function CheckoutSuccessContent() {
                         value={`−${formatVnd(receipt.discountAmount)}`}
                       />
                     )}
+                    {receipt.vatAmount !== undefined && <Row label="VAT (8%)" value={formatVnd(receipt.vatAmount)} />}
                     {receipt.couponCodes.length > 0 && (
                       <div className="flex justify-between gap-4">
                         <span className="text-body-muted">{t("checkout.success.coupons")}</span>

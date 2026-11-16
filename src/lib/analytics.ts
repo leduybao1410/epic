@@ -379,8 +379,8 @@ export function receiptToGaItems(
     productSlug: string;
     variationId?: number;
     name: string;
-    grind: string;
-    roasting: string;
+    grind?: string;
+    roasting?: string;
     packLabel: string;
     quantity: number;
     unitPrice: number;

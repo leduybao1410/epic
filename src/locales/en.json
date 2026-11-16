@@ -1,12 +1,13 @@
 {
+  "retailVat": {"invoiceEmailNote": "Your electronic invoice will be sent to your email after your order is successfully placed.", "invoiceTitle": "VAT invoice details", "requiredEmailError": "Enter a valid email address.", "excludes": "Price excludes VAT", "cartNote": "VAT 8% and shipping are calculated at checkout", "afterDiscount": "Goods after discount", "invoiceRequest": "I need a VAT invoice for a business", "company": "Company name", "taxId": "Tax ID", "invoiceAddress": "Invoice address", "invoiceEmail": "Invoice email"},
   "nav": {
-    "coffee": "Cà Phê",
-    "roastery": "Xưởng Rang",
+    "coffee": "Coffee",
+    "roastery": "Roastery",
     "shop": "Shop",
-    "news": "Tin Tức",
-    "wholesale": "Bán Sỉ",
-    "visit": "Ghé Thăm",
-    "contact": "Liên Hệ",
+    "news": "News",
+    "wholesale": "Wholesale",
+    "visit": "Visit",
+    "contact": "Contact",
     "shopBtn": "Shop Beans",
     "trackOrder": "Track order",
     "openMenu": "Open menu",
@@ -693,7 +694,7 @@
     "contact": "Contact details",
     "name": "Full name",
     "phone": "Phone number",
-    "email": "Email (optional)",
+    "email": "Email",
     "address": "Delivery address",
     "structure": "Address format",
     "structureOld": "Old format",
@@ -1355,7 +1356,7 @@
           "body": [
             "We publish content and information on this website from reliable, accurate sources.",
             "Product photos on the website are illustrative. We're committed to showing clear, easy-to-read, accurate images whenever possible.",
-            "Prices listed on the website are the retail prices used for ordering, already include VAT, apply nationwide and are updated daily. In rare cases a price or product status can change very quickly before we can update it; in that situation we'll contact you directly or by email to confirm before placing the order."
+            "Prices listed on the website are the retail prices used for ordering, exclude VAT, apply nationwide and are updated daily. In rare cases a price or product status can change very quickly before we can update it; in that situation we'll contact you directly or by email to confirm before placing the order."
           ]
         },
         {

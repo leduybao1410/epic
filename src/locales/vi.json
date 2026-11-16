@@ -1,4 +1,5 @@
 {
+  "retailVat": {"invoiceEmailNote": "Hóa đơn điện tử sẽ được gửi về email của quý khách kể từ khi đơn hàng thành công", "invoiceTitle": "Thông tin xuất hóa đơn VAT", "requiredEmailError": "Vui lòng nhập địa chỉ email hợp lệ.", "excludes": "Giá chưa bao gồm VAT", "cartNote": "VAT 8% và phí vận chuyển được tính tại bước thanh toán", "afterDiscount": "Tiền hàng sau giảm giá", "invoiceRequest": "Tôi cần xuất hóa đơn VAT cho doanh nghiệp", "company": "Tên doanh nghiệp", "taxId": "Mã số thuế", "invoiceAddress": "Địa chỉ xuất hóa đơn", "invoiceEmail": "Email nhận hóa đơn"},
   "nav": {
     "coffee": "Cà Phê",
     "roastery": "Xưởng Rang",
@@ -693,7 +694,7 @@
     "contact": "Thông tin liên hệ",
     "name": "Họ và tên",
     "phone": "Số điện thoại",
-    "email": "Email (không bắt buộc)",
+    "email": "Email",
     "address": "Địa chỉ giao hàng",
     "structure": "Cấu trúc địa chỉ",
     "structureOld": "Địa chỉ cũ",
@@ -1355,7 +1356,7 @@
           "body": [
             "Chúng tôi cung cấp lên website này các nội dung, thông tin từ các nguồn đáng tin cậy và chính xác.",
             "Hình ảnh sản phẩm đăng tải trên website chỉ mang tính chất minh hoạ. Chúng tôi cam kết đăng tải hình ảnh sản phẩm rõ ràng, dễ nhìn và chính xác nhất có thể.",
-            "Giá niêm yết trên website là giá bán lẻ dùng để đặt hàng, đã bao gồm VAT, áp dụng trên toàn quốc và được cập nhật hàng ngày. Trong một số ít trường hợp, giá hoặc tình trạng sản phẩm có thể thay đổi rất nhanh và chưa kịp cập nhật; khi đó chúng tôi sẽ liên hệ trực tiếp hoặc thông báo qua email để Quý khách xác nhận trước khi đặt hàng."
+            "Giá niêm yết trên website là giá bán lẻ dùng để đặt hàng, chưa bao gồm VAT, áp dụng trên toàn quốc và được cập nhật hàng ngày. Trong một số ít trường hợp, giá hoặc tình trạng sản phẩm có thể thay đổi rất nhanh và chưa kịp cập nhật; khi đó chúng tôi sẽ liên hệ trực tiếp hoặc thông báo qua email để Quý khách xác nhận trước khi đặt hàng."
           ]
         },
         {

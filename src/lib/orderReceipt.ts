@@ -1,3 +1,4 @@
+import { hasCoffeePreparationOptions } from "@/lib/product-preparation";
 import type { CartItem } from "@/components/CartContext";
 import type { GrindType, RoastType } from "@/lib/data";
 import { parseVndPrice } from "@/lib/currency";
@@ -27,9 +28,9 @@ export type OrderReceiptItem = {
   name: string;
   image: string | null;
   /** Grind value (e.g. "phin") — the success page localizes the label via productDetail.grind.*. */
-  grind: GrindType;
+  grind?: GrindType;
   /** Roasting profile (e.g. "phin") — the success page localizes the label via productDetail.roasting.*. */
-  roasting: RoastType;
+  roasting?: RoastType;
   /** Pack-size label, e.g. "500g" or "1kg" (a real variation's own label, or the derived total weight). */
   packLabel: string;
   quantity: number;
@@ -52,6 +53,7 @@ export type OrderReceipt = {
   eta: string | null;
   subtotal: number;
   shippingFee: number;
+  vatAmount?: number;
   discountAmount: number;
   total: number;
   couponCodes: string[];
@@ -92,8 +94,8 @@ export function buildReceiptItems(items: CartItem[]): OrderReceiptItem[] {
       variationId: i.variation?.variationId,
       name: i.bean.name,
       image: i.bean.image,
-      grind: i.grind,
-      roasting: i.roasting,
+      grind: hasCoffeePreparationOptions(i.bean) ? i.grind : undefined,
+      roasting: hasCoffeePreparationOptions(i.bean) ? i.roasting : undefined,
       packLabel: i.variation?.weightLabel ?? formatPackWeight(i.bean.weightGrams * i.quantity),
       quantity: i.quantity,
       unitPrice,

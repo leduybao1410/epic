@@ -1,3 +1,5 @@
+import { calculateRetailVat, parseInvoiceDetails } from "@/lib/retail-vat";
+import { hasCoffeePreparationOptions } from "@/lib/product-preparation";
 import { NextResponse } from "next/server";
 import { calculateFee, VtpApiError, VtpConfigError } from "@/lib/viettelpost";
 import {
@@ -64,6 +66,8 @@ type SepayCheckoutRequestBody = {
    * `customer_note`.
    */
   shippingNote?: string;
+  invoiceRequested?: boolean;
+  invoiceDetails?: unknown;
 };
 
 function isNonEmptyString(v: unknown): v is string {
@@ -77,6 +81,10 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
+
+  let invoice;
+  try { invoice = parseInvoiceDetails(body?.invoiceRequested, body?.invoiceDetails); }
+  catch { return NextResponse.json({ error: "Invalid invoice details" }, { status: 400 }); }
 
   // Block automated submissions first — Turnstile verification happens
   // before any field validation below. A bot that reaches this route could
@@ -94,6 +102,10 @@ export async function POST(request: Request) {
     );
   }
 
+
+  if (!isNonEmptyString(customer.email) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email.trim())) {
+    return NextResponse.json({ error: "A valid email address is required" }, { status: 400 });
+  }
   // Normalize the customer's post-merger 2-tier address (province + ward),
   // same as the COD route. This is what gets stashed on the pending order and
   // later becomes the WooCommerce order + shipment.
@@ -221,7 +233,7 @@ export async function POST(request: Request) {
   const shippingFee = freeShipping ? 0 : (realShippingFee as number);
   const discountAmount = couponResult.discountAmount;
 
-  const total = subtotal + shippingFee - discountAmount;
+  const { vatBase, vatAmount, total } = calculateRetailVat(subtotal, discountAmount, shippingFee);
   const orderId = generateSepayOrderId();
 
   // Optional customer delivery note — sanitized at checkout time and frozen
@@ -273,6 +285,7 @@ export async function POST(request: Request) {
     await putPendingOrder({
       orderId,
       amount: total,
+      vatBase, vatAmount, invoice,
       subtotal,
       shippingFee,
       realShippingFee,
@@ -300,8 +313,10 @@ export async function POST(request: Request) {
         quantity: l.quantity,
         total: String(l.lineTotal),
         meta_data: [
-          { key: "Phân loại", value: l.grindLabel },
-          { key: "Kiểu rang", value: l.roastingLabel },
+          ...(hasCoffeePreparationOptions(l.bean) ? [
+            { key: "Phân loại", value: l.grindLabel },
+            { key: "Kiểu rang", value: l.roastingLabel },
+          ] : []),
           { key: "Trọng lượng", value: l.packLabel },
         ],
       })),
@@ -364,6 +379,7 @@ export async function POST(request: Request) {
     subtotal,
     shippingFee,
     discountAmount,
+    vatBase, vatAmount, vatRate: 8,
     couponCodes: couponResult.items.map((i) => i.code),
     total,
     expiresInSeconds: PENDING_ORDER_TTL_SECONDS,

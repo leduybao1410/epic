@@ -161,6 +161,9 @@ export type PendingOrderCoupon = {
 export type PendingOrder = {
   orderId: string;
   amount: number;
+  vatBase?: number;
+  vatAmount?: number;
+  invoice?: import("@/lib/retail-vat").InvoiceDetails;
   subtotal: number;
   shippingFee: number;
   /**
@@ -247,6 +250,7 @@ export type CompletedOrder =
       subtotal: number;
       shippingFee: number;
       discountAmount?: number;
+      vatAmount?: number;
       total: number;
       /** Server order creation time used for a stable Google review ETA. */
       confirmedAt?: string;

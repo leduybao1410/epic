@@ -1,5 +1,7 @@
 "use client";
 
+import { hasCoffeePreparationOptions } from "@/lib/product-preparation";
+
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -243,8 +245,8 @@ export function ProductPurchase({
   const roastingOption = ROASTING_OPTIONS.find((o) => o.value === roasting);
   const choiceSummary = [
     selectedWeight >= 1000 ? `${selectedWeight / 1000}kg` : `${selectedWeight}g`,
-    grindOption ? t(grindOption.labelKey, grindOption.fallback) : "",
-    roastingOption ? t(roastingOption.labelKey, roastingOption.fallback) : "",
+    hasCoffeePreparationOptions(bean) && grindOption ? t(grindOption.labelKey, grindOption.fallback) : "",
+    hasCoffeePreparationOptions(bean) && roastingOption ? t(roastingOption.labelKey, roastingOption.fallback) : "",
   ].filter(Boolean).join(" · ");
   const label = !canAdd
     ? t("coffee.outOfStock")
@@ -255,6 +257,7 @@ export function ProductPurchase({
   return (
     <>
     <div ref={purchaseRef} id="product-purchase" className="space-y-5">
+      <p className="text-[12px] text-body-muted">{t("retailVat.excludes")}</p>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <div aria-live="polite" className="font-mono text-[26px] tabular-nums text-ink">
           {formatVnd(effectiveUnitPrice)}
@@ -275,7 +278,7 @@ export function ProductPurchase({
           {t("productDetail.netWeight", "Net weight")}: {selectedWeight >= 1000 ? `${selectedWeight / 1000}kg` : `${selectedWeight}g`}
         </div>
       </div>
-      <div>
+      {hasCoffeePreparationOptions(bean) && <><div>
         <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
           {t("productDetail.grindLabel", "Grind")}
         </div>
@@ -310,6 +313,8 @@ export function ProductPurchase({
           ))}
         </div>
       </div>
+
+      </>}
 
       {hasVariations ? (
         <div>
@@ -488,6 +493,7 @@ export function ProductPurchase({
           <div className="truncate font-display text-[14px] text-ink">{productName ?? bean.name}</div>
           <div className="truncate font-mono text-[12px] tabular-nums text-body-muted">
             {formatVnd(effectiveUnitPrice)} · {choiceSummary}
+            <span className="block">{t("retailVat.excludes")}</span>
           </div>
         </div>
         <button

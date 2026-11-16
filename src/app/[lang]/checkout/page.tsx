@@ -579,7 +579,7 @@ export default function CheckoutPage() {
             </ul>
           </div>
         )}
-        <div className="order-2 space-y-8 md:order-1">
+        <div className="order-1 space-y-8 md:order-1">
           <fieldset className="space-y-4">
             <legend className="mb-1 font-mono text-[12px] tracking-[0.1em] text-orange-dark uppercase">
               {t("checkout.contact")}
@@ -711,7 +711,7 @@ export default function CheckoutPage() {
           </fieldset>
         </div>
 
-          <section aria-labelledby="invoice-heading" className="order-3 space-y-4 rounded-2xl border border-border p-6 md:col-span-2 md:order-3 lg:col-span-1 lg:order-2 lg:self-start">
+          <section aria-labelledby="invoice-heading" className="order-2 space-y-4 rounded-2xl border border-border p-6 md:col-span-2 md:order-3 lg:col-span-1 lg:order-2 lg:self-start">
             <h2 id="invoice-heading" className="font-mono text-[12px] tracking-[0.1em] text-orange-dark uppercase">{t("retailVat.invoiceTitle", "VAT invoice details")}</h2>
             <Checkbox checked={invoiceRequested} onChange={(e) => setInvoiceRequested(e.target.checked)} aria-controls="invoice-details" aria-expanded={invoiceRequested}>
               {t("retailVat.invoiceRequest")}
@@ -730,7 +730,7 @@ export default function CheckoutPage() {
             </div>}
           </section>
 
-        <div className="order-1 md:order-2 lg:order-3">
+        <div className="order-3 md:order-2 lg:order-3">
           <div className="rounded-2xl border border-border p-6">
             <h2 className="mb-4 font-mono text-[12px] tracking-[0.1em] text-orange-dark uppercase">
               {t("checkout.orderSummary")}

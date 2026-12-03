@@ -1,3 +1,4 @@
+import { cache } from "react";
 import Link from "next/link";
 import { ReliableImage } from "@/components/ReliableImage";
 import type { Metadata } from "next";
@@ -21,14 +22,14 @@ import { ProductReviews } from "@/components/ProductReviews";
 import { ProductDescription } from "@/components/ProductDescription";
 import { isCoffeeMonthCampaignActive } from "@/lib/coffee-month-campaign";
 
-async function loadBean(slug: string): Promise<{ bean: Bean | null; loadError: boolean }> {
+const loadBean = cache(async (slug: string): Promise<{ bean: Bean | null; loadError: boolean }> => {
   try {
     return { bean: await getProductBySlug(slug), loadError: false };
   } catch (err) {
     if (err instanceof ProductsUnavailableError) return { bean: null, loadError: true };
     throw err;
   }
-}
+});
 
 /** Splits comma, middle-dot, and semicolon-separated tasting notes into pills. */
 function notesToPills(notes: string): string[] {
@@ -233,8 +234,12 @@ export default async function ProductDetailPage({
   const { bean, loadError } = await loadBean(slug);
   if (!bean && !loadError) notFound();
 
-  const related = bean ? await getRelatedProducts(bean) : [];
-  const reviewsData = bean ? await getProductReviews(bean.id) : { reviews: [], aggregate: null };
+  const [related, reviewsData] = bean
+    ? await Promise.all([
+        getRelatedProducts(bean, 4, { revalidateSeconds: 60 }).catch(() => []),
+        getProductReviews(bean.id),
+      ])
+    : [[], { reviews: [], aggregate: null }];
   const copy = bean ? localizedProductCopy(bean, dict, tt, lang) : null;
   const notePills = notesToPills(copy?.notes ?? "");
   const galleryImages = bean ? (bean.images.length > 0 ? bean.images : bean.image ? [bean.image] : []) : [];

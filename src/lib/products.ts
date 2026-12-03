@@ -341,7 +341,7 @@ function toBean(p: WcProduct, variations: WcVariation[] = []): Bean {
  * `type` field to always be present, and a simple product's variations
  * endpoint just returns an empty list anyway.
  */
-const variationReads = new Map<number, Promise<WcVariation[]>>();
+const variationReads = new Map<string, Promise<WcVariation[]>>();
 let activeVariationReads = 0;
 const variationQueue: Array<() => void> = [];
 
@@ -356,7 +356,8 @@ async function withVariationLimit<T>(work: () => Promise<T>): Promise<T> {
 }
 
 async function fetchWcVariations(productId: number, options?: { strict?: boolean; revalidateSeconds?: number }): Promise<WcVariation[]> {
-  const cached = variationReads.get(productId);
+  const key = `${productId}:${options?.revalidateSeconds ?? "live"}:${options?.strict ?? false}`;
+  const cached = variationReads.get(key);
   if (cached) return cached;
   const pending = withVariationLimit(async () => {
   try {
@@ -381,9 +382,9 @@ async function fetchWcVariations(productId: number, options?: { strict?: boolean
     return [];
   }
   });
-  variationReads.set(productId, pending);
+  variationReads.set(key, pending);
   try { return await pending; }
-  finally { variationReads.delete(productId); }
+  finally { variationReads.delete(key); }
 }
 
 /**
@@ -566,8 +567,8 @@ export async function getFlashSaleProduct(slug: string): Promise<Bean | null> {
  * any other in-stock products if the tag has nothing else, so the section
  * never renders empty next to a lone single-origin or blend.
  */
-export async function getRelatedProducts(bean: Bean, limit = 4): Promise<Bean[]> {
-  const all = await getProducts();
+export async function getRelatedProducts(bean: Bean, limit = 4, options?: { revalidateSeconds?: number }): Promise<Bean[]> {
+  const all = await getProducts(options);
   const others = all.filter((b) => b.slug !== bean.slug);
   const sameTag = others.filter((b) => b.tag === bean.tag);
   const picks = sameTag.length > 0 ? sameTag : others;
@@ -605,7 +606,7 @@ export async function getRelatedProductsForPost(link: ProductLink, limit = 4): P
   const [linkedProduct, catalog] = await Promise.all([
     productId ? fetchWcProductById(productId) : Promise.resolve(null),
     needsCatalog
-      ? fetchWcProducts(`category=${PRODUCT_CATEGORY_ID}&per_page=100&status=publish`)
+      ? fetchWcProducts(`category=${PRODUCT_CATEGORY_ID}&per_page=100&status=publish`, { revalidateSeconds: 60 })
       : Promise.resolve([] as WcProduct[]),
   ]);
 
@@ -627,7 +628,7 @@ export async function getRelatedProductsForPost(link: ProductLink, limit = 4): P
   }
 
   if (picks.length > 0 && picks.length < limit && linkedProduct) {
-    const more = await getRelatedProducts(toBean(linkedProduct), limit - picks.length);
+    const more = await getRelatedProducts(toBean(linkedProduct), limit - picks.length, { revalidateSeconds: 60 });
     for (const b of more) {
       if (seen.has(b.id)) continue;
       seen.add(b.id);

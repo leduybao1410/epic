@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -109,9 +110,6 @@ export default async function NewsPostPage({
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
   const path = (href: string) => localizePath(href, lang);
 
-  const related = await getRelatedPosts(lang, post, 3).catch(() => []);
-  const relatedProducts = await getRelatedProductsForPost(post.linkedProduct ?? {}, 4).catch(() => []);
-
   return (
     <div>
       <script
@@ -190,9 +188,19 @@ export default async function NewsPostPage({
             </div>
           </div>
 
-          <NewsSidebar toc={post.toc} relatedPosts={related} relatedProducts={relatedProducts} />
+          <Suspense fallback={<NewsSidebar toc={post.toc} relatedPosts={[]} relatedProducts={[]} />}>
+            <RelatedNewsSidebar lang={lang} post={post} />
+          </Suspense>
         </div>
       </div>
     </div>
   );
+}
+
+async function RelatedNewsSidebar({ lang, post }: { lang: Locale; post: NewsPost }) {
+  const [related, relatedProducts] = await Promise.all([
+    getRelatedPosts(lang, post, 3).catch(() => []),
+    getRelatedProductsForPost(post.linkedProduct ?? {}, 4).catch(() => []),
+  ]);
+  return <NewsSidebar toc={post.toc} relatedPosts={related} relatedProducts={relatedProducts} />;
 }

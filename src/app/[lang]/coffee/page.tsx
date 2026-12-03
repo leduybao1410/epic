@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getProducts } from "@/lib/products";
 import { CoffeeShop } from "@/components/CoffeeShop";
@@ -84,19 +85,16 @@ export default async function CoffeePage({
 }) {
   const [{ lang }, search] = await Promise.all([params, searchParams]);
   const dict = getTranslations(lang);
-  const faq = await loadFaqCatalog(lang);
+  const faq = loadFaqCatalog(lang);
 
-  // A shared/search-engine link can arrive with `?q=`; read it on the server
-  // (rather than through useSearchParams in the grid) so the first paint is
-  // already narrowed and no Suspense boundary is needed around a page that
-  // is dynamic anyway (getProducts is cache: "no-store").
+  // Apply shared search links in the initial server render.
   const rawQuery = Array.isArray(search.q) ? search.q[0] : search.q;
   const initialQuery = typeof rawQuery === "string" ? rawQuery : "";
 
   let beans: Bean[];
   let loadError = false;
   try {
-    beans = await getProducts();
+    beans = await getProducts({ revalidateSeconds: 60 });
   } catch {
     beans = [];
     loadError = true;
@@ -116,11 +114,20 @@ export default async function CoffeePage({
       )}
       {lang === "vi" && <CoffeeMonthBanner slot="catalog_banner" />}
       <CoffeeShop beans={beans} loadError={loadError} initialQuery={initialQuery} />
-      <FaqSection
-        eyebrow={t(dict, "faq.eyebrow")}
-        title={t(dict, "faq.title")}
-        items={faqGroupItems(faq, "coffee")}
-      />
+      <Suspense fallback={null}>
+        <CoffeeFaq lang={lang} catalog={faq} />
+      </Suspense>
     </>
+  );
+}
+
+async function CoffeeFaq({ lang, catalog }: { lang: Locale; catalog: ReturnType<typeof loadFaqCatalog> }) {
+  const dict = getTranslations(lang);
+  return (
+    <FaqSection
+      eyebrow={t(dict, "faq.eyebrow")}
+      title={t(dict, "faq.title")}
+      items={faqGroupItems(await catalog, "coffee")}
+    />
   );
 }

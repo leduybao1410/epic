@@ -265,7 +265,8 @@ function resolveContent(topic: Topic, locale: Locale): NewsPost {
  *  publish surfaces within a minute without hitting WordPress every request. */
 const getTopics = cache(async (): Promise<Topic[]> => {
   const [posts, categories, tags] = await Promise.all([
-    fetchPaginatedJson<WpPost>("/wp-json/wp/v2/posts?per_page=100&status=publish&orderby=date&order=desc"),
+    // Keep individual pages small enough for the Next.js Data Cache.
+    fetchPaginatedJson<WpPost>("/wp-json/wp/v2/posts?per_page=25&status=publish&orderby=date&order=desc&_fields=id,slug,date,modified,categories,tags,meta,title.rendered,excerpt.rendered,content.rendered"),
     fetchJson<WpCategory[]>("/wp-json/wp/v2/categories?per_page=100"),
     fetchJson<WpTag[]>("/wp-json/wp/v2/tags?per_page=100"),
   ]);

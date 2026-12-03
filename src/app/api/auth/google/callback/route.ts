@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import {
   exchangeCodeForTokens,
+  getRedirectUri,
   OAUTH_NEXT_COOKIE,
   OAUTH_STATE_COOKIE,
   OAUTH_VERIFIER_COOKIE,
@@ -45,8 +46,8 @@ function oauthClearCookieOptions() {
   };
 }
 
-function signinErrorRedirect(request: NextRequest, error: string): NextResponse {
-  const target = new URL(`/account/signin?error=${encodeURIComponent(error)}`, request.url);
+function signinErrorRedirect(origin: string, error: string): NextResponse {
+  const target = new URL(`/account/signin?error=${encodeURIComponent(error)}`, origin);
   const res = NextResponse.redirect(target);
   // Consume the one-time OAuth cookies on every exit path so a stale cookie
   // can never be reused for a later login.
@@ -57,6 +58,8 @@ function signinErrorRedirect(request: NextRequest, error: string): NextResponse 
 }
 
 export async function GET(request: NextRequest) {
+  // Behind Vibehost, the request URL can carry the container's bind address.
+  const origin = new URL(getRedirectUri(request.nextUrl.origin)).origin;
   const params = request.nextUrl.searchParams;
   const code = params.get("code");
   const state = params.get("state");
@@ -67,10 +70,10 @@ export async function GET(request: NextRequest) {
   const next = store.get(OAUTH_NEXT_COOKIE)?.value ?? "/account";
 
   if (params.get("error") || !code || !state || !storedState || !verifier) {
-    return signinErrorRedirect(request, "cancelled");
+    return signinErrorRedirect(origin, "cancelled");
   }
   if (safeEqual(state, storedState) === false) {
-    return signinErrorRedirect(request, "cancelled");
+    return signinErrorRedirect(origin, "cancelled");
   }
 
   let idToken: string;
@@ -78,14 +81,14 @@ export async function GET(request: NextRequest) {
     const tokens = await exchangeCodeForTokens(code, verifier, request.nextUrl.origin);
     idToken = tokens.id_token;
   } catch {
-    return signinErrorRedirect(request, "token");
+    return signinErrorRedirect(origin, "token");
   }
 
   let profile: { sub: string; email: string; name: string; picture: string | null };
   try {
     profile = await verifyIdToken(idToken);
   } catch {
-    return signinErrorRedirect(request, "invalid");
+    return signinErrorRedirect(origin, "invalid");
   }
 
   // Upsert the account + auto-link orders. Best-effort: if the plugin is
@@ -117,7 +120,10 @@ export async function GET(request: NextRequest) {
 
   const token = await signSession(session);
 
-  const res = NextResponse.redirect(new URL(next, request.url));
+  const target = URL.parse(next, origin);
+  const res = NextResponse.redirect(
+    target?.origin === origin ? target : new URL("/account", origin),
+  );
   res.cookies.set(SESSION_COOKIE, token, sessionCookieOptions());
   res.cookies.set(OAUTH_STATE_COOKIE, "", oauthClearCookieOptions());
   res.cookies.set(OAUTH_VERIFIER_COOKIE, "", oauthClearCookieOptions());

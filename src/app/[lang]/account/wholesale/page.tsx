@@ -47,34 +47,15 @@ export default async function WholesaleOrdersPage({
 
   const identity = { sub: session.sub, email: session.email };
 
-  let products;
-  let level;
-  let isVip = false;
-  let orders;
-  let denied = false;
-  let loadError = false;
-
-  // Products 403 = not (currently) whitelisted → the order form is hidden, but
-  // history still loads (a removed customer keeps seeing past orders).
-  try {
-    const result = await listWholesaleProducts(identity);
-    products = result.products;
-    level = result.level;
-    isVip = result.is_vip;
-  } catch (err) {
-    if (err instanceof WholesaleOrdersApiError && err.status === 403) {
-      denied = true;
-    } else {
-      loadError = true;
-    }
-  }
-
-  try {
-    orders = await listWholesaleOrders(identity);
-  } catch {
-    // History is secondary — a failure here degrades to the load-error card.
-    loadError = true;
-  }
+  const [catalogResult, ordersResult] = await Promise.allSettled([
+    listWholesaleProducts(identity),
+    listWholesaleOrders(identity),
+  ]);
+  const catalog = catalogResult.status === "fulfilled" ? catalogResult.value : undefined;
+  const orders = ordersResult.status === "fulfilled" ? ordersResult.value : undefined;
+  const denied = catalogResult.status === "rejected"
+    && catalogResult.reason instanceof WholesaleOrdersApiError
+    && catalogResult.reason.status === 403;
 
   return (
     <div className="px-5 pt-[76px] pb-24 md:px-14">
@@ -96,28 +77,23 @@ export default async function WholesaleOrdersPage({
         </div>
 
         <div className="mt-10">
-          {loadError ? (
-            <div className="rounded-2xl border border-border p-8 text-center text-[13px] text-body-muted">
-              {tt("account.wholesale.loadError")}
-            </div>
-          ) : (
-            <>
+          {!catalog && (
+            <div className="mb-12 rounded-2xl border border-border p-8 text-center text-[13px] text-body-muted">
               {denied ? (
-                <div className="rounded-2xl border border-border p-8 text-center">
+                <>
                   <p className="font-display text-[22px] text-ink">{tt("account.wholesale.notAvailable")}</p>
-                  <p className="mt-2 text-[13px] leading-[1.7] text-body-muted">
-                    {tt("account.wholesale.notAvailableBody")}
-                  </p>
-                </div>
-              ) : (
-                <WholesaleOrderForm products={products ?? []} initialOrders={orders ?? []} level={level} isVip={isVip} />
-              )}
-              {denied && orders && orders.length > 0 && (
-                <div className="mt-12">
-                  <WholesaleOrderForm products={[]} initialOrders={orders} catalogBlocked />
-                </div>
-              )}
-            </>
+                  <p className="mt-2 leading-[1.7]">{tt("account.wholesale.notAvailableBody")}</p>
+                </>
+              ) : tt("account.wholesale.loadError")}
+            </div>
+          )}
+          {(!denied || !orders || orders.length > 0) && (
+            <WholesaleOrderForm
+              products={catalog?.products ?? []}
+              orders={orders}
+              revision={catalog?.revision}
+              catalogBlocked={!catalog}
+            />
           )}
         </div>
       </div>

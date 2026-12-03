@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isWholesaleWeight } from "@/lib/wholesale-weight";
 import { readSessionCookie } from "@/lib/auth";
 import {
   WholesaleOrdersApiError,
@@ -26,22 +27,34 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "A JSON body is required." }, { status: 400 });
   }
 
-  const items = Array.isArray((body as { items?: unknown })?.items) ? (body as { items: { product_id: number; quantity: number }[] }).items : [];
-  const note = typeof (body as { note?: unknown })?.note === "string" ? (body as { note: string }).note : "";
+  const payload = body as { items?: unknown; revision?: unknown; request_id?: unknown; note?: unknown } | null;
+  const { items: rawItems, revision, request_id, note } = payload ?? {};
+  if (!Array.isArray(rawItems) || rawItems.length === 0 || rawItems.length > 500 ||
+      typeof revision !== "string" || !/^[a-f0-9]{64}$/.test(revision) ||
+      typeof request_id !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(request_id)) {
+    return NextResponse.json({ error: "Invalid wholesale order." }, { status: 400 });
+  }
 
-  if (items.length === 0) {
-    return NextResponse.json({ error: "At least one item is required." }, { status: 400 });
+  const items: { product_id: number; weight_grams: number }[] = [];
+  const productIds = new Set<number>();
+  for (const item of rawItems) {
+    const { product_id, weight_grams } = item ?? {};
+    if (!Number.isSafeInteger(product_id) || product_id < 1 ||
+        !isWholesaleWeight(weight_grams) || productIds.has(product_id)) {
+      return NextResponse.json({ error: "Invalid product or weight." }, { status: 400 });
+    }
+    productIds.add(product_id);
+    items.push({ product_id, weight_grams });
   }
 
   try {
     const order = await submitWholesaleOrder(
       { sub: session.sub, email: session.email },
       {
-        items: items.map((item) => ({
-          product_id: Number(item.product_id),
-          quantity: Math.max(1, Math.round(Number(item.quantity))),
-        })),
-        note: note.slice(0, 2000),
+        items,
+        revision,
+        request_id,
+        note: typeof note === "string" ? note.slice(0, 2000) : "",
       },
     );
     return NextResponse.json({ order }, { status: 201 });
@@ -50,7 +63,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: err.message }, { status: 500 });
     }
     if (err instanceof WholesaleOrdersApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
+      return NextResponse.json({ error: err.message, code: err.code }, { status: err.status ?? 502 });
     }
     throw err;
   }
@@ -71,7 +84,7 @@ export async function GET() {
       return NextResponse.json({ error: err.message }, { status: 500 });
     }
     if (err instanceof WholesaleOrdersApiError) {
-      return NextResponse.json({ error: err.message }, { status: err.status ?? 502 });
+      return NextResponse.json({ error: err.message, code: err.code }, { status: err.status ?? 502 });
     }
     throw err;
   }

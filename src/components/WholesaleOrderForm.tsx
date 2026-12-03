@@ -11,100 +11,86 @@
  * whitelist and recomputes prices server-side), then triggers a router.refresh()
  * so the server component re-renders with the updated order history.
  */
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useI18n } from "@/i18n/use-locale";
 import { useLocalizedPath } from "@/hooks/useLocalizedPath";
+import { parseWholesaleWeight, wholesaleLineTotal, wholesaleTotals } from "@/lib/wholesale-weight";
 import { formatVnd } from "@/lib/currency";
-import type { WholesaleLevel, WholesaleOrder, WholesaleProduct } from "@/lib/wholesaleOrders";
+import type { WholesaleOrder, WholesaleProduct } from "@/lib/wholesaleOrders";
 
 type SubmitState = "idle" | "submitting" | "success" | "error";
 
 export function WholesaleOrderForm({
   products,
-  initialOrders,
-  level,
+  orders,
+  revision,
   catalogBlocked = false,
-  isVip = false,
 }: {
   products: WholesaleProduct[];
-  initialOrders: WholesaleOrder[];
-  /** The pricing level these prices were computed for (undefined when the catalog is blocked). */
-  level?: WholesaleLevel;
-  /** True when this render is only meant to show order history (e.g. access was revoked). */
+  orders?: WholesaleOrder[];
+  revision?: string;
   catalogBlocked?: boolean;
-  /** True for VIP customers — prices are hidden everywhere and set by the seller later. */
-  isVip?: boolean;
 }) {
   const { t } = useI18n();
   const router = useRouter();
 
-  const [quantities, setQuantities] = useState<Record<number, number>>({});
+  const [weights, setWeights] = useState<Record<number, string>>({});
   const [note, setNote] = useState("");
-  const [state, setState] = useState<SubmitState>("idle");
-  const [showEmpty, setShowEmpty] = useState(false);
-  const [orders, setOrders] = useState<WholesaleOrder[]>(initialOrders);
+  const [state, setState] = useState<SubmitState | "catalogChanged">("idle");
+  const submitting = useRef(false);
+  const previousRequest = useRef<{ payload: string; id: string } | null>(null);
 
-  const qtyOf = (id: number) => quantities[id] ?? 0;
-
-  const selected = useMemo(
-    () =>
-      products
-        .filter((p) => qtyOf(p.id) > 0)
-        .map((p) => ({ product: p, quantity: qtyOf(p.id) })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [quantities, products],
-  );
-
-  const total = useMemo(
-    () => selected.reduce((sum, { product, quantity }) => sum + (product.wholesale_price ?? 0) * quantity, 0),
-    [selected],
-  );
-
-  function setQty(id: number, next: number) {
-    const clamped = Math.min(999, Math.max(0, Math.round(next)));
-    setQuantities((prev) => {
-      if (clamped === 0) {
-        const copy = { ...prev };
-        delete copy[id];
-        return copy;
-      }
-      return { ...prev, [id]: clamped };
-    });
-  }
+  const selected = products.flatMap((product) => {
+    const grams = parseWholesaleWeight(weights[product.id] ?? "");
+    return grams === null ? [] : [{ product, grams }];
+  });
+  const invalid = products.some(({ id }) => weights[id]?.trim() && parseWholesaleWeight(weights[id]) === null);
+  const amounts = wholesaleTotals(selected.reduce(
+    (sum, { product, grams }) => sum + wholesaleLineTotal(product.price_per_kg, grams),
+    0,
+  ));
 
   async function handleSubmit() {
-    if (selected.length === 0) {
-      setShowEmpty(true);
-      return;
-    }
-    setShowEmpty(false);
+    if (submitting.current || selected.length === 0 || invalid || !revision) return;
+
+    submitting.current = true;
     setState("submitting");
     try {
+      const payload = {
+        items: selected.map(({ product, grams }) => ({ product_id: product.id, weight_grams: grams })),
+        note: note.trim(),
+        revision,
+      };
+      const serialized = JSON.stringify(payload);
+      if (previousRequest.current?.payload !== serialized) {
+        previousRequest.current = { payload: serialized, id: crypto.randomUUID() };
+      }
       const res = await fetch("/api/account/wholesale/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: selected.map(({ product, quantity }) => ({ product_id: product.id, quantity })),
-          note: note.trim(),
-        }),
+        body: JSON.stringify({ ...payload, request_id: previousRequest.current.id }),
         cache: "no-store",
       });
-      const data = (await res.json().catch(() => null)) as { order?: WholesaleOrder; error?: string } | null;
+      const data = (await res.json().catch(() => null)) as { order?: WholesaleOrder; code?: string } | null;
 
       if (!res.ok || !data?.order) {
-        setState("error");
+        const changed = data?.code === "wholesale_catalog_changed";
+        setState(changed ? "catalogChanged" : "error");
+        if (changed || res.status === 403) router.refresh();
         return;
       }
 
-      setQuantities({});
+      previousRequest.current = null;
+      setWeights({});
       setNote("");
-      setOrders((prev) => [data.order!, ...prev]);
       setState("success");
       router.refresh();
     } catch {
       setState("error");
+    } finally {
+      submitting.current = false;
     }
   }
 
@@ -114,23 +100,11 @@ export function WholesaleOrderForm({
         <section className="rounded-2xl border border-border p-6 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-[26px] font-normal">{t("account.wholesale.productsTitle")}</h2>
-          {level && !isVip && (
-            <span className="rounded-full border border-orange px-3 py-1 font-mono text-[11px] text-orange-dark">
-              {t("account.wholesale.levelLabel")}: {level.name}
-              {level.discount > 0 ? ` (${level.discount}%)` : ""}
-            </span>
-          )}
         </div>
-
-        {isVip && (
-          <p className="mt-6 rounded-xl border border-orange/30 bg-alt/50 p-4 text-[13px] leading-[1.6] text-body-muted">
-            {t("account.wholesale.vipNotice")}
-          </p>
-        )}
 
         {products.length === 0 ? (
           <p className="mt-6 rounded-xl border border-border bg-alt/50 p-6 text-center text-[13px] text-body-muted">
-            {t("account.wholesale.notAvailableBody")}
+            {t("account.wholesale.noProducts")}
           </p>
         ) : (
           <>
@@ -141,19 +115,26 @@ export function WholesaleOrderForm({
                     <p className="text-[15px] text-ink">{product.name}</p>
                     <p className="mt-0.5 font-mono text-[11px] text-body-muted">
                       {product.sku ? `${product.sku} · ` : ""}
-                      {isVip ? (
-                        <span className="text-orange-dark">{t("account.wholesale.priceTbd")}</span>
-                      ) : (
-                        formatVnd(product.wholesale_price ?? 0)
-                      )}
+                      {formatVnd(product.price_per_kg)} / kg
                       {product.stock_quantity != null && (
                         <span className="ml-2 text-orange-dark">
-                          · {t("account.wholesale.qty")}: {product.stock_quantity}
+                          · {t("account.wholesale.stockLabel")}: {product.stock_quantity}
                         </span>
                       )}
                     </p>
                   </div>
-                  <Stepper value={qtyOf(product.id)} onChange={(next) => setQty(product.id, next)} />
+                  <label className="flex items-center gap-2 text-[13px]">
+                    {t("account.wholesale.weight")}
+                    <input
+                      className="w-24 rounded-lg border border-border px-3 py-2 text-right"
+                      inputMode="decimal"
+                      value={weights[product.id] ?? ""}
+                      placeholder="0"
+                      aria-label={`${product.name} · ${t("account.wholesale.weight")}`}
+                      disabled={state === "submitting"}
+                      onChange={(event) => setWeights({ ...weights, [product.id]: event.target.value })}
+                    />
+                  </label>
                 </li>
               ))}
             </ul>
@@ -166,6 +147,7 @@ export function WholesaleOrderForm({
                 id="wholesale-note"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
+                disabled={state === "submitting"}
                 rows={3}
                 maxLength={2000}
                 placeholder={t("account.wholesale.notePlaceholder")}
@@ -174,27 +156,23 @@ export function WholesaleOrderForm({
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
-              {isVip ? (
-                <p className="text-[14px] text-body-muted">{t("account.wholesale.priceTbd")}</p>
-              ) : (
-                <p className="text-[14px] text-body-muted">
-                  {t("account.wholesale.total")}:{" "}
-                  <span className="font-mono text-[18px] font-semibold text-ink">{formatVnd(total)}</span>
-                </p>
-              )}
+              <dl className="text-[14px]">
+                <div><dt className="inline">{t("account.wholesale.subtotal")}</dt>{" "}<dd className="inline">{formatVnd(amounts.subtotal)}</dd></div>
+                <div><dt className="inline">VAT (8%)</dt>{" "}<dd className="inline">{formatVnd(amounts.vat)}</dd></div>
+                <div><dt className="inline">{t("account.wholesale.total")}</dt>{" "}<dd className="inline font-semibold">{formatVnd(amounts.total)}</dd></div>
+              </dl>
               <button
                 type="button"
                 onClick={handleSubmit}
-                disabled={state === "submitting" || selected.length === 0}
+                disabled={state === "submitting" || invalid || selected.length === 0}
                 className="rounded-full bg-ink px-8 py-3 text-[13px] tracking-[0.08em] text-kraft uppercase transition-colors hover:bg-orange-dark disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {state === "submitting" ? t("account.wholesale.submitting") : t("account.wholesale.submit")}
               </button>
             </div>
 
-            {showEmpty && selected.length === 0 && (
-              <p className="mt-3 text-[13px] text-orange-dark">{t("account.wholesale.emptyOrder")}</p>
-            )}
+            {invalid && <p className="mt-3 text-[13px] text-orange-dark">{t("account.wholesale.invalidWeight")}</p>}
+            {state === "catalogChanged" && <p role="status" className="mt-3 text-[13px] text-orange-dark">{t("account.wholesale.catalogChanged")}</p>}
             {state === "error" && <p className="mt-3 text-[13px] text-orange-dark">{t("account.wholesale.error")}</p>}
             {state === "success" && (
               <p className="mt-3 rounded-xl border border-border bg-alt/50 p-4 text-[13px] text-ink">
@@ -210,7 +188,11 @@ export function WholesaleOrderForm({
       <section>
         <h2 className="font-display text-[26px] font-normal">{t("account.wholesale.ordersTitle")}</h2>
         <div className="mt-5 space-y-4">
-          {orders.length === 0 ? (
+          {!orders ? (
+            <p className="rounded-2xl border border-border p-8 text-center text-[13px] text-body-muted">
+              {t("account.wholesale.historyLoadError")}
+            </p>
+          ) : orders.length === 0 ? (
             <p className="rounded-2xl border border-border p-8 text-center text-[13px] text-body-muted">
               {t("account.wholesale.noOrders")}
             </p>
@@ -219,42 +201,6 @@ export function WholesaleOrderForm({
           )}
         </div>
       </section>
-    </div>
-  );
-}
-
-function Stepper({ value, onChange }: { value: number; onChange: (next: number) => void }) {
-  return (
-    <div className="flex h-10 items-center overflow-hidden rounded-full border border-border-strong bg-kraft">
-      <button
-        type="button"
-        aria-label="Decrease quantity"
-        onClick={() => onChange(value - 1)}
-        disabled={value === 0}
-        className="flex h-full w-10 cursor-pointer items-center justify-center text-[16px] transition-colors hover:bg-alt disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        −
-      </button>
-      <input
-        type="text"
-        inputMode="numeric"
-        pattern="[0-9]*"
-        value={value}
-        onChange={(e) => {
-          const digits = e.target.value.replace(/\D/g, "");
-          onChange(digits === "" ? 0 : Number(digits));
-        }}
-        aria-label="Quantity"
-        className="h-full w-12 border-x border-border-strong bg-alt text-center font-mono text-[15px] font-semibold tabular-nums outline-none"
-      />
-      <button
-        type="button"
-        aria-label="Increase quantity"
-        onClick={() => onChange(value + 1)}
-        className="flex h-full w-10 cursor-pointer items-center justify-center text-[16px] transition-colors hover:bg-alt"
-      >
-        +
-      </button>
     </div>
   );
 }
@@ -279,9 +225,11 @@ function WholesaleOrderCard({ order }: { order: WholesaleOrder }) {
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full border border-border px-3 py-1 font-mono text-[11px]">
-            {t(`account.wholesale.paymentLabel.${order.payment_status}`, order.payment_status)}
-          </span>
+          {order.vat == null && (
+            <span className="rounded-full border border-border px-3 py-1 font-mono text-[11px]">
+              {t(`account.wholesale.paymentLabel.${order.payment_status}`, order.payment_status)}
+            </span>
+          )}
           <Badge tone={order.order_status}>
             {t(`account.wholesale.statusLabel.${order.order_status}`, order.order_status)}
           </Badge>
@@ -294,8 +242,8 @@ function WholesaleOrderCard({ order }: { order: WholesaleOrder }) {
             <div>
               <p className="text-[13px] text-ink">{item.name}</p>
               <p className="mt-0.5 font-mono text-[11px] text-body-muted">
-                × {item.quantity}
-                {!hidePrices && item.unit_price != null ? ` · ${formatVnd(item.unit_price)}` : ""}
+                {item.weight_grams ? `${item.weight_grams / 1000} kg` : `× ${item.quantity}`}
+                {!hidePrices && item.unit_price != null ? ` · ${formatVnd(item.unit_price)}${item.weight_grams ? " / kg" : ""}` : ""}
               </p>
             </div>
             {!hidePrices && item.line_total != null ? (
@@ -307,6 +255,12 @@ function WholesaleOrderCard({ order }: { order: WholesaleOrder }) {
 
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
+          {order.cancel_reason && <p className="text-[12px] text-body-muted">{order.cancel_reason}</p>}
+          {order.vat != null && order.subtotal != null && (
+            <p className="text-[12px] text-body-muted">
+              {t("account.wholesale.subtotal")} {formatVnd(order.subtotal)} · VAT (8%) {formatVnd(order.vat)}
+            </p>
+          )}
           {order.note && (
             <p className="text-[12px] text-body-muted">
               <span className="uppercase tracking-[0.06em]">{t("account.wholesale.note")}:</span>{" "}

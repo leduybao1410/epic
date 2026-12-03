@@ -11,9 +11,8 @@ import { identityHeader } from "@/lib/epicIdentity";
  *
  * Auth follows the same pattern as `epic-account-linking`: a shared secret in
  * the `X-Epic-Secret` header, checked with `hash_equals()` on the WordPress
- * side. The customer identity is the verified session's `sub` (Google) plus
- * email fallback — the plugin resolves it to a WooCommerce customer itself and
- * never trusts a client-supplied identity or price.
+ * side. A separate signed assertion carries the verified Google account and
+ * email. WordPress resolves the owner and computes prices from its price list.
  */
 
 const WC_URL = process.env.WC_URL;
@@ -24,6 +23,7 @@ export class WholesaleOrdersApiError extends Error {
   constructor(
     message: string,
     public readonly status?: number,
+    public readonly code?: string,
   ) {
     super(message);
   }
@@ -32,6 +32,7 @@ export class WholesaleOrdersApiError extends Error {
 function requireConfig() {
   const missing = [
     !WC_URL && "WC_URL",
+    !process.env.EPIC_IDENTITY_SECRET && "EPIC_IDENTITY_SECRET",
     !EPIC_WHOLESALE_ORDERS_SHARED_SECRET && "EPIC_WHOLESALE_ORDERS_SHARED_SECRET",
   ].filter(Boolean);
   if (missing.length) {
@@ -47,27 +48,23 @@ async function pluginFetch<T>(
   options: {
     method?: "GET" | "POST";
     body?: unknown;
-    params?: Record<string, string>;
-    identity?: { sub: string; email: string };
-  } = {},
+    identity: { sub: string; email: string };
+  },
 ): Promise<T> {
   const { url, secret } = requireConfig();
 
-  const qs = new URLSearchParams(options.params ?? {});
-  const query = qs.toString();
-
   let res: Response;
   try {
-    res = await fetchWithRetry(`${url}/wp-json/epic-wholesale-orders/v1${path}${query ? `?${query}` : ""}`, {
+    res = await fetchWithRetry(`${url}/wp-json/epic-wholesale-orders/v1${path}`, {
       method: options.method ?? "GET",
       headers: {
         "Content-Type": "application/json",
         "X-Epic-Secret": secret,
-        ...(options.identity ? identityHeader(options.identity) : {}),
+        ...identityHeader(options.identity),
       },
       body: options.body ? JSON.stringify(options.body) : undefined,
       cache: "no-store",
-    });
+    }, { retries: options.method === "POST" ? 0 : undefined });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown network error";
     throw new WholesaleOrdersApiError(
@@ -82,32 +79,27 @@ async function pluginFetch<T>(
       json && typeof json === "object" && "message" in json
         ? String((json as { message: unknown }).message)
         : `epic-wholesale-orders request to ${path} failed (HTTP ${res.status})`;
-    throw new WholesaleOrdersApiError(message, res.status);
+    throw new WholesaleOrdersApiError(message, res.status, typeof json?.code === "string" ? json.code : undefined);
   }
 
   return json as T;
 }
 
-export type WholesaleLevel = {
-  key: string;
-  name: string;
-  discount: number;
-};
-
 export type WholesaleProduct = {
   id: number;
-  parent_id: number;
   name: string;
   sku: string;
-  /** Null for VIP customers — prices are hidden and set by the seller per order. */
-  wholesale_price: number | null;
-  base_wholesale_price: number | null;
-  wholesale_price_html: string | null;
-  regular_price: number | null;
-  image_url: string;
-  is_variation: boolean;
-  stock_status: string;
+  price_per_kg: number;
   stock_quantity: number | null;
+};
+
+export type WholesaleCatalog = { products: WholesaleProduct[]; revision: string };
+
+export type WholesaleOrderInput = {
+  items: { product_id: number; weight_grams: number }[];
+  note: string;
+  revision: string;
+  request_id: string;
 };
 
 export type WholesaleLineItem = {
@@ -115,6 +107,7 @@ export type WholesaleLineItem = {
   name: string;
   sku: string;
   quantity: number;
+  weight_grams?: number;
   /** Null/'' until the seller prices a VIP order's items. */
   unit_price: number | null;
   line_total: number | null;
@@ -126,6 +119,9 @@ export type WholesaleOrder = {
   date_created: string | null;
   order_status: "pending" | "approved" | "done" | "unapproved" | string;
   payment_status: string;
+  subtotal?: number | null;
+  vat?: number | null;
+  cancel_reason?: string;
   level_name: string | null;
   /** True when the order was placed by a VIP customer (recorded without prices). */
   is_vip: boolean;
@@ -148,9 +144,8 @@ type Identity = { sub: string; email: string };
  */
 export async function listWholesaleProducts(
   { sub, email }: Identity,
-): Promise<{ products: WholesaleProduct[]; level: WholesaleLevel; is_vip: boolean }> {
-  return pluginFetch<{ products: WholesaleProduct[]; level: WholesaleLevel; is_vip: boolean }>("/products", {
-    params: { google_sub: sub, email },
+): Promise<WholesaleCatalog> {
+  return pluginFetch<WholesaleCatalog>("/products", {
     identity: { sub, email },
   });
 }
@@ -158,19 +153,18 @@ export async function listWholesaleProducts(
 /** Place a wholesale order. All prices are recomputed server-side by the plugin. */
 export async function submitWholesaleOrder(
   { sub, email }: Identity,
-  input: { items: { product_id: number; quantity: number }[]; note: string },
+  input: WholesaleOrderInput,
 ): Promise<WholesaleOrder> {
   return pluginFetch<WholesaleOrder>("/orders", {
     method: "POST",
     identity: { sub, email },
-    body: { google_sub: sub, email, items: input.items, note: input.note },
+    body: input,
   });
 }
 
 /** The customer's own wholesale order history. */
 export async function listWholesaleOrders({ sub, email }: Identity): Promise<WholesaleOrder[]> {
   const { orders } = await pluginFetch<{ orders: WholesaleOrder[] }>("/orders", {
-    params: { google_sub: sub, email },
     identity: { sub, email },
   });
   return orders;
@@ -188,6 +182,6 @@ export async function getWholesaleInvoice(
 ): Promise<{ filename: string; mime: string; data_base64: string }> {
   return pluginFetch<{ filename: string; mime: string; data_base64: string }>(
     `/orders/${orderId}/invoice`,
-    { params: { google_sub: sub, email }, identity: { sub, email } },
+    { identity: { sub, email } },
   );
 }

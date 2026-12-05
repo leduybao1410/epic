@@ -138,7 +138,7 @@ const processState = globalThis as typeof globalThis & {
 };
 
 export function startWordPressTraffic() {
-  if (processState.epicWordPressTraffic || process.env.WORDPRESS_TRAFFIC_ENABLED !== "1") return;
+  if (processState.epicWordPressTraffic) return;
   const origin = new URL(process.env.WORDPRESS_TRAFFIC_ORIGIN || "https://admin.epicroastery.coffee").origin;
   const traffic = createWordPressTraffic(origin);
   processState.epicWordPressTraffic = traffic;

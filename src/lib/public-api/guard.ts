@@ -1,4 +1,5 @@
 import "server-only";
+import { observedFetch } from "@/lib/wordpress-traffic";
 import { getClientIp, getUserAgent } from "@/lib/public-api/core";
 import { PublicApiError } from "@/lib/public-api/core";
 
@@ -43,7 +44,7 @@ export async function checkAgentGuard(input: {
 
   let res: Response;
   try {
-    res = await fetch(`${url}/wp-json/epic-agent/v1/guard`, {
+    res = await observedFetch(`${url}/wp-json/epic-agent/v1/guard`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

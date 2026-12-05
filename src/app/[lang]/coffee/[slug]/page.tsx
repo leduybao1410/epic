@@ -1,3 +1,4 @@
+import { withWordPressFlow } from "@/lib/wordpress-traffic";
 import { cache } from "react";
 import Link from "next/link";
 import { ReliableImage } from "@/components/ReliableImage";
@@ -47,7 +48,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang, slug } = await params;
   const pathname = `/coffee/${slug}`;
-  const { bean } = await loadBean(slug);
+  const { bean } = await withWordPressFlow("product_detail", () => loadBean(slug));
 
   if (!bean) {
     const dict = getTranslations(lang);
@@ -231,14 +232,14 @@ export default async function ProductDetailPage({
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
   const path = (href: string) => localizePath(href, lang);
 
-  const { bean, loadError } = await loadBean(slug);
+  const { bean, loadError } = await withWordPressFlow("product_detail", () => loadBean(slug));
   if (!bean && !loadError) notFound();
 
   const [related, reviewsData] = bean
-    ? await Promise.all([
+    ? await withWordPressFlow("product_detail", () => Promise.all([
         getRelatedProducts(bean, 4, { revalidateSeconds: 60 }).catch(() => []),
         getProductReviews(bean.id),
-      ])
+      ]))
     : [[], { reviews: [], aggregate: null }];
   const copy = bean ? localizedProductCopy(bean, dict, tt, lang) : null;
   const notePills = notesToPills(copy?.notes ?? "");

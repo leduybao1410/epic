@@ -1,4 +1,5 @@
 import "server-only";
+import { observedFetch } from "@/lib/wordpress-traffic";
 import type { Locale } from "@/i18n/types";
 import { buildStaticFaqs } from "@/lib/public-api/faqs";
 import {
@@ -52,7 +53,7 @@ export async function loadFaqBundle(
   if (cached && options.fresh) headers["If-None-Match"] = `"${cached.bundle.version}"`;
 
   try {
-    const response = await fetch(`${conf.root}/wp-json/epic-support/v1/faq-context?lang=${encodeURIComponent(lang)}`, {
+    const response = await observedFetch(`${conf.root}/wp-json/epic-support/v1/faq-context?lang=${encodeURIComponent(lang)}`, {
       headers,
       ...(options.revalidateSeconds && !options.fresh ? { next: { revalidate: options.revalidateSeconds } } : { cache: "no-store" as RequestCache }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

@@ -1,3 +1,4 @@
+import { observedFetch } from "@/lib/wordpress-traffic";
 import { redactSupportTranscript, type SupportTranscriptCards } from "@/lib/support-chat-recording";
 
 type RecordingStart = { turnId: number; startedAt: number };
@@ -18,7 +19,7 @@ export async function startSupportChatRecording(input: { sessionId: string; requ
   if (!config) return null;
   const startedAt = performance.now();
   try {
-    const response = await fetch(`${config.root}/wp-json/epic-support/v1/turns/start`, {
+    const response = await observedFetch(`${config.root}/wp-json/epic-support/v1/turns/start`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Epic-Secret": config.secret },
       body: JSON.stringify({ ...input, message: redactSupportTranscript(input.message, 4000) }),
@@ -53,7 +54,7 @@ export async function finishSupportChatRecording(input: {
   };
 	const startedAt = performance.now();
   try {
-    const response = await fetch(`${config.root}/wp-json/epic-support/v1/turns/${input.recording.turnId}/finish`, {
+    const response = await observedFetch(`${config.root}/wp-json/epic-support/v1/turns/${input.recording.turnId}/finish`, {
       method: "POST", headers: { "Content-Type": "application/json", "X-Epic-Secret": config.secret },
       body: JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(500),
     });

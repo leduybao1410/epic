@@ -1,4 +1,5 @@
 import "server-only";
+import { observedFetch } from "@/lib/wordpress-traffic";
 import { createHmac } from "node:crypto";
 import { PublicApiError } from "@/lib/public-api/core";
 
@@ -30,7 +31,7 @@ async function requestStore(body: Record<string, unknown>): Promise<Reservation>
   const { endpoint, secret } = config();
   let response: Response;
   try {
-    response = await fetch(endpoint, {
+    response = await observedFetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Epic-Secret": secret },
       body: JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(2000),

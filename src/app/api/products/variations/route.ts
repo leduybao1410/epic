@@ -1,3 +1,4 @@
+import { recordStorefrontVisit, withWordPressFlow } from "@/lib/wordpress-traffic";
 import { NextResponse } from "next/server";
 import type { PackVariation } from "@/lib/data";
 import { getProductVariations } from "@/lib/products";
@@ -20,6 +21,11 @@ type VariationsRequestBody = {
  * as an empty array and the line falls back to the PACK_OPTIONS row.
  */
 export async function POST(request: Request) {
+  recordStorefrontVisit("variations", false);
+  return withWordPressFlow("variations", () => handlePost(request));
+}
+
+async function handlePost(request: Request) {
   let body: VariationsRequestBody;
   try {
     body = await request.json();

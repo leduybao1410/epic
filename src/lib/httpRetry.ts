@@ -1,4 +1,5 @@
 import "server-only";
+import { observedFetch } from "@/lib/wordpress-traffic";
 
 /**
  * Wraps `fetch` with a short retry-with-backoff for transient network
@@ -26,7 +27,7 @@ export async function fetchWithRetry(
   for (let attempt = 0; attempt <= retries; attempt++) {
     options.onAttempt?.(attempt + 1);
     try {
-      return await fetch(input, init);
+      return await observedFetch(input, init, attempt);
     } catch (err) {
       lastErr = err;
       if (!isRetryableNetworkError(err) || attempt === retries) throw err;

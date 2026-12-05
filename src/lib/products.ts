@@ -1,4 +1,5 @@
 import "server-only";
+import { observedFetch } from "@/lib/wordpress-traffic";
 import { fetchWithRetry } from "@/lib/httpRetry";
 import type { Bean, BeanTag, BrewMethod, PackVariation, ProductCopyFields } from "@/lib/data";
 import type { Locale } from "@/i18n/types";
@@ -483,7 +484,7 @@ async function fetchWcProductById(id: number): Promise<WcProduct | null> {
   const { url, key, secret } = requireConfig();
   const auth = Buffer.from(`${key}:${secret}`).toString("base64");
 
-  const res = await fetch(`${url}/wp-json/wc/v3/products/${id}`, {
+  const res = await observedFetch(`${url}/wp-json/wc/v3/products/${id}`, {
     headers: { Authorization: `Basic ${auth}` },
     cache: "no-store",
   });

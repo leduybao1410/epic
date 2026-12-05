@@ -1,3 +1,4 @@
+import { recordStorefrontVisit } from "@/lib/wordpress-traffic";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, isSupportedLocale } from "@/i18n/paths";
@@ -14,6 +15,18 @@ export function proxy(request: NextRequest) {
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
   );
   if (prefixLocale) {
+    const localizedPath = pathname.slice(prefixLocale.length + 1).replace(/\/$/, "");
+    const flow = /^\/coffee\/[^/]+$/.test(localizedPath) ? "product_detail"
+      : ["/coffee", "/shop"].includes(localizedPath) ? "catalog"
+      : localizedPath.startsWith("/checkout") ? "checkout"
+      : "unknown";
+    if (request.method === "GET") {
+      // Next hides its internal Flight headers from Proxy.
+      const purpose = request.headers.get("sec-purpose") ?? request.headers.get("purpose") ?? "";
+      const prefetch = /\bprefetch\b/i.test(purpose);
+      recordStorefrontVisit(flow, prefetch);
+    }
+
     // Already localized — nothing to rewrite. The [lang] segment carries the
     // authoritative locale into the root layout (now nested at
     // app/[lang]/layout.tsx) via route params, so there is no proxy-set

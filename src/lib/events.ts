@@ -1,4 +1,5 @@
 import "server-only";
+import { observedFetch } from "@/lib/wordpress-traffic";
 import type { Locale } from "@/i18n/types";
 import {
   resolveEventContentLocale,
@@ -45,7 +46,7 @@ export async function loadEventBundle(lang: string, options: { fresh?: boolean }
   try {
     const headers: Record<string, string> = { "X-Epic-Secret": conf.secret, Accept: "application/json" };
     if (cached && options.fresh) headers["If-None-Match"] = `"${cached.bundle.version}"`;
-    const response = await fetch(`${conf.root}/wp-json/epic-events/v1/events?lang=${apiLang}`, {
+    const response = await observedFetch(`${conf.root}/wp-json/epic-events/v1/events?lang=${apiLang}`, {
       headers,
       ...(options.fresh ? { cache: "no-store" as RequestCache } : { next: { revalidate: ISR_SECONDS } }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -97,7 +98,7 @@ export async function getEventBySlug(lang: Locale | string, slug: string, option
   if (!conf) return null;
   const apiLang = resolveEventContentLocale(lang);
   try {
-    const response = await fetch(`${conf.root}/wp-json/epic-events/v1/events/${encodeURIComponent(slug)}?lang=${apiLang}`, {
+    const response = await observedFetch(`${conf.root}/wp-json/epic-events/v1/events/${encodeURIComponent(slug)}?lang=${apiLang}`, {
       headers: { "X-Epic-Secret": conf.secret, Accept: "application/json" },
       ...(options.fresh ? { cache: "no-store" as RequestCache } : { next: { revalidate: ISR_SECONDS } }),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

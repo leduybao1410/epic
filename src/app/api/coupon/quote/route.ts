@@ -1,3 +1,4 @@
+import { recordStorefrontVisit, withWordPressFlow } from "@/lib/wordpress-traffic";
 import { NextResponse } from "next/server";
 import { cartSubtotal, InvalidCartError, resolveCartLines, type CartLine } from "@/lib/cart";
 import { ProductsUnavailableError } from "@/lib/products";
@@ -29,6 +30,11 @@ type CouponQuoteRequestBody = {
 };
 
 export async function POST(request: Request) {
+  recordStorefrontVisit("cart", false);
+  return withWordPressFlow("cart", () => handlePost(request));
+}
+
+async function handlePost(request: Request) {
   let body: CouponQuoteRequestBody;
   try {
     body = await request.json();

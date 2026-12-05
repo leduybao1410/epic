@@ -1,3 +1,4 @@
+import { observedFetch } from "@/lib/wordpress-traffic";
 import { NextResponse } from "next/server";
 import { createHmac } from "node:crypto";
 import type { Locale } from "@/i18n/types";
@@ -71,7 +72,7 @@ async function reserveAiCent(sessionId: string, requestId: string): Promise<bool
   if (!base || !secret) return false;
   const fingerprint = createHmac("sha256", secret).update(`${sessionId}:${requestId}`).digest("hex");
   try {
-    const response = await fetch(`${base}/wp-json/epic-agent/v1/budget-reserve`, {
+    const response = await observedFetch(`${base}/wp-json/epic-agent/v1/budget-reserve`, {
       method: "POST", headers: { "Content-Type": "application/json", "X-Epic-Secret": secret },
       body: JSON.stringify({ fingerprint }), cache: "no-store", signal: AbortSignal.timeout(2000),
     });

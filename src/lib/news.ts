@@ -1,4 +1,5 @@
 import "server-only";
+import { observedFetch } from "@/lib/wordpress-traffic";
 import { cache } from "react";
 import type { Locale } from "@/i18n/types";
 import { SUPPORTED_LOCALES } from "@/i18n/paths";
@@ -127,7 +128,7 @@ async function fetchJson<T>(path: string): Promise<T> {
   // minute is fine — whereas fetching WordPress on every request was part of
   // what pinned homepage TTFB at 2–4s (see PAGESPEED_PLAN.md). Tagged so a
   // future WP webhook can bust it on publish with revalidateTag("news").
-  const res = await fetch(`${base}${path}`, { next: { revalidate: 60, tags: ["news"] } });
+  const res = await observedFetch(`${base}${path}`, { next: { revalidate: 60, tags: ["news"] } });
   if (!res.ok) {
     throw new NewsUnavailableError(`WordPress request failed (HTTP ${res.status}) for ${path}`);
   }
@@ -139,7 +140,7 @@ async function fetchPaginatedJson<T>(path: string): Promise<T[]> {
   return fetchAllWordPressPages(async (page) => {
     const url = new URL(path, base);
     url.searchParams.set("page", String(page));
-    const res = await fetch(url, { next: { revalidate: 60, tags: ["news"] } });
+    const res = await observedFetch(url, { next: { revalidate: 60, tags: ["news"] } });
     if (!res.ok) {
       throw new NewsUnavailableError(
         `WordPress request failed (HTTP ${res.status}) for ${url.pathname}${url.search}`,

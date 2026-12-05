@@ -1,4 +1,5 @@
 import "server-only";
+import { observedFetch } from "@/lib/wordpress-traffic";
 import type { Locale } from "@/i18n/types";
 import { PublicApiError } from "@/lib/public-api/core";
 import type { EventItem } from "@/lib/events-shared";
@@ -125,7 +126,7 @@ export async function submitEventRegistration(
 
   let response: Response;
   try {
-    response = await fetch(`${root}/wp-json/epic-events/v1/registrations`, {
+    response = await observedFetch(`${root}/wp-json/epic-events/v1/registrations`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Epic-Secret": secret, Accept: "application/json" },
       body: JSON.stringify({
@@ -180,7 +181,7 @@ export async function lookupEventRegistration(code: string, email: string, phone
   if (phone) params.set("phone", normaliseEventPhone(phone));
   if (!email && !phone) return null;
   try {
-    const response = await fetch(`${root}/wp-json/epic-events/v1/registrations/${encodeURIComponent(code)}?${params.toString()}`, {
+    const response = await observedFetch(`${root}/wp-json/epic-events/v1/registrations/${encodeURIComponent(code)}?${params.toString()}`, {
       headers: { "X-Epic-Secret": secret, Accept: "application/json" },
       cache: "no-store",
       signal: AbortSignal.timeout(5000),

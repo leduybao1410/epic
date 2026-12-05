@@ -1,3 +1,4 @@
+import { withWordPressFlow } from "@/lib/wordpress-traffic";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getProducts } from "@/lib/products";
@@ -94,7 +95,7 @@ export default async function CoffeePage({
   let beans: Bean[];
   let loadError = false;
   try {
-    beans = await getProducts({ revalidateSeconds: 60 });
+    beans = await withWordPressFlow("catalog", () => getProducts({ revalidateSeconds: 60 }));
   } catch {
     beans = [];
     loadError = true;

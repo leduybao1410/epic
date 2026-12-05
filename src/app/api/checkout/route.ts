@@ -1,3 +1,4 @@
+import { recordStorefrontVisit, withWordPressFlow } from "@/lib/wordpress-traffic";
 import { calculateRetailVat, parseInvoiceDetails, invoiceMetadata } from "@/lib/retail-vat";
 import { hasCoffeePreparationOptions } from "@/lib/product-preparation";
 import { after, NextResponse } from "next/server";
@@ -87,6 +88,11 @@ function isNonEmptyString(v: unknown): v is string {
 }
 
 export async function POST(request: Request) {
+  recordStorefrontVisit("checkout", false);
+  return withWordPressFlow("checkout", () => handlePost(request));
+}
+
+async function handlePost(request: Request) {
   const requestId = randomUUID();
   const startedAt = Date.now();
   try {

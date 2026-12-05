@@ -1,3 +1,4 @@
+import { recordStorefrontVisit, withWordPressFlow } from "@/lib/wordpress-traffic";
 import { NextResponse } from "next/server";
 import { calculateFee, VtpApiError, VtpConfigError } from "@/lib/viettelpost";
 import {
@@ -42,6 +43,11 @@ type FeeRequestBody = {
 };
 
 export async function POST(request: Request) {
+  recordStorefrontVisit("shipping", false);
+  return withWordPressFlow("shipping", () => handlePost(request));
+}
+
+async function handlePost(request: Request) {
   let body: FeeRequestBody;
   try {
     body = await request.json();

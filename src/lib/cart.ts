@@ -88,9 +88,13 @@ export async function resolveCartLines(lines: CartLine[]): Promise<ResolvedCartL
     return bean?.id;
   }).filter((id): id is number => id !== undefined)));
 
+  const productsById = new Map(catalog.map((bean) => [bean.id, bean]));
   const variationsByProductId = new Map(
     await Promise.all(
-      productIds.map(async (id) => [id, await getProductVariations(id)] as const),
+      productIds.map(async (id) => {
+      const options = productsById.get(id)?.productType === "variable" ? { strict: true } : undefined;
+      return [id, await getProductVariations(id, options)] as const;
+    }),
     ),
   );
 

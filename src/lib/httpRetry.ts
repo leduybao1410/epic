@@ -17,13 +17,14 @@ import "server-only";
 export async function fetchWithRetry(
   input: string,
   init: RequestInit,
-  options: { retries?: number; backoffMs?: number } = {},
+  options: { retries?: number; backoffMs?: number; onAttempt?: (attempt: number) => void } = {},
 ): Promise<Response> {
   const retries = options.retries ?? 2;
   const backoffMs = options.backoffMs ?? 300;
 
   let lastErr: unknown;
   for (let attempt = 0; attempt <= retries; attempt++) {
+    options.onAttempt?.(attempt + 1);
     try {
       return await fetch(input, init);
     } catch (err) {

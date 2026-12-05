@@ -1,4 +1,5 @@
 import "server-only";
+import { fetchWithRetry } from "@/lib/httpRetry";
 import type { Bean, BeanTag, BrewMethod, PackVariation, ProductCopyFields } from "@/lib/data";
 import type { Locale } from "@/i18n/types";
 import { BREW_METHOD_OPTIONS } from "@/lib/data";
@@ -332,6 +333,45 @@ function toBean(p: WcProduct, variations: WcVariation[] = []): Bean {
   };
 }
 
+async function readProductApi<T>(
+  endpoint: "products" | "product" | "variations",
+  url: string,
+  init: RequestInit,
+  parse: (response: Response) => Promise<T>,
+): Promise<T> {
+  const started = Date.now();
+  let attempts = 0;
+  try {
+    const response = await fetchWithRetry(
+      url,
+      { ...init, signal: AbortSignal.timeout(4000) },
+      { retries: 1, backoffMs: 300, onAttempt: (attempt) => { attempts = attempt; } },
+    );
+    return await parse(response);
+  } catch (error) {
+    const cause = error instanceof Error ? error.cause as { code?: string } | undefined : undefined;
+    console.warn("WooCommerce product read failed", {
+      endpoint,
+      attempts,
+      code: cause?.code ?? (error instanceof Error ? error.name : "unknown"),
+      elapsedMs: Date.now() - started,
+    });
+    if (error instanceof ProductsUnavailableError) throw error;
+    throw new ProductsUnavailableError("Could not read WooCommerce product data.", { cause: error });
+  }
+}
+
+async function readProductList<T>(response: Response): Promise<T[]> {
+  if (!response.ok) {
+    throw new ProductsUnavailableError(`WooCommerce product read failed (HTTP ${response.status}).`);
+  }
+  const payload: unknown = await response.json();
+  if (!Array.isArray(payload)) {
+    throw new ProductsUnavailableError("WooCommerce returned an invalid product list.");
+  }
+  return payload as T[];
+}
+
 /**
  * A variable product's variations. Compatibility mode returns an empty
  * array for a simple product or fetch failure so existing cart/detail pages
@@ -360,27 +400,24 @@ async function fetchWcVariations(productId: number, options?: { strict?: boolean
   const cached = variationReads.get(key);
   if (cached) return cached;
   const pending = withVariationLimit(async () => {
-  try {
-    const { url, key, secret } = requireConfig();
-    const auth = Buffer.from(`${key}:${secret}`).toString("base64");
-    const res = await fetch(`${url}/wp-json/wc/v3/products/${productId}/variations?per_page=100`, {
-      headers: { Authorization: `Basic ${auth}` },
-      ...(options?.revalidateSeconds != null
-        ? { next: { revalidate: options.revalidateSeconds } }
-        : { cache: "no-store" as const }),
-    });
-    if (!res.ok) {
-      if (options?.strict) throw new ProductsUnavailableError(`Could not read product variations (${res.status}).`);
+    try {
+      const { url, key, secret } = requireConfig();
+      const auth = Buffer.from(`${key}:${secret}`).toString("base64");
+      return await readProductApi(
+        "variations",
+        `${url}/wp-json/wc/v3/products/${productId}/variations?per_page=100`,
+        {
+          headers: { Authorization: `Basic ${auth}` },
+          ...(options?.revalidateSeconds != null
+            ? { next: { revalidate: options.revalidateSeconds } }
+            : { cache: "no-store" as const }),
+        },
+        readProductList<WcVariation>,
+      );
+    } catch (error) {
+      if (options?.strict) throw error;
       return [];
     }
-    return (await res.json()) as WcVariation[];
-  } catch (error) {
-    if (options?.strict) {
-      if (error instanceof ProductsUnavailableError) throw error;
-      throw new ProductsUnavailableError("Could not read product variations.");
-    }
-    return [];
-  }
   });
   variationReads.set(key, pending);
   try { return await pending; }
@@ -393,8 +430,8 @@ async function fetchWcVariations(productId: number, options?: { strict?: boolean
  * getProductBySlug so the cart/checkout path can fetch by the numeric id
  * it already has (from the bulk catalog) without an extra slug round trip.
  */
-export async function getProductVariations(productId: number): Promise<PackVariation[]> {
-  const raw = await fetchWcVariations(productId);
+export async function getProductVariations(productId: number, options?: { strict: boolean }): Promise<PackVariation[]> {
+  const raw = await fetchWcVariations(productId, options);
   return raw.map(toPackVariation).filter((v): v is PackVariation => v !== null);
 }
 
@@ -418,20 +455,17 @@ async function fetchWcProducts(
   const { url, key, secret } = requireConfig();
   const auth = Buffer.from(`${key}:${secret}`).toString("base64");
 
-  const res = await fetch(`${url}/wp-json/wc/v3/products?${queryParams}`, {
-    headers: { Authorization: `Basic ${auth}` },
-    ...(options?.revalidateSeconds != null
-      ? { next: { revalidate: options.revalidateSeconds } }
-      : { cache: "no-store" as const }),
-  });
-
-  if (!res.ok) {
-    throw new ProductsUnavailableError(
-      `WooCommerce products request failed (HTTP ${res.status})`,
-    );
-  }
-
-  return (await res.json()) as WcProduct[];
+  return readProductApi(
+    "products",
+    `${url}/wp-json/wc/v3/products?${queryParams}`,
+    {
+      headers: { Authorization: `Basic ${auth}` },
+      ...(options?.revalidateSeconds != null
+        ? { next: { revalidate: options.revalidateSeconds } }
+        : { cache: "no-store" as const }),
+    },
+    readProductList<WcProduct>,
+  );
 }
 
 /**
@@ -525,7 +559,7 @@ export async function getFeaturedProducts(): Promise<Bean[]> {
  */
 export async function getProductBySlug(
   slug: string,
-  options?: { revalidateSeconds?: number },
+  options?: { revalidateSeconds?: number; strict?: boolean },
 ): Promise<Bean | null> {
   const raw = await fetchWcProducts(
     `slug=${encodeURIComponent(slug)}&category=${PRODUCT_CATEGORY_ID}&status=publish`,

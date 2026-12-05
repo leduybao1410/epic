@@ -24,7 +24,7 @@ import { isCoffeeMonthCampaignActive } from "@/lib/coffee-month-campaign";
 
 const loadBean = cache(async (slug: string): Promise<{ bean: Bean | null; loadError: boolean }> => {
   try {
-    return { bean: await getProductBySlug(slug), loadError: false };
+    return { bean: await getProductBySlug(slug, { strict: true }), loadError: false };
   } catch (err) {
     if (err instanceof ProductsUnavailableError) return { bean: null, loadError: true };
     throw err;

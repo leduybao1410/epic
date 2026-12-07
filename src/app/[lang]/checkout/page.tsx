@@ -718,9 +718,9 @@ export default function CheckoutPage() {
             </Checkbox>
             {invoiceRequested && <div id="invoice-details" className="space-y-4">
             {([
-              ["company", "retailVat.company", "CÔNG TY TNHH ABC"],
+              ["company", "retailVat.company", t("retailVat.companyPlaceholder")],
               ["taxId", "retailVat.taxId", "0123456789"],
-              ["address", "retailVat.invoiceAddress", "Số 1 Lê Duẩn, Thành phố Hồ Chí Minh"],
+              ["address", "retailVat.invoiceAddress", t("retailVat.invoiceAddressPlaceholder")],
               ["email", "retailVat.invoiceEmail", "ketoan@example.com"],
             ] as const).map(([key, label, placeholder]) => <label key={key} className="block text-[13px]">{t(label)} <span aria-hidden="true">*</span>
               <input id={`invoice-${key}`} type={key === "email" ? "email" : "text"} required value={invoiceDetails[key]} placeholder={placeholder} aria-describedby={key === "email" ? "invoice-email-note" : undefined} onChange={(e) => setInvoiceDetails({ ...invoiceDetails, [key]: e.target.value })} aria-invalid={submitAttempted && !invoiceValid} className="mt-1 w-full rounded-lg border border-border-strong bg-transparent px-3 py-[10px] text-[16px]" />
@@ -884,7 +884,7 @@ export default function CheckoutPage() {
               )}
               {freeShippingCoupon && (
                 <p className="mt-1 text-[12px] font-medium text-orange-dark">
-                  {freeShippingCoupon.code} · {locale === "vi" ? "Đã miễn phí vận chuyển" : "Free shipping applied"}
+                  {freeShippingCoupon.code} · {t("checkout.freeShippingApplied")}
                 </p>
               )}
             </div>

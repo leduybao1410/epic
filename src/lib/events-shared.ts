@@ -3,7 +3,7 @@
  * (`src/lib/events.ts`), the public API and the page components.
  *
  * Event content is authored in Vietnamese and English only. Every other
- * storefront locale falls back to Vietnamese with `content_fallback: true`,
+ * storefront locale falls back to English with `content_fallback: true`,
  * and those pages are noindexed so search engines do not see a duplicate of
  * the source language (same rule the journal uses).
  */
@@ -87,7 +87,7 @@ export type EventBundle = {
 };
 
 export function resolveEventContentLocale(lang: string): EventContentLocale {
-  return lang === "en" ? "en" : "vi";
+  return lang === "vi" ? "vi" : "en";
 }
 
 /** True when this locale has no authored event content and renders the fallback. */

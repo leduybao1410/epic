@@ -99,8 +99,9 @@ function DetailCard({ detail }: { detail: OrderDetail }) {
   const localizedPath = useLocalizedPath();
 
   const metaLabels: Record<string, string> = {
-    "Phân loại": "Phân loại",
-    "Trọng lượng": "Trọng lượng",
+    "Phân loại": t("productDetail.grindLabel"),
+    "Kiểu rang": t("productDetail.roastingLabel"),
+    "Trọng lượng": t("productDetail.packLabel"),
     "Quy cách gói": t("account.customBlendPackage"),
     "Tỷ lệ pha": t("account.customBlendRecipe"),
   };

@@ -8,6 +8,8 @@ import { coffeeMonthPromotion, rememberPromotionExposure } from "@/lib/promotion
 import { trackPromotionDismiss, trackPromotionSelect } from "@/lib/analytics";
 import { trackPromotionViewOnce } from "@/components/PromotionTracking";
 import { setUiOverlayActive } from "@/lib/ui-overlays";
+import { useI18n } from "@/i18n/use-locale";
+import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 
 const SEEN_KEY = "epic.coffee_month_2026.promotion_seen";
 
@@ -36,6 +38,8 @@ function rememberPromotion(): void {
 }
 
 export function CoffeeMonthPromotionModal({ locale }: { locale: string }) {
+  const { t } = useI18n();
+  const localizedPath = useLocalizedPath();
   const campaignRevision = useCoffeeMonthRefresh();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -123,7 +127,7 @@ export function CoffeeMonthPromotionModal({ locale }: { locale: string }) {
             ref={closeButtonRef}
             type="button"
             onClick={dismiss}
-            aria-label="Đóng thông báo ưu đãi"
+            aria-label={t("coffeeMonth.modalCloseAria")}
             className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border text-ink transition-colors hover:bg-alt focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
           >
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -134,19 +138,19 @@ export function CoffeeMonthPromotionModal({ locale }: { locale: string }) {
 
         <div className="relative mt-6 rounded-[20px] border border-white/80 bg-orange px-5 py-6 text-white shadow-[0_7px_0_rgba(26,21,18,0.12)] sm:px-7 sm:py-7">
           <div className="font-mono text-[11px] font-semibold tracking-[0.18em] text-white/85">
-            THÁNG CÀ PHÊ · 2026
+            {t("coffeeMonth.modalEyebrow")}
           </div>
           <h2
             id="coffee-month-promotion-title"
             className="mt-2 font-sans text-[clamp(2.7rem,12vw,4.4rem)] font-black leading-[0.92] tracking-[-0.065em]"
           >
-            FREESHIP
+            {t("coffeeMonth.modalTitle")}
           </h2>
-          <p className="mt-3 font-display text-[27px] leading-tight sm:text-[32px]">Mọi đơn toàn quốc</p>
+          <p className="mt-3 font-display text-[27px] leading-tight sm:text-[32px]">{t("coffeeMonth.modalSubtitle")}</p>
           <div className="mt-5 flex flex-wrap gap-2 font-mono text-[10px] font-semibold tracking-[0.07em] sm:text-[11px]">
-            <span className="rounded-full border border-white/65 px-3 py-2">TỰ ÁP DỤNG</span>
-            <span className="rounded-full border border-white/65 px-3 py-2">KHÔNG CẦN MÃ</span>
-            <span className="rounded-full border border-white/65 px-3 py-2">ĐẾN HẾT 31/10</span>
+            <span className="rounded-full border border-white/65 px-3 py-2">{t("coffeeMonth.badgeAutoApply")}</span>
+            <span className="rounded-full border border-white/65 px-3 py-2">{t("coffeeMonth.badgeNoCode")}</span>
+            <span className="rounded-full border border-white/65 px-3 py-2">{t("coffeeMonth.badgeDeadline")}</span>
           </div>
         </div>
 
@@ -154,23 +158,23 @@ export function CoffeeMonthPromotionModal({ locale }: { locale: string }) {
           id="coffee-month-promotion-description"
           className="relative mt-5 text-[14px] leading-[1.65] text-body-muted sm:text-[15px]"
         >
-          Chọn cà phê yêu thích, FREESHIP sẽ tự áp dụng trong giỏ hàng. Không giá trị đơn hàng tối thiểu.
+          {t("coffeeMonth.modalDescription")}
         </p>
 
         <div className="relative mt-6 grid gap-3 sm:grid-cols-[1fr_auto]">
           <Link
-            href="/vi/coffee"
+            href={localizedPath("/coffee")}
             onClick={selectCoffee}
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-6 text-center text-[13px] font-semibold tracking-[0.08em] !text-kraft transition-colors hover:bg-orange-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
           >
-            CHỌN CÀ PHÊ EPIC
+            {t("coffeeMonth.modalCta")}
           </Link>
           <button
             type="button"
             onClick={dismiss}
             className="min-h-12 rounded-full px-5 text-[13px] font-medium text-ink underline decoration-border-strong underline-offset-4 transition-colors hover:text-orange-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange"
           >
-            Để sau
+            {t("coffeeMonth.modalDismiss")}
           </button>
         </div>
       </div>

@@ -368,7 +368,7 @@ export function CartSidebar() {
                 )}
                 {freeShippingCoupon && (
                   <p className="mt-1 text-[12px] font-medium text-orange-dark">
-                    {freeShippingCoupon.code} · Miễn phí vận chuyển
+                    {freeShippingCoupon.code} · {t("cart.freeShipping")}
                   </p>
                 )}
               </div>

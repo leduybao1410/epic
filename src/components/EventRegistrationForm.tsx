@@ -286,7 +286,12 @@ export function EventRegistrationForm({ event }: { event: EventItem }) {
               }
               return (
                 <div className="flex flex-col gap-2">
-                  <p className="text-[12px] text-muted">{choiceHint}{question.max_choices > 0 ? ` · tối đa ${question.max_choices}` : ""}</p>
+                  <p className="text-[12px] text-muted">
+                    {choiceHint}
+                    {question.max_choices > 0
+                      ? ` · ${t("events.registration.maxChoices", "up to {}").replace("{}", String(question.max_choices))}`
+                      : ""}
+                  </p>
                   {question.options.map((option) => {
                     const checked = answer.options.includes(option.value);
                     return (

@@ -1,5 +1,19 @@
 {
-  "retailVat": {"invoiceEmailNote": "ご注文完了後、電子請求書をご指定のメールアドレスへお送りします。", "invoiceTitle": "VAT請求書情報", "requiredEmailError": "有効なメールアドレスを入力してください。", "excludes": "表示価格にVATは含まれていません", "cartNote": "VAT 8%と送料は購入手続き時に計算されます", "afterDiscount": "割引後の商品代金", "invoiceRequest": "法人用VAT請求書を希望する", "company": "会社名", "taxId": "納税者番号", "invoiceAddress": "請求先住所", "invoiceEmail": "請求書送付先メール"},
+  "retailVat": {
+    "invoiceEmailNote": "ご注文完了後、電子請求書をご指定のメールアドレスへお送りします。",
+    "invoiceTitle": "VAT請求書情報",
+    "requiredEmailError": "有効なメールアドレスを入力してください。",
+    "excludes": "表示価格にVATは含まれていません",
+    "cartNote": "VAT 8%と送料は購入手続き時に計算されます",
+    "afterDiscount": "割引後の商品代金",
+    "invoiceRequest": "法人用VAT請求書を希望する",
+    "company": "会社名",
+    "taxId": "納税者番号",
+    "invoiceAddress": "請求先住所",
+    "invoiceEmail": "請求書送付先メール",
+    "companyPlaceholder": "株式会社ABC",
+    "invoiceAddressPlaceholder": "ホーチミン市 1 Le Duan"
+  },
   "nav": {
     "coffee": "コーヒー",
     "roastery": "ロースタリー",
@@ -14,7 +28,8 @@
     "cart": "バッグ",
     "account": "アカウント",
     "signIn": "ログイン",
-    "events": "イベント"
+    "events": "イベント",
+    "contact": "お問い合わせ"
   },
   "search": {
     "open": "検索",
@@ -642,7 +657,8 @@
     "viewProduct": "商品を見る",
     "changeOptions": "オプションを変更",
     "decreaseQty": "数量を減らす",
-    "increaseQty": "数量を増やす"
+    "increaseQty": "数量を増やす",
+    "freeShipping": "送料無料"
   },
   "checkout": {
     "title": "お会計",
@@ -713,7 +729,9 @@
       "cancelled": "支払いがキャンセルされました",
       "cancelledBody": "支払わずに決済画面を閉じました — ご注文は確定していません。再度お試しいただくか、お困りでしたらご連絡ください。",
       "sessionLost": "このブラウザタブではこの支払いが見つかりません。すでにお支払い済みの場合は領収書を添えてご連絡ください。そうでなければお会計をやり直してください。",
-      "tryAgain": "お会計に戻る"
+      "tryAgain": "お会計に戻る",
+      "manualReview": "SePayでのお支払いは確認されましたが、EPICによる手動確認が必要です。この決済参照番号を添えてEPICまでご連絡ください。",
+      "contactEpic": "EPICに問い合わせる"
     },
     "emptyCart": "バッグは空です。",
     "errorGeneric": "問題が発生しました。もう一度お試しください。",
@@ -779,7 +797,8 @@
     "verification": "注文の確認",
     "verificationError": "注文を確認できませんでした。もう一度お試しください。",
     "verificationPending": "続行するには注文の確認を完了してください。",
-    "retry": "再試行"
+    "retry": "再試行",
+    "freeShippingApplied": "送料無料が適用されました"
   },
   "meta": {
     "home": {
@@ -841,6 +860,14 @@
     "payment": {
       "title": "支払いポリシー",
       "description": "Epic Coffee Roasterの支払い方法 — 全国代金引換、SePayによる銀行振込、カフェでの店頭支払い。"
+    },
+    "contact": {
+      "title": "Epic Coffee Roasterへのお問い合わせ",
+      "description": "Epic Coffee Roasterへのお問い合わせ — メッセージ送信、0528 390 442へのお電話、またはホーチミン市での対面相談のご予約。Quận 3のカフェ、Bình Hưng Hòaのロースタリー。"
+    },
+    "checkout": {
+      "title": "お会計",
+      "description": "EPIC Coffee Roasterのコーヒー注文を完了 — 代金引換またはSePay銀行振込に対応、ベトナム全国へお届けします。"
     }
   },
   "track": {
@@ -1159,7 +1186,11 @@
       "cardTitle": "卸売注文",
       "cardBody": "卸売価格で注文 — 支払いも配送もありません。",
       "levelLabel": "価格レベル",
-      "viewInvoice": "請求書を見る"
+      "viewInvoice": "請求書を見る",
+      "weight": "重量（kg）",
+      "subtotal": "小計",
+      "invalidWeight": "0.1kg刻みで0.1〜999kgの範囲で入力してください。",
+      "catalogChanged": "カタログまたは価格が変更されました。再送信する前に選択内容をご確認ください。"
     }
   },
   "legal": {
@@ -1415,7 +1446,8 @@
       "chooseMany": "1つ以上選択",
       "errorGeneric": "申し込みを完了できませんでした。もう一度お試しください。",
       "alreadyRegistered": "この連絡先はすでに登録されています。コード",
-      "emailNotice": "メールアドレスを入力すると確認メールが届きます。電話番号は連絡用で、認証は行いません。"
+      "emailNotice": "メールアドレスを入力すると確認メールが届きます。電話番号は連絡用で、認証は行いません。",
+      "maxChoices": "最大{}件"
     },
     "seats": {
       "unlimited": "定員なし",
@@ -1430,7 +1462,8 @@
     },
     "productsHeading": "今回のテイスティングのコーヒー",
     "viewAllCoffee": "すべてのコーヒー →",
-    "seatsLabel": "席"
+    "seatsLabel": "席",
+    "unavailable": "現在イベントを読み込めませんでした — しばらくしてからもう一度お試しください。"
   },
   "flashSale": {
     "eyebrow": "フラッシュセール",
@@ -1443,5 +1476,63 @@
     "popupDismiss": "あとで",
     "popupLabel": "フラッシュセール",
     "popupClose": "オファーを閉じる"
+  },
+  "contact": {
+    "hero": {
+      "eyebrow": "お問い合わせ · ホーチミン市",
+      "title": "お気軽にご連絡ください。"
+    },
+    "intro": {
+      "title": "ご質問、ご意見、または対面相談のご希望はありますか？",
+      "body": "メッセージをお送りいただければ、チームより折り返しご連絡いたします。対面でのご相談をご希望の場合は、対面相談にチェックを入れてホーチミン市内のご住所をご記入ください。日程を調整いたします。"
+    },
+    "details": {
+      "cafeLabel": "カフェ",
+      "roasteryLabel": "ロースタリー",
+      "phoneLabel": "電話番号"
+    },
+    "form": {
+      "name": "お名前",
+      "namePlaceholder": "山田 太郎",
+      "email": "メールアドレス",
+      "emailPlaceholder": "you@email.com",
+      "phone": "電話番号",
+      "phonePlaceholder": "0901234567",
+      "directConsult": "ホーチミン市での対面相談を希望する",
+      "directConsultHint": "対面でお会いして相談をご希望の場合にチェックしてください。ホーチミン市内限定のため、ご住所の入力が必要です。",
+      "province": "省 / 市",
+      "selectProvince": "省/市を選択",
+      "loadingProvince": "読み込み中…",
+      "errorProvince": "ホーチミン市の街区/コミューンを読み込めませんでした — もう一度お試しください。",
+      "ward": "街区 / コミューン",
+      "selectWardFirst": "先に省/市を選択してください",
+      "searchWard": "街区/コミューンを検索…",
+      "street": "番地・通り名",
+      "streetPlaceholder": "番地、通り名",
+      "message": "お問い合わせ内容",
+      "messagePlaceholder": "どのようなご用件でしょうか？",
+      "optional": "（任意）",
+      "submit": "メッセージを送信",
+      "submitting": "送信中…",
+      "error": "送信に失敗しました — もう一度お試しいただくか、直接ご連絡ください。",
+      "errorPhone": "有効なベトナムの携帯電話番号を入力してください — 0から始まる10桁の数字です。",
+      "errorEmail": "有効なメールアドレスを入力するか、空欄のままにしてください。",
+      "errorAddress": "対面相談にはホーチミン市内の完全なご住所が必要です。",
+      "success": "ありがとうございます — メッセージを受け付けました。まもなくご返信いたします。"
+    }
+  },
+  "coffeeMonth": {
+    "bannerLabel": "コーヒー月間",
+    "bannerText": "クーポンコード不要でベトナム全国すべてのご注文が送料無料 — 10月31日まで。",
+    "modalCloseAria": "キャンペーン案内を閉じる",
+    "modalEyebrow": "コーヒー月間 · 2026",
+    "modalTitle": "送料無料",
+    "modalSubtitle": "ベトナム全国すべてのご注文",
+    "badgeAutoApply": "自動適用",
+    "badgeNoCode": "コード不要",
+    "badgeDeadline": "10月31日まで",
+    "modalDescription": "お好みのコーヒーを選ぶだけで、カートにて送料無料が自動適用されます。最低注文金額はありません。",
+    "modalCta": "EPICのコーヒーを選ぶ",
+    "modalDismiss": "あとで"
   }
 }

@@ -16,8 +16,9 @@ import {
 
 export const revalidate = 300;
 
-/** Event copy exists in Vietnamese and English only; another locale serves the
- *  Vietnamese master, so it must not advertise itself as a translation. */
+/** Event copy exists in Vietnamese and English only; other international
+ *  locales serve the English copy, so they must not advertise themselves as
+ *  separate translations. */
 const CONTENT_LOCALES: Locale[] = ["vi", "en"];
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
@@ -29,9 +30,9 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Loc
   return {
     title,
     description,
-    alternates: buildAlternatesForLocales("/events", lang, CONTENT_LOCALES, "vi"),
+    alternates: buildAlternatesForLocales("/events", lang, CONTENT_LOCALES, "en"),
     ...(fallback ? { robots: { index: false, follow: true } } : {}),
-    openGraph: buildOpenGraph({ title, description, pathname: "/events", lang: fallback ? "vi" : lang }),
+    openGraph: buildOpenGraph({ title, description, pathname: "/events", lang: fallback ? "en" : lang }),
     twitter: buildTwitter({ title, description }),
   };
 }

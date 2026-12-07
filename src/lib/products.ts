@@ -6,6 +6,12 @@ import type { Locale } from "@/i18n/types";
 import { BREW_METHOD_OPTIONS } from "@/lib/data";
 import { PACK_ATTRIBUTE_NAME, parseWeightLabelToGrams } from "@/lib/data";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
+import {
+  decodeHtmlEntities,
+  htmlToParagraphs,
+  localizeBilingualNotes,
+  stripHtmlToText,
+} from "@/lib/product-copy";
 
 /**
  * Live product catalog — fetched from WooCommerce on every request
@@ -56,36 +62,6 @@ const BREW_METHOD_TAG_SLUGS = new Set<string>(BREW_METHOD_OPTIONS.map((o) => o.v
 export class ProductsUnavailableError extends Error {}
 
 const DEFAULT_WEIGHT_KG = 0.25;
-
-function decodeHtmlEntities(text: string): string {
-  return text
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&#(\d+);/g, (_match, code: string) => String.fromCharCode(Number(code)));
-}
-
-/**
- * WooCommerce's description/short_description fields are HTML (the shop
- * owner writes them in the WP editor). The product detail page just wants
- * plain paragraphs, so this turns block-level tags into paragraph breaks,
- * strips everything else, and decodes entities — good enough for the kind
- * of copy WooCommerce descriptions actually contain (a few short paragraphs,
- * maybe a list), without pulling in an HTML sanitizer for one field.
- */
-function htmlToParagraphs(html: string | undefined): string[] {
-  if (!html) return [];
-  const withBreaks = html
-    .replace(/<\/(p|div|li|h[1-6])>/gi, "\n")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<[^>]+>/g, "");
-  return decodeHtmlEntities(withBreaks)
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-}
 
 type WcTerm = { id: number; name: string; slug: string };
 type WcAttribute = { id: number; name: string; slug: string; options: string[] };
@@ -253,7 +229,7 @@ function deriveOrigin(
 function deriveNotes(tags: WcTerm[] | undefined): string {
   return (tags ?? [])
     .filter((t) => !TIER_TAG_SLUGS.has(t.slug) && !BREW_METHOD_TAG_SLUGS.has(t.slug))
-    .map((t) => t.name)
+    .map((t) => decodeHtmlEntities(t.name))
     .join(", ");
 }
 
@@ -284,7 +260,14 @@ function productTranslations(meta: WcProduct["meta_data"]): Bean["productTransla
     const copy: ProductCopyFields = {};
     for (const field of ["name", "notes", "excerpt", "description"] as const) {
       const value = (entry.value as Record<string, unknown>)[field];
-      if (typeof value === "string") copy[field] = value;
+      if (typeof value !== "string") continue;
+      if (field === "excerpt" || field === "description") {
+        copy[field] = htmlToParagraphs(value).join("\n\n");
+      } else if (field === "notes") {
+        copy[field] = localizeBilingualNotes(stripHtmlToText(value), locale);
+      } else {
+        copy[field] = stripHtmlToText(value);
+      }
     }
     if (Object.keys(copy).length > 0) result[locale] = copy;
   }

@@ -1,5 +1,19 @@
 {
-  "retailVat": {"invoiceEmailNote": "Hóa đơn điện tử sẽ được gửi về email của quý khách kể từ khi đơn hàng thành công", "invoiceTitle": "Thông tin xuất hóa đơn VAT", "requiredEmailError": "Vui lòng nhập địa chỉ email hợp lệ.", "excludes": "Giá chưa bao gồm VAT", "cartNote": "VAT 8% và phí vận chuyển được tính tại bước thanh toán", "afterDiscount": "Tiền hàng sau giảm giá", "invoiceRequest": "Tôi cần xuất hóa đơn VAT cho doanh nghiệp", "company": "Tên doanh nghiệp", "taxId": "Mã số thuế", "invoiceAddress": "Địa chỉ xuất hóa đơn", "invoiceEmail": "Email nhận hóa đơn"},
+  "retailVat": {
+    "invoiceEmailNote": "Hóa đơn điện tử sẽ được gửi về email của quý khách kể từ khi đơn hàng thành công",
+    "invoiceTitle": "Thông tin xuất hóa đơn VAT",
+    "requiredEmailError": "Vui lòng nhập địa chỉ email hợp lệ.",
+    "excludes": "Giá chưa bao gồm VAT",
+    "cartNote": "VAT 8% và phí vận chuyển được tính tại bước thanh toán",
+    "afterDiscount": "Tiền hàng sau giảm giá",
+    "invoiceRequest": "Tôi cần xuất hóa đơn VAT cho doanh nghiệp",
+    "company": "Tên doanh nghiệp",
+    "taxId": "Mã số thuế",
+    "invoiceAddress": "Địa chỉ xuất hóa đơn",
+    "invoiceEmail": "Email nhận hóa đơn",
+    "companyPlaceholder": "CÔNG TY TNHH ABC",
+    "invoiceAddressPlaceholder": "Số 1 Lê Duẩn, Thành phố Hồ Chí Minh"
+  },
   "nav": {
     "coffee": "Cà Phê",
     "roastery": "Xưởng Rang",
@@ -687,7 +701,8 @@
     "viewProduct": "Xem sản phẩm",
     "changeOptions": "Đổi lựa chọn",
     "decreaseQty": "Giảm số lượng",
-    "increaseQty": "Tăng số lượng"
+    "increaseQty": "Tăng số lượng",
+    "freeShipping": "Miễn phí vận chuyển"
   },
   "checkout": {
     "title": "Thanh toán",
@@ -758,7 +773,9 @@
       "cancelled": "Đã hủy thanh toán",
       "cancelledBody": "Bạn đã đóng cửa sổ thanh toán mà chưa thanh toán — đơn hàng chưa được đặt. Bạn có thể thử lại hoặc liên hệ nếu cần hỗ trợ.",
       "sessionLost": "Không tìm thấy thanh toán này trên trình duyệt. Nếu bạn đã thanh toán, vui lòng liên hệ kèm biên lai — nếu chưa, hãy đặt hàng lại.",
-      "tryAgain": "Quay lại trang đặt hàng"
+      "tryAgain": "Quay lại trang đặt hàng",
+      "manualReview": "Thanh toán đã được SePay xác nhận nhưng cần EPIC kiểm tra thủ công. Vui lòng liên hệ EPIC và gửi mã đơn chờ thanh toán này.",
+      "contactEpic": "Liên hệ EPIC"
     },
     "emptyCart": "Giỏ hàng của bạn đang trống.",
     "errorGeneric": "Đã có lỗi xảy ra. Vui lòng thử lại.",
@@ -824,7 +841,8 @@
     "verification": "Xác minh đơn hàng",
     "verificationError": "Không thể xác minh đơn hàng. Vui lòng thử lại.",
     "verificationPending": "Hoàn tất xác minh đơn hàng để tiếp tục.",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "freeShippingApplied": "Đã miễn phí vận chuyển"
   },
   "faq": {
     "eyebrow": "Câu hỏi thường gặp",
@@ -1054,6 +1072,10 @@
     "payment": {
       "title": "Chính Sách Thanh Toán",
       "description": "Các phương thức thanh toán của Epic Coffee Roaster — COD trên toàn quốc, chuyển khoản ngân hàng qua SePay và mua trực tiếp tại quán."
+    },
+    "checkout": {
+      "title": "Thanh Toán",
+      "description": "Hoàn tất đơn hàng cà phê rang xay EPIC Coffee Roaster — thanh toán COD hoặc chuyển khoản qua SePay, giao hàng toàn quốc."
     }
   },
   "track": {
@@ -1480,7 +1502,8 @@
       "chooseMany": "Chọn một hoặc nhiều",
       "errorGeneric": "Không thể hoàn tất đăng ký. Vui lòng thử lại.",
       "alreadyRegistered": "Liên hệ này đã đăng ký trước đó. Mã của bạn",
-      "emailNotice": "Nhập email để nhận xác nhận. Số điện thoại chỉ để đội ngũ liên hệ và không được xác thực."
+      "emailNotice": "Nhập email để nhận xác nhận. Số điện thoại chỉ để đội ngũ liên hệ và không được xác thực.",
+      "maxChoices": "tối đa {}"
     },
     "productsHeading": "Cà phê trong buổi nếm thử",
     "viewAllCoffee": "Xem tất cả cà phê →",
@@ -1497,5 +1520,19 @@
     "popupDismiss": "Để sau",
     "popupLabel": "Ưu đãi flash sale",
     "popupClose": "Đóng ưu đãi"
+  },
+  "coffeeMonth": {
+    "bannerLabel": "THÁNG CÀ PHÊ",
+    "bannerText": "Freeship mọi đơn toàn quốc, không cần mã — đến hết 31/10.",
+    "modalCloseAria": "Đóng thông báo ưu đãi",
+    "modalEyebrow": "THÁNG CÀ PHÊ · 2026",
+    "modalTitle": "FREESHIP",
+    "modalSubtitle": "Mọi đơn toàn quốc",
+    "badgeAutoApply": "TỰ ÁP DỤNG",
+    "badgeNoCode": "KHÔNG CẦN MÃ",
+    "badgeDeadline": "ĐẾN HẾT 31/10",
+    "modalDescription": "Chọn cà phê yêu thích, FREESHIP sẽ tự áp dụng trong giỏ hàng. Không giá trị đơn hàng tối thiểu.",
+    "modalCta": "CHỌN CÀ PHÊ EPIC",
+    "modalDismiss": "Để sau"
   }
 }

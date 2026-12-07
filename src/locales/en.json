@@ -1,5 +1,19 @@
 {
-  "retailVat": {"invoiceEmailNote": "Your electronic invoice will be sent to your email after your order is successfully placed.", "invoiceTitle": "VAT invoice details", "requiredEmailError": "Enter a valid email address.", "excludes": "Price excludes VAT", "cartNote": "VAT 8% and shipping are calculated at checkout", "afterDiscount": "Goods after discount", "invoiceRequest": "I need a VAT invoice for a business", "company": "Company name", "taxId": "Tax ID", "invoiceAddress": "Invoice address", "invoiceEmail": "Invoice email"},
+  "retailVat": {
+    "invoiceEmailNote": "Your electronic invoice will be sent to your email after your order is successfully placed.",
+    "invoiceTitle": "VAT invoice details",
+    "requiredEmailError": "Enter a valid email address.",
+    "excludes": "Price excludes VAT",
+    "cartNote": "VAT 8% and shipping are calculated at checkout",
+    "afterDiscount": "Goods after discount",
+    "invoiceRequest": "I need a VAT invoice for a business",
+    "company": "Company name",
+    "taxId": "Tax ID",
+    "invoiceAddress": "Invoice address",
+    "invoiceEmail": "Invoice email",
+    "companyPlaceholder": "ABC Co., Ltd.",
+    "invoiceAddressPlaceholder": "1 Le Duan, Ho Chi Minh City"
+  },
   "nav": {
     "coffee": "Coffee",
     "roastery": "Roastery",
@@ -687,7 +701,8 @@
     "viewProduct": "View product",
     "changeOptions": "Change options",
     "decreaseQty": "Decrease quantity",
-    "increaseQty": "Increase quantity"
+    "increaseQty": "Increase quantity",
+    "freeShipping": "Free shipping"
   },
   "checkout": {
     "title": "Checkout",
@@ -758,7 +773,9 @@
       "cancelled": "Payment cancelled",
       "cancelledBody": "You closed the payment window without paying — your order hasn't been placed. You can try again or contact us if you need help.",
       "sessionLost": "We couldn't find this payment in this browser tab. If you already paid, contact us with your receipt — otherwise, start checkout again.",
-      "tryAgain": "Back to checkout"
+      "tryAgain": "Back to checkout",
+      "manualReview": "SePay confirmed your payment, but EPIC must review it manually. Contact EPIC with this payment reference.",
+      "contactEpic": "Contact EPIC"
     },
     "emptyCart": "Your bag is empty.",
     "errorGeneric": "Something went wrong. Please try again.",
@@ -824,7 +841,8 @@
     "verification": "Order verification",
     "verificationError": "Order verification needs to be refreshed. Please try again.",
     "verificationPending": "Complete order verification to continue.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "freeShippingApplied": "Free shipping applied"
   },
   "faq": {
     "eyebrow": "Questions",
@@ -1054,6 +1072,10 @@
     "payment": {
       "title": "Payment Policy",
       "description": "Payment methods at Epic Coffee Roaster — cash on delivery nationwide, bank transfer via SePay and buying in person at the café."
+    },
+    "checkout": {
+      "title": "Checkout",
+      "description": "Complete your EPIC Coffee Roaster order — pay by cash on delivery or bank transfer via SePay with nationwide shipping across Vietnam."
     }
   },
   "track": {
@@ -1480,7 +1502,8 @@
       "chooseMany": "Choose one or more",
       "errorGeneric": "Registration could not be completed. Please try again.",
       "alreadyRegistered": "This contact is already registered. Your code",
-      "emailNotice": "Add an email address to receive a confirmation. Phone numbers are kept for our team to contact you and are not verified."
+      "emailNotice": "Add an email address to receive a confirmation. Phone numbers are kept for our team to contact you and are not verified.",
+      "maxChoices": "up to {}"
     },
     "productsHeading": "Coffee from this tasting",
     "viewAllCoffee": "All coffee →",
@@ -1497,5 +1520,19 @@
     "popupDismiss": "Maybe later",
     "popupLabel": "Flash sale offer",
     "popupClose": "Close offer"
+  },
+  "coffeeMonth": {
+    "bannerLabel": "COFFEE MONTH",
+    "bannerText": "Free nationwide shipping on all orders, no code needed — through Oct 31.",
+    "modalCloseAria": "Close promotion dialog",
+    "modalEyebrow": "COFFEE MONTH · 2026",
+    "modalTitle": "FREESHIP",
+    "modalSubtitle": "All orders nationwide",
+    "badgeAutoApply": "AUTO-APPLIED",
+    "badgeNoCode": "NO CODE NEEDED",
+    "badgeDeadline": "THROUGH OCT 31",
+    "modalDescription": "Pick your favourite coffee and free shipping applies automatically in your bag. No minimum order value.",
+    "modalCta": "SHOP EPIC COFFEE",
+    "modalDismiss": "Maybe later"
   }
 }

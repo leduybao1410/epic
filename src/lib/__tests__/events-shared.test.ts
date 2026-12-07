@@ -43,11 +43,14 @@ function event(overrides: Partial<EventItem> = {}): EventItem {
 }
 
 describe("event content locales", () => {
-  it("only Vietnamese and English carry authored content", () => {
+  it("only Vietnamese and English carry authored content; other locales fall back to English", () => {
     expect(resolveEventContentLocale("vi")).toBe("vi");
     expect(resolveEventContentLocale("en")).toBe("en");
-    expect(resolveEventContentLocale("ja")).toBe("vi");
-    expect(resolveEventContentLocale("ru")).toBe("vi");
+    expect(resolveEventContentLocale("ja")).toBe("en");
+    expect(resolveEventContentLocale("ru")).toBe("en");
+    expect(resolveEventContentLocale("hi")).toBe("en");
+    expect(resolveEventContentLocale("zh")).toBe("en");
+    expect(resolveEventContentLocale("ko")).toBe("en");
 
     expect(eventContentIsFallback("vi")).toBe(false);
     expect(eventContentIsFallback("en")).toBe(false);

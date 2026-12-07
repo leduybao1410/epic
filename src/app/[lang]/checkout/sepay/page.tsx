@@ -54,7 +54,7 @@ function SepayCheckoutContent() {
   const params = useSearchParams();
   const router = useRouter();
   const { items, clear } = useCart();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const localizedPath = useLocalizedPath();
   const clearedRef = useRef(false);
   const submittedRef = useRef(false);
@@ -217,9 +217,7 @@ function SepayCheckoutContent() {
         <div className="max-w-[420px] space-y-4">
           <p className="text-[15px] text-orange-dark">
             {campaignPaymentNeedsReview
-              ? (locale === "vi"
-                  ? "Thanh toán đã được SePay xác nhận nhưng cần EPIC kiểm tra thủ công. Vui lòng liên hệ EPIC và gửi mã đơn chờ thanh toán này."
-                  : "SePay confirmed your payment, but EPIC must review it manually. Contact EPIC with this payment reference.")
+              ? t("checkout.sepay.manualReview")
               : t("checkout.sepay.failed")}
           </p>
           {campaignPaymentNeedsReview ? (
@@ -227,7 +225,7 @@ function SepayCheckoutContent() {
               href={localizedPath("/contact")}
               className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
             >
-              {locale === "vi" ? "Liên hệ EPIC" : "Contact EPIC"}
+              {t("checkout.sepay.contactEpic")}
             </Link>
           ) : (
             <Link

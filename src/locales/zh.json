@@ -1,5 +1,19 @@
 {
-  "retailVat": {"invoiceEmailNote": "订单成功后，电子发票将发送至您的邮箱。", "invoiceTitle": "增值税发票信息", "requiredEmailError": "请输入有效的邮箱地址。", "excludes": "价格不含增值税", "cartNote": "8%增值税和运费将在结账时计算", "afterDiscount": "折扣后商品金额", "invoiceRequest": "我需要企业增值税发票", "company": "公司名称", "taxId": "税号", "invoiceAddress": "发票地址", "invoiceEmail": "发票邮箱"},
+  "retailVat": {
+    "invoiceEmailNote": "订单成功后，电子发票将发送至您的邮箱。",
+    "invoiceTitle": "增值税发票信息",
+    "requiredEmailError": "请输入有效的邮箱地址。",
+    "excludes": "价格不含增值税",
+    "cartNote": "8%增值税和运费将在结账时计算",
+    "afterDiscount": "折扣后商品金额",
+    "invoiceRequest": "我需要企业增值税发票",
+    "company": "公司名称",
+    "taxId": "税号",
+    "invoiceAddress": "发票地址",
+    "invoiceEmail": "发票邮箱",
+    "companyPlaceholder": "ABC 有限公司",
+    "invoiceAddressPlaceholder": "胡志明市黎笋路 1 号"
+  },
   "nav": {
     "coffee": "咖啡",
     "roastery": "烘焙坊",
@@ -14,7 +28,8 @@
     "cart": "购物袋",
     "account": "账户",
     "signIn": "登录",
-    "events": "活动"
+    "events": "活动",
+    "contact": "联系我们"
   },
   "search": {
     "open": "搜索",
@@ -642,7 +657,8 @@
     "viewProduct": "查看商品",
     "changeOptions": "更改选项",
     "decreaseQty": "减少数量",
-    "increaseQty": "增加数量"
+    "increaseQty": "增加数量",
+    "freeShipping": "免运费"
   },
   "checkout": {
     "title": "结算",
@@ -713,7 +729,9 @@
       "cancelled": "付款已取消",
       "cancelledBody": "你在未付款的情况下关闭了支付窗口——订单尚未生成。你可以重试，或如需帮助请联系我们。",
       "sessionLost": "我们在此浏览器标签中找不到这笔付款。如果你已付款，请附上凭证联系我们——否则请重新开始结算。",
-      "tryAgain": "返回结算"
+      "tryAgain": "返回结算",
+      "manualReview": "SePay 已确认您的付款，但仍需 EPIC 人工复核。请联系 EPIC 并提供此付款参考编号。",
+      "contactEpic": "联系 EPIC"
     },
     "emptyCart": "你的购物袋是空的。",
     "errorGeneric": "出了点问题，请重试。",
@@ -779,7 +797,8 @@
     "verification": "订单验证",
     "verificationError": "订单验证失败，请重试。",
     "verificationPending": "请完成订单验证后继续。",
-    "retry": "重试"
+    "retry": "重试",
+    "freeShippingApplied": "已应用免运费"
   },
   "meta": {
     "home": {
@@ -841,6 +860,14 @@
     "payment": {
       "title": "支付政策",
       "description": "Epic Coffee Roaster 的支付方式——全国货到付款、通过 SePay 银行转账，以及在咖啡馆到店支付。"
+    },
+    "contact": {
+      "title": "联系 Epic Coffee Roaster",
+      "description": "联系 Epic Coffee Roaster——发送留言、致电 0528 390 442，或预约胡志明市面对面咨询。咖啡馆位于 Quận 3，烘焙坊位于 Bình Hưng Hòa。"
+    },
+    "checkout": {
+      "title": "结算",
+      "description": "完成您的 EPIC Coffee Roaster 咖啡订单——支持货到付款或通过 SePay 银行转账，越南全国配送。"
     }
   },
   "track": {
@@ -1159,7 +1186,11 @@
       "cardTitle": "批发订单",
       "cardBody": "以批发价下单——无支付、无配送。",
       "levelLabel": "价格级别",
-      "viewInvoice": "查看发票"
+      "viewInvoice": "查看发票",
+      "weight": "重量（公斤）",
+      "subtotal": "小计",
+      "invalidWeight": "请输入 0.1 至 999 公斤，步长为 0.1 公斤。",
+      "catalogChanged": "目录或价格已更新，请在重新提交前核对您的选择。"
     }
   },
   "legal": {
@@ -1415,7 +1446,8 @@
       "chooseMany": "可多选",
       "errorGeneric": "报名未能完成，请重试。",
       "alreadyRegistered": "该联系方式已报名，您的编号",
-      "emailNotice": "填写邮箱可收到确认邮件。电话号码仅用于联系，不做验证。"
+      "emailNotice": "填写邮箱可收到确认邮件。电话号码仅用于联系，不做验证。",
+      "maxChoices": "最多 {} 项"
     },
     "seats": {
       "unlimited": "不限人数",
@@ -1430,7 +1462,8 @@
     },
     "productsHeading": "本次品鉴的咖啡",
     "viewAllCoffee": "全部咖啡 →",
-    "seatsLabel": "席位"
+    "seatsLabel": "席位",
+    "unavailable": "暂时无法加载活动信息——请稍后重试。"
   },
   "flashSale": {
     "eyebrow": "限时特惠",
@@ -1443,5 +1476,63 @@
     "popupDismiss": "稍后再说",
     "popupLabel": "限时特惠",
     "popupClose": "关闭优惠"
+  },
+  "contact": {
+    "hero": {
+      "eyebrow": "联系我们 · 胡志明市",
+      "title": "与我们聊聊。"
+    },
+    "intro": {
+      "title": "有疑问、建议或想预约面谈？",
+      "body": "给我们留言，团队会尽快回复。如果您希望面对面交流，请勾选线下咨询并留下胡志明市地址——我们会为您安排时间。"
+    },
+    "details": {
+      "cafeLabel": "咖啡馆",
+      "roasteryLabel": "烘焙坊",
+      "phoneLabel": "电话"
+    },
+    "form": {
+      "name": "姓名",
+      "namePlaceholder": "您的姓名",
+      "email": "电子邮箱",
+      "emailPlaceholder": "you@email.com",
+      "phone": "电话号码",
+      "phonePlaceholder": "0901234567",
+      "directConsult": "我希望在胡志明市进行面对面咨询",
+      "directConsultHint": "勾选即可预约面谈。仅限胡志明市范围——我们需要您填写地址。",
+      "province": "省 / 市",
+      "selectProvince": "选择省/市",
+      "loadingProvince": "加载中…",
+      "errorProvince": "无法加载胡志明市的坊/社信息——请重试。",
+      "ward": "坊 / 社",
+      "selectWardFirst": "请先选择省/市",
+      "searchWard": "输入以搜索坊/社…",
+      "street": "街道地址",
+      "streetPlaceholder": "门牌号、街道名称",
+      "message": "留言内容",
+      "messagePlaceholder": "我们可以如何帮助您？",
+      "optional": "（选填）",
+      "submit": "发送消息",
+      "submitting": "发送中…",
+      "error": "发送失败——请重试，或直接联系我们。",
+      "errorPhone": "请输入有效的越南手机号码——以 0 开头的 10 位数字。",
+      "errorEmail": "请输入有效的电子邮箱地址，或留空。",
+      "errorAddress": "面对面咨询需要填写完整的胡志明市地址。",
+      "success": "谢谢——我们已收到您的消息，将尽快回复您。"
+    }
+  },
+  "coffeeMonth": {
+    "bannerLabel": "咖啡月",
+    "bannerText": "越南全国所有订单免运费，无需优惠码——截止至 10 月 31 日。",
+    "modalCloseAria": "关闭优惠弹窗",
+    "modalEyebrow": "咖啡月 · 2026",
+    "modalTitle": "全场免运费",
+    "modalSubtitle": "越南全国所有订单",
+    "badgeAutoApply": "自动生效",
+    "badgeNoCode": "无需优惠码",
+    "badgeDeadline": "截止 10 月 31 日",
+    "modalDescription": "挑选您喜爱的咖啡，购物车将自动享受免运费优惠，无最低消费限制。",
+    "modalCta": "选购 EPIC 咖啡",
+    "modalDismiss": "以后再说"
   }
 }

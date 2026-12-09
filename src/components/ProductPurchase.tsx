@@ -3,6 +3,7 @@
 import { hasCoffeePreparationOptions } from "@/lib/product-preparation";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Bean, GrindType, PackVariation, RoastType } from "@/lib/data";
@@ -18,10 +19,12 @@ import {
 import { useCart } from "@/components/CartContext";
 import { QuantityStepper } from "@/components/QuantityStepper";
 import { useI18n } from "@/i18n/use-locale";
+import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { formatVnd, parseVndPrice } from "@/lib/currency";
 import { beanToGaItem, trackUxClick, trackViewItem } from "@/lib/analytics";
 import { getPurchaseSummary } from "@/lib/product-purchase-model";
 import { hasActiveUiOverlay, UI_OVERLAY_CHANGE_EVENT } from "@/lib/ui-overlays";
+import { BREW_PRESET_DEFAULTS, type BrewPreset } from "@/lib/coffee-recommendations";
 
 /**
  * The interactive half of the product detail page: pack-size selector,
@@ -58,6 +61,7 @@ export function ProductPurchase({
   bean,
   productName,
   initialVariationId = null,
+  initialBrew = null,
 }: {
   bean: Bean;
   productName?: string;
@@ -65,14 +69,21 @@ export function ProductPurchase({
    *  against this product by the page (see packVariationFromSizeParam).
    *  Null → the usual lightest-bag default. */
   initialVariationId?: number | null;
+  /** Optional brew preset from the URL (`?brew=phin|espresso|pourover|coldbrew`). */
+  initialBrew?: BrewPreset | null;
 }) {
   const { addToBag } = useCart();
+  const router = useRouter();
   const { t, locale } = useI18n();
+  const localizedPath = useLocalizedPath();
+  const initialPrep = initialBrew
+    ? BREW_PRESET_DEFAULTS[initialBrew]
+    : { grind: DEFAULT_GRIND, roasting: DEFAULT_ROASTING };
   // Both are part of the cart line's identity (see CartItem in
   // CartContext.tsx): the same bean bought as whole bean and as phin filter
   // are two separate lines, each with its own roastery prep note.
-  const [grind, setGrind] = useState<GrindType>(DEFAULT_GRIND);
-  const [roasting, setRoasting] = useState<RoastType>(DEFAULT_ROASTING);
+  const [grind, setGrind] = useState<GrindType>(initialPrep.grind);
+  const [roasting, setRoasting] = useState<RoastType>(initialPrep.roasting);
 
   const hasVariations = bean.variations.length > 0;
   const sortedVariations = useMemo(
@@ -107,13 +118,21 @@ export function ProductPurchase({
   // so it never briefly carries a variation or brew choice from the
   // previous product.
   const [lastBeanId, setLastBeanId] = useState(bean.id);
-  if (bean.id !== lastBeanId) {
-    setLastBeanId(bean.id);
-    setVariationId(defaultVariationId);
-    setQuantity(1);
-    setPackSize(PACK_OPTIONS[0]?.value ?? 1);
-    setGrind(DEFAULT_GRIND);
-    setRoasting(DEFAULT_ROASTING);
+  const [lastInitialBrew, setLastInitialBrew] = useState<BrewPreset | null>(initialBrew);
+  const beanChanged = bean.id !== lastBeanId;
+  const brewChanged = initialBrew !== lastInitialBrew;
+  if (beanChanged || brewChanged) {
+    if (beanChanged) {
+      setLastBeanId(bean.id);
+      setVariationId(defaultVariationId);
+      setQuantity(1);
+      setPackSize(PACK_OPTIONS[0]?.value ?? 1);
+    }
+    if (brewChanged) {
+      setLastInitialBrew(initialBrew);
+    }
+    setGrind(initialPrep.grind);
+    setRoasting(initialPrep.roasting);
   }
   const selectedVariation: PackVariation | null =
     sortedVariations.find((v) => v.variationId === variationId) ?? null;
@@ -211,20 +230,38 @@ export function ProductPurchase({
     ? Math.round((1 - effectiveUnitPrice / selectedVariation.regularPriceVnd) * 100)
     : null;
 
+  function commitToBag(openSidebar: boolean) {
+    if (hasVariations && selectedVariation) {
+      addToBag(
+        bean,
+        effectiveQuantity,
+        grind,
+        roasting,
+        {
+          variationId: selectedVariation.variationId,
+          weightLabel: selectedVariation.weightLabel,
+          price: selectedVariation.price,
+          weightGrams: selectedVariation.weightGrams,
+          stockLeft: selectedVariation.stockLeft,
+        },
+        { openSidebar },
+      );
+    } else {
+      addToBag(bean, packSize, grind, roasting, null, { openSidebar });
+    }
+  }
+
+  function handleBuyNow() {
+    if (!canAdd) return;
+    trackUxClick("add_to_cart", "product_detail", locale);
+    commitToBag(false);
+    router.push(localizedPath("/checkout"));
+  }
+
   function handleAdd() {
     if (!canAdd) return;
     trackUxClick("add_to_cart", "product_detail", locale);
-    if (hasVariations && selectedVariation) {
-      addToBag(bean, effectiveQuantity, grind, roasting, {
-        variationId: selectedVariation.variationId,
-        weightLabel: selectedVariation.weightLabel,
-        price: selectedVariation.price,
-        weightGrams: selectedVariation.weightGrams,
-        stockLeft: selectedVariation.stockLeft,
-      });
-    } else {
-      addToBag(bean, packSize, grind, roasting, null);
-    }
+    commitToBag(true);
     setJustAdded(true);
     if (resetTimer.current) clearTimeout(resetTimer.current);
     resetTimer.current = setTimeout(() => setJustAdded(false), 1500);
@@ -248,11 +285,12 @@ export function ProductPurchase({
     hasCoffeePreparationOptions(bean) && grindOption ? t(grindOption.labelKey, grindOption.fallback) : "",
     hasCoffeePreparationOptions(bean) && roastingOption ? t(roastingOption.labelKey, roastingOption.fallback) : "",
   ].filter(Boolean).join(" · ");
-  const label = !canAdd
+  const buyNowLabel = !canAdd
     ? t("coffee.outOfStock")
-    : justAdded
-      ? t("coffee.added", "Added ✓")
-      : `${t("productDetail.addToBag", "Add to bag")} — ${totalPrice}`;
+    : `${t("productDetail.buyNow", "Buy now")} — ${totalPrice}`;
+  const addLabel = justAdded
+    ? t("coffee.added", "Added ✓")
+    : t("coffee.addToBagShort", "Add to bag");
 
   return (
     <>
@@ -278,6 +316,17 @@ export function ProductPurchase({
           {t("productDetail.netWeight", "Net weight")}: {selectedWeight >= 1000 ? `${selectedWeight / 1000}kg` : `${selectedWeight}g`}
         </div>
       </div>
+      {initialBrew && hasCoffeePreparationOptions(bean) && (
+        <p className="rounded-lg border border-border bg-alt/70 px-3.5 py-2.5 text-[13px] leading-[1.45] text-body">
+          {t(
+            "productDetail.preselectedForBrew",
+            "Pre-selected roast & grind for {brew} — adjust anytime.",
+          ).replace(
+            "{brew}",
+            t(`productDetail.brewPresetLabels.${initialBrew}`, initialBrew),
+          )}
+        </p>
+      )}
       {hasCoffeePreparationOptions(bean) && <><div>
         <div className="mb-2 font-mono text-[12px] tracking-[0.08em] text-body-muted uppercase">
           {t("productDetail.grindLabel", "Grind")}
@@ -464,17 +513,31 @@ export function ProductPurchase({
         </div>
       )}
 
-      <button
-        type="button"
-        onClick={handleAdd}
-        disabled={!canAdd}
-        aria-live="polite"
-        className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-8 py-[16px] text-[13px] tracking-[0.08em] uppercase transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:bg-alt disabled:text-body-muted ${
-          justAdded ? "bg-ink text-kraft" : "bg-orange text-white hover:bg-orange-dark"
-        }`}
-      >
-        {label}
-      </button>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="button"
+          onClick={handleBuyNow}
+          disabled={!canAdd}
+          aria-live="polite"
+          className="inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-orange px-7 py-[15px] text-[13px] font-medium tracking-[0.08em] text-white uppercase transition-all duration-200 hover:bg-orange-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-alt disabled:text-body-muted"
+        >
+          {buyNowLabel}
+        </button>
+        {canAdd && (
+          <button
+            type="button"
+            onClick={handleAdd}
+            aria-live="polite"
+            className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] px-7 py-[15px] text-[13px] font-medium tracking-[0.08em] uppercase transition-all duration-200 active:scale-[0.98] sm:shrink-0 ${
+              justAdded
+                ? "border-ink bg-ink text-kraft"
+                : "border-ink bg-transparent text-ink hover:bg-ink hover:text-kraft"
+            }`}
+          >
+            {addLabel}
+          </button>
+        )}
+      </div>
       {!bean.inStock && (
         <Link
           href={`/${locale}/contact`}

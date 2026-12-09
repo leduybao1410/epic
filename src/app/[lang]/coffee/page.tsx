@@ -2,6 +2,11 @@ import { withWordPressFlow } from "@/lib/wordpress-traffic";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getProducts } from "@/lib/products";
+import {
+  parseBrewPreset,
+  parseOriginCountry,
+  parseTasteProfile,
+} from "@/lib/coffee-recommendations";
 import { CoffeeShop } from "@/components/CoffeeShop";
 import { CoffeeMonthBanner } from "@/components/CoffeeMonthBanner";
 import { FaqSection } from "@/components/FaqSection";
@@ -82,15 +87,23 @@ export default async function CoffeePage({
   searchParams,
 }: {
   params: Promise<{ lang: Locale }>;
-  searchParams: Promise<{ q?: string | string[] }>;
+  searchParams: Promise<{
+    q?: string | string[];
+    taste?: string | string[];
+    country?: string | string[];
+    brew?: string | string[];
+  }>;
 }) {
   const [{ lang }, search] = await Promise.all([params, searchParams]);
   const dict = getTranslations(lang);
   const faq = loadFaqCatalog(lang);
 
-  // Apply shared search links in the initial server render.
+  // Apply shared search / taste / origin / brew links in the initial server render.
   const rawQuery = Array.isArray(search.q) ? search.q[0] : search.q;
   const initialQuery = typeof rawQuery === "string" ? rawQuery : "";
+  const initialTaste = parseTasteProfile(search.taste);
+  const initialCountry = parseOriginCountry(search.country);
+  const initialBrew = parseBrewPreset(search.brew);
 
   let beans: Bean[];
   let loadError = false;
@@ -114,7 +127,14 @@ export default async function CoffeePage({
         />
       )}
       {lang === "vi" && <CoffeeMonthBanner slot="catalog_banner" />}
-      <CoffeeShop beans={beans} loadError={loadError} initialQuery={initialQuery} />
+      <CoffeeShop
+        beans={beans}
+        loadError={loadError}
+        initialQuery={initialQuery}
+        initialTaste={initialTaste}
+        initialCountry={initialCountry}
+        initialBrew={initialBrew}
+      />
       <Suspense fallback={null}>
         <CoffeeFaq lang={lang} catalog={faq} />
       </Suspense>

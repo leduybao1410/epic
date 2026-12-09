@@ -126,13 +126,15 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "생두에서 당신의 컵까지 · 2014년부터",
-      "titleLine1": "매일,",
-      "titleLine2": "더 나아지게.",
-      "body": "한 곳의 스페셜티 로스터리, 실제로 카탈로그화된 네트워크에서 온 생두, 그리고 Ngô Thời Nhiệm의 동네 카페 — 셋 모두 진짜입니다.",
-      "ctaShop": "우리 커피 둘러보기",
+      "eyebrow": "스페셜티 로스팅 커피 · 베트남 & 세계 · Since 2014",
+      "titleLine1": "스페셜티 로스팅 커피,",
+      "titleLine2": "베트남에서 세계로.",
+      "body": "베트남 고산지대부터 브라질, 에티오피아, 케냐, 콜롬비아까지 갓 볶은 원두 — 핀, 에스프레소, 푸어오버, 콜드브루에 맞춰 로스팅하고 분쇄해 전국으로 배송합니다.",
+      "ctaShop": "취향별 추천 보기",
       "ctaVisit": "카페 방문하기",
-      "ctaTrack": "주문 조회"
+      "ctaTrack": "주문 조회",
+      "ctaExploreAll": "전체 커피 보기",
+      "originsLabel": "주요 산지"
     },
     "intro": {
       "eyebrow": "농장 · 로스터리 · 한 잔",
@@ -154,12 +156,25 @@
       "body": "바에서 잠깐 살펴보세요 — 카페에서 주문하거나 여기서 살 수 있는 푸어오버, 핀, 콜드브루 그대로."
     },
     "brewShowcase": {
-      "title": "추출 방식으로 고르기",
+      "title": "집에서 주로 어떻게 내려 드시나요?",
       "viewAll": "커피 전체 보기 →",
-      "body": "푸어오버, 핀, 콜드브루 — 집에서 커피를 내리는 방식을 고르면 어울리는 원두를 알려드립니다.",
+      "body": "한 번의 탭으로 취향을 선택하세요 — EPIC이 어울리는 원두를 추천하고 로스팅과 분쇄도까지 미리 맞춰 고민 없이 바로 주문할 수 있습니다.",
       "pourOver": "푸어오버",
       "phin": "핀",
-      "coldBrew": "콜드브루"
+      "coldBrew": "콜드브루",
+      "eyebrow": "추출 취향별 추천",
+      "phinEspresso": {
+        "title": "핀 & 에스프레소 취향",
+        "badge": "추천: 블렌드",
+        "description": "진한 풍미, 묵직한 바디, 달콤한 피니시 — 전통 베트남 핀, 라떼·연유커피, 에스프레소 머신에 잘 어울립니다.",
+        "ctaAll": "모든 블렌드 보기 →"
+      },
+      "pouroverColdbrew": {
+        "title": "푸어오버 & 콜드브루 취향",
+        "badge": "추천: 싱글 오리진",
+        "description": "깔끔하고 화사한 과일·꽃 향미 — 아라비카, 게이샤, 에어룸 등 싱글 오리진 랏을 엄선했습니다.",
+        "ctaAll": "모든 싱글 오리진 보기 →"
+      }
     },
     "news": {
       "title": "저널 최신 글",
@@ -221,12 +236,42 @@
       "thumb1Alt": "잘 익은 체리를 바구니에 담은 수확자",
       "thumb2Alt": "대나무 쟁반 위 생두를 손으로 선별하는 모습",
       "thumb3Alt": "농장 건조 온실 위로 뜨는 일출"
+    },
+    "origins": {
+      "eyebrow": "투명한 산지 선별",
+      "title": "베트남 고산지대부터 세계 주요 커피 산지까지",
+      "body": "매 수확 시즌 바오록과 람동은 물론 세계 유명 산지의 뛰어난 랏을 엄선해 사이공 로스터리에서 주문 즉시 신선하게 로스팅합니다.",
+      "viewAll": "전체 커피 보기 →",
+      "countLabel": "커피 {}종",
+      "exploreOrigin": "커피 보기",
+      "countries": {
+        "Vietnam": {
+          "name": "베트남",
+          "note": "깊은 바디감과 달콤한 여운 · 바오록 & 람동"
+        },
+        "Brazil": {
+          "name": "브라질",
+          "note": "균형 잡힌 초콜릿 & 구운 견과류"
+        },
+        "Ethiopia": {
+          "name": "에티오피아",
+          "note": "자스민 플로럴, 시트러스 & 잘 익은 과일"
+        },
+        "Kenya": {
+          "name": "케냐",
+          "note": "생동감 있는 산미, 베리 & 잘 익은 자두"
+        },
+        "Colombia": {
+          "name": "콜롬비아",
+          "note": "깔끔한 단맛, 복숭아, 리치 & 섬세한 꽃향기"
+        }
+      }
     }
   },
   "coffee": {
     "eyebrow": "매장 · 홀빈 및 분쇄",
-    "title": "우리 커피",
-    "body": "직접 로스팅한 커피를 살펴보세요. 매일 마시는 Robusta Natural부터 싱글 오리진과 하우스 블렌드까지 주문 시 로스팅해 베트남 전역으로 배송합니다.",
+    "title": "내 추출 방식에 맞는 커피 찾기",
+    "body": "베트남부터 브라질, 에티오피아, 케냐, 콜롬비아까지 갓 볶은 원두. 추출 스타일을 고르면 맞춤 추천을 보고 몇 번의 탭으로 주문할 수 있습니다.",
     "filters": {
       "All": "전체",
       "SINGLE ORIGIN": "싱글 오리진",
@@ -256,7 +301,37 @@
     "searchResultCount": "“{q}” 검색 결과 {}개",
     "noSearchResults": "검색어에 맞는 커피가 없습니다.",
     "clearSearch": "검색 지우기",
-    "clearSearchAndFilters": "검색과 필터 지우기"
+    "clearSearchAndFilters": "검색과 필터 지우기",
+    "tastePickerLabel": "추출 방식 선택",
+    "allTab": "전체 (취향별)",
+    "phinEspresso": {
+      "title": "핀 & 에스프레소 취향",
+      "badge": "추천: 블렌드",
+      "description": "전통 베트남 핀과 에스프레소 머신에 최적화된 깊고 균형 잡힌 블렌드 커피.",
+      "subPills": {
+        "phin": "핀 필터",
+        "espresso": "에스프레소 머신"
+      }
+    },
+    "pouroverColdbrew": {
+      "title": "푸어오버 & 콜드브루 취향",
+      "badge": "추천: 싱글 오리진",
+      "description": "푸어오버와 콜드브루에서 또렷한 향미를 보여주는 싱글 오리진 라인업.",
+      "subPills": {
+        "pourover": "푸어오버",
+        "coldbrew": "콜드브루"
+      }
+    },
+    "otherSection": {
+      "title": "순수 로부스타 & 카스카라 티",
+      "description": "진하고 강렬한 베트남 싱글 오리진 로부스타나 상큼한 카스카라 커피체리 티를 즐기는 분들을 위해."
+    },
+    "originsLabel": "산지별 빠른 선택",
+    "quickOrder": "빠른 주문",
+    "buyNow": "바로 주문",
+    "addToBagShort": "장바구니 담기",
+    "viewAllSection": "이 그룹만 보기 →",
+    "inStockCount": "{}종 바로 발송"
   },
   "productDetail": {
     "stockLeft": "{}개 남음",
@@ -354,7 +429,15 @@
     "optionsLoadError": "팩 가격을 불러오지 못했습니다.",
     "optionsUnavailable": "선택 가능한 팩 크기가 없습니다. 상품 상세를 확인해 주세요.",
     "chooseOptions": "옵션 선택",
-    "optionsLoading": "가격 불러오는 중…"
+    "optionsLoading": "가격 불러오는 중…",
+    "buyNow": "바로 주문",
+    "preselectedForBrew": "{brew}용 로스팅 및 분쇄가 미리 선택되었습니다 — 언제든 변경할 수 있습니다.",
+    "brewPresetLabels": {
+      "phin": "핀",
+      "espresso": "에스프레소",
+      "pourover": "푸어오버",
+      "coldbrew": "콜드브루"
+    }
   },
   "roastery": {
     "hero": {

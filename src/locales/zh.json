@@ -126,13 +126,15 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "从生豆到你的杯中 · 始于 2014",
-      "titleLine1": "日复一日，",
-      "titleLine2": "做得更好。",
-      "body": "一家精品烘焙坊、来自真实且有名录的产地网络的生豆，以及 Ngô Thời Nhiệm 街角的一间社区咖啡馆——三者皆是真实存在。",
-      "ctaShop": "探索我们的咖啡",
+      "eyebrow": "精品现烘咖啡 · 越南与世界产区 · 始于 2014",
+      "titleLine1": "精品新鲜烘焙咖啡，",
+      "titleLine2": "从越南走向世界。",
+      "body": "精选自越南高原至巴西、埃塞俄比亚、肯尼亚与哥伦比亚的新鲜烘焙咖啡豆——按滴漏壶、意式浓缩、手冲或冷萃定制烘焙与研磨，全国配送。",
+      "ctaShop": "按风味挑选",
       "ctaVisit": "到店坐坐",
-      "ctaTrack": "查询订单"
+      "ctaTrack": "查询订单",
+      "ctaExploreAll": "浏览全部咖啡",
+      "originsLabel": "精选产区"
     },
     "intro": {
       "eyebrow": "庄园 · 烘焙坊 · 一杯",
@@ -154,12 +156,25 @@
       "body": "快速看看吧台——与你在咖啡馆点单或在此购买的同一款手冲、滴漏和冷萃。"
     },
     "brewShowcase": {
-      "title": "按冲煮方式选购",
+      "title": "你平时怎么冲咖啡？",
       "viewAll": "查看全部咖啡 →",
-      "body": "手冲、滴漏或冷萃——选择你在家冲咖啡的方式，我们为你推荐合适的豆子。",
+      "body": "一键选择你的冲煮习惯——EPIC 为你推荐合适豆款，并预选烘焙度与研磨度，省心下单不纠结。",
       "pourOver": "手冲",
       "phin": "滴漏",
-      "coldBrew": "冷萃"
+      "coldBrew": "冷萃",
+      "eyebrow": "按冲煮风味推荐",
+      "phinEspresso": {
+        "title": "滴漏壶 & 意式浓缩风味",
+        "badge": "推荐：拼配豆",
+        "description": "浓郁醇厚、口感饱满、尾韵甘甜——适合越南传统滴漏壶、奶咖及意式咖啡机。",
+        "ctaAll": "查看全部拼配豆 →"
+      },
+      "pouroverColdbrew": {
+        "title": "手冲 & 冷萃风味",
+        "badge": "推荐：单一产区",
+        "description": "干净清爽、果香花香明亮——甄选阿拉比卡、瑰夏、原生种等单一产区批次。",
+        "ctaAll": "查看全部单一产区 →"
+      }
     },
     "news": {
       "title": "最新日志",
@@ -221,12 +236,42 @@
       "thumb1Alt": "采摘者提着一篮成熟咖啡果",
       "thumb2Alt": "在竹盘上手工挑拣生豆",
       "thumb3Alt": "庄园晒棚上的日出"
+    },
+    "origins": {
+      "eyebrow": "可溯源产区",
+      "title": "从越南高原到世界知名咖啡产区",
+      "body": "每个产季我们精选来自保禄、林同及全球经典产区的优质批次，在西贡烘焙坊按单新鲜烘焙。",
+      "viewAll": "浏览全部咖啡 →",
+      "countLabel": "{} 款咖啡",
+      "exploreOrigin": "探索产区",
+      "countries": {
+        "Vietnam": {
+          "name": "越南",
+          "note": "醇厚饱满、回甘持久 · 保禄与林同"
+        },
+        "Brazil": {
+          "name": "巴西",
+          "note": "均衡顺滑、巧克力与烘焙坚果"
+        },
+        "Ethiopia": {
+          "name": "埃塞俄比亚",
+          "note": "茉莉花香、柑橘与熟果风味"
+        },
+        "Kenya": {
+          "name": "肯尼亚",
+          "note": "明亮果酸、浆果与熟李子"
+        },
+        "Colombia": {
+          "name": "哥伦比亚",
+          "note": "清甜干净、水蜜桃、荔枝与优雅花香"
+        }
+      }
     }
   },
   "coffee": {
     "eyebrow": "门店 · 整豆与研磨",
-    "title": "我们的咖啡",
-    "body": "探索 EPIC 自家烘焙的咖啡——从日常 Robusta Natural 到单品咖啡与招牌拼配。按单烘焙，配送至越南全境。",
+    "title": "按你的风味挑选咖啡",
+    "body": "来自越南、巴西、埃塞俄比亚、肯尼亚与哥伦比亚的新鲜烘焙咖啡豆。选择冲煮方式，即刻获取专属推荐并快速下单。",
     "filters": {
       "All": "全部",
       "SINGLE ORIGIN": "单品",
@@ -256,7 +301,37 @@
     "searchResultCount": "“{q}”的 {} 个结果",
     "noSearchResults": "没有符合搜索的咖啡。",
     "clearSearch": "清除搜索",
-    "clearSearchAndFilters": "清除搜索和筛选"
+    "clearSearchAndFilters": "清除搜索和筛选",
+    "tastePickerLabel": "选择你的冲煮方式",
+    "allTab": "全部（按风味）",
+    "phinEspresso": {
+      "title": "滴漏壶 & 意式浓缩风味",
+      "badge": "推荐：拼配豆",
+      "description": "醇厚均衡的拼配咖啡，专为越南滴漏壶与意式浓缩咖啡机打造。",
+      "subPills": {
+        "phin": "滴漏壶",
+        "espresso": "意式浓缩"
+      }
+    },
+    "pouroverColdbrew": {
+      "title": "手冲 & 冷萃风味",
+      "badge": "推荐：单一产区",
+      "description": "风味清晰明亮的单一产区咖啡，专为手冲与冷萃甄选。",
+      "subPills": {
+        "pourover": "手冲",
+        "coldbrew": "冷萃"
+      }
+    },
+    "otherSection": {
+      "title": "纯罗布斯塔 & 咖啡果皮茶",
+      "description": "献给钟爱浓郁纯正越南罗布斯塔或清爽卡斯卡拉果皮茶的咖啡爱好者。"
+    },
+    "originsLabel": "按产区快速筛选",
+    "quickOrder": "快速下单",
+    "buyNow": "立即购买",
+    "addToBagShort": "加入购物袋",
+    "viewAllSection": "仅看此分组 →",
+    "inStockCount": "{} 款现货可发"
   },
   "productDetail": {
     "stockLeft": "仅剩 {} 包",
@@ -354,7 +429,15 @@
     "optionsLoadError": "无法加载包装规格价格。",
     "optionsUnavailable": "暂无可选规格，请查看商品详情。",
     "chooseOptions": "选择规格",
-    "optionsLoading": "正在加载价格…"
+    "optionsLoading": "正在加载价格…",
+    "buyNow": "立即购买",
+    "preselectedForBrew": "已为 {brew} 预选烘焙与研磨——可随时调整。",
+    "brewPresetLabels": {
+      "phin": "滴漏壶",
+      "espresso": "意式浓缩",
+      "pourover": "手冲",
+      "coldbrew": "冷萃"
+    }
   },
   "roastery": {
     "hero": {

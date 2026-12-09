@@ -121,7 +121,7 @@ export function CartSidebar() {
 
   return (
     <div
-      className={`fixed inset-0 z-[200] flex items-end justify-center md:pb-6 ${
+      className={`fixed inset-0 z-[200] flex items-end justify-center overflow-hidden md:pb-6 ${
         isSidebarOpen ? "" : "pointer-events-none"
       }`}
       aria-hidden={!isSidebarOpen}
@@ -139,8 +139,8 @@ export function CartSidebar() {
         role="dialog"
         aria-modal="true"
         aria-label={t("cart.title")}
-        className={`relative flex max-h-[85dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[20px] border border-border bg-kraft shadow-lift transition-transform duration-300 ease-out md:rounded-2xl ${
-          isSidebarOpen ? "translate-y-0" : "translate-y-[calc(100%+2rem)]"
+        className={`relative flex max-h-[85dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[20px] border border-border bg-kraft shadow-lift transition-[transform,opacity] duration-300 ease-out md:rounded-2xl ${
+          isSidebarOpen ? "translate-y-0 opacity-100" : "translate-y-[calc(100%+2rem)] opacity-0"
         }`}
       >
         {/* Drag-affordance only — this sheet is closed with the button,

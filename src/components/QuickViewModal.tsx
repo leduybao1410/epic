@@ -5,6 +5,7 @@ import { hasCoffeePreparationOptions } from "@/lib/product-preparation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ReliableImage } from "@/components/ReliableImage";
 import type { Bean, GrindType, PackVariation, RoastType } from "@/lib/data";
 import { DEFAULT_GRIND, DEFAULT_ROASTING, GRIND_OPTIONS, ROASTING_OPTIONS, defaultPackVariation, wholesaleTierUnitPrice } from "@/lib/data";
@@ -18,10 +19,17 @@ import { localizedProductCopy } from "@/lib/product-copy";
 import { fetchProductVariations } from "@/lib/product-variations-client";
 import { formatWeight, getPurchaseSummary, resolveProductType } from "@/lib/product-purchase-model";
 import { setUiOverlayActive } from "@/lib/ui-overlays";
+import { BREW_PARAM, BREW_PRESET_DEFAULTS, type BrewPreset } from "@/lib/coffee-recommendations";
 
 const subscribeToNothing = () => () => {};
 const getClientPortalReady = () => true;
 const getServerPortalReady = () => false;
+
+function resolveBrewDefaults(defaultBrew?: BrewPreset | null): { grind: GrindType; roasting: RoastType } {
+  return defaultBrew
+    ? BREW_PRESET_DEFAULTS[defaultBrew]
+    : { grind: DEFAULT_GRIND, roasting: DEFAULT_ROASTING };
+}
 
 /**
  * Quick view purchase modal — opened by touch or click from a product card.
@@ -43,19 +51,24 @@ export function QuickViewModal({
   open,
   onClose,
   listName = "homepage",
+  defaultBrew = null,
 }: {
   bean: Bean;
   open: boolean;
   onClose: () => void;
   /** GA4 item_list_name — which homepage section this modal was opened from. */
   listName?: string;
+  /** Optional brew preset used to pre-select roast & grind when opening. */
+  defaultBrew?: BrewPreset | null;
 }) {
   const { addToBag } = useCart();
+  const router = useRouter();
   const { t, locale, translations } = useI18n();
   const copy = localizedProductCopy(bean, translations, t, locale);
   const localizedPath = useLocalizedPath();
-  const [grind, setGrind] = useState<GrindType>(DEFAULT_GRIND);
-  const [roasting, setRoasting] = useState<RoastType>(DEFAULT_ROASTING);
+  const initialPrep = resolveBrewDefaults(defaultBrew);
+  const [grind, setGrind] = useState<GrindType>(initialPrep.grind);
+  const [roasting, setRoasting] = useState<RoastType>(initialPrep.roasting);
   const [quantity, setQuantity] = useState(1);
   const [loadedVariations, setLoadedVariations] = useState<PackVariation[]>(bean.variations);
   const [selectedVariationId, setSelectedVariationId] = useState<number | null>(
@@ -79,14 +92,27 @@ export function QuickViewModal({
   const trackedSessionRef = useRef(0);
   const productType = resolveProductType(bean.productType, bean.variations.length);
   const [lastBeanId, setLastBeanId] = useState(bean.id);
-  if (bean.id !== lastBeanId) {
-    setLastBeanId(bean.id);
-    setSelectedImage(0);
-    setZoomOpen(false);
-    setQuantity(1);
-    setLoadedVariations(bean.variations);
-    setSelectedVariationId(defaultPackVariation(bean.variations)?.variationId ?? null);
-    setVariationStatus(bean.variations.length > 0 ? "ready" : "idle");
+  const [lastOpen, setLastOpen] = useState(open);
+  const beanChanged = bean.id !== lastBeanId;
+  const justOpened = open && !lastOpen;
+  if (beanChanged || open !== lastOpen) {
+    if (beanChanged) {
+      setLastBeanId(bean.id);
+      setSelectedImage(0);
+      setZoomOpen(false);
+      setQuantity(1);
+      setLoadedVariations(bean.variations);
+      setSelectedVariationId(defaultPackVariation(bean.variations)?.variationId ?? null);
+      setVariationStatus(bean.variations.length > 0 ? "ready" : "idle");
+    }
+    if (open !== lastOpen) {
+      setLastOpen(open);
+    }
+    if (beanChanged || justOpened) {
+      const nextPrep = resolveBrewDefaults(defaultBrew);
+      setGrind(nextPrep.grind);
+      setRoasting(nextPrep.roasting);
+    }
   }
   const sortedVariations = useMemo(
     () => [...loadedVariations].sort((a, b) => a.weightGrams - b.weightGrams),
@@ -186,18 +212,31 @@ export function QuickViewModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose, zoomOpen]);
 
-  function handleAdd() {
-    if (!bean.inStock || (productType === "unknown") ||
-      (productType === "variable" && (!selectedVariation || !selectedVariation.inStock))) return;
-    trackUxClick("add_to_cart", "quick_view", locale);
+  function commitToBag(openSidebar: boolean) {
     if (productType === "variable" && selectedVariation) {
-      addToBag(bean, effectiveQuantity, grind, roasting, selectedVariation);
+      addToBag(bean, effectiveQuantity, grind, roasting, selectedVariation, { openSidebar });
     } else {
-      addToBag(bean, quantity, grind, roasting);
+      addToBag(bean, quantity, grind, roasting, null, { openSidebar });
     }
+  }
+
+  function handleBuyNow() {
+    if (!canAdd) return;
+    trackUxClick("add_to_cart", "quick_view", locale);
+    commitToBag(false);
+    setZoomOpen(false);
+    onClose();
+    router.push(localizedPath("/checkout"));
+  }
+
+  function handleAdd() {
+    if (!canAdd) return;
+    trackUxClick("add_to_cart", "quick_view", locale);
+    commitToBag(true);
     // addToBag opens the bag sheet, which sits below this dialog (z-200 vs
     // z-210) — close the quick view so the sheet is what the customer sees
     // confirming the add, instead of two stacked modals.
+    setZoomOpen(false);
     onClose();
   }
 
@@ -219,9 +258,12 @@ export function QuickViewModal({
   const variationsLoading = open && productType === "variable" && variationStatus === "idle";
   const canAdd = productType !== "unknown" &&
     (productType !== "variable" || variationStatus === "ready") && purchaseSummary.canAdd;
-  const addLabel = !canAdd
+  const buyNowLabel = !canAdd
     ? t("coffee.outOfStock")
-    : `${t("productDetail.addToBag", "Add to bag")} — ${totalPrice}`;
+    : `${t("productDetail.buyNow", "Buy now")} — ${totalPrice}`;
+  const detailPath = defaultBrew
+    ? `${localizedPath(`/coffee/${bean.slug}`)}?${BREW_PARAM}=${encodeURIComponent(defaultBrew)}`
+    : localizedPath(`/coffee/${bean.slug}`);
 
   // Product cards can live inside `content-visibility: auto` sections, which
   // create a containing block for fixed descendants. Render both dialogs at
@@ -248,7 +290,7 @@ export function QuickViewModal({
         role="dialog"
         aria-modal="true"
         aria-label={copy.name}
-        className={`relative flex max-h-[calc(100dvh-2rem)] w-full max-w-[560px] flex-col gap-6 overflow-y-auto overscroll-contain rounded-2xl bg-kraft p-6 shadow-2xl transition-all duration-300 ease-out sm:flex-row sm:max-w-[760px] sm:p-7 ${
+        className={`relative flex max-h-[calc(100dvh-2rem)] w-full max-w-[560px] flex-col gap-5 overflow-y-auto overscroll-contain rounded-2xl bg-kraft px-6 pt-6 pb-0 shadow-2xl transition-all duration-300 ease-out sm:flex-row sm:max-w-[820px] sm:gap-6 sm:px-7 sm:pt-7 sm:pb-0 ${
           open ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-95 opacity-0"
         }`}
       >
@@ -274,7 +316,7 @@ export function QuickViewModal({
           </svg>
         </button>
 
-        <div className="w-full shrink-0 self-start sm:w-[400px]">
+        <div className="w-full shrink-0 self-start sm:w-[360px] sm:pb-7">
           <div
             className={`relative aspect-square w-full overflow-hidden rounded-xl font-mono text-[12px] text-muted ${
               activeImage ? "" : "flex items-center justify-center bg-alt"
@@ -287,7 +329,7 @@ export function QuickViewModal({
                   src={activeImage}
                   alt={copy.name}
                   fill
-                  sizes="(max-width: 640px) 100vw, 400px"
+                  sizes="(max-width: 640px) 100vw, 360px"
                   className="object-cover"
                 />
                 <button
@@ -339,10 +381,10 @@ export function QuickViewModal({
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="font-mono text-[11px] tracking-[0.12em] text-orange-dark">
+          <div className="pr-10 font-mono text-[11px] tracking-[0.12em] text-orange-dark">
             {bean.origin}
           </div>
-          <div className="mt-1 font-display text-[26px] leading-tight">{copy.name}</div>
+          <div className="mt-1 pr-8 font-display text-[25px] leading-tight">{copy.name}</div>
           <div className="mt-1 flex items-baseline gap-2 font-mono text-[15px]">
             <span>{formatVnd(purchaseSummary.unitPrice)}</span>
             {originalPrice && (
@@ -354,76 +396,26 @@ export function QuickViewModal({
               </>
             )}
           </div>
-          <div className="mt-2 text-[13px] leading-[1.5] text-body-muted">
+          <div className="mt-1.5 text-[13px] leading-[1.45] text-body-muted">
             {copy.notes}
           </div>
 
-          {hasCoffeePreparationOptions(bean) && <><div className="mt-4">
-            <div className="mb-2 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
-              {t("productDetail.grindLabel", "Grind")}
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {GRIND_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setGrind(opt.value)}
-                  disabled={!bean.inStock}
-                  aria-pressed={grind === opt.value}
-                  className={`min-h-11 cursor-pointer rounded-full border px-4 py-2 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                    grind === opt.value
-                      ? "border-ink bg-ink text-kraft"
-                      : "border-border-strong text-ink hover:border-ink"
-                  }`}
-                >
-                  {t(opt.labelKey, opt.fallback)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-3">
-            <div className="mb-2 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
-              {t("productDetail.roastingLabel", "Roasting")}
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {ROASTING_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setRoasting(opt.value)}
-                  disabled={!bean.inStock}
-                  aria-pressed={roasting === opt.value}
-                  className={`min-h-11 cursor-pointer rounded-full border px-4 py-2 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                    roasting === opt.value
-                      ? "border-ink bg-ink text-kraft"
-                      : "border-border-strong text-ink hover:border-ink"
-                  }`}
-                >
-                  {t(opt.labelKey, opt.fallback)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          </>}
-
           {productType === "variable" && (
             <div className="mt-3">
-              <div className="mb-2 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
+              <div className="mb-1.5 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
                 {t("productDetail.packLabel", "Pack size")}
               </div>
               {variationsLoading && <p role="status" className="text-[13px] text-body-muted">{t("productDetail.optionsLoading", "Loading prices…")}</p>}
               {variationStatus === "error" && (
                 <div role="alert" className="space-y-2 text-[13px] text-orange-dark">
                   <p>{t("productDetail.optionsLoadError", "Could not load pack prices.")}</p>
-                  <button type="button" onClick={() => { trackUxClick("retry_variations", "quick_view", locale); setVariationStatus("idle"); setRetryKey((key) => key + 1); }} className="min-h-11 rounded-full border border-border-strong px-4 underline">{t("checkout.retry", "Try again")}</button>
+                  <button type="button" onClick={() => { trackUxClick("retry_variations", "quick_view", locale); setVariationStatus("idle"); setRetryKey((key) => key + 1); }} className="min-h-10 rounded-full border border-border-strong px-4 underline">{t("checkout.retry", "Try again")}</button>
                 </div>
               )}
               {variationStatus === "ready" && sortedVariations.length > 0 && (
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {sortedVariations.map((variation) => (
-                    <button key={variation.variationId} type="button" onClick={() => { setSelectedVariationId(variation.variationId); const cap = variation.stockLeft; if (cap != null) setQuantity((q) => Math.min(q, Math.max(1, cap))); }} disabled={!variation.inStock} aria-pressed={selectedVariationId === variation.variationId} className={`min-h-11 cursor-pointer rounded-full border px-4 py-2 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${selectedVariationId === variation.variationId ? "border-ink bg-ink text-kraft" : "border-border-strong text-ink hover:border-ink"}`}>
+                    <button key={variation.variationId} type="button" onClick={() => { setSelectedVariationId(variation.variationId); const cap = variation.stockLeft; if (cap != null) setQuantity((q) => Math.min(q, Math.max(1, cap))); }} disabled={!variation.inStock} aria-pressed={selectedVariationId === variation.variationId} className={`min-h-10 cursor-pointer rounded-full border px-3.5 py-1.5 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${selectedVariationId === variation.variationId ? "border-ink bg-ink text-kraft" : "border-border-strong text-ink hover:border-ink"}`}>
                       {variation.weightLabel} · {formatVnd(parseVndPrice(variation.price))}
                       {!variation.inStock ? ` · ${t("coffee.outOfStock")}` : ""}
                     </button>
@@ -433,18 +425,90 @@ export function QuickViewModal({
               {variationStatus === "ready" && sortedVariations.length === 0 && <p className="text-[13px] text-body-muted">{t("productDetail.optionsUnavailable", "No pack sizes are available. View the product details for help.")}</p>}
             </div>
           )}
-          {productType === "unknown" && <p className="mt-3 text-[13px] text-body-muted">{t("productDetail.optionsUnavailable", "View the product details to confirm available options.")}</p>}
+          {productType === "unknown" && <p className="mt-2.5 text-[13px] text-body-muted">{t("productDetail.optionsUnavailable", "View the product details to confirm available options.")}</p>}
 
-          <div className="mt-3">
-            <div className="mb-2 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
+          {defaultBrew && hasCoffeePreparationOptions(bean) && (
+            <p className="mt-2.5 rounded-lg border border-border bg-alt/70 px-3 py-1.5 text-[12px] leading-[1.4] text-body">
+              {t(
+                "productDetail.preselectedForBrew",
+                "Pre-selected roast & grind for {brew} — adjust anytime.",
+              ).replace(
+                "{brew}",
+                t(`productDetail.brewPresetLabels.${defaultBrew}`, defaultBrew),
+              )}
+            </p>
+          )}
+
+          {hasCoffeePreparationOptions(bean) && <>
+            <div className="mt-2.5">
+              <div className="mb-1.5 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
+                {t("productDetail.grindLabel", "Grind")}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {GRIND_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setGrind(opt.value)}
+                    disabled={!bean.inStock}
+                    aria-pressed={grind === opt.value}
+                    className={`min-h-10 cursor-pointer rounded-full border px-3.5 py-1.5 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                      grind === opt.value
+                        ? "border-ink bg-ink text-kraft"
+                        : "border-border-strong text-ink hover:border-ink"
+                    }`}
+                  >
+                    {t(opt.labelKey, opt.fallback)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-2.5">
+              <div className="mb-1.5 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
+                {t("productDetail.roastingLabel", "Roasting")}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {ROASTING_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setRoasting(opt.value)}
+                    disabled={!bean.inStock}
+                    aria-pressed={roasting === opt.value}
+                    className={`min-h-10 cursor-pointer rounded-full border px-3.5 py-1.5 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                      roasting === opt.value
+                        ? "border-ink bg-ink text-kraft"
+                        : "border-border-strong text-ink hover:border-ink"
+                    }`}
+                  >
+                    {t(opt.labelKey, opt.fallback)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>}
+
+          <div className="mt-2.5">
+            <div className="mb-1.5 font-mono text-[11px] tracking-[0.08em] text-body-muted uppercase">
               {t("productDetail.quantityLabel", "Quantity")}
             </div>
-            <QuantityStepper value={effectiveQuantity} onChange={setQuantity} max={maxQuantity} />
-            <p className="mt-1 text-[12px] text-body-muted">
-              {productType === "variable" && selectedVariation
-                ? `${selectedVariation.weightLabel} × ${effectiveQuantity} · ${formatWeight(purchaseSummary.weightGrams)}`
-                : `${formatWeight(bean.weightGrams)} × ${quantity} · ${formatWeight(purchaseSummary.weightGrams)}`}
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <QuantityStepper
+                value={effectiveQuantity}
+                onChange={setQuantity}
+                max={maxQuantity}
+                mode="retail"
+                decreaseLabel={t("productDetail.decrement", "Decrease quantity")}
+                increaseLabel={t("productDetail.increment", "Increase quantity")}
+                quantityLabel={t("productDetail.quantityLabel", "Quantity")}
+              />
+              <p className="text-[12px] text-body-muted">
+                {productType === "variable" && selectedVariation
+                  ? `${selectedVariation.weightLabel} × ${effectiveQuantity} · ${formatWeight(purchaseSummary.weightGrams)}`
+                  : `${formatWeight(bean.weightGrams)} × ${quantity} · ${formatWeight(purchaseSummary.weightGrams)}`}
+              </p>
+            </div>
             {maxQuantity < 999 && (
               <p className="mt-1 font-mono text-[11px] text-body-muted">
                 {t("productDetail.stockLeft", "Only {} packs left").replace("{}", String(maxQuantity))}
@@ -452,23 +516,36 @@ export function QuickViewModal({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={handleAdd}
-            disabled={!canAdd}
-            aria-live="polite"
-            className="mt-5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-orange px-6 py-[13px] text-[13px] tracking-[0.08em] text-white uppercase transition-all duration-200 hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:bg-alt disabled:text-body-muted"
-          >
-            {addLabel}
-          </button>
+          <div className="sticky bottom-0 -mx-1 mt-4 border-t border-border bg-kraft px-1 pt-3 pb-6 sm:pb-7">
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={handleBuyNow}
+                disabled={!canAdd}
+                aria-live="polite"
+                className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-orange px-6 py-2.5 text-[13px] font-medium tracking-[0.08em] text-white uppercase transition-all duration-200 hover:bg-orange-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-alt disabled:text-body-muted"
+              >
+                {buyNowLabel}
+              </button>
+              {canAdd && (
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-ink bg-transparent px-6 py-2 text-[12px] font-medium tracking-[0.08em] text-ink uppercase transition-colors duration-200 hover:bg-ink hover:text-kraft active:scale-[0.98]"
+                >
+                  {t("coffee.addToBagShort", "Add to bag")}
+                </button>
+              )}
+            </div>
 
-          <Link
-            href={localizedPath(`/coffee/${bean.slug}`)}
-            onClick={onClose}
-            className="mt-3 self-start text-[12px] tracking-[0.06em] text-orange-dark uppercase hover:text-ink"
-          >
-            {t("coffee.viewFullDetails", "View full details →")}
-          </Link>
+            <Link
+              href={detailPath}
+              onClick={onClose}
+              className="mt-2.5 inline-block text-[12px] tracking-[0.06em] text-orange-dark uppercase hover:text-ink"
+            >
+              {t("coffee.viewFullDetails", "View full details →")}
+            </Link>
+          </div>
         </div>
       </div>
 

@@ -9,33 +9,52 @@ import { useLocalizedPath } from "@/hooks/useLocalizedPath";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import { beanToGaItem, trackSelectItem, trackUxClick } from "@/lib/analytics";
 import { localizedProductCopy } from "@/lib/product-copy";
+import { fetchProductVariations } from "@/lib/product-variations-client";
+import { BREW_PARAM, type BrewPreset } from "@/lib/coffee-recommendations";
 
 export function HomeProductCard({
   bean,
   showBestSellerBadge = false,
   listName = "homepage",
   clampTitle = false,
+  recommendedBrew = null,
 }: {
   bean: Bean;
   showBestSellerBadge?: boolean;
   listName?: string;
   /** Limit the product name to two lines with an ellipsis (event rails). */
   clampTitle?: boolean;
+  /** Optional brew preset from the active recommendation context. */
+  recommendedBrew?: BrewPreset | null;
 }) {
   const { t, locale, translations } = useI18n();
   const copy = localizedProductCopy(bean, translations, t, locale);
   const localizedPath = useLocalizedPath();
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const quickViewTriggerRef = useRef<HTMLButtonElement>(null);
-  const productPath = localizedPath(`/coffee/${bean.slug}`);
+  const baseProductPath = localizedPath(`/coffee/${bean.slug}`);
+  const productPath = recommendedBrew
+    ? `${baseProductPath}?${BREW_PARAM}=${encodeURIComponent(recommendedBrew)}`
+    : baseProductPath;
+
+  function prefetchVariations() {
+    if (bean.inStock && bean.productType === "variable" && bean.variations.length === 0) {
+      void fetchProductVariations(bean.id).catch(() => {});
+    }
+  }
 
   function openQuickView() {
+    prefetchVariations();
     trackUxClick("quick_view", "home_product_card", locale);
     setQuickViewOpen(true);
   }
 
   return (
-    <article className="group flex h-full flex-col">
+    <article
+      className="group flex h-full flex-col"
+      onMouseEnter={prefetchVariations}
+      onFocus={prefetchVariations}
+    >
       <div className="relative">
         <Link
           href={productPath}
@@ -56,15 +75,6 @@ export function HomeProductCard({
           {showBestSellerBadge && <span className="absolute top-3 left-3 z-10 rounded-full bg-orange px-[9px] py-1 text-[10px] tracking-[0.1em] text-white uppercase">{t("coffee.bestSeller")}</span>}
           {!bean.inStock && <span className="absolute top-3 right-3 rounded-full bg-ink px-[9px] py-1 text-[10px] tracking-[0.1em] text-kraft uppercase">{t("coffee.outOfStock")}</span>}
         </Link>
-        <button
-          ref={quickViewTriggerRef}
-          type="button"
-          onClick={openQuickView}
-          disabled={!bean.inStock}
-          className="absolute right-3 bottom-3 left-3 min-h-11 cursor-pointer rounded-full bg-kraft/95 px-4 py-2 font-mono text-[11px] tracking-[0.08em] text-ink uppercase shadow-soft transition-opacity hover:bg-white disabled:cursor-not-allowed disabled:opacity-60 sm:left-auto sm:min-w-11"
-        >
-          {t("coffee.quickView", "Choose options")}
-        </button>
       </div>
       <Link href={productPath} onClick={() => trackSelectItem(beanToGaItem(bean), listName)} className="mt-4 flex flex-1 flex-col">
         <span className="font-mono text-[11px] tracking-[0.12em] text-orange-dark">{bean.origin}</span>
@@ -75,12 +85,35 @@ export function HomeProductCard({
           {copy.name}
         </span>
         <span className="mb-3 text-[14px] text-body-muted">{copy.notes}</span>
-        <span className="mt-auto border-t border-border pt-3 font-mono text-[15px]">{bean.price}</span>
       </Link>
-      <QuickViewModal bean={bean} open={quickViewOpen} onClose={() => {
-        setQuickViewOpen(false);
-        requestAnimationFrame(() => quickViewTriggerRef.current?.focus());
-      }} listName={listName} />
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+        <span className="font-mono text-[15px] tabular-nums text-ink">{bean.price}</span>
+        <button
+          ref={quickViewTriggerRef}
+          type="button"
+          onClick={openQuickView}
+          onFocus={prefetchVariations}
+          disabled={!bean.inStock}
+          aria-label={
+            bean.inStock
+              ? `${t("coffee.quickOrder", "Quick order")} — ${copy.name}`
+              : `${copy.name} — ${t("coffee.outOfStock")}`
+          }
+          className="min-h-11 shrink-0 cursor-pointer rounded-full bg-orange px-4 py-2 font-sans text-[11px] font-medium tracking-[0.08em] text-white uppercase transition-colors duration-200 hover:bg-orange-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-alt disabled:text-body-muted"
+        >
+          {bean.inStock ? t("coffee.quickOrder", "Quick order") : t("coffee.outOfStock")}
+        </button>
+      </div>
+      <QuickViewModal
+        bean={bean}
+        open={quickViewOpen}
+        onClose={() => {
+          setQuickViewOpen(false);
+          requestAnimationFrame(() => quickViewTriggerRef.current?.focus());
+        }}
+        listName={listName}
+        defaultBrew={recommendedBrew}
+      />
     </article>
   );
 }

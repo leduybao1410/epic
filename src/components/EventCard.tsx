@@ -27,9 +27,11 @@ export function EventCard({
       ? `${event.stats.remaining}/${event.capacity} ${t(dict, "events.seats.remaining")}`
       : `${t(dict, "events.seats.full")} · ${event.stats?.waitlisted ?? 0} ${t(dict, "events.seats.waitlist")}`;
 
+  const isEnded = event.state === "ended";
+
   return (
     <Link href={localizePath(`/events/${event.slug}`, lang)} className="group block">
-      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-alt font-mono text-[12px] text-muted">
+      <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-alt font-sans text-[13px] text-muted">
         {event.cover_url ? (
           <CmsImage
             src={event.cover_url}
@@ -40,16 +42,25 @@ export function EventCard({
         ) : (
           <span>[ {event.title} ]</span>
         )}
-        <span className="absolute top-3 left-3 rounded-full border border-kraft/60 bg-kraft/90 px-[9px] py-1 text-[10px] tracking-[0.1em] text-ink uppercase backdrop-blur-sm">
+        <span
+          className={`absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[12px] leading-none font-semibold shadow-soft ${
+            isEnded
+              ? "border border-kraft/25 bg-ink/82 text-kraft/90 backdrop-blur-sm"
+              : "bg-orange text-white"
+          }`}
+        >
+          {!isEnded && (
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/95" />
+          )}
           {t(dict, `events.state.${event.state}`)}
         </span>
       </div>
-      <div className="mt-4 font-mono text-[11px] tracking-[0.12em] text-orange-dark">{schedule}</div>
+      <div className="mt-4 font-sans text-[13px] font-medium tabular-nums text-orange-dark">{schedule}</div>
       <div className="mt-1 mb-1.5 font-display text-[24px] leading-[1.15] transition-colors group-hover:text-orange">
         {event.title}
       </div>
-      <div className="mb-3 min-h-[42px] text-[14px] leading-[1.5] text-body-muted">{event.summary}</div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tracking-[0.08em] text-muted">
+      <div className="mb-3 min-h-[42px] text-[14px] leading-[1.55] text-body-muted">{event.summary}</div>
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-sans text-[13px] tabular-nums text-body-muted">
         {event.location_name && <span>{event.location_name}</span>}
         <span>·</span>
         <span>{seatText}</span>

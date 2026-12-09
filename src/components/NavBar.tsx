@@ -166,7 +166,7 @@ export function NavBar() {
             <LuPackageSearch size={16} strokeWidth={1.5} />
             <span className="hidden 2xl:inline">{t("nav.trackOrder")}</span>
           </Link>
-          <Link href={localizedPath("/coffee")} className="btn btn-outline btn-sm">
+          <Link href={localizedPath("/coffee")} className="btn btn-primary btn-sm">
             {t("nav.shopBtn")}
           </Link>
           <AccountButton />
@@ -382,7 +382,7 @@ export function NavBar() {
             <Link
               href={localizedPath("/coffee")}
               onClick={closeMenu}
-              className="btn btn-outline btn-md"
+              className="btn btn-primary btn-md"
             >
               {t("nav.shopBtn")}
             </Link>

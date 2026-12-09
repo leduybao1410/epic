@@ -83,13 +83,15 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "From green bean to your cup · Since 2014",
-      "titleLine1": "Doing better,",
-      "titleLine2": "each day.",
-      "body": "A specialty coffee roastery in Saigon, our café at 49 Ngô Thời Nhiệm in District 3, and coffee and roasting services for cafés and brands across Vietnam.",
-      "ctaShop": "Explore our coffee",
+      "eyebrow": "Specialty roasted coffee · Vietnam & the world · Since 2014",
+      "titleLine1": "Specialty roasted coffee,",
+      "titleLine2": "from Vietnam to the world.",
+      "body": "Freshly roasted beans from Vietnam's highlands to Brazil, Ethiopia, Kenya, and Colombia — roasted and ground to order for phin, espresso, pour over, or cold brew, shipped nationwide.",
+      "ctaShop": "Pick by taste",
       "ctaVisit": "Visit the café",
-      "ctaTrack": "Track order"
+      "ctaTrack": "Track order",
+      "ctaExploreAll": "Shop all coffee",
+      "originsLabel": "Featured origins"
     },
     "intro": {
       "eyebrow": "Farm · Roastery · Cup",
@@ -111,12 +113,25 @@
       "body": "A quick look at the bar — same pour over, phin, and cold brew you can order at the café or shop right here."
     },
     "brewShowcase": {
-      "title": "Shop by how you brew",
+      "title": "How do you brew at home?",
       "viewAll": "View all coffee →",
-      "body": "Pour over, phin, or cold brew — pick how you make coffee at home and we'll point you to the beans suited for it.",
+      "body": "Pick your brew style in one tap — EPIC recommends the right beans and pre-selects your roast & grind so you can order without second-guessing.",
       "pourOver": "Pour Over",
       "phin": "Phin",
-      "coldBrew": "Cold Brew"
+      "coldBrew": "Cold Brew",
+      "eyebrow": "Recommended by brew style",
+      "phinEspresso": {
+        "title": "Phin & Espresso",
+        "badge": "Recommended: Blends",
+        "description": "Bold flavor, syrupy body, and a sweet finish — crafted for traditional phin, milk coffee, and espresso machines.",
+        "ctaAll": "Shop all Blends →"
+      },
+      "pouroverColdbrew": {
+        "title": "Pour Over & Cold Brew",
+        "badge": "Recommended: Single Origin",
+        "description": "Clean, bright fruit and floral clarity — curated single-origin Arabica, Gesha, and Heirloom lots.",
+        "ctaAll": "Shop all Single Origins →"
+      }
     },
     "news": {
       "title": "Latest from the journal",
@@ -178,12 +193,42 @@
       "thumb1Alt": "Picker carrying a basket of ripe cherries",
       "thumb2Alt": "Hand-sorting green beans on a bamboo tray",
       "thumb3Alt": "Sunrise over the drying greenhouses at the farm"
+    },
+    "origins": {
+      "eyebrow": "Traceable origins",
+      "title": "From Vietnam's highlands to the world's finest origins",
+      "body": "Every harvest, we curate standout lots from Bảo Lộc and Lâm Đồng alongside celebrated growing regions worldwide — roasted fresh to order in Saigon.",
+      "viewAll": "Shop all coffee →",
+      "countLabel": "{} coffees",
+      "exploreOrigin": "Explore",
+      "countries": {
+        "Vietnam": {
+          "name": "Vietnam",
+          "note": "Rich body, sweet finish · Bảo Lộc & Lâm Đồng"
+        },
+        "Brazil": {
+          "name": "Brazil",
+          "note": "Balanced, chocolate & roasted nuts"
+        },
+        "Ethiopia": {
+          "name": "Ethiopia",
+          "note": "Jasmine florals, citrus & ripe fruit"
+        },
+        "Kenya": {
+          "name": "Kenya",
+          "note": "Bright acidity, berries & ripe plum"
+        },
+        "Colombia": {
+          "name": "Colombia",
+          "note": "Clean sweetness, peach, lychee & delicate florals"
+        }
+      }
     }
   },
   "coffee": {
     "eyebrow": "Shop · Whole bean & ground",
-    "title": "Our coffee",
-    "body": "Explore our in-house roasted coffees — from everyday Robusta Natural to single origins and house blends. Roasted to order, shipped across Việt Nam.",
+    "title": "Find coffee for your brew",
+    "body": "Freshly roasted beans from Vietnam to Brazil, Ethiopia, Kenya, and Colombia. Pick your brew style for tailored picks and fast ordering.",
     "filters": {
       "All": "All",
       "SINGLE ORIGIN": "Single Origin",
@@ -213,7 +258,37 @@
     "searchResultCount": "{} results for “{q}”",
     "noSearchResults": "No coffees match your search.",
     "clearSearch": "Clear search",
-    "clearSearchAndFilters": "Clear search and filters"
+    "clearSearchAndFilters": "Clear search and filters",
+    "tastePickerLabel": "Choose your brew style",
+    "allTab": "All (by taste)",
+    "phinEspresso": {
+      "title": "Phin & Espresso",
+      "badge": "Recommended: Blends",
+      "description": "Rich, balanced blends crafted for traditional Vietnamese phin and espresso machines.",
+      "subPills": {
+        "phin": "Phin filter",
+        "espresso": "Espresso machine"
+      }
+    },
+    "pouroverColdbrew": {
+      "title": "Pour Over & Cold Brew",
+      "badge": "Recommended: Single Origin",
+      "description": "Vibrant single-origin lots with clean flavor clarity for Pour Over and Cold Brew.",
+      "subPills": {
+        "pourover": "Pour Over",
+        "coldbrew": "Cold Brew"
+      }
+    },
+    "otherSection": {
+      "title": "Pure Robusta & Cascara Tea",
+      "description": "For fans of bold Vietnamese single-origin Robusta or refreshing Cascara coffee cherry tea."
+    },
+    "originsLabel": "Shop by origin",
+    "quickOrder": "Quick order",
+    "buyNow": "Buy now",
+    "addToBagShort": "Add to bag",
+    "viewAllSection": "Filter this group →",
+    "inStockCount": "{} ready to ship"
   },
   "productDetail": {
     "stockLeft": "Only {} packs left",
@@ -311,7 +386,15 @@
     "optionsLoadError": "Could not load pack prices.",
     "optionsUnavailable": "No pack sizes are available. View the product details for help.",
     "chooseOptions": "Choose options",
-    "optionsLoading": "Loading prices…"
+    "optionsLoading": "Loading prices…",
+    "buyNow": "Buy now",
+    "preselectedForBrew": "Pre-selected roast & grind for {brew} — adjust anytime.",
+    "brewPresetLabels": {
+      "phin": "Phin",
+      "espresso": "Espresso",
+      "pourover": "Pour Over",
+      "coldbrew": "Cold Brew"
+    }
   },
   "notFound": {
     "eyebrow": "404",

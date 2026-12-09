@@ -22,6 +22,7 @@ import { ProductPurchase } from "@/components/ProductPurchase";
 import { ProductReviews } from "@/components/ProductReviews";
 import { ProductDescription } from "@/components/ProductDescription";
 import { isCoffeeMonthCampaignActive } from "@/lib/coffee-month-campaign";
+import { BREW_PARAM, parseBrewPreset } from "@/lib/coffee-recommendations";
 
 const loadBean = cache(async (slug: string): Promise<{ bean: Bean | null; loadError: boolean }> => {
   try {
@@ -261,6 +262,7 @@ export default async function ProductDetailPage({
   // (loadBean is a `cache: "no-store"` catalogue fetch). An unknown or
   // sold-out size resolves to null, so the page simply keeps its default.
   const requestedPack = packVariationFromSizeParam(bean?.variations ?? [], search[PACK_SIZE_PARAM]);
+  const initialBrew = parseBrewPreset(search[BREW_PARAM]);
 
   return (
     <div>
@@ -363,6 +365,7 @@ export default async function ProductDetailPage({
                   bean={bean}
                   productName={copy?.name ?? bean.name}
                   initialVariationId={requestedPack?.variationId ?? null}
+                  initialBrew={initialBrew}
                 />
               </div>
 

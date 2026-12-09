@@ -83,13 +83,15 @@
   },
   "home": {
     "hero": {
-      "eyebrow": "Từ hạt xanh đến tách cà phê của bạn · Từ năm 2014",
-      "titleLine1": "Mỗi ngày,",
-      "titleLine2": "một điều tốt hơn.",
-      "body": "EPIC rang cà phê đặc sản tại Sài Gòn, phục vụ tại quán ở 49 Ngô Thời Nhiệm, Quận 3, đồng thời cung cấp cà phê và dịch vụ rang cho quán cùng thương hiệu trên toàn Việt Nam.",
-      "ctaShop": "Khám phá cà phê",
+      "eyebrow": "Cà phê rang đặc sản · Việt Nam & Thế giới · Từ 2014",
+      "titleLine1": "Cà phê rang đặc sản",
+      "titleLine2": "từ Việt Nam đến thế giới.",
+      "body": "Hạt cà phê rang mới mỗi tuần từ cao nguyên Việt Nam đến Brazil, Ethiopia, Kenya và Colombia — rang & xay chuẩn gu pha phin, pha máy espresso, pour over hay cold brew, giao nhanh toàn quốc.",
+      "ctaShop": "Chọn theo gu uống",
       "ctaVisit": "Ghé thăm quán",
-      "ctaTrack": "Tra cứu đơn hàng"
+      "ctaTrack": "Tra cứu đơn hàng",
+      "ctaExploreAll": "Xem tất cả cà phê",
+      "originsLabel": "Vùng trồng nổi bật"
     },
     "intro": {
       "eyebrow": "Nông trại · Xưởng rang · Tách cà phê",
@@ -111,12 +113,25 @@
       "body": "Một góc nhìn nhanh tại quầy — cùng loại pour over, phin, và cold brew bạn có thể gọi tại quán hoặc mua ngay tại đây."
     },
     "brewShowcase": {
-      "title": "Chọn theo cách bạn pha",
+      "title": "Bạn thường pha cà phê kiểu nào?",
       "viewAll": "Xem tất cả cà phê →",
-      "body": "Pour over, phin, hay cold brew — chọn cách bạn pha cà phê tại nhà, chúng tôi sẽ gợi ý loại hạt phù hợp.",
+      "body": "Chọn đúng gu pha trong 1 chạm — EPIC gợi ý sẵn dòng hạt phù hợp, chọn sẵn kiểu rang & xay để bạn đặt ngay không cần đắn đo.",
       "pourOver": "Pour Over",
       "phin": "Phin",
-      "coldBrew": "Cold Brew"
+      "coldBrew": "Cold Brew",
+      "eyebrow": "Đề xuất theo gu uống",
+      "phinEspresso": {
+        "title": "Gu Pha Phin & Pha Máy",
+        "badge": "Đề xuất: Blend",
+        "description": "Đậm vị, body dày, hậu ngọt — hợp pha phin truyền thống, cà phê sữa và pha máy espresso.",
+        "ctaAll": "Xem tất cả dòng Blend →"
+      },
+      "pouroverColdbrew": {
+        "title": "Gu Pour Over & Cold Brew",
+        "badge": "Đề xuất: Single Origin",
+        "description": "Thanh sạch, sáng hương hoa quả — tuyển chọn các lô đơn vùng Arabica, Gesha, Heirloom.",
+        "ctaAll": "Xem tất cả Single Origin →"
+      }
     },
     "news": {
       "title": "Mới nhất từ nhật ký",
@@ -178,12 +193,42 @@
       "thumb1Alt": "Người hái mang rổ trái cà phê chín",
       "thumb2Alt": "Nhặt tay hạt cà phê nhân trên nong tre",
       "thumb3Alt": "Bình minh trên những nhà kính phơi cà phê tại nông trại"
+    },
+    "origins": {
+      "eyebrow": "Nguồn gốc minh bạch",
+      "title": "Từ cao nguyên Việt Nam đến các vùng trồng thế giới",
+      "body": "Mỗi mùa vụ, chúng tôi tuyển chọn những lô hạt chất lượng cao từ Bảo Lộc, Lâm Đồng cùng các vùng trồng danh tiếng toàn cầu — rang tươi theo đơn tại xưởng Sài Gòn.",
+      "viewAll": "Xem tất cả cà phê →",
+      "countLabel": "{} dòng cà phê",
+      "exploreOrigin": "Xem cà phê",
+      "countries": {
+        "Vietnam": {
+          "name": "Việt Nam",
+          "note": "Đậm đà, ngọt hậu · Bảo Lộc & Lâm Đồng"
+        },
+        "Brazil": {
+          "name": "Brazil",
+          "note": "Cân bằng, chocolate & hạt rang"
+        },
+        "Ethiopia": {
+          "name": "Ethiopia",
+          "note": "Hương hoa nhài, cam chanh & trái cây chín"
+        },
+        "Kenya": {
+          "name": "Kenya",
+          "note": "Chua thanh sống động, quả mọng & mận chín"
+        },
+        "Colombia": {
+          "name": "Colombia",
+          "note": "Ngọt thanh, đào, vải & hương hoa tinh tế"
+        }
+      }
     }
   },
   "coffee": {
     "eyebrow": "Cửa hàng · Nguyên hạt & xay sẵn",
-    "title": "Cà phê của chúng tôi",
-    "body": "Khám phá cà phê EPIC tự rang — từ Robusta Natural dùng hằng ngày đến single origin và blend đặc trưng. Rang theo đơn, giao hàng khắp Việt Nam.",
+    "title": "Chọn cà phê theo gu của bạn",
+    "body": "Hạt rang mới từ Việt Nam đến Brazil, Ethiopia, Kenya, Colombia. Chọn gu pha để xem ngay gợi ý chuẩn vị và đặt trong vài chạm.",
     "filters": {
       "All": "Tất cả",
       "SINGLE ORIGIN": "Single Origin",
@@ -213,7 +258,37 @@
     "searchResultCount": "{} kết quả cho “{q}”",
     "noSearchResults": "Không có sản phẩm phù hợp với từ khóa này.",
     "clearSearch": "Xóa tìm kiếm",
-    "clearSearchAndFilters": "Xóa tìm kiếm và bộ lọc"
+    "clearSearchAndFilters": "Xóa tìm kiếm và bộ lọc",
+    "tastePickerLabel": "Chọn gu pha của bạn",
+    "allTab": "Tất cả (theo gu)",
+    "phinEspresso": {
+      "title": "Gu Pha Phin & Pha Máy",
+      "badge": "Đề xuất: Blend",
+      "description": "Dòng cà phê Blend đậm đà, cân bằng, tối ưu cho pha phin và máy espresso.",
+      "subPills": {
+        "phin": "Pha phin",
+        "espresso": "Pha máy (Espresso)"
+      }
+    },
+    "pouroverColdbrew": {
+      "title": "Gu Pour Over & Cold Brew",
+      "badge": "Đề xuất: Single Origin",
+      "description": "Các dòng Single Origin hương vị sáng rõ, thanh sạch cho Pour Over và Cold Brew.",
+      "subPills": {
+        "pourover": "Pour Over",
+        "coldbrew": "Cold Brew"
+      }
+    },
+    "otherSection": {
+      "title": "Robusta nguyên chất & Trà vỏ cà phê",
+      "description": "Dành cho người thích vị Robusta thuần Việt đậm mạnh hoặc trà Cascara thanh mát."
+    },
+    "originsLabel": "Chọn nhanh vùng trồng",
+    "quickOrder": "Đặt nhanh",
+    "buyNow": "Đặt ngay",
+    "addToBagShort": "Thêm vào giỏ",
+    "viewAllSection": "Xem riêng nhóm này →",
+    "inStockCount": "{} sẵn sàng giao"
   },
   "productDetail": {
     "stockLeft": "Chỉ còn {} gói",
@@ -311,7 +386,15 @@
     "optionsLoadError": "Không tải được giá các cỡ túi.",
     "optionsUnavailable": "Hiện không có cỡ túi. Xem trang chi tiết sản phẩm để biết thêm.",
     "chooseOptions": "Chọn lựa chọn",
-    "optionsLoading": "Đang tải giá…"
+    "optionsLoading": "Đang tải giá…",
+    "buyNow": "Đặt ngay",
+    "preselectedForBrew": "Đã chọn sẵn rang & xay cho {brew} — bạn có thể đổi nếu muốn.",
+    "brewPresetLabels": {
+      "phin": "Pha Phin",
+      "espresso": "Pha Máy (Espresso)",
+      "pourover": "Pour Over",
+      "coldbrew": "Cold Brew"
+    }
   },
   "notFound": {
     "eyebrow": "404",

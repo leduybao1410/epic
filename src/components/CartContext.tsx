@@ -141,6 +141,7 @@ type CartContextValue = {
     grind?: GrindType,
     roasting?: RoastType,
     variation?: CartItemVariation | null,
+    options?: { openSidebar?: boolean },
   ) => void;
   updateQuantity: (
     slug: string,
@@ -345,6 +346,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       grind: GrindType = DEFAULT_GRIND,
       roasting: RoastType = DEFAULT_ROASTING,
       variation: CartItemVariation | null = null,
+      options?: { openSidebar?: boolean },
     ) => {
       setItems((prev) => {
         const variationId = variation?.variationId ?? null;
@@ -374,7 +376,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         return [...prev, { bean, quantity, grind, roasting, variation }];
       });
       setPulse((p) => p + 1);
-      setIsSidebarOpen(true);
+      if (options?.openSidebar !== false) {
+        setIsSidebarOpen(true);
+      }
       trackAddToCart({ bean, quantity, grind, roasting, variation: variation ?? null });
     },
     [],

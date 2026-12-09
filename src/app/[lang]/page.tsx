@@ -2,9 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { LuPackageSearch } from "react-icons/lu";
-import { getFeaturedProducts, getFlashSaleProduct, getProducts } from "@/lib/products";
+import { getFlashSaleProduct, getProducts } from "@/lib/products";
 import { FLASH_SALE_SLUG, resolveFlashSaleOffer } from "@/lib/flash-sale";
 import { localizedProductCopy } from "@/lib/product-copy";
+import {
+  COUNTRY_PARAM,
+  FEATURED_ORIGINS,
+  matchesOriginCountry,
+} from "@/lib/coffee-recommendations";
 import { getRecentPosts } from "@/lib/news";
 import { getEventLists } from "@/lib/events";
 import { getTranslations, t } from "@/i18n/locales";
@@ -15,7 +20,6 @@ import { EventCard } from "@/components/EventCard";
 import { FaqSection } from "@/components/FaqSection";
 import { FlashSaleBanner } from "@/components/FlashSaleBanner";
 import { FlashSalePromotionModal } from "@/components/FlashSalePromotionModal";
-import { HomeBrewVideo } from "@/components/HomeBrewVideo";
 import { HomeStoryBand } from "@/components/HomeStoryBand";
 import { Marquee } from "@/components/Marquee";
 import { NewsCard } from "@/components/NewsCard";
@@ -38,8 +42,18 @@ export async function generateMetadata({
     title,
     description,
     alternates: buildAlternates("/", lang),
-    openGraph: buildOpenGraph({ title, description, pathname: "/", lang, image: "/assets/hero-latte.jpg" }),
-    twitter: buildTwitter({ title, description, image: "/assets/hero-latte.jpg" }),
+    openGraph: buildOpenGraph({
+      title,
+      description,
+      pathname: "/",
+      lang,
+      image: "/assets/hero-latte.jpg",
+    }),
+    twitter: buildTwitter({
+      title,
+      description,
+      image: "/assets/hero-latte.jpg",
+    }),
   };
 }
 
@@ -52,80 +66,56 @@ export default async function HomePage({
   const dict = getTranslations(lang);
   const tt = (key: string, fallback?: string) => t(dict, key, fallback);
   const path = (href: string) => localizePath(href, lang);
+
   // Live from WooCommerce/WordPress — each fetch fails soft (skips its
-  // section rather than failing the whole homepage) and all three run in
-  // parallel instead of one-after-another, since none depends on another's
-  // result. This alone cuts homepage TTFB by roughly the two slowest
-  // round-trips that used to run in series.
-  const [featuredBeans, allBeans, recentPosts, faq, eventLists, flashSaleProduct] = await Promise.all([
-    getFeaturedProducts().catch(() => []),
-    getProducts({ revalidateSeconds: 60 }).catch(() => []),
-    getRecentPosts(lang, 3).catch(() => []),
-    loadFaqCatalog(lang),
-    getEventLists(lang).catch(() => null),
-    getFlashSaleProduct(FLASH_SALE_SLUG),
-  ]);
+  // section rather than failing the whole homepage) and all run in parallel.
+  const [allBeans, recentPosts, faq, eventLists, flashSaleProduct] =
+    await Promise.all([
+      getProducts({ revalidateSeconds: 60 }).catch(() => []),
+      getRecentPosts(lang, 3).catch(() => []),
+      loadFaqCatalog(lang),
+      getEventLists(lang).catch(() => null),
+      getFlashSaleProduct(FLASH_SALE_SLUG),
+    ]);
 
   // Only renders while WooCommerce actually has the promoted sample pack on
-  // sale and in stock — see resolveFlashSaleOffer. The banner ends itself
-  // when the promoted quantity sells out.
+  // sale and in stock — see resolveFlashSaleOffer.
   const flashSaleOffer = resolveFlashSaleOffer(flashSaleProduct);
-  const flashSaleName = flashSaleProduct && flashSaleOffer
-    ? localizedProductCopy(flashSaleProduct, dict, tt, lang).name
-    : "";
+  const flashSaleName =
+    flashSaleProduct && flashSaleOffer
+      ? localizedProductCopy(flashSaleProduct, dict, tt, lang).name
+      : "";
 
   // Only the next few upcoming events: the homepage is a doorway into the
   // calendar, not the calendar itself. Past events stay on /events.
   const upcomingEvents = (eventLists?.upcoming ?? []).slice(0, 3);
 
-  // The hero's signature ticker: the origins actually in the catalog right
-  // now (data-driven, so it stays honest), or the three story words when the
-  // catalog couldn't be reached.
-  const origins = Array.from(
+  // Featured origins (Vietnam to global origins) with live counts from the catalog.
+  const originCards = FEATURED_ORIGINS.map((origin) => {
+    const name = tt(`home.origins.countries.${origin}.name`, origin);
+    const note = tt(`home.origins.countries.${origin}.note`, "");
+    const count = allBeans.filter((bean) =>
+      matchesOriginCountry(bean, origin),
+    ).length;
+    const href = path(`/coffee?${COUNTRY_PARAM}=${encodeURIComponent(origin)}`);
+    return { origin, name, note, count, href };
+  });
+
+  // Hero bottom ticker: always foregrounds Vietnam, Brazil, Ethiopia, Kenya,
+  // Colombia alongside live lot origins from the catalog.
+  const featuredTickerItems = originCards.map((item) => item.name);
+  const liveOrigins = Array.from(
     new Set(allBeans.map((b) => b.origin).filter(Boolean)),
   ).slice(0, 8);
-  const ticker =
-    origins.length >= 3
-      ? origins
-      : [
-          tt("home.intro.mosaic.farm", "Farm"),
-          tt("home.intro.mosaic.roastery", "Roastery"),
-          tt("home.intro.mosaic.cup", "Cup"),
-        ];
-
-  // The three chapters of the "farm → roastery → cup" story, shown right
-  // under the intro copy that names them. Photographs only — each chapter
-  // gets its own full band with a CTA further down the page.
-  const introMosaic = [
-    {
-      src: "/assets/farm-cherries.jpg",
-      alt: tt("home.intro.mosaic.farmAlt", "Freshly picked coffee cherries held in two hands"),
-      caption: tt("home.intro.mosaic.farm", "Farm"),
-    },
-    {
-      src: "/assets/roastery-drum-operator.jpg",
-      alt: tt("home.intro.mosaic.roasteryAlt", "Roaster working the drum at the Epic roastery"),
-      caption: tt("home.intro.mosaic.roastery", "Roastery"),
-    },
-    {
-      src: "/assets/cafe-pourover-bar.jpg",
-      alt: tt("home.intro.mosaic.cupAlt", "Pour-over drippers lined up on the café bar"),
-      caption: tt("home.intro.mosaic.cup", "Cup"),
-    },
-  ];
-
-  // Jump links in the hero. Every target is a section that is always on the
-  // page, so the quick navigation never leads to a dead anchor; the coffee
-  // entry drops out only when the live catalogue is unreachable (that section
-  // renders nothing in that case).
-  const quickNav = [
-    ...(allBeans.length > 0
-      ? [{ href: "#home-coffee-selection", label: tt("home.quickNav.coffee") }]
-      : []),
-    { href: "#home-events", label: tt("home.quickNav.events") },
-    { href: "#home-roastery", label: tt("home.quickNav.roastery") },
-    { href: "#home-farm", label: tt("home.quickNav.farm") },
-    { href: "#home-cafe", label: tt("home.quickNav.cafe") },
+  const seenTicker = new Set(featuredTickerItems.map((s) => s.toLowerCase()));
+  const ticker = [
+    ...featuredTickerItems,
+    ...liveOrigins.filter((entry) => {
+      const key = entry.toLowerCase();
+      if (seenTicker.has(key)) return false;
+      seenTicker.add(key);
+      return true;
+    }),
   ];
 
   return (
@@ -134,12 +124,14 @@ export default async function HomePage({
           thing on the page, and disappears by itself once the promoted packs
           are gone (see resolveFlashSaleOffer). */}
       {flashSaleOffer && (
-        <FlashSaleBanner offer={flashSaleOffer} productName={flashSaleName} locale={lang} />
+        <FlashSaleBanner
+          offer={flashSaleOffer}
+          productName={flashSaleName}
+          locale={lang}
+        />
       )}
 
-      {/* Same offer as a one-a-day popup. Kept on the homepage, where the
-          offer is already resolved for the banner, instead of making every
-          page in the layout pay for a WooCommerce round-trip. */}
+      {/* Same offer as a one-a-day popup. */}
       {flashSaleOffer && (
         <FlashSalePromotionModal
           offer={flashSaleOffer}
@@ -148,10 +140,10 @@ export default async function HomePage({
         />
       )}
 
-      {/* Hero — full-bleed and cinematic, with the origins ticker fused to
-          its bottom edge so the first two things a visitor sees are the
-          promise and the proof. */}
-      <section className="relative flex min-h-[88svh] flex-col justify-end overflow-hidden">
+      {/* Hero — immediate clarity on what EPIC sells (freshly roasted specialty
+          coffee from Vietnam to global origins) with the 2-gu taste selector
+          sitting directly beneath the fold. */}
+      <section className="relative flex min-h-[76svh] flex-col justify-end overflow-hidden md:min-h-[82svh]">
         <Image
           src="/assets/hero-latte.jpg"
           alt="Barista pouring latte art"
@@ -164,114 +156,166 @@ export default async function HomePage({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(26,21,18,0.4) 0%, rgba(26,21,18,0.12) 36%, rgba(26,21,18,0.88) 100%)",
+              "linear-gradient(180deg, rgba(26,21,18,0.42) 0%, rgba(26,21,18,0.16) 36%, rgba(26,21,18,0.9) 100%)",
           }}
         />
-        <div className="relative z-10 px-5 pb-12 text-kraft md:px-14 md:pb-16">
-          <div className="eyebrow text-orange-light">{tt("home.hero.eyebrow")}</div>
-          <h1 className="mt-5 max-w-[16ch] font-display text-[clamp(3.25rem,8.5vw,7.5rem)] leading-[0.94] tracking-[-0.03em] font-semibold text-balance">
-            {tt("home.hero.titleLine1")}{" "}
-            <span className="text-orange-light">{tt("home.hero.titleLine2")}</span>
+        <div className="relative z-10 px-5 pt-24 pb-10 text-kraft md:px-14 md:pb-14">
+          <div className="eyebrow text-orange-light">
+            {tt("home.hero.eyebrow")}
+          </div>
+          <h1 className="mt-4 max-w-[18ch] font-display text-[clamp(2.85rem,7.8vw,6.75rem)] leading-[0.95] tracking-[-0.03em] font-semibold text-balance">
+            {tt("home.hero.titleLine1")}
+            <span className="block text-orange-light">
+              {tt("home.hero.titleLine2")}
+            </span>
           </h1>
-          <p className="mt-5 max-w-[52ch] text-[15px] leading-[1.6] text-panel-body md:text-[17px]">
+          <p className="mt-4 max-w-[54ch] text-[15px] leading-[1.6] text-panel-body md:text-[17px]">
             {tt("home.hero.body")}
           </p>
-          <div className="mt-8 flex flex-wrap gap-[14px]">
-            <TrackedLink href="/coffee" action="browse_coffee" placement="home_hero" className="btn btn-primary btn-lg">
-              {tt("home.hero.ctaShop")}
+          <div className="mt-7 flex flex-wrap gap-3">
+            {allBeans.length > 0 ? (
+              <a
+                href="#home-coffee-selection"
+                className="btn btn-primary btn-lg"
+              >
+                {tt("home.hero.ctaShop")}
+              </a>
+            ) : (
+              <TrackedLink
+                href="/coffee"
+                action="browse_coffee"
+                placement="home_hero"
+                className="btn btn-primary btn-lg"
+              >
+                {tt("home.hero.ctaShop")}
+              </TrackedLink>
+            )}
+            <TrackedLink
+              href="/coffee"
+              action="browse_coffee"
+              placement="home_hero"
+              className="btn btn-outline-light btn-lg"
+            >
+              {tt("home.hero.ctaExploreAll", "Shop all coffee")}
             </TrackedLink>
-            <TrackedLink href="/visit" action="view_details" placement="home_hero" className="btn btn-outline-light btn-lg">
-              {tt("home.hero.ctaVisit")}
-            </TrackedLink>
-            <TrackedLink href="/track" action="view_details" placement="home_hero" className="btn btn-quiet btn-lg">
+            <TrackedLink
+              href="/track"
+              action="view_details"
+              placement="home_hero"
+              className="btn btn-quiet btn-lg"
+            >
               <LuPackageSearch size={16} strokeWidth={1.5} />
               {tt("home.hero.ctaTrack")}
             </TrackedLink>
           </div>
 
-          {/* Quick navigation — the hero's promise, turned into jump links so
-              a first-time visitor can reach the part of the page they came
-              for without scrolling through the story. */}
-          <nav aria-label={tt("home.quickNav.label")} className="mt-10 max-w-[660px]">
-            <div className="font-mono text-[11px] tracking-[0.18em] text-kraft/60 uppercase">
-              {tt("home.quickNav.label")}
+          {/* Featured Origin Pills — 1-click entry into Vietnam & global origins */}
+          <nav
+            aria-label={tt("home.hero.originsLabel", "Featured origins")}
+            className="mt-8 max-w-[680px]"
+          >
+            <div className="font-mono text-[11px] tracking-[0.18em] text-kraft/65 uppercase">
+              {tt("home.hero.originsLabel", "Featured origins")}
             </div>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {quickNav.map((item) => (
-                <li key={item.href}>
-                  <a
+            <ul className="mt-2.5 flex flex-wrap gap-2">
+              {originCards.map((item) => (
+                <li key={item.origin}>
+                  <Link
                     href={item.href}
-                    className="inline-flex items-center rounded-full border border-kraft/25 px-3.5 py-1.5 font-mono text-[11px] tracking-[0.12em] text-kraft/85 uppercase transition-colors hover:border-kraft hover:bg-kraft/10 hover:text-kraft"
+                    className="inline-flex min-h-11 items-center rounded-full border border-kraft/25 px-3.5 py-1.5 font-mono text-[11px] tracking-[0.1em] text-kraft/90 uppercase transition-colors hover:border-kraft hover:bg-kraft/12 hover:text-kraft"
                   >
-                    {item.label}
-                  </a>
+                    {item.name}
+                  </Link>
                 </li>
               ))}
             </ul>
           </nav>
         </div>
-        <div className="relative z-10 border-t border-kraft/15 bg-ink/30 backdrop-blur-sm">
+        <div className="relative z-10 border-t border-kraft/15 bg-ink/35 backdrop-blur-sm">
           <Marquee
             items={ticker}
-            className="py-4 font-mono text-[11px] tracking-[0.2em] text-kraft/85 uppercase md:text-[12px]"
+            className="py-3.5 font-mono text-[11px] tracking-[0.2em] text-kraft/85 uppercase md:text-[12px]"
             durationSeconds={48}
           />
         </div>
       </section>
 
-      <BrewMethodShowcase beans={allBeans} featuredBeans={featuredBeans} />
+      {/* Section 2 — Instant 2-Gu Taste Recommendation Selector */}
+      <BrewMethodShowcase beans={allBeans} />
 
-      {/* Manifesto — the farm → roastery → cup story as one oversized
-          editorial statement. The page's loudest typographic moment, and the
-          bridge between the hero and the quieter intro below it. */}
-      <section className="reveal overflow-hidden bg-ink text-kraft">
-        <div className="px-5 py-24 md:px-14 md:py-32">
-          <div className="h-px w-full bg-gradient-to-r from-orange via-orange/30 to-transparent" />
-          <div className="mt-12 flex flex-col font-display text-[clamp(3rem,13vw,11rem)] leading-[0.88] tracking-[-0.035em]">
-            <span>{tt("home.intro.mosaic.farm", "Farm")}</span>
-            <span className="text-orange">{tt("home.intro.mosaic.roastery", "Roastery")}</span>
-            <span>{tt("home.intro.mosaic.cup", "Cup")}</span>
+      {/* Section 3 — Origin Showcase Strip ("Từ Việt Nam đến thế giới") */}
+      <section
+        id="home-origins"
+        className="cv-auto scroll-mt-24 px-5 pb-14 md:px-14 md:pb-20"
+      >
+        <div className="border-t border-border pt-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="eyebrow text-orange-dark">
+                {tt("home.origins.eyebrow", "Origins · Vietnam & Global")}
+              </div>
+              <h2 className="mt-2 max-w-[26ch] font-display text-[30px] leading-[1.1] font-normal sm:text-[40px]">
+                {tt(
+                  "home.origins.title",
+                  "From Vietnam highlands to global origins",
+                )}
+              </h2>
+            </div>
+            <Link
+              href={path("/coffee")}
+              className="text-[14px] tracking-[0.06em] text-orange-dark uppercase transition-colors hover:text-ink"
+            >
+              {tt("home.origins.viewAll", "View all origins →")}
+            </Link>
+          </div>
+          <p className="mt-2.5 max-w-[60ch] text-[15px] leading-[1.6] text-body-muted">
+            {tt("home.origins.body")}
+          </p>
+
+          <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+            {originCards.map((item) => {
+              const countText =
+                item.count > 0
+                  ? tt("home.origins.countLabel", "{} coffees").replace(
+                      "{}",
+                      String(item.count),
+                    )
+                  : tt("home.origins.exploreOrigin", "Explore");
+              return (
+                <Link
+                  key={item.origin}
+                  href={item.href}
+                  className="group flex min-h-11 flex-col justify-between rounded-2xl border border-border bg-alt/55 p-5 transition-colors hover:border-ink hover:bg-alt"
+                >
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3 className="font-display text-[22px] leading-[1.15] font-normal text-ink transition-colors group-hover:text-orange-dark">
+                        {item.name}
+                      </h3>
+                    </div>
+                    {item.note && (
+                      <p className="mt-2 text-[13px] leading-[1.55] text-body-muted">
+                        {item.note}
+                      </p>
+                    )}
+                  </div>
+                  <div className="mt-4 flex items-center justify-between border-t border-border/80 pt-3 font-mono text-[11px] tracking-[0.06em] text-orange-dark uppercase">
+                    <span>{countText}</span>
+                    <span
+                      aria-hidden="true"
+                      className="transition-transform group-hover:translate-x-0.5"
+                    >
+                      →
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Intro */}
-      <div className="reveal grid grid-cols-1 gap-12 px-5 md:px-14 pt-[88px] pb-12 md:grid-cols-2 md:gap-[72px]">
-        <div>
-          <div className="eyebrow text-orange-dark">{tt("home.intro.eyebrow")}</div>
-          <h2 className="mt-4 font-display text-[52px] leading-[1.08] font-normal">
-            {tt("home.intro.title")}
-          </h2>
-        </div>
-        <div className="self-center text-[16px] leading-[1.8] text-body">
-          <p className="mb-[18px]">{tt("home.intro.body1")}</p>
-          <p className="border-l-2 border-orange pl-5 font-display text-[22px] font-medium text-ink">
-            {tt("home.intro.quote")}
-          </p>
-        </div>
-      </div>
-
-      {/* Farm · Roastery · Cup — the intro's three words, as three photos. */}
-      <div className="reveal grid grid-cols-1 gap-5 px-5 md:px-14 pb-[88px] sm:grid-cols-3">
-        {introMosaic.map((item) => (
-          <figure key={item.src} className="m-0">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
-              <Image
-                src={item.src}
-                alt={item.alt}
-                fill
-                sizes="(min-width: 640px) 30vw, 92vw"
-                className="object-cover"
-              />
-            </div>
-            <figcaption className="mt-3 font-mono text-[12px] tracking-[0.16em] text-body-muted uppercase">
-              {item.caption}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-
-      {/* The roastery — first of the three destination bands. */}
+      {/* Roastery & Sourcing — real proof of roasting in Saigon since 2014 */}
       <HomeStoryBand
         id="home-roastery"
         tone="dark"
@@ -286,129 +330,43 @@ export default async function HomePage({
         ]}
         lead={{
           src: "/assets/roaster-inspecting-roasted-beans.jpg",
-          alt: tt("home.roasteryBand.leadAlt", "Roaster inspecting a handful of freshly roasted beans"),
+          alt: tt(
+            "home.roasteryBand.leadAlt",
+            "Roaster inspecting a handful of freshly roasted beans",
+          ),
         }}
         thumbs={[
           {
             src: "/assets/roastery-beans-drop.jpg",
-            alt: tt("home.roasteryBand.thumb1Alt", "Roasted beans dropping into the cooling tray"),
+            alt: tt(
+              "home.roasteryBand.thumb1Alt",
+              "Roasted beans dropping into the cooling tray",
+            ),
           },
           {
             src: "/assets/roastery-machine.jpg",
-            alt: tt("home.roasteryBand.thumb2Alt", "The drum roaster and its cooling tray"),
+            alt: tt(
+              "home.roasteryBand.thumb2Alt",
+              "The drum roaster and its cooling tray",
+            ),
           },
           {
             src: "/assets/espresso-machine.jpg",
-            alt: tt("home.roasteryBand.thumb3Alt", "Espresso machine at the bar"),
+            alt: tt(
+              "home.roasteryBand.thumb3Alt",
+              "Espresso machine at the bar",
+            ),
           },
         ]}
-        primaryCta={{ href: path("/roastery"), label: tt("home.roasteryBand.cta") }}
-        secondaryCta={{ href: path("/coffee"), label: tt("home.roasteryBand.ctaSecondary") }}
+        primaryCta={{ href: path("/coffee"), label: tt("home.roasteryBand.ctaSecondary") }}
+        secondaryCta={{ href: path("/roastery"), label: tt("home.roasteryBand.cta") }}
       />
 
-      {/* From the roastery — a short vertical clip, its own section rather
-          than tucked inside another one. */}
-      <HomeBrewVideo />
-
-      {/* The farm — second destination band, media on the right so the page
-          alternates rather than reading as one repeated template. */}
-      <HomeStoryBand
-        id="home-farm"
-        tone="light"
-        mediaSide="right"
-        eyebrow={tt("home.farmBand.eyebrow")}
-        title={tt("home.farmBand.title")}
-        body={tt("home.farmBand.body")}
-        points={[
-          tt("home.farmBand.point1"),
-          tt("home.farmBand.point2"),
-          tt("home.farmBand.point3"),
-        ]}
-        lead={{
-          src: "/assets/farm-drying-patio.jpg",
-          alt: tt("home.farmBand.leadAlt", "Parchment coffee drying under a greenhouse dryer"),
-        }}
-        thumbs={[
-          {
-            src: "/assets/farm-harvest.jpg",
-            alt: tt("home.farmBand.thumb1Alt", "Picker carrying a basket of ripe cherries"),
-          },
-          {
-            src: "/assets/farm-hand-sorting.jpg",
-            alt: tt("home.farmBand.thumb2Alt", "Hand-sorting green beans on a bamboo tray"),
-          },
-          {
-            src: "/assets/farm-greenhouse.jpg",
-            alt: tt("home.farmBand.thumb3Alt", "Sunrise over the drying greenhouses at the farm"),
-          },
-        ]}
-        primaryCta={{ href: path("/coffee"), label: tt("home.farmBand.cta") }}
-        secondaryCta={{ href: path("/roastery"), label: tt("home.farmBand.ctaSecondary") }}
-      />
-
-      {/* Events — the next few dates from the administrator-managed calendar.
-          Kept on the page even when the calendar is empty so the hero's quick
-          navigation always has a real target, and so a visitor learns Epic
-          runs events at all. */}
-      <section id="home-events" className="reveal scroll-mt-24 px-5 py-[90px] md:px-14">
-        <div className="mb-9 flex flex-wrap items-baseline justify-between gap-3 border-t border-border pt-[30px]">
-          <div>
-            <div className="font-mono text-[11px] tracking-[0.14em] text-orange-dark uppercase">
-              {tt("home.events.eyebrow")}
-            </div>
-            <h2 className="mt-2 font-display text-[40px] leading-[1.1] font-normal">
-              {tt("home.events.title")}
-            </h2>
-          </div>
-          <Link
-            href={path("/events")}
-            className="text-[14px] tracking-[0.06em] text-orange-dark uppercase hover:text-ink"
-          >
-            {tt("home.events.viewAll")}
-          </Link>
-        </div>
-        {upcomingEvents.length > 0 ? (
-          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3">
-            {upcomingEvents.map((event) => (
-              <EventCard key={event.id} event={event} lang={lang} dict={dict} t={t} />
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-2xl border border-border bg-alt/50 px-6 py-8 text-[15px] leading-[1.7] text-body-muted">
-            {tt("home.events.empty")}
-          </p>
-        )}
-      </section>
-
-      {/* Latest from the journal — 3 most recent posts; section is skipped
-          entirely if WordPress couldn't be reached, same as the WooCommerce
-          sections above. */}
-      {recentPosts.length > 0 && (
-        <div className="reveal px-5 md:px-14 py-[90px]">
-          <div className="mb-9 flex items-baseline justify-between border-t border-border pt-[30px]">
-            <h2 className="font-display text-[40px] font-normal">{tt("home.news.title")}</h2>
-            <Link
-              href={path("/news")}
-              className="text-[14px] tracking-[0.06em] text-orange-dark uppercase hover:text-ink"
-            >
-              {tt("home.news.viewAll")}
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3">
-            {recentPosts.map((p) => (
-              <NewsCard key={p.slug} post={p} />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* The café — third destination band, and the last thing on the page,
-          so it carries two doors: the visit page (address, hours, map) and
-          the menu. */}
+      {/* Café — 49 Ngô Thời Nhiệm, Q3 */}
       <HomeStoryBand
         id="home-cafe"
-        tone="dark"
-        mediaSide="left"
+        tone="light"
+        mediaSide="right"
         eyebrow={tt("home.cafeStrip.eyebrow")}
         title={tt("home.cafeStrip.title")}
         body={tt("home.cafeStrip.body")}
@@ -419,30 +377,102 @@ export default async function HomePage({
         ]}
         lead={{
           src: "/assets/cafe-storefront.jpg",
-          alt: tt("home.cafeStrip.leadAlt", "The Epic café shopfront on Ngô Thời Nhiệm"),
+          alt: tt(
+            "home.cafeStrip.leadAlt",
+            "The Epic café shopfront on Ngô Thời Nhiệm",
+          ),
         }}
         thumbs={[
           {
             src: "/assets/cafe-booth.jpg",
-            alt: tt("home.cafeStrip.thumb1Alt", "Booth seating in the upstairs lounge"),
+            alt: tt(
+              "home.cafeStrip.thumb1Alt",
+              "Booth seating in the upstairs lounge",
+            ),
           },
           {
             src: "/assets/cafe-dining.jpg",
-            alt: tt("home.cafeStrip.thumb2Alt", "Wooden tables along the café windows"),
+            alt: tt(
+              "home.cafeStrip.thumb2Alt",
+              "Wooden tables along the café windows",
+            ),
           },
           {
             src: "/assets/cafe-craft-drink.jpg",
-            alt: tt("home.cafeStrip.thumb3Alt", "A craft coffee drink served on a wooden tray"),
+            alt: tt(
+              "home.cafeStrip.thumb3Alt",
+              "A craft coffee drink served on a wooden tray",
+            ),
           },
         ]}
         primaryCta={{ href: path("/visit"), label: tt("home.cafeStrip.ctaVisit") }}
         secondaryCta={{ href: path("/shop"), label: tt("home.cafeStrip.ctaShop") }}
       />
 
-      {/* FAQ — answer-first Q&A + FAQPage structured data. Placed last so it
-          answers the remaining "what/where/does Epic…" questions a visitor or
-          an AI answer engine has after the story sections. */}
-      <FaqSection eyebrow={tt("faq.eyebrow")} title={tt("faq.title")} items={faqGroupItems(faq, "home")} />
+      {/* Events — shown only when upcoming events exist */}
+      {upcomingEvents.length > 0 && (
+        <section
+          id="home-events"
+          className="reveal scroll-mt-24 px-5 py-14 md:px-14 md:py-16"
+        >
+          <div className="mb-8 flex flex-wrap items-baseline justify-between gap-3 border-t border-border pt-7">
+            <div>
+              <div className="font-mono text-[11px] tracking-[0.14em] text-orange-dark uppercase">
+                {tt("home.events.eyebrow")}
+              </div>
+              <h2 className="mt-2 font-display text-[36px] leading-[1.1] font-normal md:text-[40px]">
+                {tt("home.events.title")}
+              </h2>
+            </div>
+            <Link
+              href={path("/events")}
+              className="text-[14px] tracking-[0.06em] text-orange-dark uppercase transition-colors hover:text-ink"
+            >
+              {tt("home.events.viewAll")}
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3">
+            {upcomingEvents.map((event) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                lang={lang}
+                dict={dict}
+                t={t}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Latest from the journal — 3 most recent posts */}
+      {recentPosts.length > 0 && (
+        <section className="reveal px-5 py-14 md:px-14 md:py-16">
+          <div className="mb-8 flex items-baseline justify-between gap-3 border-t border-border pt-7">
+            <h2 className="font-display text-[36px] leading-[1.1] font-normal md:text-[40px]">
+              {tt("home.news.title")}
+            </h2>
+            <Link
+              href={path("/news")}
+              className="text-[14px] tracking-[0.06em] text-orange-dark uppercase transition-colors hover:text-ink"
+            >
+              {tt("home.news.viewAll")}
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 md:grid-cols-3">
+            {recentPosts.map((p) => (
+              <NewsCard key={p.slug} post={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* FAQ — answer-first Q&A + FAQPage structured data */}
+      <FaqSection
+        eyebrow={tt("faq.eyebrow")}
+        title={tt("faq.title")}
+        items={faqGroupItems(faq, "home")}
+      />
     </div>
   );
 }

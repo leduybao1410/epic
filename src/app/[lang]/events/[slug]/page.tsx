@@ -124,10 +124,19 @@ export default async function EventPage({ params }: { params: Promise<{ lang: Lo
 
         <header className="pt-6 pb-8">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="w-fit rounded-full border border-border-strong px-[10px] py-1 font-mono text-[10px] tracking-[0.1em] text-body uppercase">
+            <span
+              className={`inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[12px] leading-none font-semibold ${
+                event.state === "ended"
+                  ? "border border-border-strong bg-alt text-body"
+                  : "bg-orange text-white shadow-soft"
+              }`}
+            >
+              {event.state !== "ended" && (
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/95" />
+              )}
               {tt(`events.state.${event.state}`)}
             </span>
-            <span className="font-mono text-[12px] tracking-[0.08em] text-orange-dark">{schedule}</span>
+            <span className="font-sans text-[13px] font-medium tabular-nums text-orange-dark">{schedule}</span>
           </div>
           <h1 className="mt-4 max-w-[820px] font-display text-[44px] leading-[1.08] font-normal">{event.title}</h1>
           <p className="mt-4 max-w-[680px] text-[17px] leading-[1.7] text-body-muted">{event.summary}</p>

@@ -5,7 +5,7 @@ const routes = [
   {
     path: "/vi/coffee",
     description: "Vietnamese coffee catalog",
-    expected: "Cà phê của chúng tôi",
+    expected: "Chọn cà phê theo gu của bạn",
   },
   {
     path: "/vi/coffee/robusta-natural",

@@ -311,6 +311,7 @@
         "method": "POST",
         "url": "https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fwww.epicroastery.coffee/searchAnalytics/query",
         "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -354,6 +355,7 @@
         "method": "POST",
         "url": "https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fwww.epicroastery.coffee/searchAnalytics/query",
         "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -735,6 +737,7 @@
         "method": "POST",
         "url": "https://api.deepseek.com/chat/completions",
         "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "deepSeekApi",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -792,6 +795,7 @@
         "method": "POST",
         "url": "https://api.deepseek.com/chat/completions",
         "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "deepSeekApi",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -849,6 +853,7 @@
         "method": "POST",
         "url": "https://api.deepseek.com/chat/completions",
         "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "deepSeekApi",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -906,6 +911,7 @@
         "method": "POST",
         "url": "https://api.deepseek.com/chat/completions",
         "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "deepSeekApi",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [

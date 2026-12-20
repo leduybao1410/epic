@@ -951,6 +951,10 @@
     "checkout": {
       "title": "结算",
       "description": "完成您的 EPIC Coffee Roaster 咖啡订单——支持货到付款或通过 SePay 银行转账，越南全国配送。"
+    },
+    "promotion2027": {
+      "title": "自动咖啡机租赁与购买 — 2027年1月",
+      "description": "EPIC 2027年1月活动：自动咖啡机租赁 1.800.000 ₫/月，EPIC Coffee 客户优惠价 1.500.000 ₫/月；需支付 10.000.000 ₫ 押金并签订 6 个月合同。新机 26.000.000 ₫，展示机 18.000.000 ₫，销售保修 1 年。"
     }
   },
   "track": {
@@ -1617,5 +1621,53 @@
     "modalDescription": "挑选您喜爱的咖啡，购物车将自动享受免运费优惠，无最低消费限制。",
     "modalCta": "选购 EPIC 咖啡",
     "modalDismiss": "以后再说"
+  },
+  "promotion2027": {
+    "hero": {
+      "eyebrow": "咖啡机优惠 · 2027年1月",
+      "title": "为您的咖啡店提供自动咖啡机 — 2027年1月。",
+      "body": "EPIC Coffee Roaster 在 2027年1月推出自动咖啡机租赁与购买活动。请在下方查看月租价格、新机和展示机价格以及销售保修。",
+      "cta": "咨询详情",
+      "secondaryCta": "B2B 服务与设备 →"
+    },
+    "perMonth": "/月",
+    "rental": {
+      "eyebrow": "自动咖啡机租赁",
+      "title": "活动包含两档月租价格。",
+      "body": "自动咖啡机的标准月租价，以及面向 EPIC Coffee 客户的优惠月租价。",
+      "standardTag": "标准租赁",
+      "standardTitle": "标准租赁",
+      "standardBody": "2027年1月活动中自动咖啡机的标准月租价格。",
+      "epicTag": "EPIC COFFEE 客户",
+      "epicTitle": "优惠租赁",
+      "epicBody": "2027年1月活动中 EPIC Coffee 客户的优惠月租价格。",
+      "termsLabel": "两档租赁均适用的条件",
+      "terms": "两档租赁均需支付 {deposit} 押金并签订 {months} 个月合同。"
+    },
+    "purchase": {
+      "eyebrow": "购买机器",
+      "title": "新机、展示机与保修。",
+      "body": "2027年1月活动包含新机和展示机价格，并提供销售保修 1 年。",
+      "newTag": "新机",
+      "newTitle": "新机",
+      "displayTag": "展示机",
+      "displayTitle": "展示机",
+      "warrantyTag": "保修",
+      "warrantyTitle": "销售保修",
+      "warrantyValue": "1 年"
+    },
+    "contact": {
+      "eyebrow": "活动咨询",
+      "title": "需要帮助选择机器？",
+      "body": "留下您的信息，EPIC 将根据 2027年1月活动为您提供自动咖啡机租赁或购买的咨询。",
+      "notice": "以上价格和条件适用于 2027年1月活动。",
+      "submit": "发送咨询请求"
+    },
+    "wholesaleTeaser": {
+      "eyebrow": "设备 · 2027年1月",
+      "title": "租赁或购买自动咖啡机。",
+      "body": "2027年1月优惠：租赁 1.800.000 ₫/月，EPIC Coffee 客户 1.500.000 ₫/月；新机 26.000.000 ₫，展示机 18.000.000 ₫。",
+      "cta": "查看自动咖啡机优惠 →"
+    }
   }
 }

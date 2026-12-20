@@ -1159,6 +1159,10 @@
     "checkout": {
       "title": "Checkout",
       "description": "Complete your EPIC Coffee Roaster order — pay by cash on delivery or bank transfer via SePay with nationwide shipping across Vietnam."
+    },
+    "promotion2027": {
+      "title": "Automatic Coffee Machine Rental & Purchase — January 2027",
+      "description": "EPIC's January 2027 programme: automatic coffee machine rental at 1.800.000 ₫/month, or 1.500.000 ₫/month for EPIC Coffee customers; 10.000.000 ₫ deposit and 6-month contract. New machine 26.000.000 ₫, display machine 18.000.000 ₫, one-year sales warranty."
     }
   },
   "track": {
@@ -1617,5 +1621,53 @@
     "modalDescription": "Pick your favourite coffee and free shipping applies automatically in your bag. No minimum order value.",
     "modalCta": "SHOP EPIC COFFEE",
     "modalDismiss": "Maybe later"
+  },
+  "promotion2027": {
+    "hero": {
+      "eyebrow": "Automatic machine offer · January 2027",
+      "title": "Automatic coffee machines for your café — January 2027.",
+      "body": "EPIC Coffee Roaster is running a January 2027 rental and purchase programme for automatic coffee machines. See the monthly rental rates, new and display machine prices, and sales warranty below.",
+      "cta": "Ask for a consultation",
+      "secondaryCta": "B2B services & machines →"
+    },
+    "perMonth": "/month",
+    "rental": {
+      "eyebrow": "Automatic machine rental",
+      "title": "Two rental rates in the programme.",
+      "body": "A standard rental rate and a promotional rate for EPIC Coffee customers for automatic coffee machines.",
+      "standardTag": "STANDARD RENTAL",
+      "standardTitle": "Standard rental",
+      "standardBody": "The standard monthly rental rate for an automatic coffee machine in the January 2027 programme.",
+      "epicTag": "EPIC COFFEE CUSTOMERS",
+      "epicTitle": "Promotional rental",
+      "epicBody": "The promotional monthly rental rate for EPIC Coffee customers in the January 2027 programme.",
+      "termsLabel": "Terms for both rental rates",
+      "terms": "Both rental rates require a {deposit} deposit and a {months}-month contract."
+    },
+    "purchase": {
+      "eyebrow": "Buy a machine",
+      "title": "New machine, display machine and warranty.",
+      "body": "The January 2027 programme includes prices for a new machine and a display machine, with a one-year sales warranty.",
+      "newTag": "NEW MACHINE",
+      "newTitle": "New machine",
+      "displayTag": "DISPLAY MACHINE",
+      "displayTitle": "Display machine",
+      "warrantyTag": "WARRANTY",
+      "warrantyTitle": "Sales warranty",
+      "warrantyValue": "1 year"
+    },
+    "contact": {
+      "eyebrow": "Programme consultation",
+      "title": "Need help choosing a machine?",
+      "body": "Leave your details and EPIC will advise on renting or buying an automatic coffee machine under the January 2027 programme.",
+      "notice": "The prices and terms above apply to the January 2027 programme.",
+      "submit": "Send consultation request"
+    },
+    "wholesaleTeaser": {
+      "eyebrow": "Machines · January 2027",
+      "title": "Rent or buy an automatic coffee machine.",
+      "body": "January 2027 offer: rent for 1.800.000 ₫/month, or 1.500.000 ₫/month for EPIC Coffee customers; new machine 26.000.000 ₫, display machine 18.000.000 ₫.",
+      "cta": "View automatic machine offer →"
+    }
   }
 }

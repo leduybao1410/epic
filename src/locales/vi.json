@@ -1159,6 +1159,10 @@
     "checkout": {
       "title": "Thanh Toán",
       "description": "Hoàn tất đơn hàng cà phê rang xay EPIC Coffee Roaster — thanh toán COD hoặc chuyển khoản qua SePay, giao hàng toàn quốc."
+    },
+    "promotion2027": {
+      "title": "Thuê & Mua Máy Pha Cà Phê Tự Động — Tháng 1/2027",
+      "description": "Chương trình tháng 1/2027 của EPIC: thuê máy pha cà phê tự động 1.800.000 ₫/tháng, ưu đãi 1.500.000 ₫/tháng cho khách hàng EPIC Coffee; cọc 10.000.000 ₫, hợp đồng 6 tháng. Máy mới 26.000.000 ₫, máy trưng bày 18.000.000 ₫, bảo hành bán hàng 1 năm."
     }
   },
   "track": {
@@ -1617,5 +1621,53 @@
     "modalDescription": "Chọn cà phê yêu thích, FREESHIP sẽ tự áp dụng trong giỏ hàng. Không giá trị đơn hàng tối thiểu.",
     "modalCta": "CHỌN CÀ PHÊ EPIC",
     "modalDismiss": "Để sau"
+  },
+  "promotion2027": {
+    "hero": {
+      "eyebrow": "Ưu đãi máy pha cà phê · Tháng 1/2027",
+      "title": "Máy pha cà phê tự động cho quán, ưu đãi tháng 1/2027.",
+      "body": "EPIC Coffee Roaster triển khai chương trình thuê và mua máy pha cà phê tự động trong tháng 1/2027. Xem các mức thuê, giá mua máy mới hoặc máy trưng bày và bảo hành bán hàng bên dưới.",
+      "cta": "Nhận tư vấn",
+      "secondaryCta": "Dịch vụ B2B & máy móc →"
+    },
+    "perMonth": "/tháng",
+    "rental": {
+      "eyebrow": "Thuê máy pha tự động",
+      "title": "Hai mức thuê trong chương trình.",
+      "body": "Mức thuê tiêu chuẩn và mức thuê ưu đãi dành cho khách hàng EPIC Coffee cho máy pha cà phê tự động.",
+      "standardTag": "MỨC THUÊ TIÊU CHUẨN",
+      "standardTitle": "Thuê tiêu chuẩn",
+      "standardBody": "Mức thuê tiêu chuẩn cho máy pha cà phê tự động trong chương trình tháng 1/2027.",
+      "epicTag": "KHÁCH HÀNG EPIC COFFEE",
+      "epicTitle": "Thuê ưu đãi",
+      "epicBody": "Mức thuê ưu đãi dành cho khách hàng EPIC Coffee trong chương trình tháng 1/2027.",
+      "termsLabel": "Điều kiện áp dụng cho cả hai mức thuê",
+      "terms": "Cả hai mức thuê đều yêu cầu đặt cọc {deposit} và hợp đồng {months} tháng."
+    },
+    "purchase": {
+      "eyebrow": "Mua máy",
+      "title": "Máy mới, máy trưng bày và bảo hành.",
+      "body": "Chương trình tháng 1/2027 có mức giá cho máy mới và máy trưng bày, kèm bảo hành bán hàng 1 năm.",
+      "newTag": "MÁY MỚI",
+      "newTitle": "Máy mới",
+      "displayTag": "MÁY TRƯNG BÀY",
+      "displayTitle": "Máy trưng bày",
+      "warrantyTag": "BẢO HÀNH",
+      "warrantyTitle": "Bảo hành bán hàng",
+      "warrantyValue": "1 năm"
+    },
+    "contact": {
+      "eyebrow": "Tư vấn chương trình",
+      "title": "Cần tư vấn chọn máy?",
+      "body": "Để lại thông tin để EPIC tư vấn lựa chọn thuê hoặc mua máy pha cà phê tự động theo chương trình tháng 1/2027.",
+      "notice": "Thông tin giá và điều kiện trên áp dụng cho chương trình tháng 1/2027.",
+      "submit": "Gửi yêu cầu tư vấn"
+    },
+    "wholesaleTeaser": {
+      "eyebrow": "Máy móc · Tháng 1/2027",
+      "title": "Thuê hoặc mua máy pha cà phê tự động.",
+      "body": "Ưu đãi tháng 1/2027: thuê 1.800.000 ₫/tháng, ưu đãi 1.500.000 ₫/tháng cho khách hàng EPIC Coffee; máy mới 26.000.000 ₫, máy trưng bày 18.000.000 ₫.",
+      "cta": "Xem ưu đãi máy pha tự động →"
+    }
   }
 }

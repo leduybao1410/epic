@@ -9,7 +9,7 @@ import { trackLead } from "@/lib/analytics";
 const inputClasses =
   "bg-panel-alt border border-panel-border text-kraft placeholder:text-body-muted px-[18px] py-[15px] text-[15px] font-sans rounded-lg focus:outline-2 focus:outline-orange focus:-outline-offset-1";
 
-export function WholesaleForm() {
+export function WholesaleForm({ submitLabel }: { submitLabel?: string } = {}) {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(false);
@@ -119,7 +119,7 @@ export function WholesaleForm() {
         disabled={submitting || !turnstileToken}
         className="cursor-pointer rounded-full bg-orange py-4 text-center text-[14px] tracking-[0.06em] text-white uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {submitting ? t("wholesale.contact.submitting", "Sending…") : t("wholesale.contact.submit")}
+        {submitting ? t("wholesale.contact.submitting", "Sending…") : (submitLabel ?? t("wholesale.contact.submit"))}
       </button>
     </form>
   );

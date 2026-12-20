@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { services } from "@/lib/data";
+import { RENTAL_PROMOTION_PATH } from "@/lib/promotion-2027";
 import { WholesaleForm } from "@/components/WholesaleForm";
 import { FaqSection } from "@/components/FaqSection";
 import { loadFaqCatalog } from "@/lib/support-faq-source";
@@ -98,6 +100,29 @@ export default async function WholesalePage({
             className="object-cover"
             style={{ objectPosition: "center 80%" }}
           />
+        </div>
+      </div>
+
+      {/* January 2027 automatic-machine promotion entry point */}
+      <div className="px-5 md:px-14 pt-8 md:pt-10">
+        <div className="flex flex-col gap-6 rounded-2xl bg-panel px-7 py-8 text-kraft md:flex-row md:items-center md:justify-between md:px-9 md:py-9">
+          <div className="max-w-[680px]">
+            <div className="font-mono text-[12px] tracking-[0.14em] text-orange-light uppercase">
+              {tt("promotion2027.wholesaleTeaser.eyebrow")}
+            </div>
+            <h2 className="mt-2 font-display text-[32px] leading-[1.15] font-normal">
+              {tt("promotion2027.wholesaleTeaser.title")}
+            </h2>
+            <p className="mt-2 text-[15px] leading-[1.7] text-panel-body">
+              {tt("promotion2027.wholesaleTeaser.body")}
+            </p>
+          </div>
+          <Link
+            href={localizePath(RENTAL_PROMOTION_PATH, lang)}
+            className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full bg-orange px-6 text-center text-[13px] font-semibold tracking-[0.08em] text-white uppercase transition-colors hover:bg-orange-dark"
+          >
+            {tt("promotion2027.wholesaleTeaser.cta")}
+          </Link>
         </div>
       </div>
 

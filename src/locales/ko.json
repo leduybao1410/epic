@@ -951,6 +951,10 @@
     "checkout": {
       "title": "결제",
       "description": "EPIC Coffee Roaster 원두 주문을 완료하세요 — 베트남 전역 배송, 착불(COD) 또는 SePay 계좌이체 결제를 지원합니다."
+    },
+    "promotion2027": {
+      "title": "자동 커피 머신 임대 및 구매 — 2027년 1월",
+      "description": "EPIC 2027년 1월 프로그램: 자동 커피 머신 임대 1.800.000 ₫/월, EPIC Coffee 고객 우대 1.500.000 ₫/월; 보증금 10.000.000 ₫ 및 6개월 계약. 새 기계 26.000.000 ₫, 전시 기계 18.000.000 ₫, 판매 보증 1년."
     }
   },
   "track": {
@@ -1617,5 +1621,53 @@
     "modalDescription": "원하시는 커피를 고르시면 장바구니에서 무료 배송이 자동 적용됩니다. 최소 주문 금액 제한이 없습니다.",
     "modalCta": "EPIC 커피 보러가기",
     "modalDismiss": "나중에"
+  },
+  "promotion2027": {
+    "hero": {
+      "eyebrow": "커피 머신 혜택 · 2027년 1월",
+      "title": "카페를 위한 자동 커피 머신 — 2027년 1월.",
+      "body": "EPIC Coffee Roaster가 2027년 1월 자동 커피 머신 임대 및 구매 프로그램을 진행합니다. 아래에서 월 임대료, 새 기계와 전시 기계 가격, 판매 보증을 확인하세요.",
+      "cta": "상담 요청",
+      "secondaryCta": "B2B 서비스 및 장비 →"
+    },
+    "perMonth": "/월",
+    "rental": {
+      "eyebrow": "자동 머신 임대",
+      "title": "프로그램의 두 가지 임대료.",
+      "body": "자동 커피 머신의 표준 임대료와 EPIC Coffee 고객을 위한 우대 임대료입니다.",
+      "standardTag": "표준 임대",
+      "standardTitle": "표준 임대",
+      "standardBody": "2027년 1월 프로그램의 자동 커피 머신 표준 월 임대료입니다.",
+      "epicTag": "EPIC COFFEE 고객",
+      "epicTitle": "우대 임대",
+      "epicBody": "2027년 1월 프로그램의 EPIC Coffee 고객 우대 월 임대료입니다.",
+      "termsLabel": "두 임대료 모두에 적용되는 조건",
+      "terms": "두 임대료 모두 {deposit} 보증금과 {months}개월 계약이 필요합니다."
+    },
+    "purchase": {
+      "eyebrow": "기계 구매",
+      "title": "새 기계, 전시 기계 및 보증.",
+      "body": "2027년 1월 프로그램에는 새 기계와 전시 기계 가격이 포함되며, 판매 보증 1년이 적용됩니다.",
+      "newTag": "새 기계",
+      "newTitle": "새 기계",
+      "displayTag": "전시 기계",
+      "displayTitle": "전시 기계",
+      "warrantyTag": "보증",
+      "warrantyTitle": "판매 보증",
+      "warrantyValue": "1년"
+    },
+    "contact": {
+      "eyebrow": "프로그램 상담",
+      "title": "기계 선택 상담이 필요하신가요?",
+      "body": "정보를 남겨 주시면 EPIC이 2027년 1월 프로그램에 따라 자동 커피 머신 임대 또는 구매를 상담해 드립니다.",
+      "notice": "위 가격과 조건은 2027년 1월 프로그램에 적용됩니다.",
+      "submit": "상담 요청 보내기"
+    },
+    "wholesaleTeaser": {
+      "eyebrow": "장비 · 2027년 1월",
+      "title": "자동 커피 머신을 임대하거나 구매하세요.",
+      "body": "2027년 1월 혜택: 임대 1.800.000 ₫/월, EPIC Coffee 고객 1.500.000 ₫/월; 새 기계 26.000.000 ₫, 전시 기계 18.000.000 ₫.",
+      "cta": "자동 머신 혜택 보기 →"
+    }
   }
 }

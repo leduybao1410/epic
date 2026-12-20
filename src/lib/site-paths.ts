@@ -20,6 +20,7 @@ export const STATIC_PATHS: StaticPath[] = [
   { path: "/shop", priority: 0.6, changeFrequency: "weekly" },
   { path: "/news", priority: 0.6, changeFrequency: "weekly" },
   { path: "/wholesale", priority: 0.5, changeFrequency: "weekly" },
+  { path: "/promotion/thue-may-pha-che-tu-dong-2027", priority: 0.7, changeFrequency: "weekly" },
   { path: "/visit", priority: 0.6, changeFrequency: "weekly" },
   { path: "/contact", priority: 0.5, changeFrequency: "weekly" },
   { path: "/shipping", priority: 0.3, changeFrequency: "weekly" },

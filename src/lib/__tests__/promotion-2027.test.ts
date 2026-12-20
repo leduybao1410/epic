@@ -2,10 +2,12 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { STATIC_PATHS } from "@/lib/site-paths";
 import {
+  PROMOTION_INDEX_PATH,
   RENTAL_PROMOTION_PATH,
   RENTAL_PROMOTION_TERMS,
   formatVnd,
 } from "@/lib/promotion-2027";
+import { navItems } from "@/lib/data";
 
 const LOCALES = ["vi", "en", "ru", "hi", "zh", "ko", "ja"] as const;
 
@@ -16,9 +18,12 @@ function locale(locale: string): Record<string, any> {
 }
 
 describe("January 2027 automatic-machine promotion", () => {
-  it("publishes the dedicated promotion path in the shared static site tree", () => {
+  it("publishes the dedicated promotion index and detail paths in the shared static site tree", () => {
+    expect(PROMOTION_INDEX_PATH).toBe("/promotion");
     expect(RENTAL_PROMOTION_PATH).toBe("/promotion/thue-may-pha-che-tu-dong-2027");
+    expect(STATIC_PATHS.some((entry) => entry.path === PROMOTION_INDEX_PATH)).toBe(true);
     expect(STATIC_PATHS.some((entry) => entry.path === RENTAL_PROMOTION_PATH)).toBe(true);
+    expect(navItems.some((entry) => entry.href === PROMOTION_INDEX_PATH && entry.key === "promotion")).toBe(true);
   });
 
   it("keeps the published commercial terms exact", () => {
@@ -70,6 +75,15 @@ describe("January 2027 automatic-machine promotion", () => {
     expect(dict.meta.promotion2027.description).toContain("10.000.000");
     expect(dict.meta.promotion2027.description).toContain("26.000.000");
     expect(dict.meta.promotion2027.description).toContain("18.000.000");
+    expect(typeof dict.nav?.promotion).toBe("string");
+    expect(dict.nav.promotion.length).toBeGreaterThan(1);
+    expect(typeof dict.meta?.promotionIndex?.title).toBe("string");
+    expect(dict.meta.promotionIndex.title.length).toBeGreaterThan(8);
+    expect(typeof dict.meta.promotionIndex.description).toBe("string");
+    expect(dict.meta.promotionIndex.description.length).toBeGreaterThan(40);
+    expect(typeof dict.promotionIndex?.title).toBe("string");
+    expect(typeof dict.promotionIndex?.body).toBe("string");
+    expect(typeof dict.promotionIndex?.detailCta).toBe("string");
   });
 
   it.each(LOCALES)("never exposes internal commission or unconfirmed promises in %s", (code) => {

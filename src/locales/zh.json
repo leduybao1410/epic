@@ -29,7 +29,8 @@
     "account": "账户",
     "signIn": "登录",
     "events": "活动",
-    "contact": "联系我们"
+    "contact": "联系我们",
+    "promotion": "优惠"
   },
   "search": {
     "open": "搜索",
@@ -955,6 +956,10 @@
     "promotion2027": {
       "title": "自动咖啡机租赁与购买 — 2027年1月",
       "description": "EPIC 2027年1月活动：自动咖啡机租赁 1.800.000 ₫/月，EPIC Coffee 客户优惠价 1.500.000 ₫/月；需支付 10.000.000 ₫ 押金并签订 6 个月合同。新机 26.000.000 ₫，展示机 18.000.000 ₫，销售保修 1 年。"
+    },
+    "promotionIndex": {
+      "title": "EPIC Coffee Roaster 优惠活动",
+      "description": "EPIC Coffee Roaster 当前优惠 — 查看 2027年1月自动咖啡机租赁与购买活动。"
     }
   },
   "track": {
@@ -1669,5 +1674,11 @@
       "body": "2027年1月优惠：租赁 1.800.000 ₫/月，EPIC Coffee 客户 1.500.000 ₫/月；新机 26.000.000 ₫，展示机 18.000.000 ₫。",
       "cta": "查看自动咖啡机优惠 →"
     }
+  },
+  "promotionIndex": {
+    "eyebrow": "当前优惠",
+    "title": "为咖啡店准备的优惠。",
+    "body": "EPIC 面向咖啡店和合作伙伴推出的活动。选择下方优惠查看详情与适用条件。",
+    "detailCta": "查看优惠详情 →"
   }
 }

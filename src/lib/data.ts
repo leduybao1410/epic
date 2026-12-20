@@ -635,6 +635,7 @@ export type NavItem = { href: string; key: string; children?: NavChild[] };
 
 export const navItems: NavItem[] = [
   { href: "/coffee", key: "coffee" },
+  { href: "/promotion", key: "promotion" },
   {
     href: "/roastery",
     key: "roastery",

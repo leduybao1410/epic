@@ -5,6 +5,7 @@
  * structured data, wholesale entry point and tests cannot drift. Only the
  * published terms belong in this module — never internal sales incentives.
  */
+export const PROMOTION_INDEX_PATH = "/promotion";
 export const RENTAL_PROMOTION_PATH = "/promotion/thue-may-pha-che-tu-dong-2027";
 
 export const RENTAL_PROMOTION_TERMS = {

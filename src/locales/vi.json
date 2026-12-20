@@ -29,7 +29,8 @@
     "cart": "Giỏ Hàng",
     "account": "Tài Khoản",
     "signIn": "Đăng Nhập",
-    "events": "Sự Kiện"
+    "events": "Sự Kiện",
+    "promotion": "Ưu đãi"
   },
   "search": {
     "open": "Tìm kiếm",
@@ -1163,6 +1164,10 @@
     "promotion2027": {
       "title": "Thuê & Mua Máy Pha Cà Phê Tự Động — Tháng 1/2027",
       "description": "Chương trình tháng 1/2027 của EPIC: thuê máy pha cà phê tự động 1.800.000 ₫/tháng, ưu đãi 1.500.000 ₫/tháng cho khách hàng EPIC Coffee; cọc 10.000.000 ₫, hợp đồng 6 tháng. Máy mới 26.000.000 ₫, máy trưng bày 18.000.000 ₫, bảo hành bán hàng 1 năm."
+    },
+    "promotionIndex": {
+      "title": "Ưu đãi EPIC Coffee Roaster",
+      "description": "Các ưu đãi đang diễn ra tại EPIC Coffee Roaster — xem chương trình thuê và mua máy pha cà phê tự động tháng 1/2027."
     }
   },
   "track": {
@@ -1669,5 +1674,11 @@
       "body": "Ưu đãi tháng 1/2027: thuê 1.800.000 ₫/tháng, ưu đãi 1.500.000 ₫/tháng cho khách hàng EPIC Coffee; máy mới 26.000.000 ₫, máy trưng bày 18.000.000 ₫.",
       "cta": "Xem ưu đãi máy pha tự động →"
     }
+  },
+  "promotionIndex": {
+    "eyebrow": "Ưu đãi đang diễn ra",
+    "title": "Ưu đãi dành cho quán cà phê.",
+    "body": "Các chương trình EPIC đang triển khai dành cho quán cà phê và đối tác. Chọn ưu đãi bên dưới để xem chi tiết và điều kiện áp dụng.",
+    "detailCta": "Xem chi tiết ưu đãi →"
   }
 }

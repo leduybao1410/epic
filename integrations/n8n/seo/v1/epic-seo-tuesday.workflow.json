@@ -368,7 +368,7 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "application/json",
-        "body": "={{ JSON.stringify({ startDate: $json.current.startDate, endDate: $json.current.endDate, dimensions: [\"page\", \"query\"], rowLimit: 250 }) }}",
+        "body": "={{ JSON.stringify({ startDate: $(\"Prepare Search Console windows\").first().json.current.startDate, endDate: $(\"Prepare Search Console windows\").first().json.current.endDate, dimensions: [\"page\", \"query\"], rowLimit: 250 }) }}",
         "options": {
           "timeout": 30000,
           "response": {
@@ -396,7 +396,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const windows = $(\"Prepare Search Console windows\").first().json; const prev = $(\"Fetch Search Console previous 28 days\").first().json; const cur = $(\"Fetch Search Console current 28 days\").first().json; return [{ json: { gsc: { current: { start_date: windows.current.startDate, end_date: windows.current.endDate, rows: cur.rows || [] }, previous: { start_date: windows.previous.startDate, end_date: windows.previous.endDate, rows: prev.rows || [] } } } }];"
+        "jsCode": "const windows = $(\"Prepare Search Console windows\").first().json; const prev = $(\"Fetch Search Console previous 28 days\").first().json; const cur = $input.first().json; return [{ json: { gsc: { current: { start_date: windows.current.startDate, end_date: windows.current.endDate, rows: cur.rows || [] }, previous: { start_date: windows.previous.startDate, end_date: windows.previous.endDate, rows: prev.rows || [] } } } }];"
       },
       "id": "seo-v1-0018",
       "name": "Prepare combined GSC input",
@@ -1311,11 +1311,6 @@
             "node": "Fetch Search Console previous 28 days",
             "type": "main",
             "index": 0
-          },
-          {
-            "node": "Fetch Search Console current 28 days",
-            "type": "main",
-            "index": 0
           }
         ]
       ]
@@ -1324,7 +1319,7 @@
       "main": [
         [
           {
-            "node": "Prepare combined GSC input",
+            "node": "Fetch Search Console current 28 days",
             "type": "main",
             "index": 0
           }

@@ -416,9 +416,10 @@ function buildTuesday() {
   nodes.push(codeNode("Next inventory page", `return [{ json: { statuses: $json.statuses, page: $json.nextPage, per_page: $json.per_page } }];`, [200, -180]));
   nodes.push(codeNode("Prepare Search Console windows", `const now = $now && typeof $now.toJSDate === "function" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date()); const fmt = (d) => d.toISOString().slice(0, 10); const curEnd = new Date(now.getTime() - 86400000); const curStart = new Date(curEnd.getTime() - 27 * 86400000); const prevEnd = new Date(curStart.getTime() - 86400000); const prevStart = new Date(prevEnd.getTime() - 27 * 86400000); return [{ json: { current: { startDate: fmt(curStart), endDate: fmt(curEnd) }, previous: { startDate: fmt(prevStart), endDate: fmt(prevEnd) } } }];`, [400, 0]));
   nodes.push(gscNode("Fetch Search Console previous 28 days", `={{ JSON.stringify({ startDate: $json.previous.startDate, endDate: $json.previous.endDate, dimensions: ["page", "query"], rowLimit: 250 }) }}`, [600, -160]));
-  nodes.push(gscNode("Fetch Search Console current 28 days", `={{ JSON.stringify({ startDate: $json.current.startDate, endDate: $json.current.endDate, dimensions: ["page", "query"], rowLimit: 250 }) }}`, [600, 160]));
-  // Reorder previous/current before combine so all[0] is current.
-  nodes.push(codeNode("Prepare combined GSC input", `const windows = $("Prepare Search Console windows").first().json; const prev = $("Fetch Search Console previous 28 days").first().json; const cur = $("Fetch Search Console current 28 days").first().json; return [{ json: { gsc: { current: { start_date: windows.current.startDate, end_date: windows.current.endDate, rows: cur.rows || [] }, previous: { start_date: windows.previous.startDate, end_date: windows.previous.endDate, rows: prev.rows || [] } } } }];`, [800, 0]));
+  nodes.push(gscNode("Fetch Search Console current 28 days", `={{ JSON.stringify({ startDate: $("Prepare Search Console windows").first().json.current.startDate, endDate: $("Prepare Search Console windows").first().json.current.endDate, dimensions: ["page", "query"], rowLimit: 250 }) }}`, [600, 160]));
+  // Keep the two Search Console calls sequential so downstream nodes run once
+  // (two incoming branches would execute the combined input/evaluator twice).
+  nodes.push(codeNode("Prepare combined GSC input", `const windows = $("Prepare Search Console windows").first().json; const prev = $("Fetch Search Console previous 28 days").first().json; const cur = $input.first().json; return [{ json: { gsc: { current: { start_date: windows.current.startDate, end_date: windows.current.endDate, rows: cur.rows || [] }, previous: { start_date: windows.previous.startDate, end_date: windows.previous.endDate, rows: prev.rows || [] } } } }];`, [800, 0]));
   nodes.push(codeNode("Select source-backed brief", SELECT_SOURCE_BACKED_BRIEF_WITH_CATALOG_CODE, [900, 0]));
   nodes.push(codeNode("Prepare opportunity input", PREPARE_OPPORTUNITY_INPUT_CODE, [1000, 0]));
   nodes.push(codeNode("Evaluate Tuesday opportunity", EVALUATE_OPPORTUNITY_CODE, [1200, 0]));
@@ -464,8 +465,7 @@ function buildTuesday() {
   connect(connections, "Next inventory page", "Fetch journal inventory");
   connect(connections, "More inventory pages?", "Prepare Search Console windows", 1);
   connect(connections, "Prepare Search Console windows", "Fetch Search Console previous 28 days");
-  connect(connections, "Prepare Search Console windows", "Fetch Search Console current 28 days");
-  connect(connections, "Fetch Search Console previous 28 days", "Prepare combined GSC input");
+  connect(connections, "Fetch Search Console previous 28 days", "Fetch Search Console current 28 days");
   connect(connections, "Fetch Search Console current 28 days", "Prepare combined GSC input");
   connect(connections, "Prepare combined GSC input", "Select source-backed brief");
   connect(connections, "Select source-backed brief", "Prepare opportunity input");

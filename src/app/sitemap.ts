@@ -4,6 +4,7 @@ import { SUPPORTED_LOCALES } from "@/i18n/paths";
 import { getProducts } from "@/lib/products";
 import { getAllPostSlugs } from "@/lib/news";
 import { getEventLists } from "@/lib/events";
+import { journalStorefrontPath } from "@/lib/journal-urls";
 // Shared with src/lib/catalog.ts (the /catalog.json twin) so both enumerate
 // the exact same static URL set.
 import { STATIC_PATHS } from "@/lib/site-paths";
@@ -48,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const post of posts) {
     for (const { locale, modified } of post.locales) {
       entries.push({
-        url: `${SITE_URL}/${locale}/news/${post.slug}`,
+        url: `${SITE_URL}${journalStorefrontPath(post.slug, locale)}`,
         lastModified: new Date(modified),
         changeFrequency: "monthly",
         priority: 0.5,

@@ -1,0 +1,1640 @@
+{
+  "name": "EPIC SEO v1 — Tuesday Compare, Brief & Seven-Locale Drafts",
+  "active": false,
+  "versionId": "epic-seo-v1-tuesday-2026-12-20",
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "meta": {
+    "epicSeoVersion": "v1",
+    "legacyWorkflowId": "9PINB9jyIt58j9Wo",
+    "legacyStatus": "archived",
+    "stagingRequired": true,
+    "activationGate": "staging+credential checks"
+  },
+  "tags": [
+    {
+      "name": "epic-seo-v1"
+    },
+    {
+      "name": "inactive-import"
+    }
+  ],
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 2"
+            }
+          ]
+        }
+      },
+      "id": "seo-v1-0001",
+      "name": "Schedule Tue 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"mcp-adapter-execute-ability\", arguments: { ability_name: \"epic-seo/get-state\", parameters: {} } } }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress Rust MCP (Application Password)"
+        }
+      },
+      "id": "seo-v1-0003",
+      "name": "Read pipeline state",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1200,
+        0
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst raw = $input.first().json;\nfunction parseEnvelope(value) {\n  if (!value || typeof value !== \"object\") return { error: \"empty_mcp_response\" };\n  if (value.error) return { error: value.error.message || \"jsonrpc_error\" };\n  const content = value.result && value.result.content;\n  if (!Array.isArray(content) || !content[0] || typeof content[0].text !== \"string\") {\n    return { error: \"invalid_mcp_envelope\" };\n  }\n  let payload;\n  try { payload = JSON.parse(content[0].text); } catch { return { error: \"invalid_ability_json\" }; }\n  if (value.result.isError) return { error: payload.code || \"ability_error\", payload };\n  return { payload };\n}\nconst parsed = parseEnvelope(raw);\nif (parsed.error) return [{ json: { blocked: true, code: parsed.error, message: \"Không đọc được trạng thái MCP.\", state: null } }];\nconst state = parsed.payload || {};\nconst controls = state.controls || {};\nconst blockers = Array.isArray(state.blockers) ? state.blockers : [];\nif (controls.paused || controls.hold) {\n  return [{ json: { blocked: true, code: controls.paused ? \"pipeline_paused\" : \"pipeline_held\", message: controls.reason || \"Đường chạy SEO đang bị chặn.\", state } }];\n}\nconst draftReady = state.credentials && state.credentials.draft_configured === true;\nconst separate = !state.credentials || state.credentials.separate !== false;\nif (!draftReady || !separate) {\n  return [{ json: { blocked: true, code: !draftReady ? \"seo_draft_credential_unconfigured\" : \"seo_credentials_not_separate\", message: \"Khóa tạo bản nháp chưa sẵn sàng hoặc chưa tách khỏi khóa xuất bản.\", state } }];\n}\nconst fatal = blockers.find((b) => [\"seo_draft_credential_unconfigured\", \"seo_credentials_not_separate\", \"publication_receipt_needs_reconcile\"].includes(b.code));\nif (fatal) return [{ json: { blocked: true, code: fatal.code, message: fatal.message || \"Có chặn toàn cục.\", state } }];\nreturn [{ json: { blocked: false, state, statuses: [\"publish\", \"draft\", \"pending\", \"private\", \"future\", \"trash\"], page: 1, per_page: 100 } }];\n"
+      },
+      "id": "seo-v1-0004",
+      "name": "Check blockers & plan inventory",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1000,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "seo-v1-0005",
+              "leftValue": "={{ $json.blocked !== true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "seo-v1-0006",
+      "name": "Not blocked?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first()?.json ?? {}; return [{ json: { status: item.blocked || item.selected === false ? \"blocked_or_skipped\" : \"completed\", detail: item } }];"
+      },
+      "id": "seo-v1-0007",
+      "name": "Report blocked",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -800,
+        180
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { statuses: $json.statuses, page: $json.page, per_page: $json.per_page, state: $json.state } }];"
+      },
+      "id": "seo-v1-0008",
+      "name": "Prepare inventory request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -600,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"mcp-adapter-execute-ability\", arguments: { ability_name: \"epic-seo/inventory-journal\", parameters: { statuses: $json.statuses, page: $json.page, per_page: $json.per_page } } } }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress Rust MCP (Application Password)"
+        }
+      },
+      "id": "seo-v1-0009",
+      "name": "Fetch journal inventory",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -400,
+        0
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const req = $(\"Prepare inventory request\").first().json; const items = $input.all(); return items.map((item) => ({ json: { ...item.json, page: req.page, statuses: req.statuses, per_page: req.per_page } }));"
+      },
+      "id": "seo-v1-0010",
+      "name": "Attach inventory page metadata",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -200,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nfunction parseEnvelope(value) {\n  if (!value || typeof value !== \"object\") throw new Error(\"empty_mcp_response\");\n  if (value.error) throw new Error(value.error.message || \"jsonrpc_error\");\n  const content = value.result && value.result.content;\n  if (!Array.isArray(content) || !content[0] || typeof content[0].text !== \"string\") throw new Error(\"invalid_mcp_envelope\");\n  const payload = JSON.parse(content[0].text);\n  if (value.result.isError) throw new Error(payload.code || \"ability_error\");\n  return payload;\n}\nconst all = $input.all();\nconst results = [];\nconst store = $getWorkflowStaticData(\"global\");\nconst execKey = (typeof $execution !== \"undefined\" && $execution && $execution.id) ? String($execution.id) : \"default\";\nfor (const item of all) {\n  const page = Number(item.json.page || 1);\n  if (page <= 1) store[\"seoInventory_\" + execKey] = { items: [], seen: {} };\n  const acc = store[\"seoInventory_\" + execKey] || { items: [], seen: {} };\n  const payload = parseEnvelope(item.json.response || item.json);\n  for (const row of Array.isArray(payload.items) ? payload.items : []) {\n    const key = String(row.post_id || row.wordpress_slug || \"\") + \"|\" + String(row.status || \"\");\n    if (key !== \"|\" && acc.seen[key]) continue;\n    if (key !== \"|\") acc.seen[key] = true;\n    acc.items.push(row);\n  }\n  store[\"seoInventory_\" + execKey] = acc;\n  results.push({ json: {\n    page: payload.page || page,\n    total: payload.total || acc.items.length,\n    hasMore: payload.has_more === true,\n    nextPage: (payload.page || page) + 1,\n    statuses: payload.statuses || item.json.statuses,\n    per_page: payload.per_page || item.json.per_page || 100,\n    inventory: { items: acc.items, total: payload.total || acc.items.length, page: payload.page || page, has_more: payload.has_more === true },\n  } });\n}\nreturn results;\n"
+      },
+      "id": "seo-v1-0011",
+      "name": "Accumulate inventory pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "seo-v1-0012",
+              "leftValue": "={{ $json.hasMore === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "seo-v1-0013",
+      "name": "More inventory pages?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { statuses: $json.statuses, page: $json.nextPage, per_page: $json.per_page } }];"
+      },
+      "id": "seo-v1-0014",
+      "name": "Next inventory page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        -180
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = $now || new Date(); const fmt = (d) => d.toISOString().slice(0, 10); const curEnd = new Date(now.getTime() - 86400000); const curStart = new Date(curEnd.getTime() - 27 * 86400000); const prevEnd = new Date(curStart.getTime() - 86400000); const prevStart = new Date(prevEnd.getTime() - 27 * 86400000); return [{ json: { current: { startDate: fmt(curStart), endDate: fmt(curEnd) }, previous: { startDate: fmt(prevStart), endDate: fmt(prevEnd) } } }];"
+      },
+      "id": "seo-v1-0015",
+      "name": "Prepare Search Console windows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fwww.epicroastery.coffee/searchAnalytics/query",
+        "authentication": "predefinedCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ startDate: $json.previous.startDate, endDate: $json.previous.endDate, dimensions: [\"page\", \"query\"], rowLimit: 250 }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "CONFIGURE_EPIC_SEARCH_CONSOLE_CREDENTIAL_IN_N8N",
+          "name": "EPIC Search Console (read-only)"
+        }
+      },
+      "id": "seo-v1-0016",
+      "name": "Fetch Search Console previous 28 days",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        -160
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fwww.epicroastery.coffee/searchAnalytics/query",
+        "authentication": "predefinedCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ startDate: $json.current.startDate, endDate: $json.current.endDate, dimensions: [\"page\", \"query\"], rowLimit: 250 }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "CONFIGURE_EPIC_SEARCH_CONSOLE_CREDENTIAL_IN_N8N",
+          "name": "EPIC Search Console (read-only)"
+        }
+      },
+      "id": "seo-v1-0017",
+      "name": "Fetch Search Console current 28 days",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        160
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const windows = $(\"Prepare Search Console windows\").first().json; const prev = $(\"Fetch Search Console previous 28 days\").first().json; const cur = $(\"Fetch Search Console current 28 days\").first().json; return [{ json: { gsc: { current: { start_date: windows.current.startDate, end_date: windows.current.endDate, rows: cur.rows || [] }, previous: { start_date: windows.previous.startDate, end_date: windows.previous.endDate, rows: prev.rows || [] } } } }];"
+      },
+      "id": "seo-v1-0018",
+      "name": "Prepare combined GSC input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst first = $input.first().json;\nconst inventoryItem = $(\"Accumulate inventory pages\").last().json;\nconst gsc = first.gsc || first;\nreturn [{ json: { state: first.state, inventory: inventoryItem.inventory, gsc, now: first.now || new Date().toISOString(), brief: first.brief || null, correction_passes: first.correction_passes || 0 } }];\n"
+      },
+      "id": "seo-v1-0019",
+      "name": "Prepare opportunity input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst input = $input.first().json || {};\nconst state = input.state || {};\nconst inventory = input.inventory || { items: [] };\nconst gsc = input.gsc || {};\nconst brief = input.brief || null;\nconst now = new Date(input.now || Date.now());\nconst LOCALES = [\"vi\", \"en\", \"ru\", \"hi\", \"zh\", \"ko\", \"ja\"];\nfunction parseDate(v) {\n  if (typeof v !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(v)) return null;\n  const d = new Date(v + \"T00:00:00Z\");\n  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v ? null : d;\n}\nfunction dayDiff(a, b) { return Math.round((b.getTime() - a.getTime()) / 86400000); }\nfunction normalizeIntent(v) {\n  return String(v || \"\").normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\").replace(/đ/gi, \"d\").toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-+|-+$/g, \"\");\n}\nfunction validWindow(win) {\n  if (!win) return false;\n  const start = parseDate(win.start_date || win.startDate);\n  const end = parseDate(win.end_date || win.endDate);\n  if (!start || !end) return false;\n  if (dayDiff(start, end) !== 27) return false;\n  const vnToday = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);\n  if ((win.end_date || win.endDate) > vnToday) return false;\n  return Array.isArray(win.rows);\n}\nfunction skip(code, message, extra) {\n  return [{ json: { selected: false, skipped: true, code, message, ...(extra || {}) } }];\n}\nconst current = gsc.current || gsc.currentWindow;\nconst previous = gsc.previous || gsc.previousWindow;\nif (!validWindow(current) || !validWindow(previous)) {\n  return skip(\"incomplete_search_console_windows\", \"Hai cửa sổ Search Console phải đủ tròn 28 ngày và không vượt ngày hiện tại.\");\n}\nconst curStart = parseDate(current.start_date || current.startDate);\nconst prevEnd = parseDate(previous.end_date || previous.endDate);\nif (dayDiff(prevEnd, curStart) !== 1) {\n  return skip(\"incomplete_search_console_windows\", \"Cửa sổ 28 ngày trước phải kết thúc ngay trước cửa sổ hiện tại.\");\n}\nconst controls = state.controls || {};\nif (controls.paused || controls.hold) return skip(controls.paused ? \"pipeline_paused\" : \"pipeline_held\", controls.reason || \"Đường chạy đang bị chặn.\");\nconst sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);\nconst recentSets = (Array.isArray(state.candidates) ? state.candidates : []).filter((c) => {\n  if (![\"drafted\", \"validated\", \"published\", \"brief_frozen\"].includes(c.status)) return false;\n  const created = new Date(c.createdAt || c.created_at || c.updatedAt || c.updated_at || 0);\n  return !Number.isNaN(created.getTime()) && created >= sevenDaysAgo && created <= now;\n});\nif (recentSets.length >= 2) {\n  return skip(\"rolling_seven_day_limit\", \"Đã có 2 bộ bài trong cửa sổ 7 ngày cuộn; dừng tạo bộ mới.\");\n}\nif (!brief || typeof brief !== \"object\") return skip(\"missing_evidence\", \"Thiếu đề bài nguồn cho chủ đề được chọn.\");\nconst facts = Array.isArray(brief.facts) ? brief.facts : [];\nif (!facts.length || facts.some((f) => !f || !f.id || !f.text || !/^https?:\\/\\//.test(String(f.source || \"\")))) {\n  return skip(\"missing_evidence\", \"Đề bài cần ít nhất một dữ kiện đã xác minh kèm nguồn công khai.\");\n}\nconst assets = Array.isArray(brief.assets) ? brief.assets : [];\nif (assets.some((a) => !a || a.approved !== true || !a.url)) {\n  return skip(\"unapproved_asset\", \"Mọi ảnh trong đề bài phải được duyệt rõ ràng.\");\n}\nconst keyword = normalizeIntent(brief.keyword_primary || brief.keywordPrimary || \"\");\nif (!keyword) return skip(\"invalid_brief\", \"Thiếu từ khóa chính.\");\nconst requested = brief.target || {};\nconst existingCandidates = (Array.isArray(state.candidates) ? state.candidates : []).filter((c) => ![\"archived\", \"rejected\", \"published\"].includes(c.status));\nconst rows = current.rows || [];\nfunction rowForPage(item) {\n  const baseUrl = item.destination_url || \"\";\n  return rows.find((r) => {\n    const page = String((r.keys && r.keys[0]) || r.page || \"\");\n    const slug = page.split(\"/\").filter(Boolean).pop() || \"\";\n    return (baseUrl && page && baseUrl === page) || (slug && slug === item.base_slug) || (slug && slug === item.wordpress_slug);\n  }) || null;\n}\nfunction rowDelta(row) {\n  if (!row) return null;\n  const prevRow = (previous.rows || []).find((p) => String((p.keys && p.keys[0]) || p.page || \"\") === String((row.keys && row.keys[0]) || row.page || \"\"));\n  const clicks = Number(row.clicks || 0), prevClicks = Number(prevRow ? prevRow.clicks || 0 : 0);\n  const impressions = Number(row.impressions || 0), prevImpressions = Number(prevRow ? prevRow.impressions || 0 : 0);\n  return { clicks, prevClicks, impressions, prevImpressions, position: Number(row.position || 0), dropped: clicks < prevClicks || impressions < prevImpressions };\n}\nlet target = null;\nlet action = \"create\";\nif (requested.action === \"refresh\" || brief.action === \"refresh\") {\n  const slugKey = normalizeIntent(requested.base_slug || brief.base_slug || keyword);\n  const published = (inventory.items || []).filter((i) => i.status === \"publish\" && normalizeIntent(i.base_slug || \"\") === slugKey);\n  if (!published.length) return skip(\"refresh_target_missing\", \"Không tìm thấy bài đã xuất bản để làm mới.\");\n  const vi = published.find((i) => i.locale === \"vi\") || published[0];\n  target = { base_slug: vi.base_slug, intent_key: vi.intent_key || normalizeIntent(vi.base_slug), destination_url: vi.destination_url, post_id: vi.post_id, locale: vi.locale };\n  action = \"refresh\";\n} else {\n  const refreshCandidate = (inventory.items || [])\n    .filter((i) => i.status === \"publish\")\n    .map((item) => ({ item, delta: rowDelta(rowForPage(item)) }))\n    .find((entry) => entry.delta && entry.delta.dropped);\n  if (refreshCandidate) {\n    const item = refreshCandidate.item;\n    target = { base_slug: item.base_slug, intent_key: item.intent_key || normalizeIntent(item.base_slug), destination_url: item.destination_url, post_id: item.post_id, locale: item.locale };\n    action = \"refresh\";\n  } else {\n    const baseSlug = normalizeIntent(requested.base_slug || brief.base_slug || keyword).slice(0, 100).replace(/-+$/, \"\");\n    if (!/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(baseSlug)) return skip(\"invalid_slug\", \"base_slug phải là các từ thường nối bằng một dấu gạch.\");\n    const duplicate = (inventory.items || []).find((i) => normalizeIntent(i.base_slug || \"\") === baseSlug || normalizeIntent(i.intent_key || \"\") === keyword)\n      || existingCandidates.find((c) => normalizeIntent(c.baseSlug || c.base_slug || \"\") === baseSlug || normalizeIntent(c.intentKey || c.intent_key || \"\") === keyword);\n    if (duplicate) return skip(\"duplicate_intent\", \"Đã có bài/đề bài khác nhắm cùng intent hoặc destination.\");\n    target = { base_slug: baseSlug, intent_key: keyword, destination_url: null, post_id: null, locale: \"vi\" };\n  }\n}\nconst duplicateActive = existingCandidates.find((c) => normalizeIntent(c.baseSlug || c.base_slug || \"\") === target.base_slug || normalizeIntent(c.intentKey || c.intent_key || \"\") === target.intent_key);\nif (duplicateActive) return skip(\"duplicate_intent\", \"Một đề bài đang hoạt động đã nhắm cùng intent/destination.\");\nreturn [{ json: {\n  selected: true,\n  action,\n  topic_key: target.base_slug,\n  intent_key: target.intent_key,\n  base_slug: target.base_slug,\n  category: brief.category || \"roastery-update\",\n  evidence: facts,\n  brief,\n  target,\n  gsc_window: { current_start: current.start_date || current.startDate, current_end: current.end_date || current.endDate, previous_start: previous.start_date || previous.startDate, previous_end: previous.end_date || previous.endDate },\n} }];\n"
+      },
+      "id": "seo-v1-0020",
+      "name": "Evaluate Tuesday opportunity",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "seo-v1-0021",
+              "leftValue": "={{ $json.selected === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "seo-v1-0022",
+      "name": "Selected eligible work?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first()?.json ?? {}; return [{ json: { status: item.blocked || item.selected === false ? \"blocked_or_skipped\" : \"completed\", detail: item } }];"
+      },
+      "id": "seo-v1-0023",
+      "name": "Report no eligible work",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        180
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst selected = $input.first().json;\nif (!selected.selected) return [{ json: { skip: true, code: selected.code || \"no_selection\" } }];\nconst idempotencyKey = \"seo-claim-\" + selected.base_slug + \"-\" + new Date().toISOString().slice(0, 10);\nreturn [{ json: { ...selected, idempotency_key: idempotencyKey } }];\n"
+      },
+      "id": "seo-v1-0024",
+      "name": "Prepare claim",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1600,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"mcp-adapter-execute-ability\", arguments: { ability_name: \"epic-seo/claim\", parameters: { credential: $env.EPIC_SEO_DRAFT_KEY, idempotency_key: $json.idempotency_key, topic_key: $json.topic_key, intent_key: $json.intent_key, action: $json.action, base_slug: $json.base_slug, category: $json.category, evidence: $json.evidence, lease_seconds: 1800 } } } }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress Rust MCP (Application Password)"
+        }
+      },
+      "id": "seo-v1-0025",
+      "name": "Claim candidate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1800,
+        0
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst claimed = $(\"Claim candidate\").first().json;\nfunction parseEnvelope(value) {\n  if (!value || typeof value !== \"object\") return { ok: false, code: \"empty_mcp_response\" };\n  if (value.error) return { ok: false, code: value.error.message || \"jsonrpc_error\" };\n  const text = value.result && value.result.content && value.result.content[0] && value.result.content[0].text;\n  if (typeof text !== \"string\") return { ok: false, code: \"invalid_mcp_envelope\" };\n  const payload = JSON.parse(text);\n  if (value.result.isError) return { ok: false, code: payload.code || \"ability_error\", payload };\n  return { ok: true, payload };\n}\nconst parsed = parseEnvelope(claimed);\nif (!parsed.ok) return [{ json: { blocked: true, code: parsed.code, message: \"Claim thất bại; dừng trước khi gọi AI.\" } }];\nif (parsed.payload.claimed === false) return [{ json: { blocked: true, code: parsed.payload.code || \"not_claimed\", message: parsed.payload.message || \"Không giành được claim.\" } }];\nconst selected = $(\"Evaluate Tuesday opportunity\").first().json;\nconst idem = selected.idempotency_key || $(\"Prepare claim\").first().json.idempotency_key;\nreturn [{ json: { candidate_id: parsed.payload.candidate_id, idempotency_key: idem, brief: selected.brief, base_slug: selected.base_slug, correction_passes: selected.correction_passes || 0, brief_hash: \"\" } }];\n"
+      },
+      "id": "seo-v1-0026",
+      "name": "Prepare freeze",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2000,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "seo-v1-0027",
+              "leftValue": "={{ $json.blocked !== true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "seo-v1-0028",
+      "name": "Claim acquired?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first()?.json ?? {}; return [{ json: { status: item.blocked || item.selected === false ? \"blocked_or_skipped\" : \"completed\", detail: item } }];"
+      },
+      "id": "seo-v1-0029",
+      "name": "Report claim blocker",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        180
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"mcp-adapter-execute-ability\", arguments: { ability_name: \"epic-seo/freeze-brief\", parameters: { credential: $env.EPIC_SEO_DRAFT_KEY, idempotency_key: $json.idempotency_key, brief: $json.brief } } } }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress Rust MCP (Application Password)"
+        }
+      },
+      "id": "seo-v1-0030",
+      "name": "Freeze source-backed brief",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        0
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst value = $input.first().json;\nfunction parseEnvelope(v) {\n  if (!v || typeof v !== \"object\") return { ok: false, code: \"empty_mcp_response\" };\n  const text = v.result && v.result.content && v.result.content[0] && v.result.content[0].text;\n  if (typeof text !== \"string\") return { ok: false, code: \"invalid_mcp_envelope\" };\n  const payload = JSON.parse(text);\n  if (v.result.isError) return { ok: false, code: payload.code || \"ability_error\", payload };\n  return { ok: true, payload };\n}\nconst parsed = parseEnvelope(value);\nif (!parsed.ok) return [{ json: { blocked: true, code: parsed.code, message: \"Chốt đề bài thất bại.\" } }];\nconst freeze = parsed.payload;\nconst frozen = $(\"Prepare freeze\").first().json;\nreturn [{ json: { ...frozen, brief_hash: freeze.brief_hash, brief_version: freeze.brief_version, frozen: true } }];\n"
+      },
+      "id": "seo-v1-0031",
+      "name": "Parse freeze result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2600,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "seo-v1-0032",
+              "leftValue": "={{ $json.blocked !== true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "seo-v1-0033",
+      "name": "Brief frozen?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first()?.json ?? {}; return [{ json: { status: item.blocked || item.selected === false ? \"blocked_or_skipped\" : \"completed\", detail: item } }];"
+      },
+      "id": "seo-v1-0034",
+      "name": "Report brief blocker",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2800,
+        180
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst selected = $(\"Evaluate Tuesday opportunity\").first().json;\nif (!selected || selected.selected !== true) return [{ json: { skip: true, code: selected?.code || \"no_selection\" } }];\nconst facts = (selected.evidence || []).map((f) => ({ id: f.id, text: f.text, source: f.source, asOf: f.asOf || \"\" }));\nconst system = [\n  \"You are an EPIC Coffee Roaster journal writer. Write in Vietnamese only.\",\n  \"Use ONLY the approved facts and approved photo assets in the brief. Cite facts through sourceIds field; never add URLs in HTML body.\",\n  \"Return JSON object with keys: title, excerpt, content_html, sourceIds, assetIds. content_html uses <p>, <h2>, <img src=\\\"/assets/...\\\" alt=\\\"...\\\"> and must be at least 120 characters.\",\n].join(\"\\\\n\");\nreturn [{ json: { model: \"deepseek-chat\", max_tokens: 8000, messages: [ { role: \"system\", content: system }, { role: \"user\", content: JSON.stringify({ brief: selected.brief, facts, base_slug: selected.base_slug, locale: \"vi\", action: selected.action }) } ] } }];\n"
+      },
+      "id": "seo-v1-0035",
+      "name": "Prepare VI generation prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.deepseek.com/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ model: $json.model || \"deepseek-chat\", messages: $json.messages, temperature: $json.temperature ?? 0.2, max_tokens: $json.max_tokens || 8000, response_format: { type: \"json_object\" } }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "deepSeekApi": {
+          "id": "CONFIGURE_EPIC_SEO_AI_CREDENTIAL_IN_N8N",
+          "name": "EPIC SEO AI (DeepSeek)"
+        }
+      },
+      "id": "seo-v1-0036",
+      "name": "Generate Vietnamese draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3200,
+        0
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst generated = $input.first().json;\nconst selected = $(\"Evaluate Tuesday opportunity\").first().json;\nconst system = \"You are a strict Vietnamese editorial fact checker. Evaluate the draft against the approved facts only. Return JSON {passed:boolean, issues:string[], score:number}. Do not rewrite the draft.\";\nreturn [{ json: { model: \"deepseek-chat\", max_tokens: 1200, temperature: 0, messages: [ { role: \"system\", content: system }, { role: \"user\", content: JSON.stringify({ draft: generated, brief: selected.brief, locale: \"vi\" }) } ] } }];\n"
+      },
+      "id": "seo-v1-0037",
+      "name": "Prepare VI evaluation prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3400,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.deepseek.com/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ model: $json.model || \"deepseek-chat\", messages: $json.messages, temperature: $json.temperature ?? 0.2, max_tokens: $json.max_tokens || 8000, response_format: { type: \"json_object\" } }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "deepSeekApi": {
+          "id": "CONFIGURE_EPIC_SEO_AI_CREDENTIAL_IN_N8N",
+          "name": "EPIC SEO AI (DeepSeek)"
+        }
+      },
+      "id": "seo-v1-0038",
+      "name": "Evaluate Vietnamese separately",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3600,
+        0
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst evaluation = $input.first().json;\nconst generated = $(\"Generate Vietnamese draft\").first().json;\nconst selected = $(\"Evaluate Tuesday opportunity\").first().json;\nconst targets = [\"en\", \"ru\", \"hi\", \"zh\", \"ko\", \"ja\"];\nconst system = [\n  \"Translate and culturally adapt the Vietnamese EPIC journal draft into en, ru, hi, zh, ko and ja.\",\n  \"Keep every approved fact, sourceIds and assetIds. Do not add claims, prices, certifications or URLs. Keep brand names and Vietnamese addresses unchanged.\",\n  \"Return JSON object keyed by locale, each value {title, excerpt, content_html, sourceIds, assetIds}.\",\n].join(\"\\\\n\");\nreturn [{ json: { model: \"deepseek-chat\", max_tokens: 16000, messages: [ { role: \"system\", content: system }, { role: \"user\", content: JSON.stringify({ sourceLocale: \"vi\", targets, viDraft: generated, viEvaluation: evaluation, brief: selected.brief, base_slug: selected.base_slug }) } ] } }];\n"
+      },
+      "id": "seo-v1-0039",
+      "name": "Prepare translation prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3800,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.deepseek.com/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ model: $json.model || \"deepseek-chat\", messages: $json.messages, temperature: $json.temperature ?? 0.2, max_tokens: $json.max_tokens || 8000, response_format: { type: \"json_object\" } }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "deepSeekApi": {
+          "id": "CONFIGURE_EPIC_SEO_AI_CREDENTIAL_IN_N8N",
+          "name": "EPIC SEO AI (DeepSeek)"
+        }
+      },
+      "id": "seo-v1-0040",
+      "name": "Translate & adapt six locales",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4000,
+        0
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst translations = $input.first().json;\nconst selected = $(\"Evaluate Tuesday opportunity\").first().json;\nconst viDraft = $(\"Generate Vietnamese draft\").first().json;\nconst system = \"You are a multilingual EPIC journal evaluator. Evaluate each locale separately for fact fidelity, natural language, completeness and sourceIds. Return JSON object keyed by locale: {passed:boolean, issues:string[], score:number}.\";\nreturn [{ json: { model: \"deepseek-chat\", max_tokens: 4000, temperature: 0, messages: [ { role: \"system\", content: system }, { role: \"user\", content: JSON.stringify({ targets: [\"vi\",\"en\",\"ru\",\"hi\",\"zh\",\"ko\",\"ja\"], viDraft, translations, brief: selected.brief }) } ] } }];\n"
+      },
+      "id": "seo-v1-0041",
+      "name": "Prepare locale evaluation prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4200,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.deepseek.com/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ model: $json.model || \"deepseek-chat\", messages: $json.messages, temperature: $json.temperature ?? 0.2, max_tokens: $json.max_tokens || 8000, response_format: { type: \"json_object\" } }) }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "deepSeekApi": {
+          "id": "CONFIGURE_EPIC_SEO_AI_CREDENTIAL_IN_N8N",
+          "name": "EPIC SEO AI (DeepSeek)"
+        }
+      },
+      "id": "seo-v1-0042",
+      "name": "Evaluate six locales separately",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4400,
+        0
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst evaluation = $input.first().json;\nconst viDraft = $(\"Generate Vietnamese draft\").first().json;\nconst translations = $(\"Translate and adapt six locales\").first().json;\nconst selected = $(\"Evaluate Tuesday opportunity\").first().json;\nfunction parseJsonContent(payload) {\n  if (payload && payload.content_json && typeof payload.content_json === \"object\") return payload.content_json;\n  const raw = payload && (payload.choices?.[0]?.message?.content ?? payload.output ?? payload.text);\n  if (typeof raw !== \"string\") return typeof payload === \"object\" && payload ? payload : {};\n  try { return JSON.parse(raw); } catch { const m = raw.match(/\\{[\\s\\S]*\\}/); return m ? JSON.parse(m[0]) : {}; }\n}\nconst vi = parseJsonContent(viDraft);\nconst translated = parseJsonContent(translations);\nconst evaluations = parseJsonContent(evaluation);\nconst drafts = { vi, ...(translated && typeof translated === \"object\" ? translated : {}) };\nreturn [{ json: { brief: selected.brief, base_slug: selected.base_slug, drafts, evaluations: evaluations.evaluations || evaluations, correctionPass: selected.correction_passes || 0, brief_hash: selected.brief_hash || \"\" } }];\n"
+      },
+      "id": "seo-v1-0043",
+      "name": "Prepare seven-locale validation input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4600,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst input = $input.first().json || {};\nconst brief = input.brief || {};\nconst drafts = input.drafts || {};\nconst evaluations = input.evaluations || {};\nconst correctionPass = Number(input.correctionPass || input.correction_passes || 0);\nconst LOCALES = [\"vi\", \"en\", \"ru\", \"hi\", \"zh\", \"ko\", \"ja\"];\nconst factIds = new Set((Array.isArray(brief.facts) ? brief.facts : []).map((f) => f && f.id).filter(Boolean));\nconst assetIds = new Set((Array.isArray(brief.assets) ? brief.assets : []).filter((a) => a && a.approved === true).map((a) => a.id).filter(Boolean));\nconst baseSlug = String(input.base_slug || brief.base_slug || \"\").trim();\nconst errors = [];\nif (correctionPass > 1) errors.push({ code: \"correction_limit_exceeded\", message: \"Chỉ được một lượt sửa chất lượng.\" });\nif (!factIds.size) errors.push({ code: \"missing_evidence\", message: \"Thiếu dữ kiện đã xác minh.\" });\nif (!/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(baseSlug)) errors.push({ code: \"invalid_slug\", message: \"Thiếu base_slug hợp lệ.\" });\nconst ordered = [];\nfor (const locale of LOCALES) {\n  const draft = drafts[locale];\n  if (!draft || typeof draft !== \"object\") {\n    errors.push({ code: \"incomplete_locales\", locale, message: \"Thiếu bản nháp \" + locale });\n    continue;\n  }\n  const title = typeof draft.title === \"string\" ? draft.title.trim() : \"\";\n  const excerpt = typeof draft.excerpt === \"string\" ? draft.excerpt.trim() : \"\";\n  const content = typeof draft.content_html === \"string\" ? draft.content_html.trim() : \"\";\n  if (title.length < 8 || excerpt.length < 20 || content.length < 120) {\n    errors.push({ code: \"draft_quality\", locale, message: \"Bản nháp \" + locale + \" quá ngắn hoặc thiếu tiêu đề/mô tả/nội dung.\" });\n  }\n  const expectedSlug = locale === \"vi\" ? baseSlug : baseSlug + \"-\" + locale;\n  if (draft.slug && draft.slug !== expectedSlug) {\n    errors.push({ code: \"slug_contract_mismatch\", locale, message: \"Slug phải giữ quy ước WordPress: \" + expectedSlug });\n  }\n  const sourceIds = Array.isArray(draft.sourceIds) ? draft.sourceIds : [];\n  if (!sourceIds.length || sourceIds.some((id) => !factIds.has(id)) || new Set(sourceIds).size !== sourceIds.length) {\n    errors.push({ code: \"source_contract_invalid\", locale, message: \"sourceIds của \" + locale + \" phải là tập con khác rỗng, không trùng của dữ kiện đã chốt.\" });\n  }\n  const usedAssets = Array.isArray(draft.assetIds) ? draft.assetIds : [];\n  if (usedAssets.some((id) => !assetIds.has(id))) {\n    errors.push({ code: \"unapproved_asset\", locale, message: \"Bản nháp \" + locale + \" dùng ảnh chưa duyệt.\" });\n  }\n  const evaluation = evaluations[locale];\n  if (!evaluation || typeof evaluation !== \"object\") {\n    errors.push({ code: \"evaluation_missing\", locale, message: \"Chưa chấm chất lượng riêng cho \" + locale });\n  } else if (evaluation.passed === false) {\n    if (correctionPass >= 1) {\n      errors.push({ code: \"correction_limit_exceeded\", locale, message: \"Đánh giá \" + locale + \" chưa đạt sau lượt sửa duy nhất.\" });\n    } else {\n      errors.push({ code: \"quality_correction_required\", locale, message: \"Đánh giá \" + locale + \" chưa đạt; còn một lượt sửa.\" });\n    }\n  }\n  ordered.push({ locale, slug: expectedSlug, title, excerpt, content_html: content, sourceIds, assetIds: usedAssets });\n}\nif (ordered.length !== LOCALES.length) errors.push({ code: \"incomplete_locales\", message: \"Cần đủ 7 ngôn ngữ.\" });\nif (errors.length) return [{ json: { ok: false, code: errors[0].code, errors, drafts: ordered } }];\nreturn [{ json: { ok: true, locale_count: 7, brief_hash: input.brief_hash || \"\", correction_passes: correctionPass, drafts: ordered } }];\n"
+      },
+      "id": "seo-v1-0044",
+      "name": "Validate seven-locale drafts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4800,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "seo-v1-0045",
+              "leftValue": "={{ $json.ok === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "seo-v1-0046",
+      "name": "Seven locales valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first()?.json ?? {}; return [{ json: { status: item.blocked || item.selected === false ? \"blocked_or_skipped\" : \"completed\", detail: item } }];"
+      },
+      "id": "seo-v1-0047",
+      "name": "Report validation blocker",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5000,
+        180
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst set = $input.first().json;\nconst idem = $(\"Prepare freeze\").first().json.idempotency_key;\nconst briefHash = $(\"Parse freeze result\").first().json.brief_hash;\nif (!set.ok) return [{ json: { blocked: true, code: set.code, errors: set.errors || [] } }];\nreturn set.drafts.map((draft) => ({ json: { idempotency_key: idem, expected_brief_hash: briefHash, ...draft } }));\n"
+      },
+      "id": "seo-v1-0048",
+      "name": "Split locale drafts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5200,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"mcp-adapter-execute-ability\", arguments: { ability_name: \"epic-seo/save-draft\", parameters: { credential: $env.EPIC_SEO_DRAFT_KEY, idempotency_key: $json.idempotency_key, locale: $json.locale, title: $json.title, excerpt: $json.excerpt, content_html: $json.content_html, slug: $json.slug, expected_brief_hash: $json.expected_brief_hash } } } }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress Rust MCP (Application Password)"
+        }
+      },
+      "id": "seo-v1-0049",
+      "name": "Save locale draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5400,
+        0
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "const req = $(\"Split locale drafts\").first().json; const results = $input.all().map((i) => i.json); return [{ json: { idempotency_key: req.idempotency_key, expected_brief_hash: req.expected_brief_hash, saved: results } }];"
+      },
+      "id": "seo-v1-0050",
+      "name": "Collect saved draft hashes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"mcp-adapter-execute-ability\", arguments: { ability_name: \"epic-seo/validate-drafts\", parameters: { credential: $env.EPIC_SEO_DRAFT_KEY, idempotency_key: $json.idempotency_key, expected_brief_hash: $json.expected_brief_hash, correction_pass: false } } } }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress Rust MCP (Application Password)"
+        }
+      },
+      "id": "seo-v1-0051",
+      "name": "Validate draft set",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5800,
+        0
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst value = $input.first().json;\nfunction parseEnvelope(v) {\n  if (!v || typeof v !== \"object\") return { ok: false, code: \"empty_mcp_response\" };\n  const text = v.result && v.result.content && v.result.content[0] && v.result.content[0].text;\n  if (typeof text !== \"string\") return { ok: false, code: \"invalid_mcp_envelope\" };\n  const payload = JSON.parse(text);\n  if (v.result.isError) return { ok: false, code: payload.code || \"ability_error\", payload };\n  return { ok: true, payload };\n}\nconst parsed = parseEnvelope(value);\nconst selected = $(\"Split locale drafts\").first().json;\nif (!parsed.ok) return [{ json: { ok: false, blocked: true, code: parsed.code, message: parsed.payload?.message || \"Kiểm duyệt bộ 7 bản thất bại.\" } }];\nreturn [{ json: { ok: true, ...parsed.payload } }];\n"
+      },
+      "id": "seo-v1-0052",
+      "name": "Parse validation result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6000,
+        0
+      ],
+      "onError": "stopWorkflow"
+    }
+  ],
+  "connections": {
+    "Schedule Tue 09:00": {
+      "main": [
+        [
+          {
+            "node": "Read pipeline state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read pipeline state": {
+      "main": [
+        [
+          {
+            "node": "Check blockers & plan inventory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check blockers & plan inventory": {
+      "main": [
+        [
+          {
+            "node": "Not blocked?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Not blocked?": {
+      "main": [
+        [
+          {
+            "node": "Prepare inventory request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report blocked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare inventory request": {
+      "main": [
+        [
+          {
+            "node": "Fetch journal inventory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch journal inventory": {
+      "main": [
+        [
+          {
+            "node": "Attach inventory page metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach inventory page metadata": {
+      "main": [
+        [
+          {
+            "node": "Accumulate inventory pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accumulate inventory pages": {
+      "main": [
+        [
+          {
+            "node": "More inventory pages?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "More inventory pages?": {
+      "main": [
+        [
+          {
+            "node": "Next inventory page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Search Console windows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Next inventory page": {
+      "main": [
+        [
+          {
+            "node": "Fetch journal inventory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Search Console windows": {
+      "main": [
+        [
+          {
+            "node": "Fetch Search Console previous 28 days",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Search Console current 28 days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Search Console previous 28 days": {
+      "main": [
+        [
+          {
+            "node": "Prepare combined GSC input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Search Console current 28 days": {
+      "main": [
+        [
+          {
+            "node": "Prepare combined GSC input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare combined GSC input": {
+      "main": [
+        [
+          {
+            "node": "Prepare opportunity input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare opportunity input": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Tuesday opportunity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Tuesday opportunity": {
+      "main": [
+        [
+          {
+            "node": "Selected eligible work?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Selected eligible work?": {
+      "main": [
+        [
+          {
+            "node": "Prepare claim",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report no eligible work",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare claim": {
+      "main": [
+        [
+          {
+            "node": "Claim candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim candidate": {
+      "main": [
+        [
+          {
+            "node": "Prepare freeze",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare freeze": {
+      "main": [
+        [
+          {
+            "node": "Claim acquired?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim acquired?": {
+      "main": [
+        [
+          {
+            "node": "Freeze source-backed brief",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report claim blocker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Freeze source-backed brief": {
+      "main": [
+        [
+          {
+            "node": "Parse freeze result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse freeze result": {
+      "main": [
+        [
+          {
+            "node": "Brief frozen?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brief frozen?": {
+      "main": [
+        [
+          {
+            "node": "Prepare VI generation prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report brief blocker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare VI generation prompt": {
+      "main": [
+        [
+          {
+            "node": "Generate Vietnamese draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Vietnamese draft": {
+      "main": [
+        [
+          {
+            "node": "Prepare VI evaluation prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare VI evaluation prompt": {
+      "main": [
+        [
+          {
+            "node": "Evaluate Vietnamese separately",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Vietnamese separately": {
+      "main": [
+        [
+          {
+            "node": "Prepare translation prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare translation prompt": {
+      "main": [
+        [
+          {
+            "node": "Translate & adapt six locales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Translate & adapt six locales": {
+      "main": [
+        [
+          {
+            "node": "Prepare locale evaluation prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare locale evaluation prompt": {
+      "main": [
+        [
+          {
+            "node": "Evaluate six locales separately",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate six locales separately": {
+      "main": [
+        [
+          {
+            "node": "Prepare seven-locale validation input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare seven-locale validation input": {
+      "main": [
+        [
+          {
+            "node": "Validate seven-locale drafts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate seven-locale drafts": {
+      "main": [
+        [
+          {
+            "node": "Seven locales valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seven locales valid?": {
+      "main": [
+        [
+          {
+            "node": "Split locale drafts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report validation blocker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split locale drafts": {
+      "main": [
+        [
+          {
+            "node": "Save locale draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save locale draft": {
+      "main": [
+        [
+          {
+            "node": "Collect saved draft hashes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect saved draft hashes": {
+      "main": [
+        [
+          {
+            "node": "Validate draft set",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate draft set": {
+      "main": [
+        [
+          {
+            "node": "Parse validation result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,8 +1,14 @@
 # EPIC content automation on n8n
 
-Two workflows on the shared n8n instance that write and publish EPIC journal
-articles without an agent session. They replace nothing: the manual
-`epic-content-writer` skill scripts still work and remain the fallback.
+> **Archived legacy jobs (2026-12-20):** `EPIC Content Generator (Tue 09:00)`
+> (`9PINB9jyIt58j9Wo`) and `EPIC Auto Publisher (Thu 09:00)` (`vC843aMTrDah4cSn`)
+> are **archived and retired**. Do not re-activate or import their JSON/REST
+> writes: they used direct WordPress REST, had no Search Console gate, only
+> published VI+EN, and had no durable publication receipts. Their IDs remain
+> only for auditability. The replacement is the versioned, inactive v1
+> workflow set documented under `seo/v1/` and in the final section below.
+
+The legacy descriptions below are kept as historical migration context.
 
 Instance: `https://n8n.onto.vn` (same server as `epic-n8n.n1.tinhgon.xyz`).
 Workflow timezone is `Asia/Ho_Chi_Minh`.
@@ -126,3 +132,35 @@ workflow generates and validates everything but creates no WordPress post.
   Vietnamese FAQ and receives `{translations:{en,ru,hi,zh,ko,ja}}`; the admin
   reviews the draft before publishing. Configure the URL and secret at
   wp-admin → Settings → EPIC Support FAQ.
+
+
+## EPIC SEO v1 versioned workflows (2026-12-20) — inactive until staging
+
+Owned contract: versioned, deterministic exports under `integrations/n8n/seo/v1/`:
+
+| File | Trigger (Asia/Ho_Chi_Minh) | Purpose |
+| --- | --- | --- |
+| `seo/v1/epic-seo-tuesday.workflow.json` | Tue `0 9 * * 2` | Compare complete 28-day Search Console windows, paginate journal inventory across statuses and public storefront destinations, prefer refreshing an existing article, claim at most one evidence-backed new topic per rolling 7 days (2-set cap), freeze a source-backed brief, generate/evaluate Vietnamese separately, translate/adapt en/ru/hi/zh/ko/ja, validate all seven and save via Rust MCP only |
+| `seo/v1/epic-seo-thursday.workflow.json` | Thu `0 9 * * 4`; Thu `15 9 * * 4`; Thu `30 10 * * 4`; daily `0 9 * * *` | Autopublish the exact eligible Tuesday seven-draft set within 72h (or reconcile), verify public HTML/canonical/content separately from sitemap at 09:15, recheck delayed propagation at +90 minutes, and report 28/56-day reviews separately from Google index (`index = unknown`, never inferred) |
+
+- Both files are generated deterministically by
+  `node integrations/n8n/seo/v1/generate-workflows.mjs` and have `active: false`,
+  placeholder credential IDs (`CONFIGURE_*`), and `meta.legacyStatus: "archived"`.
+  Code-node logic is tested offline by
+  `src/lib/__tests__/seo-n8n-workflows.test.ts` (`npx vitest run`).
+- **Journal writes/reads use only the authenticated WordPress Rust MCP adapter**
+  (`https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server`,
+  `mcp-adapter-execute-ability` → `epic-seo/*`). There is no direct
+  `/wp-json/wp/v2/`, `/wc/v3/` or dashboard REST fallback. Search Console is
+  read-only OAuth; public verification only reads storefront HTML/sitemap.
+- Credentials are never stored in workflow JSON: assign the n8n HTTP Basic Auth
+  credential for the Rust MCP application password, the read-only Search Console
+  credential, the AI provider credential, and configure `EPIC_SEO_DRAFT_KEY` /
+  `EPIC_SEO_PUBLISH_KEY` separately in the n8n environment (distinct
+  capabilities; the draft key cannot publish).
+- **Activation gate:** import as new workflows with `active: false`; configure
+  staging URL/credentials; run one manual dry/staging pass (paused/hold state,
+  missing evidence, duplicate intent, incomplete 7 locales, edit-after-validation,
+  interrupted publication reconciliation); only then enable schedules after
+  explicit production approval. This repository change does not import, deploy
+  or activate any live n8n workflow and performs no live content writes.

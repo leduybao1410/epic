@@ -96,6 +96,7 @@ return results;
 export const SELECT_SOURCE_BACKED_BRIEF_CODE = String.raw`
 const catalog = __APPROVED_BRIEF_CATALOG__;
 const gscInput = $input.first().json || {};
+const gsc = gscInput.gsc || gscInput;
 const stateItem = $("Check blockers & plan inventory").first().json || {};
 const state = stateItem.state || {};
 const inventoryItem = $("Accumulate inventory pages").last().json || {};
@@ -126,7 +127,7 @@ const chosen = briefs.find((brief) => {
   return Boolean(slug && intent) && !usedSlugs.has(slug) && !usedIntents.has(intent);
 });
 if (!chosen) {
-  return [{ json: { brief: null, catalog_version: catalog.version || "", approved_at: catalog.approved_at || "", code: "no_unused_approved_brief", message: "Không còn đề bài nguồn đã duyệt cho intent mới." } }];
+  return [{ json: { gsc, brief: null, catalog_version: catalog.version || "", approved_at: catalog.approved_at || "", code: "no_unused_approved_brief", message: "Không còn đề bài nguồn đã duyệt cho intent mới." } }];
 }
 const facts = Array.isArray(chosen.facts) ? chosen.facts : [];
 const assets = Array.isArray(chosen.assets) ? chosen.assets : [];
@@ -134,9 +135,10 @@ const valid = facts.length > 0
   && facts.every((fact) => fact && fact.id && fact.text && /^https?:\/\//.test(String(fact.source || "")))
   && assets.every((asset) => asset && asset.approved === true && asset.url && asset.id);
 if (!valid) {
-  return [{ json: { brief: null, catalog_version: catalog.version || "", approved_at: catalog.approved_at || "", code: "invalid_brief_source", message: "Đề bài trong danh mục đã duyệt thiếu dữ kiện nguồn công khai hoặc ảnh chưa duyệt." } }];
+  return [{ json: { gsc, brief: null, catalog_version: catalog.version || "", approved_at: catalog.approved_at || "", code: "invalid_brief_source", message: "Đề bài trong danh mục đã duyệt thiếu dữ kiện nguồn công khai hoặc ảnh chưa duyệt." } }];
 }
 return [{ json: {
+  gsc,
   brief: chosen,
   brief_id: chosen.id || "",
   catalog_version: catalog.version || "",
@@ -147,6 +149,7 @@ return [{ json: {
 
 export const PREPARE_OPPORTUNITY_INPUT_CODE = String.raw`
 const gscInput = $input.first().json || {};
+const gsc = gscInput.gsc || ($("Prepare combined GSC input").first().json || {}).gsc || gscInput;
 const stateItem = $("Check blockers & plan inventory").first().json || {};
 const inventoryItem = $("Accumulate inventory pages").last().json || {};
 const briefItem = $("Select source-backed brief").first().json || {};
@@ -154,7 +157,7 @@ const now = $now && typeof $now.toJSDate === "function" ? $now.toJSDate() : ($no
 return [{ json: {
   state: stateItem.state || {},
   inventory: inventoryItem.inventory || { items: [] },
-  gsc: gscInput.gsc || gscInput,
+  gsc,
   now: now.toISOString(),
   brief: briefItem.brief || null,
   brief_source: {

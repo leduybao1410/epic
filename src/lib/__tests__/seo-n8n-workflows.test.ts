@@ -316,7 +316,7 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     expect(selectedBrief.catalog_version).toBe(briefCatalog.version);
     expect(selectedBrief.brief.facts[0].source).toMatch(/^https:\/\//);
 
-    const prepared = runCode(tuesday, "Prepare opportunity input", [combinedGsc.json], {
+    const prepared = runCode(tuesday, "Prepare opportunity input", [selectedBrief], {
       refs: {
         "Check blockers & plan inventory": [stateItem.json],
         "Accumulate inventory pages": [inventoryItem.json],
@@ -371,7 +371,7 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     })[0];
     expect(noBrief).toMatchObject({ brief: null, code: "no_unused_approved_brief" });
 
-    const noBriefPrepared = runCode(tuesday, "Prepare opportunity input", [combinedGsc.json], {
+    const noBriefPrepared = runCode(tuesday, "Prepare opportunity input", [noBrief], {
       refs: {
         "Check blockers & plan inventory": [stateItem.json],
         "Accumulate inventory pages": [inventoryItem.json],

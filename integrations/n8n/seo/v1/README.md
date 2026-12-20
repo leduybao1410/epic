@@ -15,3 +15,10 @@ Regenerate and test offline:
 node integrations/n8n/seo/v1/generate-workflows.mjs
 npx vitest run src/lib/__tests__/seo-n8n-workflows.test.ts src/lib/__tests__/journal-urls.test.ts
 ```
+
+`briefs.json` is the versioned, approved source-backed brief catalogue embedded
+into the Tuesday workflow's `Select source-backed brief` node. Every entry must
+have `keyword_primary`, `base_slug`, an allowed `category`, facts with public
+`https://` provenance URLs, and only explicitly approved assets. Update the
+catalogue and regenerate the workflow JSON together; do not inject unverified
+facts or unapproved images through runtime input.

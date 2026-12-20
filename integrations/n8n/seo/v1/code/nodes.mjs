@@ -93,11 +93,79 @@ for (const item of all) {
 return results;
 `;
 
+export const SELECT_SOURCE_BACKED_BRIEF_CODE = String.raw`
+const catalog = __APPROVED_BRIEF_CATALOG__;
+const gscInput = $input.first().json || {};
+const stateItem = $("Check blockers & plan inventory").first().json || {};
+const state = stateItem.state || {};
+const inventoryItem = $("Accumulate inventory pages").last().json || {};
+const inventory = inventoryItem.inventory || { items: [] };
+function normalizeIntent(v) {
+  return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+const usedSlugs = new Set();
+const usedIntents = new Set();
+for (const item of Array.isArray(inventory.items) ? inventory.items : []) {
+  const slug = normalizeIntent(item.base_slug || item.wordpress_slug || "");
+  const intent = normalizeIntent(item.intent_key || "");
+  if (slug) usedSlugs.add(slug);
+  if (intent) usedIntents.add(intent);
+}
+for (const candidate of Array.isArray(state.candidates) ? state.candidates : []) {
+  if (["archived", "rejected"].includes(candidate.status)) continue;
+  const slug = normalizeIntent(candidate.base_slug || candidate.baseSlug || "");
+  const intent = normalizeIntent(candidate.intent_key || candidate.intentKey || "");
+  if (slug) usedSlugs.add(slug);
+  if (intent) usedIntents.add(intent);
+}
+const briefs = Array.isArray(catalog.briefs) ? catalog.briefs : [];
+const chosen = briefs.find((brief) => {
+  if (!brief || typeof brief !== "object") return false;
+  const slug = normalizeIntent(brief.base_slug || "");
+  const intent = normalizeIntent(brief.keyword_primary || "");
+  return Boolean(slug && intent) && !usedSlugs.has(slug) && !usedIntents.has(intent);
+});
+if (!chosen) {
+  return [{ json: { brief: null, catalog_version: catalog.version || "", approved_at: catalog.approved_at || "", code: "no_unused_approved_brief", message: "Không còn đề bài nguồn đã duyệt cho intent mới." } }];
+}
+const facts = Array.isArray(chosen.facts) ? chosen.facts : [];
+const assets = Array.isArray(chosen.assets) ? chosen.assets : [];
+const valid = facts.length > 0
+  && facts.every((fact) => fact && fact.id && fact.text && /^https?:\/\//.test(String(fact.source || "")))
+  && assets.every((asset) => asset && asset.approved === true && asset.url && asset.id);
+if (!valid) {
+  return [{ json: { brief: null, catalog_version: catalog.version || "", approved_at: catalog.approved_at || "", code: "invalid_brief_source", message: "Đề bài trong danh mục đã duyệt thiếu dữ kiện nguồn công khai hoặc ảnh chưa duyệt." } }];
+}
+return [{ json: {
+  brief: chosen,
+  brief_id: chosen.id || "",
+  catalog_version: catalog.version || "",
+  approved_at: catalog.approved_at || "",
+  source: "versioned_approved_brief_catalog",
+} }];
+`;
+
 export const PREPARE_OPPORTUNITY_INPUT_CODE = String.raw`
-const first = $input.first().json;
-const inventoryItem = $("Accumulate inventory pages").last().json;
-const gsc = first.gsc || first;
-return [{ json: { state: first.state, inventory: inventoryItem.inventory, gsc, now: first.now || new Date().toISOString(), brief: first.brief || null, correction_passes: first.correction_passes || 0 } }];
+const gscInput = $input.first().json || {};
+const stateItem = $("Check blockers & plan inventory").first().json || {};
+const inventoryItem = $("Accumulate inventory pages").last().json || {};
+const briefItem = $("Select source-backed brief").first().json || {};
+const now = $now && typeof $now.toJSDate === "function" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date());
+return [{ json: {
+  state: stateItem.state || {},
+  inventory: inventoryItem.inventory || { items: [] },
+  gsc: gscInput.gsc || gscInput,
+  now: now.toISOString(),
+  brief: briefItem.brief || null,
+  brief_source: {
+    catalog_version: briefItem.catalog_version || "",
+    approved_at: briefItem.approved_at || "",
+    brief_id: briefItem.brief_id || "",
+    code: briefItem.code || "",
+    message: briefItem.message || "",
+  },
+  correction_passes: stateItem.correction_passes || 0,
+} }];
 `;
 
 export const EVALUATE_OPPORTUNITY_CODE = String.raw`
@@ -190,8 +258,9 @@ if (requested.action === "refresh" || brief.action === "refresh") {
   target = { base_slug: vi.base_slug, intent_key: vi.intent_key || normalizeIntent(vi.base_slug), destination_url: vi.destination_url, post_id: vi.post_id, locale: vi.locale };
   action = "refresh";
 } else {
+  const briefSlug = normalizeIntent(brief.base_slug || requested.base_slug || "");
   const refreshCandidate = (inventory.items || [])
-    .filter((i) => i.status === "publish")
+    .filter((i) => i.status === "publish" && briefSlug && normalizeIntent(i.base_slug || "") === briefSlug)
     .map((item) => ({ item, delta: rowDelta(rowForPage(item)) }))
     .find((entry) => entry.delta && entry.delta.dropped);
   if (refreshCandidate) {

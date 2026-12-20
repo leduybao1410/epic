@@ -140,14 +140,20 @@ Owned contract: versioned, deterministic exports under `integrations/n8n/seo/v1/
 
 | File | Trigger (Asia/Ho_Chi_Minh) | Purpose |
 | --- | --- | --- |
-| `seo/v1/epic-seo-tuesday.workflow.json` | Tue `0 9 * * 2` | Compare complete 28-day Search Console windows, paginate journal inventory across statuses and public storefront destinations, prefer refreshing an existing article, claim at most one evidence-backed new topic per rolling 7 days (2-set cap), freeze a source-backed brief, generate/evaluate Vietnamese separately, translate/adapt en/ru/hi/zh/ko/ja, validate all seven and save via Rust MCP only |
+| `seo/v1/epic-seo-tuesday.workflow.json` | Tue `0 9 * * 2` | Compare complete 28-day Search Console windows, paginate journal inventory across statuses and public storefront destinations, select an unused brief from the versioned source-backed catalogue (`seo/v1/briefs.json`), prefer refreshing an existing article whose brief matches, claim at most one evidence-backed new topic per rolling 7 days (2-set cap), freeze a source-backed brief, generate/evaluate Vietnamese separately, translate/adapt en/ru/hi/zh/ko/ja, validate all seven and save via Rust MCP only |
 | `seo/v1/epic-seo-thursday.workflow.json` | Thu `0 9 * * 4`; Thu `15 9 * * 4`; Thu `30 10 * * 4`; daily `0 9 * * *` | Autopublish the exact eligible Tuesday seven-draft set within 72h (or reconcile), verify public HTML/canonical/content separately from sitemap at 09:15, recheck delayed propagation at +90 minutes, and report 28/56-day reviews separately from Google index (`index = unknown`, never inferred) |
 
 - Both files are generated deterministically by
   `node integrations/n8n/seo/v1/generate-workflows.mjs` and have `active: false`,
   placeholder credential IDs (`CONFIGURE_*`), and `meta.legacyStatus: "archived"`.
-  Code-node logic is tested offline by
-  `src/lib/__tests__/seo-n8n-workflows.test.ts` (`npx vitest run`).
+  The Tuesday generator embeds the approved editorial catalogue from
+  `seo/v1/briefs.json` into `Select source-backed brief`; each approved brief
+  must carry public fact provenance URLs and explicitly approved photo assets,
+  and `Prepare opportunity input` now reads `state` from
+  `Check blockers & plan inventory`, `inventory` from `Accumulate inventory pages`,
+  the combined GSC windows from `Prepare combined GSC input`, and the selected
+  brief before `Evaluate Tuesday opportunity`. Code-node logic is tested offline
+  by `src/lib/__tests__/seo-n8n-workflows.test.ts` (`npx vitest run`).
 - **Journal writes/reads use only the authenticated WordPress Rust MCP adapter**
   (`https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server`,
   `mcp-adapter-execute-ability` → `epic-seo/*`). There is no direct

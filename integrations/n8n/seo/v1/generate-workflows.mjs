@@ -1,6 +1,6 @@
 // Deterministic generator for the versioned, inactive EPIC SEO n8n workflows.
 // Run: node integrations/n8n/seo/v1/generate-workflows.mjs
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import {
@@ -15,10 +15,21 @@ import {
   PREPARE_OPPORTUNITY_INPUT_CODE,
   SELECT_PUBLISH_SET_CODE,
   SELECT_REVIEWS_CODE,
+  SELECT_SOURCE_BACKED_BRIEF_CODE,
   VALIDATE_SEVEN_LOCALES_CODE,
 } from "./code/nodes.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const BRIEF_CATALOG = JSON.parse(readFileSync(join(here, "briefs.json"), "utf8"));
+const APPROVED_BRIEF_CATALOG = JSON.stringify({
+  version: BRIEF_CATALOG.version,
+  approved_at: BRIEF_CATALOG.approved_at,
+  briefs: BRIEF_CATALOG.briefs,
+});
+const SELECT_SOURCE_BACKED_BRIEF_WITH_CATALOG_CODE = SELECT_SOURCE_BACKED_BRIEF_CODE.replace(
+  "__APPROVED_BRIEF_CATALOG__",
+  APPROVED_BRIEF_CATALOG,
+);
 let idCounter = 0;
 const id = () => `seo-v1-${String(++idCounter).padStart(4, "0")}`;
 
@@ -408,6 +419,7 @@ function buildTuesday() {
   nodes.push(gscNode("Fetch Search Console current 28 days", `={{ JSON.stringify({ startDate: $json.current.startDate, endDate: $json.current.endDate, dimensions: ["page", "query"], rowLimit: 250 }) }}`, [600, 160]));
   // Reorder previous/current before combine so all[0] is current.
   nodes.push(codeNode("Prepare combined GSC input", `const windows = $("Prepare Search Console windows").first().json; const prev = $("Fetch Search Console previous 28 days").first().json; const cur = $("Fetch Search Console current 28 days").first().json; return [{ json: { gsc: { current: { start_date: windows.current.startDate, end_date: windows.current.endDate, rows: cur.rows || [] }, previous: { start_date: windows.previous.startDate, end_date: windows.previous.endDate, rows: prev.rows || [] } } } }];`, [800, 0]));
+  nodes.push(codeNode("Select source-backed brief", SELECT_SOURCE_BACKED_BRIEF_WITH_CATALOG_CODE, [900, 0]));
   nodes.push(codeNode("Prepare opportunity input", PREPARE_OPPORTUNITY_INPUT_CODE, [1000, 0]));
   nodes.push(codeNode("Evaluate Tuesday opportunity", EVALUATE_OPPORTUNITY_CODE, [1200, 0]));
   nodes.push(ifNode("Selected eligible work?", "={{ $json.selected === true }}", [1400, 0]));
@@ -455,7 +467,8 @@ function buildTuesday() {
   connect(connections, "Prepare Search Console windows", "Fetch Search Console current 28 days");
   connect(connections, "Fetch Search Console previous 28 days", "Prepare combined GSC input");
   connect(connections, "Fetch Search Console current 28 days", "Prepare combined GSC input");
-  connect(connections, "Prepare combined GSC input", "Prepare opportunity input");
+  connect(connections, "Prepare combined GSC input", "Select source-backed brief");
+  connect(connections, "Select source-backed brief", "Prepare opportunity input");
   connect(connections, "Prepare opportunity input", "Evaluate Tuesday opportunity");
   connect(connections, "Evaluate Tuesday opportunity", "Selected eligible work?");
   connect(connections, "Selected eligible work?", "Prepare claim", 0);

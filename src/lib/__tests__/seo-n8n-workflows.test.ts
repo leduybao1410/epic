@@ -283,6 +283,122 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     expect(create.evidence).toHaveLength(2);
   });
 
+  it("sources Tuesday briefs from the versioned approved catalogue and wires state/inventory/GSC into evaluation", () => {
+    const briefCatalog = JSON.parse(
+      readFileSync(new URL("../../../integrations/n8n/seo/v1/briefs.json", import.meta.url), "utf8"),
+    );
+    expect(briefCatalog.briefs.length).toBeGreaterThan(0);
+    for (const item of briefCatalog.briefs) {
+      expect(item.facts.length).toBeGreaterThan(0);
+      for (const fact of item.facts) {
+        expect(fact.id).toBeTruthy();
+        expect(fact.text.length).toBeGreaterThan(10);
+        expect(fact.source).toMatch(/^https:\/\/www\.epicroastery\.coffee\//);
+      }
+      for (const asset of item.assets ?? []) {
+        expect(asset.approved).toBe(true);
+        expect(asset.url).toMatch(/^\/assets\/.+/);
+      }
+    }
+
+    const stateItem = { json: { blocked: false, state: baseState } };
+    const inventoryItem = { json: { inventory: { items: [] } } };
+    const combinedGsc = { json: { gsc: { current: completeWindow("2026-11-20", "2026-12-17", []), previous: completeWindow("2026-10-23", "2026-11-19", []) } } };
+
+    const selectedBrief = runCode(tuesday, "Select source-backed brief", [combinedGsc.json], {
+      refs: {
+        "Check blockers & plan inventory": [stateItem.json],
+        "Accumulate inventory pages": [inventoryItem.json],
+      },
+    })[0];
+    expect(selectedBrief.brief.base_slug).toBe(briefCatalog.briefs[0].base_slug);
+    expect(selectedBrief.source).toBe("versioned_approved_brief_catalog");
+    expect(selectedBrief.catalog_version).toBe(briefCatalog.version);
+    expect(selectedBrief.brief.facts[0].source).toMatch(/^https:\/\//);
+
+    const prepared = runCode(tuesday, "Prepare opportunity input", [combinedGsc.json], {
+      refs: {
+        "Check blockers & plan inventory": [stateItem.json],
+        "Accumulate inventory pages": [inventoryItem.json],
+        "Select source-backed brief": [selectedBrief],
+      },
+      now: new Date("2026-12-17T02:00:00Z"),
+    })[0];
+    expect(prepared.state).toEqual(baseState);
+    expect(prepared.inventory.items).toEqual([]);
+    expect(prepared.brief.base_slug).toBe(selectedBrief.brief.base_slug);
+    expect(prepared.now).toBe("2026-12-17T02:00:00.000Z");
+    expect(prepared.gsc.current.start_date).toBe("2026-11-20");
+
+    const evaluated = runCode(tuesday, "Evaluate Tuesday opportunity", [prepared])[0];
+    expect(evaluated).toMatchObject({
+      selected: true,
+      action: "create",
+      base_slug: briefCatalog.briefs[0].base_slug,
+    });
+
+    const usedInventory = {
+      json: {
+        inventory: {
+          items: [{ status: "publish", base_slug: briefCatalog.briefs[0].base_slug, intent_key: briefCatalog.briefs[0].keyword_primary }],
+        },
+      },
+    };
+    const nextBrief = runCode(tuesday, "Select source-backed brief", [combinedGsc.json], {
+      refs: {
+        "Check blockers & plan inventory": [stateItem.json],
+        "Accumulate inventory pages": [usedInventory.json],
+      },
+    })[0];
+    expect(nextBrief.brief.base_slug).toBe(briefCatalog.briefs[1].base_slug);
+
+    const exhausted = {
+      json: {
+        inventory: {
+          items: briefCatalog.briefs.map((item: any) => ({
+            status: "publish",
+            base_slug: item.base_slug,
+            intent_key: item.keyword_primary,
+          })),
+        },
+      },
+    };
+    const noBrief = runCode(tuesday, "Select source-backed brief", [combinedGsc.json], {
+      refs: {
+        "Check blockers & plan inventory": [stateItem.json],
+        "Accumulate inventory pages": [exhausted.json],
+      },
+    })[0];
+    expect(noBrief).toMatchObject({ brief: null, code: "no_unused_approved_brief" });
+
+    const noBriefPrepared = runCode(tuesday, "Prepare opportunity input", [combinedGsc.json], {
+      refs: {
+        "Check blockers & plan inventory": [stateItem.json],
+        "Accumulate inventory pages": [inventoryItem.json],
+        "Select source-backed brief": [noBrief],
+      },
+      now: new Date("2026-12-17T02:00:00Z"),
+    })[0];
+    expect(runCode(tuesday, "Evaluate Tuesday opportunity", [noBriefPrepared])[0]).toMatchObject({
+      selected: false,
+      code: "missing_evidence",
+    });
+
+    const unmatchedDrop = runCode(tuesday, "Evaluate Tuesday opportunity", [{
+      ...prepared,
+      inventory: { items: [{ status: "publish", base_slug: "old-guide", locale: "vi", intent_key: "old-guide", destination_url: "https://www.epicroastery.coffee/vi/news/old-guide" }] },
+      gsc: {
+        current: completeWindow("2026-11-20", "2026-12-17", [{ keys: ["https://www.epicroastery.coffee/vi/news/old-guide"], clicks: 2, impressions: 50, position: 14 }]),
+        previous: completeWindow("2026-10-23", "2026-11-19", [{ keys: ["https://www.epicroastery.coffee/vi/news/old-guide"], clicks: 8, impressions: 70, position: 9 }]),
+      },
+    }])[0];
+    expect(unmatchedDrop).toMatchObject({
+      selected: true,
+      action: "create",
+      base_slug: briefCatalog.briefs[0].base_slug,
+    });
+  });
+
   it("requires exactly seven complete, source-grounded locale drafts and one correction pass", () => {
     const input = { brief, base_slug: "bao-quan-ca-phe", drafts: validDrafts(), evaluations: validEvaluations(), correctionPass: 0 };
     const ok = runCode(tuesday, "Validate seven-locale drafts", [input])[0];

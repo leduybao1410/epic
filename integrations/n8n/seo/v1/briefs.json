@@ -1,0 +1,148 @@
+{
+  "schema": "epic-seo-brief-catalog-v1",
+  "version": "2026-12-21.1",
+  "approved_at": "2026-12-21",
+  "briefs": [
+    {
+      "id": "brief-xuong-rang-sai-gon",
+      "topic": "Quy trình rang cà phê tại xưởng EPIC ở Sài Gòn",
+      "intent": "Tìm hiểu cách EPIC rang cà phê theo mẻ nhỏ tại Sài Gòn",
+      "audience": "Khách uống cà phê và chủ quán tìm hiểu quy trình rang",
+      "angle": "Từ năm 2014, EPIC rang cà phê tại Sài Gòn trên máy rang trống theo mẻ nhỏ, ủ xả khí khoảng ba ngày rồi đóng gói theo đơn.",
+      "keyword_primary": "xưởng rang cà phê sài gòn",
+      "base_slug": "xuong-rang-ca-phe-sai-gon",
+      "action": "create",
+      "category": "roastery-update",
+      "cta": "Ghé thăm xưởng rang hoặc xem cà phê EPIC.",
+      "source_notes": "Dữ kiện đối chiếu trang công khai /vi/roastery ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "founding-2014",
+          "text": "EPIC Coffee Roaster tự rang cà phê tại Sài Gòn từ năm 2014.",
+          "source": "https://www.epicroastery.coffee/vi/roastery",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "small-batch-rest",
+          "text": "Cà phê được rang trên máy rang trống theo mẻ nhỏ, ủ để xả khí khoảng ba ngày sau khi rang rồi đóng gói theo đơn, không rang sẵn để tồn kho.",
+          "source": "https://www.epicroastery.coffee/vi/roastery",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "b2b-services",
+          "text": "Ngoài bán lẻ, EPIC nhận rang theo công thức riêng, phối trộn theo yêu cầu, đóng gói nhãn riêng OEM và tổ chức cupping cho đối tác.",
+          "source": "https://www.epicroastery.coffee/vi/roastery",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-roastery-machine",
+          "url": "/assets/roastery-machine.jpg",
+          "alt": "Máy rang trống tại xưởng rang EPIC Coffee Roaster ở Sài Gòn",
+          "approved": true
+        },
+        {
+          "id": "asset-roastery-beans",
+          "url": "/assets/roaster-inspecting-roasted-beans.jpg",
+          "alt": "Kiểm tra hạt cà phê sau khi rang tại EPIC Coffee Roaster",
+          "approved": true
+        }
+      ]
+    },
+    {
+      "id": "brief-setup-quan-ca-phe",
+      "topic": "Setup quán cà phê cùng EPIC Coffee Roaster",
+      "intent": "Dịch vụ setup quán cà phê, canh chỉnh máy xay và đào tạo pha chế",
+      "audience": "Chủ quán cà phê mới hoặc đang vận hành cần chuẩn hoá quy trình",
+      "angle": "EPIC hỗ trợ setup quán cà phê, canh chỉnh máy xay, công thức pha chế và đào tạo pha chế trực tiếp để đội ngũ tạo ra đúng ly cà đã thử tại xưởng.",
+      "keyword_primary": "setup quán cà phê",
+      "base_slug": "setup-quan-ca-phe",
+      "action": "create",
+      "category": "cafe-setup",
+      "cta": "Liên hệ EPIC để trao đổi nhu cầu setup quán.",
+      "source_notes": "Dữ kiện đối chiếu trang công khai /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "setup-training",
+          "text": "EPIC cung cấp dịch vụ setup quán cà phê, canh chỉnh máy xay, công thức pha chế và đào tạo pha chế trực tiếp để đội ngũ tạo ra đúng ly cà đã thử tại xưởng.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "wholesale-oem",
+          "text": "EPIC cung cấp cà phê sỉ, rang theo công thức riêng và đóng gói nhãn hàng riêng OEM cho đối tác trên toàn Việt Nam.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "machines-service",
+          "text": "EPIC cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-bar-counter",
+          "url": "/assets/bar-counter.jpg",
+          "alt": "Quầy bar tại EPIC Coffee Roaster",
+          "approved": true
+        },
+        {
+          "id": "asset-cafe-pourover-bar",
+          "url": "/assets/cafe-pourover-bar.jpg",
+          "alt": "Quầy pha chế tại quán EPIC Coffee Roaster",
+          "approved": true
+        }
+      ]
+    },
+    {
+      "id": "brief-thue-may-pha-ca-phe",
+      "topic": "Thuê, mua và bảo dưỡng máy pha cà phê cùng EPIC",
+      "intent": "Tìm hiểu dịch vụ cung cấp, cho thuê, thu mua và bảo dưỡng máy pha cà phê",
+      "audience": "Chủ quán cà phê đang cân nhắc thiết bị pha chế",
+      "angle": "EPIC cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha khớp với ly cà đã nếm tại xưởng, đồng thời bảo dưỡng máy hết bảo hành cho khách hàng đã mua cà phê hoặc máy của EPIC.",
+      "keyword_primary": "thuê máy pha cà phê",
+      "base_slug": "thue-may-pha-ca-phe",
+      "action": "create",
+      "category": "equipment",
+      "cta": "Liên hệ EPIC để trao đổi về nhu cầu thuê hoặc mua máy.",
+      "source_notes": "Dữ kiện đối chiếu trang công khai /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "machine-supply-rental",
+          "text": "EPIC cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha khớp với ly cà đã nếm tại xưởng.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "machine-maintenance",
+          "text": "EPIC bảo dưỡng máy hết bảo hành với giá ưu đãi cho khách hàng đã mua cà phê hoặc máy của EPIC.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "cafe-setup-training",
+          "text": "EPIC cung cấp dịch vụ setup quán cà phê, canh chỉnh máy xay, công thức pha chế và đào tạo pha chế trực tiếp.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-cafe-pourover-bar",
+          "url": "/assets/cafe-pourover-bar.jpg",
+          "alt": "Quầy pha chế tại quán EPIC Coffee Roaster",
+          "approved": true
+        },
+        {
+          "id": "asset-espresso-machine",
+          "url": "/assets/espresso-machine.jpg",
+          "alt": "Máy pha cà phê tại quầy EPIC Coffee Roaster",
+          "approved": true
+        }
+      ]
+    }
+  ]
+}

@@ -49,7 +49,7 @@
         "method": "POST",
         "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpBasicAuth",
+        "genericAuthType": "httpCustomAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -77,9 +77,9 @@
         }
       },
       "credentials": {
-        "httpBasicAuth": {
-          "id": "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
-          "name": "EPIC WordPress Rust MCP (Application Password)"
+        "httpCustomAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_MCP_SEO_DRAFT_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress MCP + SEO Draft"
         }
       },
       "id": "seo-v1-0055",
@@ -170,7 +170,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst chosen = $input.first().json;\nif (!chosen.selected) return [{ json: { skip: true, code: chosen.code || \"no_selection\" } }];\nreturn [{ json: { ...chosen, rpc_parameters: { credential: $env.EPIC_SEO_PUBLISH_KEY, idempotency_key: chosen.publish_parameters.idempotency_key, publication_key: chosen.publish_parameters.publication_key, expected_brief_hash: chosen.publish_parameters.expected_brief_hash } } }];\n"
+        "jsCode": "\nconst chosen = $input.first().json;\nif (!chosen.selected) return [{ json: { skip: true, code: chosen.code || \"no_selection\" } }];\nreturn [{ json: { ...chosen, rpc_parameters: { idempotency_key: chosen.publish_parameters.idempotency_key, publication_key: chosen.publish_parameters.publication_key, expected_brief_hash: chosen.publish_parameters.expected_brief_hash } } }];\n"
       },
       "id": "seo-v1-0061",
       "name": "Prepare publish request",
@@ -187,7 +187,7 @@
         "method": "POST",
         "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpBasicAuth",
+        "genericAuthType": "httpCustomAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -215,9 +215,9 @@
         }
       },
       "credentials": {
-        "httpBasicAuth": {
-          "id": "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
-          "name": "EPIC WordPress Rust MCP (Application Password)"
+        "httpCustomAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_MCP_SEO_PUBLISH_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress MCP + SEO Publish"
         }
       },
       "id": "seo-v1-0062",
@@ -283,7 +283,7 @@
         "method": "POST",
         "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpBasicAuth",
+        "genericAuthType": "httpCustomAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -300,7 +300,7 @@
         "sendBody": true,
         "contentType": "raw",
         "rawContentType": "application/json",
-        "body": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"mcp-adapter-execute-ability\", arguments: { ability_name: \"epic-seo/reconcile-publication\", parameters: { credential: $env.EPIC_SEO_PUBLISH_KEY, publication_key: $json.publication_key } } } }) }}",
+        "body": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"mcp-adapter-execute-ability\", arguments: { ability_name: \"epic-seo/reconcile-publication\", parameters: { publication_key: $json.publication_key } } } }) }}",
         "options": {
           "timeout": 20000,
           "response": {
@@ -311,9 +311,9 @@
         }
       },
       "credentials": {
-        "httpBasicAuth": {
-          "id": "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
-          "name": "EPIC WordPress Rust MCP (Application Password)"
+        "httpCustomAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_MCP_SEO_PUBLISH_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress MCP + SEO Publish"
         }
       },
       "id": "seo-v1-0066",
@@ -345,7 +345,7 @@
         "method": "POST",
         "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpBasicAuth",
+        "genericAuthType": "httpCustomAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -373,9 +373,9 @@
         }
       },
       "credentials": {
-        "httpBasicAuth": {
-          "id": "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
-          "name": "EPIC WordPress Rust MCP (Application Password)"
+        "httpCustomAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_MCP_SEO_DRAFT_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress MCP + SEO Draft"
         }
       },
       "id": "seo-v1-0068",
@@ -427,7 +427,7 @@
         "method": "POST",
         "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpBasicAuth",
+        "genericAuthType": "httpCustomAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -455,9 +455,9 @@
         }
       },
       "credentials": {
-        "httpBasicAuth": {
-          "id": "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
-          "name": "EPIC WordPress Rust MCP (Application Password)"
+        "httpCustomAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_MCP_SEO_DRAFT_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress MCP + SEO Draft"
         }
       },
       "id": "seo-v1-0071",
@@ -646,7 +646,7 @@
         "method": "POST",
         "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpBasicAuth",
+        "genericAuthType": "httpCustomAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -674,9 +674,9 @@
         }
       },
       "credentials": {
-        "httpBasicAuth": {
-          "id": "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
-          "name": "EPIC WordPress Rust MCP (Application Password)"
+        "httpCustomAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_MCP_SEO_DRAFT_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress MCP + SEO Draft"
         }
       },
       "id": "seo-v1-0082",
@@ -865,7 +865,7 @@
         "method": "POST",
         "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpBasicAuth",
+        "genericAuthType": "httpCustomAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -893,9 +893,9 @@
         }
       },
       "credentials": {
-        "httpBasicAuth": {
-          "id": "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
-          "name": "EPIC WordPress Rust MCP (Application Password)"
+        "httpCustomAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_MCP_SEO_DRAFT_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress MCP + SEO Draft"
         }
       },
       "id": "seo-v1-0093",

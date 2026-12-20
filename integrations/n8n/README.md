@@ -159,11 +159,19 @@ Owned contract: versioned, deterministic exports under `integrations/n8n/seo/v1/
   `mcp-adapter-execute-ability` → `epic-seo/*`). There is no direct
   `/wp-json/wp/v2/`, `/wc/v3/` or dashboard REST fallback. Search Console is
   read-only OAuth; public verification only reads storefront HTML/sitemap.
-- Credentials are never stored in workflow JSON: assign the n8n HTTP Basic Auth
-  credential for the Rust MCP application password, the read-only Search Console
-  credential, the AI provider credential, and configure `EPIC_SEO_DRAFT_KEY` /
-  `EPIC_SEO_PUBLISH_KEY` separately in the n8n environment (distinct
-  capabilities; the draft key cannot publish).
+- Credentials are never stored in workflow JSON and the workflows never read
+  `$env`: assign n8n credentials for the read-only Search Console account, the
+  AI provider, and two separate n8n **Custom Auth** (`httpCustomAuth`)
+  credentials for WordPress MCP. Each Custom Auth credential injects the HTTP
+  Basic `Authorization` header for the Rust MCP adapter plus its scoped
+  `X-Epic-Seo-Credential` header (`EPIC WordPress MCP + SEO Draft` for
+  claim/freeze/save/validate, `EPIC WordPress MCP + SEO Publish` for
+  publish/reconcile). The Rust MCP adapter maps that header into the
+  `epic-seo/*` `credential` parameter when the body does not supply one, so the
+  draft credential cannot publish and `N8N_BLOCK_ENV_ACCESS_IN_NODE` can stay
+  enabled.
+- Search Console API requests target the documented domain property
+  `sc-domain:epicroastery.coffee` (`sites/sc-domain%3Aepicroastery.coffee/...`).
 - **Activation gate:** import as new workflows with `active: false`; configure
   staging URL/credentials; run one manual dry/staging pass (paused/hold state,
   missing evidence, duplicate intent, incomplete 7 locales, edit-after-validation,

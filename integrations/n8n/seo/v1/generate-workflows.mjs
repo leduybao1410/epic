@@ -10,7 +10,8 @@ import {
   EVALUATE_OPPORTUNITY_CODE,
   EVALUATE_PUBLIC_VERIFY_CODE,
   GSC_PLACEHOLDER_CREDENTIAL,
-  MCP_PLACEHOLDER_CREDENTIAL,
+  MCP_DRAFT_PLACEHOLDER_CREDENTIAL,
+  MCP_PUBLISH_PLACEHOLDER_CREDENTIAL,
   MCP_URL,
   PREPARE_OPPORTUNITY_INPUT_CODE,
   SELECT_PUBLISH_SET_CODE,
@@ -89,7 +90,7 @@ function mcpNode(name, ability, parametersExpression, position) {
       method: "POST",
       url: MCP_URL,
       authentication: "genericCredentialType",
-      genericAuthType: "httpBasicAuth",
+      genericAuthType: "httpCustomAuth",
       sendHeaders: true,
       headerParameters: { parameters: [{ name: "Accept", value: "application/json" }, { name: "Content-Type", value: "application/json" }] },
       sendBody: true,
@@ -98,7 +99,9 @@ function mcpNode(name, ability, parametersExpression, position) {
       body,
       options: { timeout: 20000, response: { response: { neverError: true } } },
     },
-    credentials: MCP_PLACEHOLDER_CREDENTIAL,
+    credentials: ["epic-seo/publish", "epic-seo/reconcile-publication"].includes(ability)
+      ? MCP_PUBLISH_PLACEHOLDER_CREDENTIAL
+      : MCP_DRAFT_PLACEHOLDER_CREDENTIAL,
     id: id(),
     name,
     type: "n8n-nodes-base.httpRequest",
@@ -137,7 +140,7 @@ function gscNode(name, bodyExpression, position) {
   return {
     parameters: {
       method: "POST",
-      url: "https://www.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fwww.epicroastery.coffee/searchAnalytics/query",
+      url: "https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Aepicroastery.coffee/searchAnalytics/query",
       authentication: "predefinedCredentialType",
       nodeCredentialType: "googleOAuth2Api",
       sendHeaders: true,
@@ -302,7 +305,7 @@ if (!set.ok) return [{ json: { blocked: true, code: set.code, errors: set.errors
 return set.drafts.map((draft) => ({ json: { idempotency_key: idem, expected_brief_hash: briefHash, ...draft } }));
 `;
 
-const SAVE_DRAFT_PARAMS = `{ credential: $env.EPIC_SEO_DRAFT_KEY, idempotency_key: $json.idempotency_key, locale: $json.locale, title: $json.title, excerpt: $json.excerpt, content_html: $json.content_html, slug: $json.slug, expected_brief_hash: $json.expected_brief_hash }`;
+const SAVE_DRAFT_PARAMS = `{ idempotency_key: $json.idempotency_key, locale: $json.locale, title: $json.title, excerpt: $json.excerpt, content_html: $json.content_html, slug: $json.slug, expected_brief_hash: $json.expected_brief_hash }`;
 
 const PARSE_VALIDATE_CODE = String.raw`
 const value = $input.first().json;
@@ -339,7 +342,7 @@ return [{ json: { state: parsed.payload || {}, now: now.toISOString(), claim_ide
 const PREPARE_PUBLISH_BODY_CODE = String.raw`
 const chosen = $input.first().json;
 if (!chosen.selected) return [{ json: { skip: true, code: chosen.code || "no_selection" } }];
-return [{ json: { ...chosen, rpc_parameters: { credential: $env.EPIC_SEO_PUBLISH_KEY, idempotency_key: chosen.publish_parameters.idempotency_key, publication_key: chosen.publish_parameters.publication_key, expected_brief_hash: chosen.publish_parameters.expected_brief_hash } } }];
+return [{ json: { ...chosen, rpc_parameters: { idempotency_key: chosen.publish_parameters.idempotency_key, publication_key: chosen.publish_parameters.publication_key, expected_brief_hash: chosen.publish_parameters.expected_brief_hash } } }];
 `;
 
 const PARSE_PUBLISH_CODE = String.raw`
@@ -426,11 +429,11 @@ function buildTuesday() {
   nodes.push(ifNode("Selected eligible work?", "={{ $json.selected === true }}", [1400, 0]));
   nodes.push(codeNode("Report no eligible work", REPORT_CODE, [1400, 180]));
   nodes.push(codeNode("Prepare claim", PREPARE_CLAIM_CODE, [1600, 0]));
-  nodes.push(mcpNode("Claim candidate", "epic-seo/claim", `{ credential: $env.EPIC_SEO_DRAFT_KEY, idempotency_key: $json.idempotency_key, topic_key: $json.topic_key, intent_key: $json.intent_key, action: $json.action, base_slug: $json.base_slug, category: $json.category, evidence: $json.evidence, lease_seconds: 1800 }`, [1800, 0]));
+  nodes.push(mcpNode("Claim candidate", "epic-seo/claim", `{ idempotency_key: $json.idempotency_key, topic_key: $json.topic_key, intent_key: $json.intent_key, action: $json.action, base_slug: $json.base_slug, category: $json.category, evidence: $json.evidence, lease_seconds: 1800 }`, [1800, 0]));
   nodes.push(codeNode("Prepare freeze", PREPARE_FREEZE_CODE, [2000, 0]));
   nodes.push(ifNode("Claim acquired?", "={{ $json.blocked !== true }}", [2200, 0]));
   nodes.push(codeNode("Report claim blocker", REPORT_CODE, [2200, 180]));
-  nodes.push(mcpNode("Freeze source-backed brief", "epic-seo/freeze-brief", `{ credential: $env.EPIC_SEO_DRAFT_KEY, idempotency_key: $json.idempotency_key, brief: $json.brief }`, [2400, 0]));
+  nodes.push(mcpNode("Freeze source-backed brief", "epic-seo/freeze-brief", `{ idempotency_key: $json.idempotency_key, brief: $json.brief }`, [2400, 0]));
   nodes.push(codeNode("Parse freeze result", PARSE_FREEZE_CODE, [2600, 0]));
   nodes.push(ifNode("Brief frozen?", "={{ $json.blocked !== true }}", [2800, 0]));
   nodes.push(codeNode("Report brief blocker", REPORT_CODE, [2800, 180]));
@@ -449,7 +452,7 @@ function buildTuesday() {
   nodes.push(codeNode("Split locale drafts", SPLIT_LOCALE_DRAFTS_CODE, [5200, 0]));
   nodes.push(mcpNode("Save locale draft", "epic-seo/save-draft", SAVE_DRAFT_PARAMS, [5400, 0]));
   nodes.push(codeNode("Collect saved draft hashes", `const req = $("Split locale drafts").first().json; const results = $input.all().map((i) => i.json); return [{ json: { idempotency_key: req.idempotency_key, expected_brief_hash: req.expected_brief_hash, saved: results } }];`, [5600, 0]));
-  nodes.push(mcpNode("Validate draft set", "epic-seo/validate-drafts", `{ credential: $env.EPIC_SEO_DRAFT_KEY, idempotency_key: $json.idempotency_key, expected_brief_hash: $json.expected_brief_hash, correction_pass: false }`, [5800, 0]));
+  nodes.push(mcpNode("Validate draft set", "epic-seo/validate-drafts", `{ idempotency_key: $json.idempotency_key, expected_brief_hash: $json.expected_brief_hash, correction_pass: false }`, [5800, 0]));
   nodes.push(codeNode("Parse validation result", PARSE_VALIDATE_CODE, [6000, 0]));
 
   connect(connections, "Schedule Tue 09:00", "Read pipeline state");
@@ -529,7 +532,7 @@ function buildThursday() {
   nodes.push(mcpNode("Publish exact seven-draft set", "epic-seo/publish", `$json.rpc_parameters`, [-200, y]));
   nodes.push(codeNode("Parse publish result", PARSE_PUBLISH_CODE, [0, y]));
   nodes.push(ifNode("Publish succeeded?", "={{ $json.ok === true }}", [200, y]));
-  nodes.push(mcpNode("Reconcile publication receipt", "epic-seo/reconcile-publication", `{ credential: $env.EPIC_SEO_PUBLISH_KEY, publication_key: $json.publication_key }`, [200, y + 200]));
+  nodes.push(mcpNode("Reconcile publication receipt", "epic-seo/reconcile-publication", `{ publication_key: $json.publication_key }`, [200, y + 200]));
   nodes.push(codeNode("Split published posts", SPLIT_PUBLISHED_POSTS_CODE, [400, y]));
   nodes.push(mcpNode("Reread published post", "epic-seo/reread-journal", `{ post_id: $json.post_id }`, [600, y]));
   nodes.push(codeNode("Summarize reread posts", `const results = $input.all().map((i) => i.json.result?.content?.[0]?.text || i.json); return [{ json: { status: "published_reread", publication_key: $("Split published posts").first().json.publication_key, posts: results } }];`, [800, y]));

@@ -130,6 +130,7 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
       expect(raw).not.toContain("/wp-json/wp/v2/");
       expect(raw).not.toContain("/wc/v3/");
       expect(raw).not.toContain("/wp-json/epic-admin/v1/");
+      expect(raw).not.toContain("$env");
       expect(raw).not.toMatch(/\bck_[a-z0-9_]{6,}/i);
       expect(raw).not.toMatch(/\bcs_[a-z0-9_]{6,}/i);
       expect(raw).not.toMatch(/application_password/i);
@@ -158,6 +159,26 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     }
     expect(tuesday.meta.legacyWorkflowId).toBe("9PINB9jyIt58j9Wo");
     expect(thursday.meta.legacyWorkflowId).toBe("vC843aMTrDah4cSn");
+
+    const draftCredential = "CONFIGURE_EPIC_WORDPRESS_MCP_SEO_DRAFT_CREDENTIAL_IN_N8N";
+    const publishCredential = "CONFIGURE_EPIC_WORDPRESS_MCP_SEO_PUBLISH_CREDENTIAL_IN_N8N";
+    for (const name of ["Claim candidate", "Freeze source-backed brief", "Save locale draft", "Validate draft set"]) {
+      const n = node(tuesday, name);
+      expect(n.parameters.genericAuthType).toBe("httpCustomAuth");
+      expect((n.credentials as any).httpCustomAuth.id).toBe(draftCredential);
+    }
+    for (const [wf, name] of [[tuesday, "Fetch journal inventory"], [thursday, "Publish exact seven-draft set"], [thursday, "Reconcile publication receipt"]]) {
+      const n = node(wf as Workflow, name as string);
+      expect(n.parameters.genericAuthType).toBe("httpCustomAuth");
+    }
+    expect((node(thursday, "Publish exact seven-draft set").credentials as any).httpCustomAuth.id).toBe(publishCredential);
+    expect((node(thursday, "Reconcile publication receipt").credentials as any).httpCustomAuth.id).toBe(publishCredential);
+    expect((node(tuesday, "Fetch journal inventory").credentials as any).httpCustomAuth.id).toBe(draftCredential);
+    expect(publishCredential).not.toBe(draftCredential);
+    for (const name of ["Fetch Search Console previous 28 days", "Fetch Search Console current 28 days"]) {
+      const n = node(tuesday, name);
+      expect(n.parameters.url).toBe("https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Aepicroastery.coffee/searchAnalytics/query");
+    }
   });
 
   it("blocks Tuesday work on pause/hold, missing credentials or unreadable MCP envelopes", () => {

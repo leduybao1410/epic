@@ -3,10 +3,16 @@
 // and are executed by the Vitest contract tests with isolated fixtures.
 
 export const MCP_URL = "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server";
-export const MCP_PLACEHOLDER_CREDENTIAL = {
-  httpBasicAuth: {
-    id: "CONFIGURE_EPIC_WORDPRESS_RUST_MCP_CREDENTIAL_IN_N8N",
-    name: "EPIC WordPress Rust MCP (Application Password)",
+export const MCP_DRAFT_PLACEHOLDER_CREDENTIAL = {
+  httpCustomAuth: {
+    id: "CONFIGURE_EPIC_WORDPRESS_MCP_SEO_DRAFT_CREDENTIAL_IN_N8N",
+    name: "EPIC WordPress MCP + SEO Draft",
+  },
+};
+export const MCP_PUBLISH_PLACEHOLDER_CREDENTIAL = {
+  httpCustomAuth: {
+    id: "CONFIGURE_EPIC_WORDPRESS_MCP_SEO_PUBLISH_CREDENTIAL_IN_N8N",
+    name: "EPIC WordPress MCP + SEO Publish",
   },
 };
 export const AI_PLACEHOLDER_CREDENTIAL = {

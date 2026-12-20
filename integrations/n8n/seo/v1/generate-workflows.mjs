@@ -320,7 +320,7 @@ function parseEnvelope(v) {
   return { payload };
 }
 const parsed = parseEnvelope($input.first().json);
-const now = $now || new Date();
+const now = $now && typeof $now.toJSDate === "function" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date());
 if (parsed.error) return [{ json: { blocked: true, code: parsed.error, state: null, now: now.toISOString() } }];
 return [{ json: { state: parsed.payload || {}, now: now.toISOString(), claim_idempotency_key: $json.claim_idempotency_key || "" } }];
 `;
@@ -403,7 +403,7 @@ function buildTuesday() {
   nodes.push(codeNode("Accumulate inventory pages", ACCUMULATE_INVENTORY_CODE, [0, 0]));
   nodes.push(ifNode("More inventory pages?", "={{ $json.hasMore === true }}", [200, 0]));
   nodes.push(codeNode("Next inventory page", `return [{ json: { statuses: $json.statuses, page: $json.nextPage, per_page: $json.per_page } }];`, [200, -180]));
-  nodes.push(codeNode("Prepare Search Console windows", `const now = $now || new Date(); const fmt = (d) => d.toISOString().slice(0, 10); const curEnd = new Date(now.getTime() - 86400000); const curStart = new Date(curEnd.getTime() - 27 * 86400000); const prevEnd = new Date(curStart.getTime() - 86400000); const prevStart = new Date(prevEnd.getTime() - 27 * 86400000); return [{ json: { current: { startDate: fmt(curStart), endDate: fmt(curEnd) }, previous: { startDate: fmt(prevStart), endDate: fmt(prevEnd) } } }];`, [400, 0]));
+  nodes.push(codeNode("Prepare Search Console windows", `const now = $now && typeof $now.toJSDate === "function" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date()); const fmt = (d) => d.toISOString().slice(0, 10); const curEnd = new Date(now.getTime() - 86400000); const curStart = new Date(curEnd.getTime() - 27 * 86400000); const prevEnd = new Date(curStart.getTime() - 86400000); const prevStart = new Date(prevEnd.getTime() - 27 * 86400000); return [{ json: { current: { startDate: fmt(curStart), endDate: fmt(curEnd) }, previous: { startDate: fmt(prevStart), endDate: fmt(prevEnd) } } }];`, [400, 0]));
   nodes.push(gscNode("Fetch Search Console previous 28 days", `={{ JSON.stringify({ startDate: $json.previous.startDate, endDate: $json.previous.endDate, dimensions: ["page", "query"], rowLimit: 250 }) }}`, [600, -160]));
   nodes.push(gscNode("Fetch Search Console current 28 days", `={{ JSON.stringify({ startDate: $json.current.startDate, endDate: $json.current.endDate, dimensions: ["page", "query"], rowLimit: 250 }) }}`, [600, 160]));
   // Reorder previous/current before combine so all[0] is current.

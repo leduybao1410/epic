@@ -107,8 +107,27 @@ const stateItem = $("Check blockers & plan inventory").first().json || {};
 const state = stateItem.state || {};
 const inventoryItem = $("Accumulate inventory pages").last().json || {};
 const inventory = inventoryItem.inventory || { items: [] };
+const nowRaw = typeof $now !== "undefined" ? $now : new Date();
+const now = nowRaw && typeof nowRaw.toJSDate === "function" ? nowRaw.toJSDate() : (nowRaw instanceof Date ? nowRaw : new Date());
+const vnDay = new Date(now.getTime() + 7 * 3600000);
+const today = vnDay.toISOString().slice(0, 10);
+const weekday = vnDay.getUTCDay();
 function normalizeIntent(v) {
   return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+function parseIsoDate(v) {
+  const raw = String(v || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  const date = new Date(raw + "T00:00:00Z");
+  return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== raw ? null : date;
+}
+function validBrief(brief) {
+  if (!brief || typeof brief !== "object") return false;
+  const facts = Array.isArray(brief.facts) ? brief.facts : [];
+  const assets = Array.isArray(brief.assets) ? brief.assets : [];
+  return facts.length > 0
+    && facts.every((fact) => fact && fact.id && fact.text && /^https?:\/\//.test(String(fact.source || "")))
+    && assets.every((asset) => asset && asset.approved === true && asset.url && asset.id);
 }
 const usedSlugs = new Set();
 const usedIntents = new Set();
@@ -125,23 +144,151 @@ for (const candidate of Array.isArray(state.candidates) ? state.candidates : [])
   if (slug) usedSlugs.add(slug);
   if (intent) usedIntents.add(intent);
 }
+const campaigns = Array.isArray(catalog.campaigns) ? catalog.campaigns : [];
+const todayDate = parseIsoDate(today) || new Date(today + "T00:00:00Z");
+const weekStartDate = new Date(todayDate.getTime() - ((weekday + 6) % 7) * 86400000);
+const weekEndDate = new Date(weekStartDate.getTime() + 6 * 86400000);
+const weekStart = weekStartDate.toISOString().slice(0, 10);
+const weekEnd = weekEndDate.toISOString().slice(0, 10);
+function vnDateOf(value) {
+  const d = new Date(value || 0);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+}
+const publishedWeek = (state.campaign_weekly && Array.isArray(state.campaign_weekly.weeks))
+  ? state.campaign_weekly.weeks.find((week) => week && week.week_start === weekStart)
+  : null;
+const candidateById = new Map((Array.isArray(state.candidates) ? state.candidates : []).map((c) => [c.id, c]));
+function publishedCountForCampaign(campaignId) {
+  if (publishedWeek && publishedWeek.campaigns && publishedWeek.campaigns[campaignId]) {
+    return Number(publishedWeek.campaigns[campaignId].published_count || 0);
+  }
+  return (Array.isArray(state.receipts) ? state.receipts : []).filter((receipt) => {
+    if (!receipt || receipt.status !== "published") return false;
+    const day = vnDateOf(receipt.completed_at || receipt.completedAt || receipt.updated_at || receipt.updatedAt);
+    if (day < weekStart || day > weekEnd) return false;
+    const candidate = candidateById.get(receipt.candidate_id) || {};
+    return (candidate.campaign_id || candidate.campaignId || "") === campaignId;
+  }).length;
+}
+const scheduledToday = (Array.isArray(state.scheduled_publications) ? state.scheduled_publications : [])
+  .filter((row) => row && row.status === "staged" && row.schedule_day === today);
+if (scheduledToday.length > 0) {
+  return [{ json: {
+    gsc,
+    brief: null,
+    brief_id: "",
+    catalog_version: catalog.version || "",
+    approved_at: catalog.approved_at || "",
+    source: "scheduled_publication_today",
+    code: "scheduled_publication_today",
+    message: "Đã có bộ bảy ngôn ngữ được xếp lịch cho hôm nay theo giờ Việt Nam; không tạo thêm bộ.",
+    scheduled_publication: scheduledToday[0],
+    campaign_context: {
+      today,
+      weekday,
+      weekly: { week_start: weekStart, week_end: weekEnd, scheduled_publication_today: true },
+    },
+  } }];
+}
 const briefs = Array.isArray(catalog.briefs) ? catalog.briefs : [];
-const chosen = briefs.find((brief) => {
-  if (!brief || typeof brief !== "object") return false;
+const unused = briefs.filter((brief) => {
+  if (!validBrief(brief)) return false;
   const slug = normalizeIntent(brief.base_slug || "");
   const intent = normalizeIntent(brief.keyword_primary || "");
-  return Boolean(slug && intent) && !usedSlugs.has(slug) && !usedIntents.has(intent);
+  if (!slug || !intent || usedSlugs.has(slug) || usedIntents.has(intent)) return false;
+  if (brief.valid_until && today > String(brief.valid_until)) return false;
+  if (brief.starts_on && today < String(brief.starts_on)) return false;
+  return true;
 });
-if (!chosen) {
-  return [{ json: { gsc, brief: null, catalog_version: catalog.version || "", approved_at: catalog.approved_at || "", code: "no_unused_approved_brief", message: "Không còn đề bài nguồn đã duyệt cho intent mới." } }];
+const activeCampaigns = campaigns.filter((campaign) => {
+  if (!campaign || !campaign.id) return false;
+  if (campaign.starts_on && today < campaign.starts_on) return false;
+  if (campaign.valid_until && today > campaign.valid_until) return false;
+  return true;
+});
+const activeCampaignIds = new Set(activeCampaigns.map((campaign) => campaign.id));
+const campaignUnused = unused.filter((brief) => brief.campaign_id && activeCampaignIds.has(brief.campaign_id));
+const nonCampaignUnused = unused.filter((brief) => !brief.campaign_id);
+let chosen = null;
+let selectionMode = "non_campaign_day";
+let campaignContext = null;
+let deferReason = "";
+if (campaignUnused.length > 0) {
+  const campaignBrief = campaignUnused[0];
+  const campaign = activeCampaigns.find((item) => item.id === campaignBrief.campaign_id);
+  const reservedWeekdays = Array.isArray(campaign.reserved_weekdays) ? campaign.reserved_weekdays : [];
+  const reserved = reservedWeekdays.includes(weekday);
+  const weeklyMin = Number(campaign.weekly_target_min || 2);
+  const weeklyMax = Number(campaign.weekly_target_max || 3);
+  const publishedThisWeek = publishedCountForCampaign(campaign.id);
+  const endDate = parseIsoDate(campaign.valid_until) || todayDate;
+  const endWeekStart = new Date(endDate.getTime() - ((endDate.getUTCDay() + 6) % 7) * 86400000);
+  const weeksRemaining = Math.max(1, Math.round((endWeekStart.getTime() - weekStartDate.getTime()) / (7 * 86400000)) + 1);
+  const backlogRemaining = campaignUnused.filter((brief) => brief.campaign_id === campaign.id).length;
+  let eligible = false;
+  if (!reserved) {
+    deferReason = "not_reserved_weekday";
+    selectionMode = "non_campaign_day";
+  } else if (publishedThisWeek >= weeklyMax) {
+    deferReason = "weekly_campaign_max_reached";
+    selectionMode = "campaign_deferred";
+  } else if (publishedThisWeek < weeklyMin) {
+    eligible = backlogRemaining > 0;
+    deferReason = eligible ? "" : "campaign_backlog_exhausted";
+  } else if (backlogRemaining - 1 >= weeklyMin * Math.max(0, weeksRemaining - 1)) {
+    // Allow an optional third post only when the finite backlog still keeps
+    // the 2/week minimum funded through the campaign's final week.
+    eligible = true;
+  } else {
+    deferReason = "weekly_pacing_preserves_backlog_through_campaign_end";
+    selectionMode = "campaign_deferred";
+  }
+  campaignContext = {
+    campaign_id: campaign.id,
+    starts_on: campaign.starts_on || "",
+    valid_until: campaign.valid_until || "",
+    today,
+    weekday,
+    reserved_weekdays: reservedWeekdays,
+    weekly: {
+      week_start: weekStart,
+      week_end: weekEnd,
+      published_count: publishedThisWeek,
+      target_min: weeklyMin,
+      target_max: weeklyMax,
+      backlog_remaining: backlogRemaining,
+      remaining_weeks: weeksRemaining,
+      scheduled_publication_today: false,
+      selection_mode: eligible ? "campaign_reserved_slot" : selectionMode,
+      defer_reason: deferReason,
+    },
+    eligible,
+  };
+  if (eligible) {
+    chosen = campaignBrief;
+    selectionMode = "campaign_reserved_slot";
+  }
 }
-const facts = Array.isArray(chosen.facts) ? chosen.facts : [];
-const assets = Array.isArray(chosen.assets) ? chosen.assets : [];
-const valid = facts.length > 0
-  && facts.every((fact) => fact && fact.id && fact.text && /^https?:\/\//.test(String(fact.source || "")))
-  && assets.every((asset) => asset && asset.approved === true && asset.url && asset.id);
-if (!valid) {
-  return [{ json: { gsc, brief: null, catalog_version: catalog.version || "", approved_at: catalog.approved_at || "", code: "invalid_brief_source", message: "Đề bài trong danh mục đã duyệt thiếu dữ kiện nguồn công khai hoặc ảnh chưa duyệt." } }];
+if (!chosen && nonCampaignUnused.length > 0) {
+  chosen = nonCampaignUnused[0];
+  if (!["campaign_deferred", "non_campaign_day"].includes(selectionMode)) selectionMode = "non_campaign_fallback";
+}
+if (!chosen) {
+  const code = deferReason || "no_unused_approved_brief";
+  const message = deferReason === "weekly_pacing_preserves_backlog_through_campaign_end"
+    ? "Nhịp tuần giữ backlog nguồn cho các tuần còn lại của chiến dịch; hôm nay không có đề bài ngoài chiến dịch."
+    : "Không còn đề bài nguồn đã duyệt cho intent mới.";
+  return [{ json: {
+    gsc,
+    brief: null,
+    catalog_version: catalog.version || "",
+    approved_at: catalog.approved_at || "",
+    code,
+    message,
+    campaign_context: campaignContext,
+    selection_mode: selectionMode,
+  } }];
 }
 return [{ json: {
   gsc,
@@ -150,6 +297,8 @@ return [{ json: {
   catalog_version: catalog.version || "",
   approved_at: catalog.approved_at || "",
   source: "versioned_approved_brief_catalog",
+  campaign_context: campaignContext,
+  selection_mode: selectionMode,
 } }];
 `;
 
@@ -172,7 +321,10 @@ return [{ json: {
     brief_id: briefItem.brief_id || "",
     code: briefItem.code || "",
     message: briefItem.message || "",
+    selection_mode: briefItem.selection_mode || "",
   },
+  campaign_context: briefItem.campaign_context || null,
+  scheduled_publication: briefItem.scheduled_publication || null,
   correction_passes: stateItem.correction_passes || 0,
 } }];
 `;
@@ -225,6 +377,26 @@ function vnDateOf(value) {
   return new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);
 }
 const vnToday = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+const scheduledToday = (Array.isArray(state.scheduled_publications) ? state.scheduled_publications : [])
+  .filter((row) => row && row.status === "staged" && row.schedule_day === vnToday);
+if (scheduledToday.length > 0) {
+  return skip("scheduled_publication_today", "Đã có bộ bảy ngôn ngữ được xếp lịch xuất bản hôm nay theo giờ Việt Nam; không tạo bộ mới.", { scheduled_publication: scheduledToday[0] });
+}
+const campaignContext = input.campaign_context || null;
+if (brief && typeof brief === "object" && brief.campaign_id) {
+  if (brief.valid_until && vnToday > String(brief.valid_until)) {
+    return skip("campaign_expired", "Đề bài chiến dịch đã hết hạn theo ngày Việt Nam.", { campaign_context: campaignContext, valid_until: brief.valid_until });
+  }
+  if (brief.starts_on && vnToday < String(brief.starts_on)) {
+    return skip("campaign_not_started", "Đề bài chiến dịch chưa đến ngày bắt đầu.", { campaign_context: campaignContext, starts_on: brief.starts_on });
+  }
+  if (campaignContext && campaignContext.campaign_id && campaignContext.campaign_id !== brief.campaign_id) {
+    return skip("campaign_context_mismatch", "Đề bài không khớp bối cảnh chiến dịch đã chọn.", { campaign_context: campaignContext });
+  }
+  if (campaignContext && campaignContext.eligible === false) {
+    return skip(campaignContext.weekly?.defer_reason || "campaign_not_eligible", "Chiến dịch chưa đến lượt hoặc đang được điều tiết nhịp tuần.", { campaign_context: campaignContext });
+  }
+}
 const todaySets = (Array.isArray(state.candidates) ? state.candidates : []).filter((c) => {
   if (!c || ["archived", "rejected", "claimed", "brief_frozen"].includes(c.status)) return false;
   const day = c.manifest_date || c.manifestDate || vnDateOf(c.created_at || c.createdAt || c.updated_at || c.updatedAt);
@@ -233,7 +405,7 @@ const todaySets = (Array.isArray(state.candidates) ? state.candidates : []).filt
 if (todaySets.length > 0) {
   return skip("daily_draft_limit", "Đã có bộ đề bài trong ngày hôm nay theo giờ Việt Nam; mỗi ngày chỉ tạo một bộ.");
 }
-if (!brief || typeof brief !== "object") return skip("missing_evidence", "Thiếu đề bài nguồn cho chủ đề được chọn.");
+if (!brief || typeof brief !== "object") return skip((input.brief_source && input.brief_source.code) || "missing_evidence", "Thiếu đề bài nguồn cho chủ đề được chọn.", { campaign_context: campaignContext, brief_source: input.brief_source || null });
 const facts = Array.isArray(brief.facts) ? brief.facts : [];
 if (!facts.length || facts.some((f) => !f || !f.id || !f.text || !/^https?:\/\//.test(String(f.source || "")))) {
   return skip("missing_evidence", "Đề bài cần ít nhất một dữ kiện đã xác minh kèm nguồn công khai.");
@@ -313,6 +485,8 @@ return [{ json: {
   evidence: facts,
   brief,
   target,
+  campaign_context: campaignContext,
+  weekly_campaign_tracking: campaignContext ? campaignContext.weekly : null,
   manifest_date: vnToday,
   manifest_generated_at: now.toISOString(),
   gsc_window: { current_start: current.start_date || current.startDate, current_end: current.end_date || current.endDate, previous_start: previous.start_date || previous.startDate, previous_end: previous.end_date || previous.endDate },
@@ -333,6 +507,9 @@ const relatedSlugs = new Set(Array.isArray(brief.related_links) ? brief.related_
 const ctaPaths = brief.cta_path_i18n && typeof brief.cta_path_i18n === "object" ? brief.cta_path_i18n : {};
 const ctaLabels = brief.cta_label_i18n && typeof brief.cta_label_i18n === "object" ? brief.cta_label_i18n : {};
 const errors = [];
+const factText = (Array.isArray(brief.facts) ? brief.facts : []).map((f) => String((f && f.text) || "")).join(" ");
+const factNumbers = new Set((factText.match(/\d[\d.,]*/g) || []).map((value) => value.replace(/[^\d]/g, "")).filter(Boolean));
+let commonCtaRoute = null;
 if (correctionPass > 1) errors.push({ code: "correction_limit_exceeded", message: "Chỉ được một lượt sửa chất lượng." });
 if (!factIds.size) errors.push({ code: "missing_evidence", message: "Thiếu dữ kiện đã xác minh." });
 if (!/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(baseSlug)) errors.push({ code: "invalid_slug", message: "Thiếu base_slug hợp lệ." });
@@ -432,6 +609,27 @@ for (const locale of LOCALES) {
       message: "Bản nháp " + locale + " cần đúng một nút CTA hiển thị với URL " + expectedCtaHref + " và nhãn trợ năng đã bản địa hóa: " + expectedCtaLabel,
     });
   }
+  if (expectedCtaHref) {
+    if (!expectedCtaHref.startsWith("/" + locale + "/")) {
+      errors.push({ code: "invalid_cta_locale_route", locale, message: "CTA của " + locale + " phải bắt đầu bằng /" + locale + "/." });
+    }
+    const suffix = expectedCtaHref.startsWith("/" + locale + "/") ? expectedCtaHref.slice(locale.length + 2) : expectedCtaHref;
+    if (commonCtaRoute === null) commonCtaRoute = suffix;
+    else if (commonCtaRoute !== suffix) {
+      errors.push({ code: "cta_route_locale_mismatch", locale, message: "Đường dẫn CTA phải cùng một trang đích cho cả bảy ngôn ngữ." });
+    }
+    if (brief.campaign_id && !suffix.startsWith("promotion/")) {
+      errors.push({ code: "campaign_cta_route_invalid", locale, message: "CTA chiến dịch phải trỏ đến trang ưu đãi đã bản địa hóa." });
+    }
+    const money = [...content.matchAll(/(\d{1,3}(?:[.,]\d{3})+|\d{4,})\s*(?:₫|VNĐ|VND|USD|\$|đồng|đ\b)/gi)];
+    for (const match of money) {
+      const digits = match[1].replace(/[^\d]/g, "");
+      if (digits && !factNumbers.has(digits)) {
+        errors.push({ code: "unsupported_price_or_currency", locale, message: "Bản nháp " + locale + " nêu giá hoặc tiền tệ không có trong dữ kiện đã chốt." });
+        break;
+      }
+    }
+  }
   const newsLinks = new Set();
   let journeyLinks = 0;
   for (const anchor of anchors) {
@@ -470,6 +668,14 @@ for (const locale of LOCALES) {
     errors.push({ code: "judge_checks_failed", locale, message: "Trọng tài độc lập chưa xác nhận đủ dữ kiện, giá trị người đọc, cấu trúc và CTA cho " + locale });
   }
   ordered.push({ locale, slug: expectedSlug, title, excerpt, content_html: content, sourceIds, assetIds: usedAssets });
+}
+if (brief.campaign_id) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(brief.valid_until || ""))) {
+    errors.push({ code: "campaign_validity_missing", message: "Đề bài chiến dịch phải có valid_until YYYY-MM-DD." });
+  }
+  if (commonCtaRoute && !commonCtaRoute.startsWith("promotion/")) {
+    errors.push({ code: "campaign_cta_route_invalid", message: "CTA chiến dịch phải trỏ đến đường dẫn ưu đãi có tiền tố promotion/." });
+  }
 }
 if (ordered.length !== LOCALES.length) errors.push({ code: "incomplete_locales", message: "Cần đủ 7 ngôn ngữ." });
 if (errors.length) return [{ json: { ok: false, code: errors[0].code, errors, drafts: ordered } }];
@@ -510,8 +716,27 @@ if (uncertain.length) return skip("publication_receipt_needs_reconcile", "Có ph
 const eligible = [];
 const reasons = [];
 for (const candidate of candidates) {
-  if (!candidate || candidate.status !== "validated") {
+  if (!candidate || !["validated", "scheduled"].includes(candidate.status)) {
     if (candidate && candidate.status === "held") reasons.push({ candidate_id: candidate.id, code: "candidate_held" });
+    continue;
+  }
+  const scheduledDay = candidate.scheduled_day || candidate.scheduledDay || "";
+  if (scheduledDay) {
+    const scheduledStatus = candidate.scheduled_status || candidate.scheduledStatus || "";
+    if (scheduledStatus !== "staged") {
+      reasons.push({ candidate_id: candidate.id, code: "scheduled_not_staged" });
+      continue;
+    }
+    if (scheduledDay !== today) {
+      reasons.push({ candidate_id: candidate.id, code: scheduledDay > today ? "scheduled_not_due" : "scheduled_day_missed" });
+      continue;
+    }
+  } else if (candidate.status === "scheduled") {
+    reasons.push({ candidate_id: candidate.id, code: "invalid_scheduled_state" });
+    continue;
+  }
+  if (candidate.valid_until && today > String(candidate.valid_until)) {
+    reasons.push({ candidate_id: candidate.id, code: "campaign_expired" });
     continue;
   }
   if (!candidate.briefHash && !candidate.brief_hash) { reasons.push({ candidate_id: candidate.id, code: "missing_brief" }); continue; }
@@ -521,23 +746,26 @@ for (const candidate of candidates) {
   const unvalidated = locales.filter((l) => l.validated !== true || l.status === "changed_after_validation" || (l.contentHash && l.validated && l.validated !== true));
   if (unvalidated.length || locales.some((l) => l.status === "changed_after_validation")) { reasons.push({ candidate_id: candidate.id, code: "edits_after_validation" }); continue; }
   if (publishedIds.has(candidate.id)) { reasons.push({ candidate_id: candidate.id, code: "already_published" }); continue; }
-  const manifestDate = candidate.manifest_date || candidate.manifestDate || vnDateOf(candidate.created_at || candidate.createdAt || candidate.updated_at || candidate.updatedAt);
+  const manifestDate = scheduledDay || candidate.manifest_date || candidate.manifestDate || vnDateOf(candidate.created_at || candidate.createdAt || candidate.updated_at || candidate.updatedAt);
   if (!manifestDate || manifestDate !== today) { reasons.push({ candidate_id: candidate.id, code: "not_same_day_manifest" }); continue; }
-  eligible.push({ candidate, manifestDate });
+  eligible.push({ candidate, manifestDate, scheduled: Boolean(scheduledDay) });
 }
 if (!eligible.length) return skip("no_eligible_set", "Không có bộ 7 bản đã kiểm duyệt cùng ngày theo giờ Việt Nam.", { reasons, manifest_date: today });
 if (eligible.length > 1) return skip("multiple_eligible_sets", "Có nhiều hơn một bộ đủ điều kiện trong ngày; cần kiểm tra thủ công.", { candidate_ids: eligible.map((e) => e.candidate.id) });
-const { candidate: chosen, manifestDate } = eligible[0];
+const { candidate: chosen, manifestDate, scheduled } = eligible[0];
 const baseSlug = chosen.baseSlug || chosen.base_slug;
 const publicationKey = "seo-" + baseSlug + "-" + manifestDate.replace(/-/g, "");
 const claimIdempotencyKey = "seo-claim-" + baseSlug + "-" + manifestDate;
 return [{ json: {
   selected: true,
   manifest_date: manifestDate,
+  scheduled_publication: scheduled === true,
+  schedule_day: chosen.scheduled_day || manifestDate,
   candidate: chosen,
   publication_key: publicationKey,
   publish_parameters: {
     idempotency_key: input.claim_idempotency_key || chosen.claim_idempotency_key || claimIdempotencyKey,
+    candidate_id: chosen.id,
     publication_key: publicationKey,
     expected_brief_hash: chosen.briefHash || chosen.brief_hash || "",
   },
@@ -555,12 +783,15 @@ if (Array.isArray(firstItem.pages)) {
   const all = $input.all();
   const meta = firstItem.verification || {};
   const htmlPages = [];
+  const ctaPages = [];
   let sitemap = { status: 0, urls: [] };
   for (const item of all) {
     const j = item.json || {};
     const status = Number(j.statusCode || (j.response && j.response.status) || j.status || 0);
     const body = typeof j.body === "string" ? j.body : "";
-    if (j.kind === "sitemap" || String(j.url || "").endsWith("sitemap.xml")) {
+    if (j.kind === "cta") {
+      ctaPages.push({ url: j.url, status });
+    } else if (j.kind === "sitemap" || String(j.url || "").endsWith("sitemap.xml")) {
       const urls = [];
       const re = /<loc>([^<]+)<[/]loc>/g;
       let match;
@@ -584,6 +815,10 @@ if (Array.isArray(firstItem.pages)) {
     checkedAt: meta.checkedAt,
     profile: meta.profile,
     forceFinal: meta.profile === "recheck",
+    ctaRoutes: Array.isArray(meta.ctaRoutes) ? meta.ctaRoutes : [],
+    ctaRequired: meta.ctaRequired === true,
+    expectedLocaleCount: Number(meta.expectedLocaleCount || 0),
+    ctaPages,
   };
 }
 const publishedAt = new Date(input.publishedAt || input.published_at || 0);
@@ -618,22 +853,42 @@ for (const item of expected) {
   }
 }
 if (inGrace && (awaitingHtml.length || awaitingSitemap.length)) propagation.push("within_90_minute_grace");
+const ctaFailures = [], awaitingCta = [];
+const ctaPagesByUrl = {};
+for (const page of Array.isArray(input.ctaPages) ? input.ctaPages : []) ctaPagesByUrl[page.url] = page;
+const ctaRoutes = Array.isArray(input.ctaRoutes) ? input.ctaRoutes : [];
+for (const route of ctaRoutes) {
+  const page = ctaPagesByUrl[route.url] || null;
+  const status = page ? Number(page.status || 0) : 0;
+  if (status < 200 || status >= 300) {
+    if (inGrace) awaitingCta.push(route.url);
+    else ctaFailures.push({ url: route.url, locale: route.locale || "", reason: status ? "http_" + status : "missing_response" });
+  }
+}
+if (input.ctaRequired && ctaRoutes.length < Number(input.expectedLocaleCount || 0)) {
+  ctaFailures.push({ url: "", locale: "", reason: "missing_cta_route_contract" });
+}
+if (inGrace && awaitingCta.length) propagation.push("cta_within_90_minute_grace");
 const htmlActionable = htmlFailures.length > 0;
 const sitemapActionable = sitemapMissing.length > 0;
-const actionable = htmlActionable || sitemapActionable || noindexDetected.length > 0;
+const ctaActionable = ctaFailures.length > 0;
+const actionable = htmlActionable || sitemapActionable || noindexDetected.length > 0 || ctaActionable;
+const ctaAwaiting = awaitingCta.length > 0;
 return [{ json: {
-  ok: !htmlActionable && !sitemapActionable && noindexDetected.length === 0 && awaitingHtml.length === 0 && awaitingSitemap.length === 0,
+  ok: !htmlActionable && !sitemapActionable && noindexDetected.length === 0 && !ctaActionable && awaitingHtml.length === 0 && awaitingSitemap.length === 0 && !ctaAwaiting,
   profile: input.profile || (inGrace && !input.forceFinal ? "propagation_grace" : "final"),
   minutes_since_publish: minutesSince === null ? null : Math.round(minutesSince),
   index: { status: "unknown", checked: false, reason: "Không suy đoán trạng thái index từ HTML/sitemap; cần URL Inspection thủ công." },
   html: { passed: htmlActionable === false && awaitingHtml.length === 0, failures: htmlFailures, awaiting: awaitingHtml },
   sitemap: { fetched: !sitemapFetchFailed, missing: sitemapMissing, awaiting: awaitingSitemap },
+  cta: { passed: ctaActionable === false && awaitingCta.length === 0, failures: ctaFailures, awaiting: awaitingCta, checked: ctaRoutes.length },
   robots: { noindex_detected: noindexDetected },
   propagation,
   actionable,
   report: {
     html: htmlActionable ? "fail" : (inGrace ? "awaiting_propagation" : "pass"),
     sitemap: sitemapActionable ? "missing" : (inGrace ? "awaiting_propagation" : "present"),
+    cta: ctaActionable ? "fail" : (ctaAwaiting ? "awaiting_propagation" : "pass"),
     index: "unknown",
   },
 } }];
@@ -722,6 +977,7 @@ const assets = briefAssets.map((a) => {
     rights: r.rights || a.rights || (local ? "owned" : ""),
     changes: r.changes || a.changes || "",
     sha256: r.sha256 || a.sha256 || "",
+    illustrative: r.illustrative === true || a.illustrative === true,
   };
 });
 const epicFallback = assets.filter((a) => String(a.url || "").startsWith("/assets/"));
@@ -742,13 +998,13 @@ const globalFallback = [{
 }];
 const chosen = usableExternal.length ? usableExternal : (epicFallback.length ? epicFallback : globalFallback);
 const labels = {
-  vi: { caption: "Ảnh", license: "Giấy phép", changes: "Thay đổi" },
-  en: { caption: "Photo", license: "License", changes: "Changes" },
-  ru: { caption: "Фото", license: "Лицензия", changes: "Изменения" },
-  hi: { caption: "फ़ोटो", license: "लाइसेंस", changes: "बदलाव" },
-  zh: { caption: "照片", license: "许可", changes: "改动" },
-  ko: { caption: "사진", license: "라이선스", changes: "변경 사항" },
-  ja: { caption: "写真", license: "ライセンス", changes: "変更" },
+  vi: { caption: "Ảnh", illustrative: "Hình minh họa", license: "Giấy phép", changes: "Thay đổi" },
+  en: { caption: "Photo", illustrative: "Illustrative image", license: "License", changes: "Changes" },
+  ru: { caption: "Фото", illustrative: "Иллюстрация", license: "Лицензия", changes: "Изменения" },
+  hi: { caption: "फ़ोटो", illustrative: "उदाहरण चित्र", license: "लाइसेंस", changes: "बदलाव" },
+  zh: { caption: "照片", illustrative: "示意图", license: "许可", changes: "改动" },
+  ko: { caption: "사진", illustrative: "예시 이미지", license: "라이선스", changes: "변경 사항" },
+  ja: { caption: "写真", illustrative: "イメージ画像", license: "ライセンス", changes: "変更" },
 };
 function esc(v) {
   return String(v === undefined || v === null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -766,7 +1022,8 @@ function figureFor(asset, locale) {
   let extra = "";
   if (asset.license_url) extra += ' · <a href="' + esc(asset.license_url) + '" rel="license noopener noreferrer">' + esc(licenseLabel(asset.license_url)) + '</a>';
   if (asset.changes && String(asset.changes).trim()) extra += ' · ' + esc(l.changes) + ': ' + esc(asset.changes);
-  return '<figure class="epic-seo-photo"><img src="' + esc(asset.url) + '" alt="' + esc(altText) + '" loading="lazy" /><figcaption>' + esc(l.caption) + ': ' + sourceHtml + extra + '</figcaption></figure>';
+  const captionText = asset.illustrative ? (l.illustrative || l.caption) : l.caption;
+  return '<figure class="epic-seo-photo"><img src="' + esc(asset.url) + '" alt="' + esc(altText) + '" loading="lazy" /><figcaption>' + esc(captionText) + ': ' + sourceHtml + extra + '</figcaption></figure>';
 }
 const figures = {};
 for (const locale of ["vi", "en", "ru", "hi", "zh", "ko", "ja"]) figures[locale] = chosen.map((a) => figureFor(a, locale)).join("");

@@ -27,6 +27,7 @@ const BRIEF_CATALOG = JSON.parse(readFileSync(join(here, "briefs.json"), "utf8")
 const APPROVED_BRIEF_CATALOG = JSON.stringify({
   version: BRIEF_CATALOG.version,
   approved_at: BRIEF_CATALOG.approved_at,
+  campaigns: BRIEF_CATALOG.campaigns || [],
   briefs: BRIEF_CATALOG.briefs,
 });
 const SELECT_SOURCE_BACKED_BRIEF_WITH_CATALOG_CODE = SELECT_SOURCE_BACKED_BRIEF_CODE.replace(
@@ -207,8 +208,10 @@ const ctaHref = (brief.cta_path_i18n && brief.cta_path_i18n.vi) || "";
 const ctaLabel = (brief.cta_label_i18n && brief.cta_label_i18n.vi) || "";
 const related = Array.isArray(brief.related_links) ? brief.related_links : [];
 const market = brief.market_context || {};
+const campaignNote = brief.campaign_id ? "This is a verified campaign brief: use only the approved campaign rental/purchase prices, deposit, contract term and warranty wording in facts. Never infer refundability, free installation, machine model/SKU, stock, delivery timing or warranty on rentals." : "";
 const system = [
   "You are an EPIC Coffee Roaster journal writer. Write in Vietnamese only.",
+  campaignNote,
   "Use ONLY the approved facts, market_context and approved photo assets in the brief. Never invent prices, wholesale terms, certifications, client counts, statistics, competitor claims or URLs. Wholesale pricing is quote-only.",
   "Answer one concrete reader decision or problem. Every paragraph must add practical value; no generic filler, repetition or sales fluff.",
   "Required structure: an opening paragraph naming the reader and decision; at least 4 H2 sections including \"Góc nhìn thị trường\", \"Vì sao chọn EPIC\" and \"Đọc tiếp trong hành trình\"; at least one numbered or bulleted list of concrete steps or criteria with at least 4 items; at least one comparison table, checklist or worked example with explicit assumptions; at least 2 contextual internal links using class=\"journey-link\" to approved related slugs; exactly one visible localized CTA button using this exact HTML: <div class=\"wp-block-buttons\"><div class=\"wp-block-button\"><a class=\"wp-block-button__link\" href=\"" + ctaHref + "\">" + ctaLabel + "</a></div></div>",
@@ -246,8 +249,10 @@ const ctaMap = brief.cta_path_i18n || {};
 const labelMap = brief.cta_label_i18n || {};
 const related = Array.isArray(brief.related_links) ? brief.related_links : [];
 const market = brief.market_context || {};
+const campaignNote = brief.campaign_id ? "Keep all approved campaign prices, deposit, contract term, validity and warranty wording exact; do not add inferred conditions." : "";
 const system = [
   "Translate and culturally adapt the Vietnamese EPIC journal draft into en, ru, hi, zh, ko and ja. Write each locale as a natural local editor, not a literal word-for-word translation.",
+  campaignNote,
   "Keep every approved fact and sourceIds/assetIds; keep the same substantive structure (headings, paragraphs, lists, comparison table or example). Do not add claims, prices, certifications, wholesale terms, statistics, URLs or competitor comparisons. Keep brand names, proper nouns, addresses and coffee terms accurate; translate market citation while keeping source name USDA and report code/year.",
   "Localize every internal article link to /{locale}/news/{base_slug} using only approved_related_slugs; never use locale-suffixed slugs like -en/-ja and never link the own slug. Keep class=\"journey-link\" on contextual links.",
   "Each locale must contain exactly one visible localized CTA button using its exact cta_path_i18n and cta_label_i18n with WP block markup: <div class=\"wp-block-buttons\"><div class=\"wp-block-button\"><a class=\"wp-block-button__link\" href=\"PATH\">LABEL</a></div></div>. Use the locale's exact label; do not translate it differently or use a generic label.",
@@ -382,7 +387,7 @@ return [{ json: { state: parsed.payload || {}, now: now.toISOString(), claim_ide
 const PREPARE_PUBLISH_BODY_CODE = String.raw`
 const chosen = $input.first().json;
 if (!chosen.selected) return [{ json: { skip: true, code: chosen.code || "no_selection" } }];
-return [{ json: { ...chosen, rpc_parameters: { idempotency_key: chosen.publish_parameters.idempotency_key, publication_key: chosen.publish_parameters.publication_key, expected_brief_hash: chosen.publish_parameters.expected_brief_hash } } }];
+return [{ json: { ...chosen, rpc_parameters: { idempotency_key: chosen.publish_parameters.idempotency_key, candidate_id: chosen.publish_parameters.candidate_id || (chosen.candidate && chosen.candidate.id) || "", publication_key: chosen.publish_parameters.publication_key, expected_brief_hash: chosen.publish_parameters.expected_brief_hash } } }];
 `;
 
 const PARSE_PUBLISH_CODE = String.raw`
@@ -422,17 +427,40 @@ const latest = receipts[0];
 if (!latest) return [{ json: { skipped: true, code: "no_same_day_published_receipt" } }];
 const posts = Array.isArray(latest.posts) ? latest.posts : [];
 const detailed = Array.isArray(latest.response?.posts) ? latest.response.posts : [];
+const candidate = (Array.isArray(state.candidates) ? state.candidates : []).find((c) => c && c.id === latest.candidate_id) || null;
+const titleByLocale = {};
+for (const localeEntry of Array.isArray(candidate?.locales) ? candidate.locales : []) {
+  if (localeEntry && localeEntry.locale) titleByLocale[localeEntry.locale] = localeEntry.title || "";
+}
 const expected = posts.map((p) => {
   const detail = detailed.find((d) => d && d.locale === p.locale && (!p.post_id || d.post_id === p.post_id)) || {};
   const rawSlug = String(p.wordpress_slug || detail.wordpress_slug || "");
   const baseSlug = p.locale === "vi" ? rawSlug : rawSlug.replace(new RegExp("-" + p.locale + "$"), "");
   const url = p.storefront_url || detail.storefront_url || ("https://www.epicroastery.coffee/" + p.locale + "/news/" + baseSlug);
-  return { locale: p.locale, url, title: p.title || detail.title || "", post_id: p.post_id || detail.post_id };
+  return { locale: p.locale, url, title: p.title || detail.title || titleByLocale[p.locale] || "", post_id: p.post_id || detail.post_id };
 });
+const ctaPaths = candidate && candidate.cta_path_i18n && typeof candidate.cta_path_i18n === "object" ? candidate.cta_path_i18n : {};
+const ctaRoutes = [];
+for (const post of posts) {
+  const path = String(ctaPaths[post.locale] || "");
+  if (path.startsWith("/" + post.locale + "/")) {
+    ctaRoutes.push({ locale: post.locale, url: "https://www.epicroastery.coffee" + path });
+  }
+}
+const verification = {
+  publishedAt: latest.completed_at || latest.updated_at,
+  checkedAt: input.now || new Date().toISOString(),
+  expected,
+  ctaRoutes,
+  ctaRequired: Boolean(candidate && candidate.campaign_id),
+  expectedLocaleCount: posts.length,
+  profile: input.profile || "initial",
+};
 const requests = [];
 for (const item of expected) requests.push({ url: item.url, kind: "html", locale: item.locale, expected: item });
 requests.push({ url: "https://www.epicroastery.coffee/sitemap.xml", kind: "sitemap", locale: "all", expected: null });
-return requests.map((request) => ({ json: { ...request, verification: { publishedAt: latest.completed_at || latest.updated_at, checkedAt: input.now || new Date().toISOString(), expected, profile: input.profile || "initial" } } }));
+for (const route of ctaRoutes) requests.push({ url: route.url, kind: "cta", locale: route.locale, expected: null });
+return requests.map((request) => ({ json: { ...request, verification } }));
 `;
 
 

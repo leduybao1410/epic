@@ -16,6 +16,9 @@ const readWorkflow = (file: string): Workflow =>
 
 const tuesday = readWorkflow("epic-seo-tuesday.workflow.json");
 const thursday = readWorkflow("epic-seo-thursday.workflow.json");
+const briefCatalog = JSON.parse(
+  readFileSync(new URL("../../../integrations/n8n/seo/v1/briefs.json", import.meta.url), "utf8"),
+);
 
 function node(workflow: Workflow, name: string): WorkflowNode {
   const match = workflow.nodes.find((item) => item.name === name);
@@ -390,12 +393,35 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
         expect(asset.url).toMatch(/^\/assets\/.+/);
       }
       for (const locale of locales) {
-        expect(item.cta_path_i18n?.[locale]).toBe(`/${locale}/wholesale`);
+        const path = item.cta_path_i18n?.[locale];
+        expect([`/${locale}/wholesale`, `/${locale}/promotion/thue-may-pha-che-tu-dong-2027`]).toContain(path);
         expect(String(item.cta_label_i18n?.[locale] || "").length).toBeGreaterThan(5);
       }
       expect(Array.isArray(item.related_links)).toBe(true);
       expect(item.related_links.length).toBeGreaterThanOrEqual(2);
       expect(item.market_context?.source).toContain("USDA");
+    }
+
+    expect(Array.isArray(briefCatalog.campaigns)).toBe(true);
+    const campaign = briefCatalog.campaigns.find((item: any) => item.id === "jan-2027-machine-rental");
+    expect(campaign).toMatchObject({
+      starts_on: "2026-12-21",
+      valid_until: "2027-01-31",
+      weekly_target_min: 2,
+      weekly_target_max: 3,
+      reserved_weekdays: [1, 3, 6],
+    });
+    const campaignBriefs = briefCatalog.briefs.filter((item: any) => item.campaign_id === "jan-2027-machine-rental");
+    expect(campaignBriefs.length).toBeGreaterThanOrEqual(12);
+    expect(new Set(campaignBriefs.map((item: any) => item.base_slug)).size).toBe(campaignBriefs.length);
+    expect(new Set(campaignBriefs.map((item: any) => item.keyword_primary)).size).toBe(campaignBriefs.length);
+    for (const item of campaignBriefs) {
+      expect(item.valid_until).toBe("2027-01-31");
+      expect(item.assets.every((asset: any) => asset.approved === true && asset.url.startsWith("/assets/"))).toBe(true);
+      for (const locale of locales) {
+        expect(item.cta_path_i18n[locale]).toBe(`/${locale}/promotion/thue-may-pha-che-tu-dong-2027`);
+        expect(String(item.cta_label_i18n[locale] || "").trim().length).toBeGreaterThan(4);
+      }
     }
 
     const stateItem = { json: { blocked: false, state: baseState } };
@@ -485,7 +511,7 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     })[0];
     expect(runCode(tuesday, "Evaluate daily opportunity", [noBriefPrepared])[0]).toMatchObject({
       selected: false,
-      code: "missing_evidence",
+      code: "no_unused_approved_brief",
     });
 
     const unmatchedDrop = runCode(tuesday, "Evaluate daily opportunity", [{
@@ -790,5 +816,219 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     }])[0];
     expect(early.due_count).toBe(0);
     expect(early.next_steps).toEqual([]);
+  });
+
+  it("targets 2-3 distinct campaign posts on reserved Vietnam-local weekdays with finite backlog pacing and cutoff", () => {
+    const campaignBriefs = briefCatalog.briefs.filter((item: any) => item.campaign_id === "jan-2027-machine-rental");
+    const combinedGsc = { json: { gsc: { current: completeWindow("2026-11-20", "2026-12-17", []), previous: completeWindow("2026-10-23", "2026-11-19", []) } } };
+    const campaignState = (publishedCount: number, usedBriefs: any[], scheduled: any[] = []) => {
+      const usedSlugs = usedBriefs.map((item) => item.base_slug);
+      const candidates = usedBriefs.map((item, index) => ({
+        id: `cand-campaign-${index}`,
+        status: "published",
+        base_slug: item.base_slug,
+        intent_key: item.keyword_primary,
+        campaign_id: "jan-2027-machine-rental",
+        locales: [],
+      }));
+      return {
+        ...baseState,
+        candidates: scheduled.length ? [...candidates, ...scheduled] : candidates,
+        receipts: [],
+        scheduled_publications: scheduled.map((item: any) => ({ candidate_id: item.id, schedule_day: item.scheduled_day, status: item.scheduled_status })),
+        campaign_weekly: {
+          timezone: "Asia/Ho_Chi_Minh",
+          week_starts_on: "monday",
+          weeks: [{
+            week_start: "2026-12-21",
+            week_end: "2026-12-27",
+            campaigns: {
+              "jan-2027-machine-rental": {
+                campaign_id: "jan-2027-machine-rental",
+                published_count: publishedCount,
+                published: usedSlugs.map((slug: string) => ({ base_slug: slug, publication_day: "2026-12-22" })),
+              },
+            },
+          }],
+          campaign_totals: { "jan-2027-machine-rental": publishedCount },
+        },
+      };
+    };
+    const selectAt = (date: string, state: any) => runCode(tuesday, "Select source-backed brief", [combinedGsc.json], {
+      refs: {
+        "Check blockers & plan inventory": [{ blocked: false, state }],
+        "Accumulate inventory pages": [{ inventory: { items: [] } }],
+      },
+      now: new Date(date),
+    })[0];
+
+    // Wednesday Dec 23 is a reserved slot (Mon/Wed/Sat); one announcement was
+    // already published Tuesday, so the next distinct campaign brief is selected.
+    const wed = selectAt("2026-12-23T00:00:00Z", campaignState(1, [campaignBriefs[0]]));
+    expect(wed.brief).toMatchObject({ campaign_id: "jan-2027-machine-rental", base_slug: campaignBriefs[1].base_slug });
+    expect(wed.selection_mode).toBe("campaign_reserved_slot");
+    expect(wed.campaign_context.weekly).toMatchObject({
+      week_start: "2026-12-21", week_end: "2026-12-27", published_count: 1,
+      target_min: 2, target_max: 3, remaining_weeks: 6, backlog_remaining: 11,
+    });
+    expect(wed.campaign_context.eligible).toBe(true);
+
+    // Thursday Dec 24 is not reserved: non-campaign opportunity remains available.
+    const thu = selectAt("2026-12-24T00:00:00Z", campaignState(1, [campaignBriefs[0]]));
+    expect(thu.brief.campaign_id).toBeUndefined();
+    expect(thu.selection_mode).toBe("non_campaign_day");
+    expect(thu.campaign_context.weekly.defer_reason).toBe("not_reserved_weekday");
+
+    // Saturday Dec 26 is reserved, but with 2 campaign posts already published
+    // and 10 briefs left for 5 future weeks, an optional third would starve the
+    // finite backlog; pacing preserves 2/week through Jan 31 and falls back.
+    const sat = selectAt("2026-12-26T00:00:00Z", campaignState(2, [campaignBriefs[0], campaignBriefs[1]]));
+    expect(sat.brief.campaign_id).toBeUndefined();
+    expect(sat.campaign_context.eligible).toBe(false);
+    expect(sat.campaign_context.weekly.defer_reason).toBe("weekly_pacing_preserves_backlog_through_campaign_end");
+
+    // A staged set for today blocks drafting another set without touching the cap.
+    const scheduledTodayState = campaignState(1, [campaignBriefs[0]], [{
+      id: "cand-staged", status: "scheduled", scheduled_day: "2026-12-22", scheduled_status: "staged",
+      base_slug: campaignBriefs[2].base_slug, intent_key: campaignBriefs[2].keyword_primary,
+    }]);
+    const blocked = selectAt("2026-12-22T00:00:00Z", scheduledTodayState);
+    expect(blocked).toMatchObject({ brief: null, code: "scheduled_publication_today" });
+    const evaluatedBlocked = runCode(tuesday, "Evaluate daily opportunity", [{
+      state: scheduledTodayState, inventory: { items: [] }, gsc: combinedGsc.json.gsc, now: "2026-12-22T00:00:00Z", brief: null,
+    }])[0];
+    expect(evaluatedBlocked).toMatchObject({ selected: false, code: "scheduled_publication_today" });
+
+    // After Jan 31, 2027 expired campaign briefs are never selected.
+    const usedNonCampaign = briefCatalog.briefs.filter((item: any) => !item.campaign_id);
+    const afterEnd = selectAt("2027-02-01T00:00:00Z", {
+      ...campaignState(0, []),
+      candidates: usedNonCampaign.map((item: any, index: number) => ({ id: `c-${index}`, status: "published", base_slug: item.base_slug, intent_key: item.keyword_primary })),
+    });
+    expect(afterEnd).toMatchObject({ brief: null, code: "no_unused_approved_brief" });
+    expect(afterEnd.campaign_context).toBeNull();
+  });
+
+  it("enforces localized campaign CTA routes, validity and factual prices in draft validation", () => {
+    const campaignBrief = briefCatalog.briefs.find((item: any) => item.campaign_id === "jan-2027-machine-rental");
+    const buildContent = (locale: string, brief: any) => {
+      const related = brief.related_links;
+      return `<p>EPIC Coffee Roaster roasts small batches weekly and prepares clear equipment rental terms for cafés. ${"Thông tin có căn cứ từ dữ kiện đã duyệt. ".repeat(5)}</p>
+<p>Mức thuê ưu đãi 1.500.000 ₫/tháng áp dụng khi dùng cà phê EPIC, còn mức tiêu chuẩn là 1.800.000 ₫/tháng.</p>
+<h2 id="criteria">Tiêu chí</h2><p>Đối chiếu tiền cọc 10.000.000 ₫ và hợp đồng 6 tháng trước khi quyết định.</p>
+<ul><li>Xác nhận mức thuê</li><li>Xác nhận tiền cọc</li><li>Xác nhận thời hạn hợp đồng</li><li>Xác nhận bảo hành khi mua máy</li></ul>
+<h2 id="steps">Các bước</h2><p>Chuẩn bị nhu cầu và đọc kỹ điều kiện đã công bố.</p><ol><li>Xác định mức thuê phù hợp</li><li>Chuẩn bị tiền cọc</li><li>Đối chiếu hợp đồng 6 tháng</li><li>Ghi nhận bảo hành bán hàng 1 năm nếu mua máy</li></ol>
+<h2 id="market">Góc nhìn thị trường</h2><p>According to the USDA Foreign Agricultural Service Vietnam Coffee Annual (VM2026-0016, 20 May 2026), domestic coffee consumption continues to grow.</p>
+<table><thead><tr><th>Phương án</th><th>Giá</th></tr></thead><tbody><tr><td>Thuê EPIC Coffee</td><td>1.500.000 ₫/tháng</td></tr><tr><td>Thuê tiêu chuẩn</td><td>1.800.000 ₫/tháng</td></tr></tbody></table>
+<h2 id="why">Vì sao chọn EPIC</h2><p>Đọc thêm <a class="journey-link" href="/${locale}/news/${related[0]}">hướng dẫn liên quan</a> và <a class="journey-link" href="/${locale}/news/${related[1]}">kinh nghiệm chọn máy</a>.</p>
+<div class="wp-block-buttons"><div class="wp-block-button"><a class="wp-block-button__link" href="${brief.cta_path_i18n[locale]}">${brief.cta_label_i18n[locale]}</a></div></div>`;
+    };
+    const buildDrafts = (brief: any) => Object.fromEntries(locales.map((locale) => [locale, {
+      title: `Thuê máy pha cà phê tự động ${locale}`,
+      excerpt: `Điều kiện thuê máy pha cà phê tự động tháng 1/2027 cho quán (${locale}).`,
+      content_html: buildContent(locale, brief),
+      sourceIds: brief.facts.map((fact: any) => fact.id),
+      assetIds: brief.assets.map((asset: any) => asset.id),
+      slug: locale === "vi" ? brief.base_slug : `${brief.base_slug}-${locale}`,
+    }]));
+    const input = { brief: campaignBrief, base_slug: campaignBrief.base_slug, drafts: buildDrafts(campaignBrief), evaluations: validEvaluations(), correctionPass: 0 };
+    expect(runCode(tuesday, "Validate seven-locale drafts", [input])[0]).toMatchObject({ ok: true, locale_count: 7 });
+
+    const inventedPrice = buildDrafts(campaignBrief);
+    inventedPrice.vi.content_html = inventedPrice.vi.content_html.replace("1.500.000 ₫/tháng", "1.234.000 ₫/tháng");
+    expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, drafts: inventedPrice }])[0].errors.some((e: any) => e.code === "unsupported_price_or_currency")).toBe(true);
+
+    const wrongLocaleBrief = JSON.parse(JSON.stringify(campaignBrief));
+    wrongLocaleBrief.cta_path_i18n.en = wrongLocaleBrief.cta_path_i18n.vi;
+    const wrongLocaleCta = buildDrafts(wrongLocaleBrief);
+    expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, brief: wrongLocaleBrief, drafts: wrongLocaleCta }])[0].errors.some((e: any) => e.code === "invalid_cta_locale_route")).toBe(true);
+
+    const nonPromotionCta = JSON.parse(JSON.stringify(campaignBrief));
+    nonPromotionCta.cta_path_i18n = Object.fromEntries(locales.map((locale) => [locale, `/${locale}/wholesale`]));
+    const wholesaleDrafts = buildDrafts(nonPromotionCta);
+    expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, brief: nonPromotionCta, drafts: wholesaleDrafts }])[0].errors.some((e: any) => e.code === "campaign_cta_route_invalid")).toBe(true);
+
+    const noValidity = JSON.parse(JSON.stringify(campaignBrief));
+    delete noValidity.valid_until;
+    expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, brief: noValidity }])[0].errors.some((e: any) => e.code === "campaign_validity_missing")).toBe(true);
+  });
+
+  it("selects a due staged publication, rejects future or expired scheduled sets, and checks localized CTA routes", () => {
+    const validatedLocales = locales.map((locale) => ({
+      locale, validated: true, status: "validated", content_hash: "a".repeat(64),
+      slug: locale === "vi" ? "bao-quan-ca-phe" : `bao-quan-ca-phe-${locale}`,
+    }));
+    const scheduled = {
+      id: "cand-scheduled", base_slug: "bao-quan-ca-phe", baseSlug: "bao-quan-ca-phe", intent_key: "bao-quan",
+      status: "scheduled", scheduled_day: "2026-12-17", scheduled_status: "staged",
+      brief_hash: "b".repeat(64), briefHash: "b".repeat(64), created_at: "2026-12-17T00:30:00Z",
+      action: "create", campaign_id: "jan-2027-machine-rental", valid_until: "2027-01-31", locales: validatedLocales,
+    };
+    const state = { ...baseState, candidates: [scheduled], receipts: [] };
+    const selected = runCode(thursday, "Select eligible same-day manifest", [{ state, now: "2026-12-17T02:00:00Z" }])[0];
+    expect(selected).toMatchObject({
+      selected: true, scheduled_publication: true, schedule_day: "2026-12-17",
+      publication_key: "seo-bao-quan-ca-phe-20261217",
+    });
+    expect(selected.publish_parameters.candidate_id).toBe("cand-scheduled");
+    const preparedPublish = runCode(thursday, "Prepare publish request", [selected])[0];
+    expect(preparedPublish.rpc_parameters.candidate_id).toBe("cand-scheduled");
+    const late = runCode(thursday, "Select eligible same-day manifest", [{ state, now: "2026-12-16T02:00:00Z" }])[0];
+    expect(late.code).toBe("no_eligible_set");
+    expect(late.reasons[0].code).toBe("scheduled_not_due");
+    const expired = runCode(thursday, "Select eligible same-day manifest", [{ state: { ...state, candidates: [{ ...scheduled, valid_until: "2026-12-16" }] }, now: "2026-12-17T02:00:00Z" }])[0];
+    expect(expired.reasons[0].code).toBe("campaign_expired");
+    const invalid = runCode(thursday, "Select eligible same-day manifest", [{ state: { ...state, candidates: [{ ...scheduled, scheduled_day: "" }] }, now: "2026-12-17T02:00:00Z" }])[0];
+    expect(invalid.reasons[0].code).toBe("invalid_scheduled_state");
+
+    const posts = locales.map((locale, index) => ({
+      locale, post_id: index + 1, wordpress_slug: locale === "vi" ? "bao-quan-ca-phe" : `bao-quan-ca-phe-${locale}`, status: "publish",
+    }));
+    const ctaPath = Object.fromEntries(locales.map((locale) => [locale, `/${locale}/promotion/thue-may-pha-che-tu-dong-2027`]));
+    const candidate = {
+      id: "cand-cta", campaign_id: "jan-2027-machine-rental", cta_path_i18n: ctaPath,
+      locales: locales.map((locale) => ({ locale, title: `Article title ${locale}`, validated: true, status: "validated", content_hash: "a".repeat(64) })),
+    };
+    const verifyState = {
+      ...baseState,
+      receipts: [{ status: "published", candidate_id: "cand-cta", completed_at: "2026-12-17T02:05:00Z", posts }],
+      candidates: [candidate],
+    };
+    const requests = runCode(thursday, "Prepare verify requests", [{ state: verifyState, now: "2026-12-17T03:40:00Z" }]);
+    expect(requests.filter((r: any) => r.kind === "cta").map((r: any) => r.url)).toEqual(
+      locales.map((locale) => `https://www.epicroastery.coffee/${locale}/promotion/thue-may-pha-che-tu-dong-2027`),
+    );
+    const verification = requests[0].verification;
+    const expected = requests.filter((r: any) => r.kind === "html").map((r: any) => r.expected);
+    const evalInput = [
+      ...expected.map((item: any) => ({
+        url: item.url, kind: "html", expected: item, locale: item.locale, verification, statusCode: 200,
+        body: `<html><head><link rel="canonical" href="${item.url}"></head><body><h1>${item.title}</h1><p>${"Nội dung bài viết đủ dài. ".repeat(60)}</p></body></html>`,
+      })),
+      {
+        url: "https://www.epicroastery.coffee/sitemap.xml", kind: "sitemap", expected: null, locale: "all", verification,
+        statusCode: 200, body: `<urlset>${expected.map((item: any) => `<url><loc>${item.url}</loc></url>`).join("")}</urlset>`,
+      },
+      ...requests.filter((r: any) => r.kind === "cta").map((r: any) => ({ url: r.url, kind: "cta", expected: null, locale: r.locale, verification, statusCode: 200, body: "" })),
+    ];
+    const good = runCode(thursday, "Evaluate public verification", evalInput)[0];
+    expect(good).toMatchObject({ ok: true, actionable: false, cta: { passed: true, checked: 7 }, report: { cta: "pass" } });
+    const failedInput = evalInput.map((item: any) => item.kind === "cta" && item.locale === "ja" ? { ...item, statusCode: 500 } : item);
+    const failed = runCode(thursday, "Evaluate public verification", failedInput)[0];
+    expect(failed.ok).toBe(false);
+    expect(failed.actionable).toBe(true);
+    expect(failed.cta.failures[0].reason).toBe("http_500");
+    const missingCtaState = { ...verifyState, candidates: [{ ...candidate, cta_path_i18n: {} }] };
+    const missingRequests = runCode(thursday, "Prepare verify requests", [{ state: missingCtaState, now: "2026-12-17T03:40:00Z" }]);
+    const missingEval = [
+      ...missingRequests[0].verification.expected.map((item: any) => ({
+        url: item.url, kind: "html", expected: item, locale: item.locale, verification: missingRequests[0].verification, statusCode: 200,
+        body: `<html><head><link rel="canonical" href="${item.url}"></head><body><h1>${item.title}</h1><p>${"Nội dung bài viết đủ dài. ".repeat(60)}</p></body></html>`,
+      })),
+      { url: "https://www.epicroastery.coffee/sitemap.xml", kind: "sitemap", expected: null, locale: "all", verification: missingRequests[0].verification, statusCode: 200, body: `<urlset>${missingRequests[0].verification.expected.map((item: any) => `<url><loc>${item.url}</loc></url>`).join("")}</urlset>` },
+    ];
+    const missingResult = runCode(thursday, "Evaluate public verification", missingEval)[0];
+    expect(missingResult.ok).toBe(false);
+    expect(missingResult.cta.failures[0].reason).toBe("missing_cta_route_contract");
   });
 });

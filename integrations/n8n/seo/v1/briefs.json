@@ -1,6 +1,6 @@
 {
   "schema": "epic-seo-brief-catalog-v1",
-  "version": "2026-12-21.3",
+  "version": "2026-12-21.4",
   "approved_at": "2026-12-21",
   "briefs": [
     {
@@ -305,6 +305,1324 @@
         "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
         "checked_at": "2026-12-21"
       }
+    },
+    {
+      "id": "brief-campaign-jan-2027-01",
+      "campaign_id": "jan-2027-machine-rental",
+      "starts_on": "2026-12-21",
+      "valid_until": "2027-01-31",
+      "topic": "Chương trình thuê máy pha cà phê tự động tháng 1/2027 của EPIC",
+      "intent": "Tổng quan chương trình thuê và mua máy pha cà phê tự động tháng 1/2027",
+      "audience": "Chủ quán cần nắm nhanh hai mức thuê, tiền cọc, hợp đồng và giá mua máy trong chương trình tháng 1/2027.",
+      "angle": "Tóm tắt chính xác chương trình tháng 1/2027 bằng các dữ kiện công khai: hai mức thuê, cọc 10.000.000 ₫, hợp đồng 6 tháng, giá máy mới 26.000.000 ₫, máy trưng bày 18.000.000 ₫ và bảo hành bán hàng 1 năm khi mua máy.",
+      "keyword_primary": "thuê máy pha cà phê tự động tháng 1/2027",
+      "base_slug": "chuong-trinh-thue-may-pha-ca-phe-tu-dong-thang-1-2027",
+      "action": "create",
+      "category": "equipment",
+      "cta": "Giới thiệu chương trình tháng 1/2027 và mời xem ưu đãi chi tiết.",
+      "source_notes": "Dữ kiện đối chiếu các trang công khai /vi/promotion/thue-may-pha-che-tu-dong-2027 và /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "campaign-period",
+          "text": "EPIC Coffee Roaster triển khai chương trình thuê và mua máy pha cà phê tự động trong tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-standard-rent",
+          "text": "Mức thuê tiêu chuẩn máy pha cà phê tự động trong chương trình tháng 1/2027 là 1.800.000 ₫/tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-epic-rent",
+          "text": "Khách hàng EPIC Coffee có mức thuê ưu đãi 1.500.000 ₫/tháng cho máy pha cà phê tự động trong chương trình tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-deposit-contract",
+          "text": "Cả hai mức thuê trong chương trình tháng 1/2027 đều yêu cầu đặt cọc 10.000.000 ₫ và hợp đồng 6 tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-new",
+          "text": "Giá mua máy mới trong chương trình tháng 1/2027 là 26.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-display",
+          "text": "Giá máy trưng bày trong chương trình tháng 1/2027 là 18.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-purchase-warranty",
+          "text": "Mua máy mới hoặc máy trưng bày trong chương trình tháng 1/2027 đi kèm bảo hành bán hàng 1 năm.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-illustrative-image",
+          "text": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC trong chương trình tháng 1/2027; hình không đại diện cho một mã sản phẩm cụ thể.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-campaign-machine-2027",
+          "url": "/assets/promotions/epic-machine-rental-2027-01.webp",
+          "alt": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+            "en": "Illustrative automatic coffee machine and EPIC coffee bag",
+            "ru": "Иллюстративное изображение автоматической кофемашины и пакета кофе EPIC",
+            "hi": "ऑटोमैटिक कॉफ़ी मशीन और EPIC कॉफ़ी बैग का उदाहरण चित्र",
+            "zh": "自动咖啡机与 EPIC 咖啡袋示意图",
+            "ko": "자동 커피 머신과 EPIC 커피 백 예시 이미지",
+            "ja": "全自動コーヒーマシンとEPICのコーヒー袋のイメージ"
+          },
+          "credit": "EPIC Coffee Roaster",
+          "illustrative": true
+        }
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/promotion/thue-may-pha-che-tu-dong-2027",
+        "en": "/en/promotion/thue-may-pha-che-tu-dong-2027",
+        "ru": "/ru/promotion/thue-may-pha-che-tu-dong-2027",
+        "hi": "/hi/promotion/thue-may-pha-che-tu-dong-2027",
+        "zh": "/zh/promotion/thue-may-pha-che-tu-dong-2027",
+        "ko": "/ko/promotion/thue-may-pha-che-tu-dong-2027",
+        "ja": "/ja/promotion/thue-may-pha-che-tu-dong-2027"
+      },
+      "cta_label_i18n": {
+        "vi": "Xem ưu đãi tháng 1/2027",
+        "en": "See the January 2027 offer",
+        "ru": "Смотреть предложение января 2027",
+        "hi": "जनवरी 2027 की पेशकश देखें",
+        "zh": "查看 2027年1月优惠",
+        "ko": "2027년 1월 혜택 보기",
+        "ja": "2027年1月の特典を見る"
+      },
+      "related_links": [
+        "khi-nao-nen-thue-may-pha-ca-phe",
+        "chon-may-pha-espresso-cho-quan-nho",
+        "kinh-nghiem-chon-may-pha-ca-phe-mua-thue-sua-chua",
+        "chi-phi-mo-quan-ca-phe"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
+    },
+    {
+      "id": "brief-campaign-jan-2027-02",
+      "campaign_id": "jan-2027-machine-rental",
+      "starts_on": "2026-12-21",
+      "valid_until": "2027-01-31",
+      "topic": "Chi phí thuê máy pha cà phê tự động tháng 1/2027",
+      "intent": "Cách đọc chi phí thuê máy pha cà phê tự động tháng 1/2027",
+      "audience": "Chủ quán đang lập ngân sách cần phân biệt tiền thuê hằng tháng với khoản đặt cọc và thời hạn hợp đồng.",
+      "angle": "Phân tích chi phí chỉ từ các con số đã công bố, nêu rõ khoản nào là tiền thuê hằng tháng, khoản nào là đặt cọc và hợp đồng 6 tháng; không suy đoán hoàn cọc hay phí khác.",
+      "keyword_primary": "chi phí thuê máy pha cà phê tự động",
+      "base_slug": "chi-phi-thue-may-pha-ca-phe-tu-dong-thang-1-2027",
+      "action": "create",
+      "category": "equipment",
+      "cta": "Làm rõ các khoản chi phí đã công bố trong chương trình tháng 1/2027.",
+      "source_notes": "Dữ kiện đối chiếu các trang công khai /vi/promotion/thue-may-pha-che-tu-dong-2027 và /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "campaign-period",
+          "text": "EPIC Coffee Roaster triển khai chương trình thuê và mua máy pha cà phê tự động trong tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-standard-rent",
+          "text": "Mức thuê tiêu chuẩn máy pha cà phê tự động trong chương trình tháng 1/2027 là 1.800.000 ₫/tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-epic-rent",
+          "text": "Khách hàng EPIC Coffee có mức thuê ưu đãi 1.500.000 ₫/tháng cho máy pha cà phê tự động trong chương trình tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-deposit-contract",
+          "text": "Cả hai mức thuê trong chương trình tháng 1/2027 đều yêu cầu đặt cọc 10.000.000 ₫ và hợp đồng 6 tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-machine-services",
+          "text": "EPIC cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha khớp với ly cà đã nếm tại xưởng.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-campaign-machine-2027",
+          "url": "/assets/promotions/epic-machine-rental-2027-01.webp",
+          "alt": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+            "en": "Illustrative automatic coffee machine and EPIC coffee bag",
+            "ru": "Иллюстративное изображение автоматической кофемашины и пакета кофе EPIC",
+            "hi": "ऑटोमैटिक कॉफ़ी मशीन और EPIC कॉफ़ी बैग का उदाहरण चित्र",
+            "zh": "自动咖啡机与 EPIC 咖啡袋示意图",
+            "ko": "자동 커피 머신과 EPIC 커피 백 예시 이미지",
+            "ja": "全自動コーヒーマシンとEPICのコーヒー袋のイメージ"
+          },
+          "credit": "EPIC Coffee Roaster",
+          "illustrative": true
+        }
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/promotion/thue-may-pha-che-tu-dong-2027",
+        "en": "/en/promotion/thue-may-pha-che-tu-dong-2027",
+        "ru": "/ru/promotion/thue-may-pha-che-tu-dong-2027",
+        "hi": "/hi/promotion/thue-may-pha-che-tu-dong-2027",
+        "zh": "/zh/promotion/thue-may-pha-che-tu-dong-2027",
+        "ko": "/ko/promotion/thue-may-pha-che-tu-dong-2027",
+        "ja": "/ja/promotion/thue-may-pha-che-tu-dong-2027"
+      },
+      "cta_label_i18n": {
+        "vi": "Xem ưu đãi tháng 1/2027",
+        "en": "See the January 2027 offer",
+        "ru": "Смотреть предложение января 2027",
+        "hi": "जनवरी 2027 की पेशकश देखें",
+        "zh": "查看 2027年1月优惠",
+        "ko": "2027년 1월 혜택 보기",
+        "ja": "2027年1月の特典を見る"
+      },
+      "related_links": [
+        "chi-phi-mo-quan-ca-phe",
+        "khi-nao-nen-thue-may-pha-ca-phe",
+        "chon-may-pha-espresso-cho-quan-nho",
+        "kinh-nghiem-chon-may-pha-ca-phe-mua-thue-sua-chua"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
+    },
+    {
+      "id": "brief-campaign-jan-2027-03",
+      "campaign_id": "jan-2027-machine-rental",
+      "starts_on": "2026-12-21",
+      "valid_until": "2027-01-31",
+      "topic": "Thuê hay mua máy pha cà phê tự động trong chương trình tháng 1/2027",
+      "intent": "So sánh thuê và mua máy pha cà phê tự động theo bảng giá tháng 1/2027",
+      "audience": "Chủ quán cân nhắc giữa thuê máy theo tháng và mua máy trong chương trình tháng 1/2027.",
+      "angle": "So sánh trực tiếp các điều kiện đã công bố: thuê 1.500.000 ₫/tháng hoặc 1.800.000 ₫/tháng, cọc 10.000.000 ₫, hợp đồng 6 tháng; mua máy mới 26.000.000 ₫ hoặc máy trưng bày 18.000.000 ₫ kèm bảo hành bán hàng 1 năm. Không cộng thêm giả định chưa công bố.",
+      "keyword_primary": "thuê hay mua máy pha cà phê tự động",
+      "base_slug": "so-sanh-thue-va-mua-may-pha-ca-phe-tu-dong-2027",
+      "action": "create",
+      "category": "equipment",
+      "cta": "So sánh các phương án thuê và mua đang công bố.",
+      "source_notes": "Dữ kiện đối chiếu các trang công khai /vi/promotion/thue-may-pha-che-tu-dong-2027 và /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "campaign-period",
+          "text": "EPIC Coffee Roaster triển khai chương trình thuê và mua máy pha cà phê tự động trong tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-standard-rent",
+          "text": "Mức thuê tiêu chuẩn máy pha cà phê tự động trong chương trình tháng 1/2027 là 1.800.000 ₫/tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-epic-rent",
+          "text": "Khách hàng EPIC Coffee có mức thuê ưu đãi 1.500.000 ₫/tháng cho máy pha cà phê tự động trong chương trình tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-deposit-contract",
+          "text": "Cả hai mức thuê trong chương trình tháng 1/2027 đều yêu cầu đặt cọc 10.000.000 ₫ và hợp đồng 6 tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-new",
+          "text": "Giá mua máy mới trong chương trình tháng 1/2027 là 26.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-display",
+          "text": "Giá máy trưng bày trong chương trình tháng 1/2027 là 18.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-purchase-warranty",
+          "text": "Mua máy mới hoặc máy trưng bày trong chương trình tháng 1/2027 đi kèm bảo hành bán hàng 1 năm.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-machine-services",
+          "text": "EPIC cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha khớp với ly cà đã nếm tại xưởng.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-campaign-machine-2027",
+          "url": "/assets/promotions/epic-machine-rental-2027-01.webp",
+          "alt": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+            "en": "Illustrative automatic coffee machine and EPIC coffee bag",
+            "ru": "Иллюстративное изображение автоматической кофемашины и пакета кофе EPIC",
+            "hi": "ऑटोमैटिक कॉफ़ी मशीन और EPIC कॉफ़ी बैग का उदाहरण चित्र",
+            "zh": "自动咖啡机与 EPIC 咖啡袋示意图",
+            "ko": "자동 커피 머신과 EPIC 커피 백 예시 이미지",
+            "ja": "全自動コーヒーマシンとEPICのコーヒー袋のイメージ"
+          },
+          "credit": "EPIC Coffee Roaster",
+          "illustrative": true
+        }
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/promotion/thue-may-pha-che-tu-dong-2027",
+        "en": "/en/promotion/thue-may-pha-che-tu-dong-2027",
+        "ru": "/ru/promotion/thue-may-pha-che-tu-dong-2027",
+        "hi": "/hi/promotion/thue-may-pha-che-tu-dong-2027",
+        "zh": "/zh/promotion/thue-may-pha-che-tu-dong-2027",
+        "ko": "/ko/promotion/thue-may-pha-che-tu-dong-2027",
+        "ja": "/ja/promotion/thue-may-pha-che-tu-dong-2027"
+      },
+      "cta_label_i18n": {
+        "vi": "Xem ưu đãi tháng 1/2027",
+        "en": "See the January 2027 offer",
+        "ru": "Смотреть предложение января 2027",
+        "hi": "जनवरी 2027 की पेशकश देखें",
+        "zh": "查看 2027年1月优惠",
+        "ko": "2027년 1월 혜택 보기",
+        "ja": "2027年1月の特典を見る"
+      },
+      "related_links": [
+        "kinh-nghiem-chon-may-pha-ca-phe-mua-thue-sua-chua",
+        "khi-nao-nen-thue-may-pha-ca-phe",
+        "chon-may-pha-espresso-phu-hop-quy-mo-quan",
+        "chi-phi-mo-quan-ca-phe"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
+    },
+    {
+      "id": "brief-campaign-jan-2027-04",
+      "campaign_id": "jan-2027-machine-rental",
+      "starts_on": "2026-12-21",
+      "valid_until": "2027-01-31",
+      "topic": "Máy mới hay máy trưng bày trong chương trình tháng 1/2027",
+      "intent": "Phân biệt máy mới và máy trưng bày theo giá và bảo hành công bố",
+      "audience": "Chủ quán muốn mua máy và cần hiểu khác biệt đã công bố giữa máy mới và máy trưng bày.",
+      "angle": "Nêu đúng giá máy mới 26.000.000 ₫, máy trưng bày 18.000.000 ₫ và bảo hành bán hàng 1 năm khi mua máy trong chương trình. Không tự thêm tình trạng máy, số lượng hay điều kiện bảo hành ngoài dữ kiện.",
+      "keyword_primary": "máy mới hay máy trưng bày",
+      "base_slug": "may-moi-hay-may-trung-bay-pha-ca-phe-2027",
+      "action": "create",
+      "category": "equipment",
+      "cta": "Giúp người đọc phân biệt máy mới và máy trưng bày theo dữ kiện công khai.",
+      "source_notes": "Dữ kiện đối chiếu các trang công khai /vi/promotion/thue-may-pha-che-tu-dong-2027 và /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "campaign-period",
+          "text": "EPIC Coffee Roaster triển khai chương trình thuê và mua máy pha cà phê tự động trong tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-new",
+          "text": "Giá mua máy mới trong chương trình tháng 1/2027 là 26.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-display",
+          "text": "Giá máy trưng bày trong chương trình tháng 1/2027 là 18.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-purchase-warranty",
+          "text": "Mua máy mới hoặc máy trưng bày trong chương trình tháng 1/2027 đi kèm bảo hành bán hàng 1 năm.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-machine-services",
+          "text": "EPIC cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha khớp với ly cà đã nếm tại xưởng.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-campaign-machine-2027",
+          "url": "/assets/promotions/epic-machine-rental-2027-01.webp",
+          "alt": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+            "en": "Illustrative automatic coffee machine and EPIC coffee bag",
+            "ru": "Иллюстративное изображение автоматической кофемашины и пакета кофе EPIC",
+            "hi": "ऑटोमैटिक कॉफ़ी मशीन और EPIC कॉफ़ी बैग का उदाहरण चित्र",
+            "zh": "自动咖啡机与 EPIC 咖啡袋示意图",
+            "ko": "자동 커피 머신과 EPIC 커피 백 예시 이미지",
+            "ja": "全自動コーヒーマシンとEPICのコーヒー袋のイメージ"
+          },
+          "credit": "EPIC Coffee Roaster",
+          "illustrative": true
+        }
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/promotion/thue-may-pha-che-tu-dong-2027",
+        "en": "/en/promotion/thue-may-pha-che-tu-dong-2027",
+        "ru": "/ru/promotion/thue-may-pha-che-tu-dong-2027",
+        "hi": "/hi/promotion/thue-may-pha-che-tu-dong-2027",
+        "zh": "/zh/promotion/thue-may-pha-che-tu-dong-2027",
+        "ko": "/ko/promotion/thue-may-pha-che-tu-dong-2027",
+        "ja": "/ja/promotion/thue-may-pha-che-tu-dong-2027"
+      },
+      "cta_label_i18n": {
+        "vi": "Xem ưu đãi tháng 1/2027",
+        "en": "See the January 2027 offer",
+        "ru": "Смотреть предложение января 2027",
+        "hi": "जनवरी 2027 की पेशकश देखें",
+        "zh": "查看 2027年1月优惠",
+        "ko": "2027년 1월 혜택 보기",
+        "ja": "2027年1月の特典を見る"
+      },
+      "related_links": [
+        "chon-may-pha-espresso-cho-quan-nho",
+        "chon-may-pha-espresso-phu-hop-quy-mo-quan",
+        "bao-tri-may-pha-ca-phe-dinh-ky",
+        "kinh-nghiem-chon-may-pha-ca-phe-mua-thue-sua-chua"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
+    },
+    {
+      "id": "brief-campaign-jan-2027-05",
+      "campaign_id": "jan-2027-machine-rental",
+      "starts_on": "2026-12-21",
+      "valid_until": "2027-01-31",
+      "topic": "Điều kiện thuê máy pha cà phê: cọc và hợp đồng 6 tháng",
+      "intent": "Kiểm tra điều kiện thuê máy pha cà phê theo chương trình tháng 1/2027",
+      "audience": "Chủ quán sắp trao đổi thuê máy cần checklist điều kiện đã công bố trước khi ký.",
+      "angle": "Lập checklist đối chiếu hai mức thuê, đặt cọc 10.000.000 ₫ và hợp đồng 6 tháng; phân biệt bảo hành bán hàng 1 năm áp dụng khi mua máy mới/máy trưng bày với dịch vụ bảo dưỡng máy hết bảo hành của EPIC. Không tự thêm điều khoản hợp đồng.",
+      "keyword_primary": "điều kiện thuê máy pha cà phê",
+      "base_slug": "dieu-kien-thue-may-pha-ca-phe-hop-dong-6-thang",
+      "action": "create",
+      "category": "equipment",
+      "cta": "Nêu các điều kiện đã công bố để người đọc hỏi rõ trước khi quyết định.",
+      "source_notes": "Dữ kiện đối chiếu các trang công khai /vi/promotion/thue-may-pha-che-tu-dong-2027 và /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "campaign-period",
+          "text": "EPIC Coffee Roaster triển khai chương trình thuê và mua máy pha cà phê tự động trong tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-standard-rent",
+          "text": "Mức thuê tiêu chuẩn máy pha cà phê tự động trong chương trình tháng 1/2027 là 1.800.000 ₫/tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-epic-rent",
+          "text": "Khách hàng EPIC Coffee có mức thuê ưu đãi 1.500.000 ₫/tháng cho máy pha cà phê tự động trong chương trình tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-deposit-contract",
+          "text": "Cả hai mức thuê trong chương trình tháng 1/2027 đều yêu cầu đặt cọc 10.000.000 ₫ và hợp đồng 6 tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-purchase-warranty",
+          "text": "Mua máy mới hoặc máy trưng bày trong chương trình tháng 1/2027 đi kèm bảo hành bán hàng 1 năm.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-maintenance-service",
+          "text": "EPIC bảo dưỡng máy hết bảo hành với giá ưu đãi cho khách hàng đã mua cà phê hoặc máy của EPIC.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-campaign-machine-2027",
+          "url": "/assets/promotions/epic-machine-rental-2027-01.webp",
+          "alt": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+            "en": "Illustrative automatic coffee machine and EPIC coffee bag",
+            "ru": "Иллюстративное изображение автоматической кофемашины и пакета кофе EPIC",
+            "hi": "ऑटोमैटिक कॉफ़ी मशीन और EPIC कॉफ़ी बैग का उदाहरण चित्र",
+            "zh": "自动咖啡机与 EPIC 咖啡袋示意图",
+            "ko": "자동 커피 머신과 EPIC 커피 백 예시 이미지",
+            "ja": "全自動コーヒーマシンとEPICのコーヒー袋のイメージ"
+          },
+          "credit": "EPIC Coffee Roaster",
+          "illustrative": true
+        }
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/promotion/thue-may-pha-che-tu-dong-2027",
+        "en": "/en/promotion/thue-may-pha-che-tu-dong-2027",
+        "ru": "/ru/promotion/thue-may-pha-che-tu-dong-2027",
+        "hi": "/hi/promotion/thue-may-pha-che-tu-dong-2027",
+        "zh": "/zh/promotion/thue-may-pha-che-tu-dong-2027",
+        "ko": "/ko/promotion/thue-may-pha-che-tu-dong-2027",
+        "ja": "/ja/promotion/thue-may-pha-che-tu-dong-2027"
+      },
+      "cta_label_i18n": {
+        "vi": "Xem ưu đãi tháng 1/2027",
+        "en": "See the January 2027 offer",
+        "ru": "Смотреть предложение января 2027",
+        "hi": "जनवरी 2027 की पेशकश देखें",
+        "zh": "查看 2027年1月优惠",
+        "ko": "2027년 1월 혜택 보기",
+        "ja": "2027年1月の特典を見る"
+      },
+      "related_links": [
+        "khi-nao-nen-thue-may-pha-ca-phe",
+        "kinh-nghiem-chon-may-pha-ca-phe-mua-thue-sua-chua",
+        "bao-tri-may-pha-ca-phe-dinh-ky",
+        "chi-phi-mo-quan-ca-phe"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
+    },
+    {
+      "id": "brief-campaign-jan-2027-06",
+      "campaign_id": "jan-2027-machine-rental",
+      "starts_on": "2026-12-21",
+      "valid_until": "2027-01-31",
+      "topic": "Chọn máy pha cà phê tự động cho quán nhỏ",
+      "intent": "Tiêu chí chọn máy pha cà phê tự động cho quán nhỏ theo chương trình tháng 1/2027",
+      "audience": "Chủ quán nhỏ cần bộ tiêu chí thực tế để so sánh thuê hoặc mua máy pha tự động.",
+      "angle": "Đưa ra tiêu chí dựa trên dữ kiện công khai: mức thuê, cọc, hợp đồng 6 tháng, giá mua máy, bảo hành 1 năm khi mua; liên hệ dịch vụ canh chỉnh/setup của EPIC. Không khẳng định công suất, model hay phù hợp kỹ thuật cho từng quán.",
+      "keyword_primary": "máy pha cà phê tự động cho quán nhỏ",
+      "base_slug": "chon-may-pha-ca-phe-tu-dong-cho-quan-nho-2027",
+      "action": "create",
+      "category": "cafe-setup",
+      "cta": "Đề xuất cách đối chiếu phương án máy với nhu cầu quán nhỏ.",
+      "source_notes": "Dữ kiện đối chiếu các trang công khai /vi/promotion/thue-may-pha-che-tu-dong-2027 và /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "campaign-period",
+          "text": "EPIC Coffee Roaster triển khai chương trình thuê và mua máy pha cà phê tự động trong tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-epic-rent",
+          "text": "Khách hàng EPIC Coffee có mức thuê ưu đãi 1.500.000 ₫/tháng cho máy pha cà phê tự động trong chương trình tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-deposit-contract",
+          "text": "Cả hai mức thuê trong chương trình tháng 1/2027 đều yêu cầu đặt cọc 10.000.000 ₫ và hợp đồng 6 tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-new",
+          "text": "Giá mua máy mới trong chương trình tháng 1/2027 là 26.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-display",
+          "text": "Giá máy trưng bày trong chương trình tháng 1/2027 là 18.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-purchase-warranty",
+          "text": "Mua máy mới hoặc máy trưng bày trong chương trình tháng 1/2027 đi kèm bảo hành bán hàng 1 năm.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-machine-services",
+          "text": "EPIC cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha khớp với ly cà đã nếm tại xưởng.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-cafe-setup-service",
+          "text": "EPIC cung cấp dịch vụ setup quán cà phê, canh chỉnh máy xay, công thức pha chế và đào tạo pha chế trực tiếp.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-campaign-machine-2027",
+          "url": "/assets/promotions/epic-machine-rental-2027-01.webp",
+          "alt": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+            "en": "Illustrative automatic coffee machine and EPIC coffee bag",
+            "ru": "Иллюстративное изображение автоматической кофемашины и пакета кофе EPIC",
+            "hi": "ऑटोमैटिक कॉफ़ी मशीन और EPIC कॉफ़ी बैग का उदाहरण चित्र",
+            "zh": "自动咖啡机与 EPIC 咖啡袋示意图",
+            "ko": "자동 커피 머신과 EPIC 커피 백 예시 이미지",
+            "ja": "全自動コーヒーマシンとEPICのコーヒー袋のイメージ"
+          },
+          "credit": "EPIC Coffee Roaster",
+          "illustrative": true
+        }
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/promotion/thue-may-pha-che-tu-dong-2027",
+        "en": "/en/promotion/thue-may-pha-che-tu-dong-2027",
+        "ru": "/ru/promotion/thue-may-pha-che-tu-dong-2027",
+        "hi": "/hi/promotion/thue-may-pha-che-tu-dong-2027",
+        "zh": "/zh/promotion/thue-may-pha-che-tu-dong-2027",
+        "ko": "/ko/promotion/thue-may-pha-che-tu-dong-2027",
+        "ja": "/ja/promotion/thue-may-pha-che-tu-dong-2027"
+      },
+      "cta_label_i18n": {
+        "vi": "Xem ưu đãi tháng 1/2027",
+        "en": "See the January 2027 offer",
+        "ru": "Смотреть предложение января 2027",
+        "hi": "जनवरी 2027 की पेशकश देखें",
+        "zh": "查看 2027年1月优惠",
+        "ko": "2027년 1월 혜택 보기",
+        "ja": "2027年1月の特典を見る"
+      },
+      "related_links": [
+        "chon-may-pha-espresso-cho-quan-nho",
+        "chon-may-pha-espresso-phu-hop-quy-mo-quan",
+        "khi-nao-nen-thue-may-pha-ca-phe",
+        "bo-tri-quay-pha-che-cho-quan-nho"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
+    },
+    {
+      "id": "brief-campaign-jan-2027-07",
+      "campaign_id": "jan-2027-machine-rental",
+      "starts_on": "2026-12-21",
+      "valid_until": "2027-01-31",
+      "topic": "Máy pha cà phê tự động cho quán mới mở",
+      "intent": "Chuẩn bị máy pha cà phê tự động cho quán mới mở",
+      "audience": "Chủ quán mới mở cần sắp xếp quyết định thuê/mua máy cùng kế hoạch setup trước khai trương.",
+      "angle": "Liên kết quyết định máy pha tự động trong chương trình tháng 1/2027 với các dịch vụ setup quán, canh chỉnh máy xay, công thức pha chế và đào tạo pha chế trực tiếp. Không hứa tiến độ bàn giao hay miễn phí chưa công bố.",
+      "keyword_primary": "máy pha cà phê tự động cho quán mới mở",
+      "base_slug": "may-pha-ca-phe-tu-dong-cho-quan-moi-mo-2027",
+      "action": "create",
+      "category": "cafe-setup",
+      "cta": "Định hướng chuẩn bị thiết bị và setup cho quán mới mở.",
+      "source_notes": "Dữ kiện đối chiếu các trang công khai /vi/promotion/thue-may-pha-che-tu-dong-2027 và /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "campaign-period",
+          "text": "EPIC Coffee Roaster triển khai chương trình thuê và mua máy pha cà phê tự động trong tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-standard-rent",
+          "text": "Mức thuê tiêu chuẩn máy pha cà phê tự động trong chương trình tháng 1/2027 là 1.800.000 ₫/tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-epic-rent",
+          "text": "Khách hàng EPIC Coffee có mức thuê ưu đãi 1.500.000 ₫/tháng cho máy pha cà phê tự động trong chương trình tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-deposit-contract",
+          "text": "Cả hai mức thuê trong chương trình tháng 1/2027 đều yêu cầu đặt cọc 10.000.000 ₫ và hợp đồng 6 tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-machine-services",
+          "text": "EPIC cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha khớp với ly cà đã nếm tại xưởng.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-cafe-setup-service",
+          "text": "EPIC cung cấp dịch vụ setup quán cà phê, canh chỉnh máy xay, công thức pha chế và đào tạo pha chế trực tiếp.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-campaign-machine-2027",
+          "url": "/assets/promotions/epic-machine-rental-2027-01.webp",
+          "alt": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+            "en": "Illustrative automatic coffee machine and EPIC coffee bag",
+            "ru": "Иллюстративное изображение автоматической кофемашины и пакета кофе EPIC",
+            "hi": "ऑटोमैटिक कॉफ़ी मशीन और EPIC कॉफ़ी बैग का उदाहरण चित्र",
+            "zh": "自动咖啡机与 EPIC 咖啡袋示意图",
+            "ko": "자동 커피 머신과 EPIC 커피 백 예시 이미지",
+            "ja": "全自動コーヒーマシンとEPICのコーヒー袋のイメージ"
+          },
+          "credit": "EPIC Coffee Roaster",
+          "illustrative": true
+        }
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/promotion/thue-may-pha-che-tu-dong-2027",
+        "en": "/en/promotion/thue-may-pha-che-tu-dong-2027",
+        "ru": "/ru/promotion/thue-may-pha-che-tu-dong-2027",
+        "hi": "/hi/promotion/thue-may-pha-che-tu-dong-2027",
+        "zh": "/zh/promotion/thue-may-pha-che-tu-dong-2027",
+        "ko": "/ko/promotion/thue-may-pha-che-tu-dong-2027",
+        "ja": "/ja/promotion/thue-may-pha-che-tu-dong-2027"
+      },
+      "cta_label_i18n": {
+        "vi": "Xem ưu đãi tháng 1/2027",
+        "en": "See the January 2027 offer",
+        "ru": "Смотреть предложение января 2027",
+        "hi": "जनवरी 2027 की पेशकश देखें",
+        "zh": "查看 2027年1月优惠",
+        "ko": "2027년 1월 혜택 보기",
+        "ja": "2027年1月の特典を見る"
+      },
+      "related_links": [
+        "cach-setup-quan-ca-phe-nho-tung-buoc",
+        "timeline-mo-quan-tu-ky-mat-bang-den-khai-truong",
+        "dao-tao-barista-cho-quan-moi-mo",
+        "chi-phi-mo-quan-ca-phe"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
+    },
+    {
+      "id": "brief-campaign-jan-2027-08",
+      "campaign_id": "jan-2027-machine-rental",
+      "starts_on": "2026-12-21",
+      "valid_until": "2027-01-31",
+      "topic": "Ưu đãi thuê máy cho khách hàng EPIC Coffee",
+      "intent": "Phân biệt mức thuê ưu đãi dành cho khách hàng EPIC Coffee",
+      "audience": "Chủ quán đang dùng cà phê EPIC muốn hiểu mức thuê ưu đãi được công bố.",
+      "angle": "Giải thích đúng dữ kiện: mức thuê tiêu chuẩn 1.800.000 ₫/tháng và mức thuê ưu đãi 1.500.000 ₫/tháng dành cho khách hàng EPIC Coffee; cả hai đều yêu cầu đặt cọc 10.000.000 ₫ và hợp đồng 6 tháng. Không tự đặt thêm điều kiện chứng minh khách hàng.",
+      "keyword_primary": "khách hàng EPIC Coffee thuê máy",
+      "base_slug": "uu-dai-thue-may-cho-khach-hang-epic-coffee-2027",
+      "action": "create",
+      "category": "equipment",
+      "cta": "Nêu rõ mức ưu đãi đã công bố và điều kiện đi kèm.",
+      "source_notes": "Dữ kiện đối chiếu các trang công khai /vi/promotion/thue-may-pha-che-tu-dong-2027 và /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "campaign-period",
+          "text": "EPIC Coffee Roaster triển khai chương trình thuê và mua máy pha cà phê tự động trong tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-standard-rent",
+          "text": "Mức thuê tiêu chuẩn máy pha cà phê tự động trong chương trình tháng 1/2027 là 1.800.000 ₫/tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-epic-rent",
+          "text": "Khách hàng EPIC Coffee có mức thuê ưu đãi 1.500.000 ₫/tháng cho máy pha cà phê tự động trong chương trình tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-deposit-contract",
+          "text": "Cả hai mức thuê trong chương trình tháng 1/2027 đều yêu cầu đặt cọc 10.000.000 ₫ và hợp đồng 6 tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-machine-services",
+          "text": "EPIC cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha khớp với ly cà đã nếm tại xưởng.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-wholesale-terms",
+          "text": "Trang bán sỉ EPIC công bố đơn tối thiểu từ 5kg/tháng và giá sỉ báo theo nhu cầu.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-campaign-machine-2027",
+          "url": "/assets/promotions/epic-machine-rental-2027-01.webp",
+          "alt": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+            "en": "Illustrative automatic coffee machine and EPIC coffee bag",
+            "ru": "Иллюстративное изображение автоматической кофемашины и пакета кофе EPIC",
+            "hi": "ऑटोमैटिक कॉफ़ी मशीन और EPIC कॉफ़ी बैग का उदाहरण चित्र",
+            "zh": "自动咖啡机与 EPIC 咖啡袋示意图",
+            "ko": "자동 커피 머신과 EPIC 커피 백 예시 이미지",
+            "ja": "全自動コーヒーマシンとEPICのコーヒー袋のイメージ"
+          },
+          "credit": "EPIC Coffee Roaster",
+          "illustrative": true
+        }
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/promotion/thue-may-pha-che-tu-dong-2027",
+        "en": "/en/promotion/thue-may-pha-che-tu-dong-2027",
+        "ru": "/ru/promotion/thue-may-pha-che-tu-dong-2027",
+        "hi": "/hi/promotion/thue-may-pha-che-tu-dong-2027",
+        "zh": "/zh/promotion/thue-may-pha-che-tu-dong-2027",
+        "ko": "/ko/promotion/thue-may-pha-che-tu-dong-2027",
+        "ja": "/ja/promotion/thue-may-pha-che-tu-dong-2027"
+      },
+      "cta_label_i18n": {
+        "vi": "Xem ưu đãi tháng 1/2027",
+        "en": "See the January 2027 offer",
+        "ru": "Смотреть предложение января 2027",
+        "hi": "जनवरी 2027 की पेशकश देखें",
+        "zh": "查看 2027年1月优惠",
+        "ko": "2027년 1월 혜택 보기",
+        "ja": "2027年1月の特典を見る"
+      },
+      "related_links": [
+        "khi-nao-nen-thue-may-pha-ca-phe",
+        "ca-phe-rang-xay-mua-o-dau-tphcm",
+        "kinh-nghiem-chon-may-pha-ca-phe-mua-thue-sua-chua",
+        "chi-phi-mo-quan-ca-phe"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
+    },
+    {
+      "id": "brief-campaign-jan-2027-09",
+      "campaign_id": "jan-2027-machine-rental",
+      "starts_on": "2026-12-21",
+      "valid_until": "2027-01-31",
+      "topic": "Dự trù chi phí thuê máy pha cà phê trong 6 tháng",
+      "intent": "Ví dụ tính chi phí thuê máy pha cà phê 6 tháng",
+      "audience": "Chủ quán muốn ví dụ số học để chuẩn bị ngân sách cho hợp đồng 6 tháng.",
+      "angle": "Tạo ví dụ tính toán có giả định rõ ràng: 1.500.000 ₫ x 6 = 9.000.000 ₫ hoặc 1.800.000 ₫ x 6 = 10.800.000 ₫ tiền thuê; ngoài ra cần đặt cọc 10.000.000 ₫ theo điều kiện công bố. Không khẳng định cọc được hoàn, không thêm phí lắp đặt hay bảo trì.",
+      "keyword_primary": "dự trù chi phí thuê máy 6 tháng",
+      "base_slug": "du-tru-chi-phi-thue-may-pha-ca-phe-6-thang",
+      "action": "create",
+      "category": "equipment",
+      "cta": "Hướng dẫn tự dự trù ngân sách từ các con số đã công bố.",
+      "source_notes": "Dữ kiện đối chiếu các trang công khai /vi/promotion/thue-may-pha-che-tu-dong-2027 và /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "campaign-period",
+          "text": "EPIC Coffee Roaster triển khai chương trình thuê và mua máy pha cà phê tự động trong tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-standard-rent",
+          "text": "Mức thuê tiêu chuẩn máy pha cà phê tự động trong chương trình tháng 1/2027 là 1.800.000 ₫/tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-epic-rent",
+          "text": "Khách hàng EPIC Coffee có mức thuê ưu đãi 1.500.000 ₫/tháng cho máy pha cà phê tự động trong chương trình tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-deposit-contract",
+          "text": "Cả hai mức thuê trong chương trình tháng 1/2027 đều yêu cầu đặt cọc 10.000.000 ₫ và hợp đồng 6 tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-campaign-machine-2027",
+          "url": "/assets/promotions/epic-machine-rental-2027-01.webp",
+          "alt": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+            "en": "Illustrative automatic coffee machine and EPIC coffee bag",
+            "ru": "Иллюстративное изображение автоматической кофемашины и пакета кофе EPIC",
+            "hi": "ऑटोमैटिक कॉफ़ी मशीन और EPIC कॉफ़ी बैग का उदाहरण चित्र",
+            "zh": "自动咖啡机与 EPIC 咖啡袋示意图",
+            "ko": "자동 커피 머신과 EPIC 커피 백 예시 이미지",
+            "ja": "全自動コーヒーマシンとEPICのコーヒー袋のイメージ"
+          },
+          "credit": "EPIC Coffee Roaster",
+          "illustrative": true
+        }
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/promotion/thue-may-pha-che-tu-dong-2027",
+        "en": "/en/promotion/thue-may-pha-che-tu-dong-2027",
+        "ru": "/ru/promotion/thue-may-pha-che-tu-dong-2027",
+        "hi": "/hi/promotion/thue-may-pha-che-tu-dong-2027",
+        "zh": "/zh/promotion/thue-may-pha-che-tu-dong-2027",
+        "ko": "/ko/promotion/thue-may-pha-che-tu-dong-2027",
+        "ja": "/ja/promotion/thue-may-pha-che-tu-dong-2027"
+      },
+      "cta_label_i18n": {
+        "vi": "Xem ưu đãi tháng 1/2027",
+        "en": "See the January 2027 offer",
+        "ru": "Смотреть предложение января 2027",
+        "hi": "जनवरी 2027 की पेशकश देखें",
+        "zh": "查看 2027年1月优惠",
+        "ko": "2027년 1월 혜택 보기",
+        "ja": "2027年1月の特典を見る"
+      },
+      "related_links": [
+        "chi-phi-mo-quan-ca-phe",
+        "kinh-nghiem-chon-may-pha-ca-phe-mua-thue-sua-chua",
+        "chon-may-pha-espresso-cho-quan-nho",
+        "thoi-gian-va-chi-phi-khoa-dao-tao-pha-che"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
+    },
+    {
+      "id": "brief-campaign-jan-2027-10",
+      "campaign_id": "jan-2027-machine-rental",
+      "starts_on": "2026-12-21",
+      "valid_until": "2027-01-31",
+      "topic": "Chuẩn bị thông tin trước khi tư vấn thuê máy tại EPIC",
+      "intent": "Quy trình chuẩn bị câu hỏi và thông tin trước khi gửi yêu cầu tư vấn",
+      "audience": "Chủ quán muốn liên hệ EPIC để hỏi về chương trình nhưng chưa biết cần chuẩn bị gì.",
+      "angle": "Đề xuất các bước tự chuẩn bị và câu hỏi xác nhận dựa trên các điều kiện công bố của chương trình tháng 1/2027 và dịch vụ thiết bị/setup của EPIC; không bịa thời gian phản hồi, thời gian giao máy hay cam kết lắp đặt.",
+      "keyword_primary": "quy trình thuê máy pha cà phê EPIC",
+      "base_slug": "quy-trinh-tu-van-thue-may-pha-ca-phe-epic-2027",
+      "action": "create",
+      "category": "equipment",
+      "cta": "Giúp người đọc gửi yêu cầu tư vấn rõ ràng và xem ưu đãi chi tiết.",
+      "source_notes": "Dữ kiện đối chiếu các trang công khai /vi/promotion/thue-may-pha-che-tu-dong-2027 và /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "campaign-period",
+          "text": "EPIC Coffee Roaster triển khai chương trình thuê và mua máy pha cà phê tự động trong tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-standard-rent",
+          "text": "Mức thuê tiêu chuẩn máy pha cà phê tự động trong chương trình tháng 1/2027 là 1.800.000 ₫/tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-epic-rent",
+          "text": "Khách hàng EPIC Coffee có mức thuê ưu đãi 1.500.000 ₫/tháng cho máy pha cà phê tự động trong chương trình tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-deposit-contract",
+          "text": "Cả hai mức thuê trong chương trình tháng 1/2027 đều yêu cầu đặt cọc 10.000.000 ₫ và hợp đồng 6 tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-new",
+          "text": "Giá mua máy mới trong chương trình tháng 1/2027 là 26.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-display",
+          "text": "Giá máy trưng bày trong chương trình tháng 1/2027 là 18.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-purchase-warranty",
+          "text": "Mua máy mới hoặc máy trưng bày trong chương trình tháng 1/2027 đi kèm bảo hành bán hàng 1 năm.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-machine-services",
+          "text": "EPIC cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha khớp với ly cà đã nếm tại xưởng.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-cafe-setup-service",
+          "text": "EPIC cung cấp dịch vụ setup quán cà phê, canh chỉnh máy xay, công thức pha chế và đào tạo pha chế trực tiếp.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-maintenance-service",
+          "text": "EPIC bảo dưỡng máy hết bảo hành với giá ưu đãi cho khách hàng đã mua cà phê hoặc máy của EPIC.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-campaign-machine-2027",
+          "url": "/assets/promotions/epic-machine-rental-2027-01.webp",
+          "alt": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+            "en": "Illustrative automatic coffee machine and EPIC coffee bag",
+            "ru": "Иллюстративное изображение автоматической кофемашины и пакета кофе EPIC",
+            "hi": "ऑटोमैटिक कॉफ़ी मशीन और EPIC कॉफ़ी बैग का उदाहरण चित्र",
+            "zh": "自动咖啡机与 EPIC 咖啡袋示意图",
+            "ko": "자동 커피 머신과 EPIC 커피 백 예시 이미지",
+            "ja": "全自動コーヒーマシンとEPICのコーヒー袋のイメージ"
+          },
+          "credit": "EPIC Coffee Roaster",
+          "illustrative": true
+        }
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/promotion/thue-may-pha-che-tu-dong-2027",
+        "en": "/en/promotion/thue-may-pha-che-tu-dong-2027",
+        "ru": "/ru/promotion/thue-may-pha-che-tu-dong-2027",
+        "hi": "/hi/promotion/thue-may-pha-che-tu-dong-2027",
+        "zh": "/zh/promotion/thue-may-pha-che-tu-dong-2027",
+        "ko": "/ko/promotion/thue-may-pha-che-tu-dong-2027",
+        "ja": "/ja/promotion/thue-may-pha-che-tu-dong-2027"
+      },
+      "cta_label_i18n": {
+        "vi": "Xem ưu đãi tháng 1/2027",
+        "en": "See the January 2027 offer",
+        "ru": "Смотреть предложение января 2027",
+        "hi": "जनवरी 2027 की पेशकश देखें",
+        "zh": "查看 2027年1月优惠",
+        "ko": "2027년 1월 혜택 보기",
+        "ja": "2027年1月の特典を見る"
+      },
+      "related_links": [
+        "khi-nao-nen-thue-may-pha-ca-phe",
+        "kinh-nghiem-chon-may-pha-ca-phe-mua-thue-sua-chua",
+        "cach-setup-quan-ca-phe-nho-tung-buoc",
+        "bao-tri-may-pha-ca-phe-dinh-ky"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
+    },
+    {
+      "id": "brief-campaign-jan-2027-11",
+      "campaign_id": "jan-2027-machine-rental",
+      "starts_on": "2026-12-21",
+      "valid_until": "2027-01-31",
+      "topic": "Bảo hành và bảo trì máy pha cà phê khi mua hoặc thuê",
+      "intent": "Phân biệt bảo hành bán hàng 1 năm khi mua máy và bảo dưỡng máy hết bảo hành",
+      "audience": "Chủ quán cần biết chương trình tháng 1/2027 nói gì về bảo hành và bảo trì, tránh hiểu nhầm giữa thuê và mua.",
+      "angle": "Nêu đúng: mua máy mới hoặc máy trưng bày trong chương trình tháng 1/2027 đi kèm bảo hành bán hàng 1 năm; EPIC bảo dưỡng máy hết bảo hành với giá ưu đãi cho khách hàng đã mua cà phê hoặc máy của EPIC. Không khẳng định thuê máy có bảo hành miễn phí hay bảo trì miễn phí.",
+      "keyword_primary": "bảo hành bảo trì máy pha cà phê",
+      "base_slug": "bao-hanh-bao-tri-may-pha-ca-phe-thue-mua-2027",
+      "action": "create",
+      "category": "equipment",
+      "cta": "Khuyến khích xác nhận rõ bảo hành/bảo trì trước khi chọn thuê hoặc mua.",
+      "source_notes": "Dữ kiện đối chiếu các trang công khai /vi/promotion/thue-may-pha-che-tu-dong-2027 và /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "campaign-period",
+          "text": "EPIC Coffee Roaster triển khai chương trình thuê và mua máy pha cà phê tự động trong tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-new",
+          "text": "Giá mua máy mới trong chương trình tháng 1/2027 là 26.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-display",
+          "text": "Giá máy trưng bày trong chương trình tháng 1/2027 là 18.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-purchase-warranty",
+          "text": "Mua máy mới hoặc máy trưng bày trong chương trình tháng 1/2027 đi kèm bảo hành bán hàng 1 năm.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-maintenance-service",
+          "text": "EPIC bảo dưỡng máy hết bảo hành với giá ưu đãi cho khách hàng đã mua cà phê hoặc máy của EPIC.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-machine-services",
+          "text": "EPIC cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha khớp với ly cà đã nếm tại xưởng.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-campaign-machine-2027",
+          "url": "/assets/promotions/epic-machine-rental-2027-01.webp",
+          "alt": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+            "en": "Illustrative automatic coffee machine and EPIC coffee bag",
+            "ru": "Иллюстративное изображение автоматической кофемашины и пакета кофе EPIC",
+            "hi": "ऑटोमैटिक कॉफ़ी मशीन और EPIC कॉफ़ी बैग का उदाहरण चित्र",
+            "zh": "自动咖啡机与 EPIC 咖啡袋示意图",
+            "ko": "자동 커피 머신과 EPIC 커피 백 예시 이미지",
+            "ja": "全自動コーヒーマシンとEPICのコーヒー袋のイメージ"
+          },
+          "credit": "EPIC Coffee Roaster",
+          "illustrative": true
+        }
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/promotion/thue-may-pha-che-tu-dong-2027",
+        "en": "/en/promotion/thue-may-pha-che-tu-dong-2027",
+        "ru": "/ru/promotion/thue-may-pha-che-tu-dong-2027",
+        "hi": "/hi/promotion/thue-may-pha-che-tu-dong-2027",
+        "zh": "/zh/promotion/thue-may-pha-che-tu-dong-2027",
+        "ko": "/ko/promotion/thue-may-pha-che-tu-dong-2027",
+        "ja": "/ja/promotion/thue-may-pha-che-tu-dong-2027"
+      },
+      "cta_label_i18n": {
+        "vi": "Xem ưu đãi tháng 1/2027",
+        "en": "See the January 2027 offer",
+        "ru": "Смотреть предложение января 2027",
+        "hi": "जनवरी 2027 की पेशकश देखें",
+        "zh": "查看 2027年1月优惠",
+        "ko": "2027년 1월 혜택 보기",
+        "ja": "2027年1月の特典を見る"
+      },
+      "related_links": [
+        "bao-tri-may-pha-ca-phe-dinh-ky",
+        "dau-hieu-may-pha-can-sua-chua-bao-tri",
+        "bao-tri-dinh-ky-may-pha-ca-phe",
+        "kinh-nghiem-chon-may-pha-ca-phe-mua-thue-sua-chua"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
+    },
+    {
+      "id": "brief-campaign-jan-2027-12",
+      "campaign_id": "jan-2027-machine-rental",
+      "starts_on": "2026-12-21",
+      "valid_until": "2027-01-31",
+      "topic": "Câu hỏi cần xác nhận trước khi thuê máy pha cà phê tự động",
+      "intent": "Danh sách câu hỏi xác nhận trước khi quyết định thuê máy pha cà phê tự động",
+      "audience": "Chủ quán sắp quyết định thuê máy cần hỏi đúng trọng tâm, tránh bỏ sót điều kiện đã công bố.",
+      "angle": "Tạo checklist câu hỏi bám vào dữ kiện công khai: mức thuê 1.500.000 ₫/tháng hoặc 1.800.000 ₫/tháng, đặt cọc 10.000.000 ₫, hợp đồng 6 tháng; bảo hành bán hàng 1 năm khi mua máy và bảo dưỡng máy hết bảo hành; dịch vụ setup/canh chỉnh/đào tạo. Không tự trả lời thay EPIC các điều kiện chưa công bố.",
+      "keyword_primary": "câu hỏi trước khi thuê máy pha cà phê",
+      "base_slug": "cau-hoi-truoc-khi-thue-may-pha-ca-phe-tu-dong-2027",
+      "action": "create",
+      "category": "equipment",
+      "cta": "Lưu ý người đọc xác nhận đúng điều kiện và xem trang ưu đãi tháng 1/2027.",
+      "source_notes": "Dữ kiện đối chiếu các trang công khai /vi/promotion/thue-may-pha-che-tu-dong-2027 và /vi/wholesale ngày 2026-12-21.",
+      "facts": [
+        {
+          "id": "campaign-period",
+          "text": "EPIC Coffee Roaster triển khai chương trình thuê và mua máy pha cà phê tự động trong tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-standard-rent",
+          "text": "Mức thuê tiêu chuẩn máy pha cà phê tự động trong chương trình tháng 1/2027 là 1.800.000 ₫/tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-epic-rent",
+          "text": "Khách hàng EPIC Coffee có mức thuê ưu đãi 1.500.000 ₫/tháng cho máy pha cà phê tự động trong chương trình tháng 1/2027.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-deposit-contract",
+          "text": "Cả hai mức thuê trong chương trình tháng 1/2027 đều yêu cầu đặt cọc 10.000.000 ₫ và hợp đồng 6 tháng.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-new",
+          "text": "Giá mua máy mới trong chương trình tháng 1/2027 là 26.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-buy-display",
+          "text": "Giá máy trưng bày trong chương trình tháng 1/2027 là 18.000.000 ₫.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "campaign-purchase-warranty",
+          "text": "Mua máy mới hoặc máy trưng bày trong chương trình tháng 1/2027 đi kèm bảo hành bán hàng 1 năm.",
+          "source": "https://www.epicroastery.coffee/vi/promotion/thue-may-pha-che-tu-dong-2027",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-maintenance-service",
+          "text": "EPIC bảo dưỡng máy hết bảo hành với giá ưu đãi cho khách hàng đã mua cà phê hoặc máy của EPIC.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-machine-services",
+          "text": "EPIC cung cấp, cho thuê và thu mua máy espresso, canh chỉnh máy xay và máy pha khớp với ly cà đã nếm tại xưởng.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "epic-cafe-setup-service",
+          "text": "EPIC cung cấp dịch vụ setup quán cà phê, canh chỉnh máy xay, công thức pha chế và đào tạo pha chế trực tiếp.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
+          "asOf": "2026-12-21"
+        }
+      ],
+      "assets": [
+        {
+          "id": "asset-campaign-machine-2027",
+          "url": "/assets/promotions/epic-machine-rental-2027-01.webp",
+          "alt": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+            "en": "Illustrative automatic coffee machine and EPIC coffee bag",
+            "ru": "Иллюстративное изображение автоматической кофемашины и пакета кофе EPIC",
+            "hi": "ऑटोमैटिक कॉफ़ी मशीन और EPIC कॉफ़ी बैग का उदाहरण चित्र",
+            "zh": "自动咖啡机与 EPIC 咖啡袋示意图",
+            "ko": "자동 커피 머신과 EPIC 커피 백 예시 이미지",
+            "ja": "全自動コーヒーマシンとEPICのコーヒー袋のイメージ"
+          },
+          "credit": "EPIC Coffee Roaster",
+          "illustrative": true
+        }
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/promotion/thue-may-pha-che-tu-dong-2027",
+        "en": "/en/promotion/thue-may-pha-che-tu-dong-2027",
+        "ru": "/ru/promotion/thue-may-pha-che-tu-dong-2027",
+        "hi": "/hi/promotion/thue-may-pha-che-tu-dong-2027",
+        "zh": "/zh/promotion/thue-may-pha-che-tu-dong-2027",
+        "ko": "/ko/promotion/thue-may-pha-che-tu-dong-2027",
+        "ja": "/ja/promotion/thue-may-pha-che-tu-dong-2027"
+      },
+      "cta_label_i18n": {
+        "vi": "Xem ưu đãi tháng 1/2027",
+        "en": "See the January 2027 offer",
+        "ru": "Смотреть предложение января 2027",
+        "hi": "जनवरी 2027 की पेशकश देखें",
+        "zh": "查看 2027年1月优惠",
+        "ko": "2027년 1월 혜택 보기",
+        "ja": "2027年1月の特典を見る"
+      },
+      "related_links": [
+        "khi-nao-nen-thue-may-pha-ca-phe",
+        "kinh-nghiem-chon-may-pha-ca-phe-mua-thue-sua-chua",
+        "chon-may-pha-espresso-cho-quan-nho",
+        "chi-phi-mo-quan-ca-phe"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "jan-2027-machine-rental",
+      "name": "Thue may pha ca phe tu dong thang 1/2027",
+      "starts_on": "2026-12-21",
+      "valid_until": "2027-01-31",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "weekly_target_min": 2,
+      "weekly_target_max": 3,
+      "reserved_weekdays": [
+        1,
+        3,
+        6
+      ],
+      "reserved_weekday_names": [
+        "mon",
+        "wed",
+        "sat"
+      ],
+      "cta_base_path": "/promotion/thue-may-pha-che-tu-dong-2027"
     }
   ]
 }

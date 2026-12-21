@@ -613,7 +613,8 @@
         "equipment": "Café equipment consulting, sales & technical repair"
       },
       "cta": "Visit our café"
-    }
+    },
+    "tableScrollLabel": "Article table — scroll horizontally to see more"
   },
   "wholesale": {
     "hero": {

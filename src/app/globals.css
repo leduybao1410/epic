@@ -582,6 +582,76 @@ img {
   }
 }
 
+/* Journal article tables: clear edges, a distinct header row and an isolated
+   horizontal scroll region on narrow screens so wide comparison tables never
+   widen the page. Tables stay native semantic tables inside the wrapper. */
+.news-table-scroll {
+  max-width: 100%;
+  margin-block: 1.75rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-field);
+  background: var(--color-kraft);
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.news-table-scroll:focus-visible {
+  outline: 3px solid var(--color-orange-dark);
+  outline-offset: 3px;
+}
+
+.prose-news table {
+  width: 100%;
+  min-width: 34rem;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--color-body);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.prose-news thead {
+  background: var(--color-alt);
+}
+
+.prose-news th,
+.prose-news td {
+  padding: 0.75rem 0.875rem;
+  border-right: 1px solid var(--color-border-strong);
+  border-bottom: 1px solid var(--color-border-strong);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.prose-news th {
+  color: var(--color-ink);
+  font-weight: 700;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.prose-news thead th {
+  border-bottom: 2px solid var(--color-orange);
+}
+
+.prose-news tr > :last-child {
+  border-right: 0;
+}
+
+.prose-news tbody tr:last-child > td {
+  border-bottom: 0;
+}
+
+.prose-news tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--color-alt) 45%, transparent);
+}
+
 /* WordPress button blocks in news articles need to read as actions. */
 .prose-news :is(.wp-block-button__link, .wp-block-button a, a.btn, a.button, a.cta-button) {
   display: inline-flex;

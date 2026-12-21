@@ -49,7 +49,8 @@
         "equipment": "카페 장비 컨설팅·판매·기술 수리"
       },
       "cta": "우리 카페 방문하기"
-    }
+    },
+    "tableScrollLabel": "기사 표 — 가로로 스크롤하여 더 보기"
   },
   "wholesale": {
     "hero": {

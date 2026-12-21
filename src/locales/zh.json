@@ -673,7 +673,8 @@
         "equipment": "咖啡馆设备咨询、销售与技术维修"
       },
       "cta": "到访我们的咖啡馆"
-    }
+    },
+    "tableScrollLabel": "文章表格——横向滚动查看更多"
   },
   "wholesale": {
     "hero": {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { getTranslations, t } from "@/i18n/locales";
 import { localizePath } from "@/i18n/paths";
@@ -149,30 +150,45 @@ export default async function PromotionJanuary2027Page({
 
       {/* Hero */}
       <section className="border-b border-border px-5 md:px-14 pt-16 pb-16 md:pt-24 md:pb-20">
-        <div className="max-w-[900px]">
-          <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
-            {tt("promotion2027.hero.eyebrow")}
+        <div className="grid max-w-[1080px] items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(280px,380px)] md:gap-14">
+          <div>
+            <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
+              {tt("promotion2027.hero.eyebrow")}
+            </div>
+            <h1 className="mt-[14px] mb-6 font-display text-[52px] leading-[1.04] font-normal md:text-[68px]">
+              {tt("promotion2027.hero.title")}
+            </h1>
+            <p className="max-w-[660px] text-[17px] leading-[1.8] text-body">
+              {tt("promotion2027.hero.body")}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <a
+                href="#tu-van"
+                className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-7 text-[13px] font-semibold tracking-[0.08em] text-kraft uppercase transition-colors hover:bg-orange-dark"
+              >
+                {tt("promotion2027.hero.cta")}
+              </a>
+              <Link
+                href={localizePath("/wholesale", lang)}
+                className="font-mono text-[12px] tracking-[0.1em] text-orange-dark uppercase underline decoration-border-strong underline-offset-4 transition-colors hover:text-ink"
+              >
+                {tt("promotion2027.hero.secondaryCta")}
+              </Link>
+            </div>
           </div>
-          <h1 className="mt-[14px] mb-6 font-display text-[52px] leading-[1.04] font-normal md:text-[68px]">
-            {tt("promotion2027.hero.title")}
-          </h1>
-          <p className="max-w-[660px] text-[17px] leading-[1.8] text-body">
-            {tt("promotion2027.hero.body")}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <a
-              href="#tu-van"
-              className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-7 text-[13px] font-semibold tracking-[0.08em] text-kraft uppercase transition-colors hover:bg-orange-dark"
-            >
-              {tt("promotion2027.hero.cta")}
-            </a>
-            <Link
-              href={localizePath("/wholesale", lang)}
-              className="font-mono text-[12px] tracking-[0.1em] text-orange-dark uppercase underline decoration-border-strong underline-offset-4 transition-colors hover:text-ink"
-            >
-              {tt("promotion2027.hero.secondaryCta")}
-            </Link>
-          </div>
+          <figure className="relative mx-auto w-full max-w-[420px] overflow-hidden rounded-2xl border border-border bg-kraft shadow-sm md:max-w-none">
+            <Image
+              src="/assets/promotions/epic-machine-rental-2027-01.webp"
+              alt={tt("promotion2027.popup.imageAlt")}
+              width={1200}
+              height={1200}
+              sizes="(max-width: 768px) 92vw, 380px"
+              className="block h-auto w-full"
+            />
+            <figcaption className="absolute left-3 top-3 rounded-full bg-ink/85 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-kraft backdrop-blur-sm">
+              {tt("promotion2027.popup.illustrative")}
+            </figcaption>
+          </figure>
         </div>
       </section>
 

@@ -26,6 +26,31 @@ describe("January 2027 automatic-machine promotion", () => {
     expect(navItems.some((entry) => entry.href === PROMOTION_INDEX_PATH && entry.key === "promotion")).toBe(true);
   });
 
+  it("shows the illustrative machine banner with localized label and alt on the detail page", () => {
+    const pageSource = readFileSync(
+      new URL(
+        "../../app/[lang]/promotion/thue-may-pha-che-tu-dong-2027/page.tsx",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    expect(pageSource).toContain("/assets/promotions/epic-machine-rental-2027-01.webp");
+    expect(pageSource).toContain('tt("promotion2027.popup.imageAlt")');
+    expect(pageSource).toContain('tt("promotion2027.popup.illustrative")');
+    expect(pageSource).toContain('href="#tu-van"');
+    const asset = readFileSync(
+      new URL("../../../public/assets/promotions/epic-machine-rental-2027-01.webp", import.meta.url),
+    );
+    expect(asset.length).toBeGreaterThan(10_000);
+    for (const code of LOCALES) {
+      const popup = locale(code).promotion2027.popup;
+      expect(typeof popup.imageAlt).toBe("string");
+      expect(popup.imageAlt.length).toBeGreaterThan(12);
+      expect(typeof popup.illustrative).toBe("string");
+      expect(popup.illustrative.length).toBeGreaterThan(2);
+    }
+  });
+
   it("keeps the published commercial terms exact", () => {
     expect(RENTAL_PROMOTION_TERMS).toEqual({
       campaign: "January 2027",

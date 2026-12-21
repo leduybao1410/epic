@@ -87,25 +87,50 @@ const facts = [
   { id: "f1", text: "EPIC rang mẻ nhỏ hằng tuần.", source: "https://www.epicroastery.coffee/vi/roastery", asOf: "2026-12-15" },
   { id: "f2", text: "EPIC có nhiều dòng cà phê hạt.", source: "https://www.epicroastery.coffee/vi/coffee", asOf: "2026-12-15" },
 ];
+const locales = ["vi", "en", "ru", "hi", "zh", "ko", "ja"] as const;
+const ctaLabels: Record<string, string> = {
+  vi: "Gửi yêu cầu rang B2B và nhận báo giá",
+  en: "Request a B2B roasting quote",
+  ru: "Запросить расчёт B2B-обжарки",
+  hi: "B2B रोस्टिंग कोटेशन का अनुरोध करें",
+  zh: "提交 B2B 烘焙报价请求",
+  ko: "B2B 로스팅 견적 요청하기",
+  ja: "B2B焙煎の見積もりを依頼する",
+};
 const brief = {
   keyword_primary: "bao quan ca phe",
   base_slug: "bao-quan-ca-phe",
   category: "roastery-update",
   facts,
   assets: [{ id: "a1", url: "/assets/hero-latte.jpg", approved: true }],
+  cta_path_i18n: Object.fromEntries(locales.map((locale) => [locale, `/${locale}/wholesale`])),
+  cta_label_i18n: ctaLabels,
+  related_links: ["quan-ly-ca-phe", "kiem-soat-do-am"],
+  market_context: { source: "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026" },
 };
 
 function completeWindow(start: string, end: string, rows: any[]) {
   return { start_date: start, end_date: end, rows };
 }
 
+function validContent(locale: string) {
+  return `<p>${"EPIC Coffee Roaster roasts small batches weekly and stores coffee carefully for cafés. ".repeat(6)}</p>
+<h2 id="criteria">5 criteria</h2><p>Check concrete criteria before choosing a roastery partner for your café.</p>
+<ul><li>Criterion one with concrete steps</li><li>Criterion two with verification</li><li>Criterion three with freshness</li><li>Criterion four with transparent terms</li></ul>
+<h2 id="steps">Step by step process</h2><p>Follow clear steps and prepare a useful brief.</p><ol><li>Define drinks and taste goals</li><li>Prepare a short brief</li><li>Run sample roasts</li><li>Cup and taste again after resting</li></ol>
+<h2 id="market">Market context</h2><p>According to the USDA Foreign Agricultural Service Vietnam Coffee Annual (VM2026-0016, 20 May 2026), domestic coffee consumption continues to grow.</p>
+<table><thead><tr><th>Stage</th><th>Goal</th></tr></thead><tbody><tr><td>Sample</td><td>Choose profile</td></tr><tr><td>Trial</td><td>Compare batch</td></tr><tr><td>Standing</td><td>Keep consistent</td></tr></tbody></table>
+<h2 id="why">Why choose EPIC</h2><p>Read more in <a class="journey-link" href="/${locale}/news/quan-ly-ca-phe">managing café coffee</a> and <a class="journey-link" href="/${locale}/news/kiem-soat-do-am">moisture control</a>.</p>
+<div class="wp-block-buttons"><div class="wp-block-button"><a class="wp-block-button__link" href="/${locale}/wholesale">${ctaLabels[locale]}</a></div></div>`;
+}
+
 function validDrafts() {
   const drafts: Record<string, any> = {};
-  for (const locale of ["vi", "en", "ru", "hi", "zh", "ko", "ja"]) {
+  for (const locale of locales) {
     drafts[locale] = {
       title: `EPIC coffee guide ${locale}`,
       excerpt: `A useful excerpt about storing roasted coffee beans in ${locale}.`,
-      content_html: `<p>${"EPIC Coffee Roaster roasts small batches weekly and stores coffee carefully. ".repeat(4)}</p>`,
+      content_html: validContent(locale),
       sourceIds: ["f1", "f2"],
       assetIds: ["a1"],
       slug: locale === "vi" ? "bao-quan-ca-phe" : `bao-quan-ca-phe-${locale}`,
@@ -115,7 +140,12 @@ function validDrafts() {
 }
 
 function validEvaluations(passed = true) {
-  return Object.fromEntries(["vi", "en", "ru", "hi", "zh", "ko", "ja"].map((locale) => [locale, { passed, score: 9, issues: [] }]));
+  return Object.fromEntries(locales.map((locale) => [locale, {
+    passed,
+    score: 9,
+    issues: [],
+    checks: { facts: passed, reader_value: passed, structure: passed, cta: passed, claims_or_prices: !passed },
+  }]));
 }
 
 describe("EPIC SEO v1 versioned n8n workflows", () => {
@@ -163,6 +193,10 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
       for (const ref of refs) expect(names.has(ref), `missing node reference ${ref} in ${wf.name}`).toBe(true);
     }
     const rawTuesday = JSON.stringify(tuesday);
+    expect(rawTuesday).toContain("wp-block-button__link");
+    expect(rawTuesday).toContain("Góc nhìn thị trường");
+    expect(rawTuesday).toContain("independent strict Vietnamese editorial judge");
+    expect(rawTuesday).toContain("approved_related_slugs");
     for (const ability of ["get-state", "inventory-journal", "claim", "freeze-brief", "import-media", "save-draft", "validate-drafts"]) {
       expect(rawTuesday).toContain(`epic-seo/${ability}`);
     }
@@ -355,6 +389,13 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
         expect(asset.approved).toBe(true);
         expect(asset.url).toMatch(/^\/assets\/.+/);
       }
+      for (const locale of locales) {
+        expect(item.cta_path_i18n?.[locale]).toBe(`/${locale}/wholesale`);
+        expect(String(item.cta_label_i18n?.[locale] || "").length).toBeGreaterThan(5);
+      }
+      expect(Array.isArray(item.related_links)).toBe(true);
+      expect(item.related_links.length).toBeGreaterThanOrEqual(2);
+      expect(item.market_context?.source).toContain("USDA");
     }
 
     const stateItem = { json: { blocked: false, state: baseState } };
@@ -505,6 +546,27 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     const draftsNoAsset = validDrafts();
     draftsNoAsset.vi.assetIds = [];
     expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, drafts: draftsNoAsset }])[0].errors.some((e: any) => e.code === "missing_approved_asset")).toBe(true);
+    const draftsNoCta = validDrafts();
+    draftsNoCta.vi.content_html = draftsNoCta.vi.content_html.replace(/<div class="wp-block-buttons">.*?<\/div><\/div>/, "");
+    expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, drafts: draftsNoCta }])[0].errors.some((e: any) => e.code === "missing_cta")).toBe(true);
+    const draftsWrongCtaUrl = validDrafts();
+    draftsWrongCtaUrl.vi.content_html = draftsWrongCtaUrl.vi.content_html.replace('href="/vi/wholesale"', 'href="/vi/coffee"');
+    expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, drafts: draftsWrongCtaUrl }])[0].errors.some((e: any) => e.code === "invalid_cta_url")).toBe(true);
+    const draftsWrongCtaLabel = validDrafts();
+    draftsWrongCtaLabel.en.content_html = draftsWrongCtaLabel.en.content_html.replace(ctaLabels.en, "Click here");
+    expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, drafts: draftsWrongCtaLabel }])[0].errors.some((e: any) => e.code === "invalid_cta_label")).toBe(true);
+    const draftsWrongLocaleLink = validDrafts();
+    draftsWrongLocaleLink.en.content_html = draftsWrongLocaleLink.en.content_html.replace('href="/en/news/quan-ly-ca-phe"', 'href="/vi/news/quan-ly-ca-phe"');
+    expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, drafts: draftsWrongLocaleLink }])[0].errors.some((e: any) => e.code === "locale_link_mismatch")).toBe(true);
+    const draftsMissingLinks = validDrafts();
+    draftsMissingLinks.vi.content_html = draftsMissingLinks.vi.content_html.replace(/<a class="journey-link"[^>]*>.*?<\/a>/g, "");
+    expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, drafts: draftsMissingLinks }])[0].errors.some((e: any) => e.code === "missing_contextual_links")).toBe(true);
+    const draftsShallow = validDrafts();
+    draftsShallow.vi.content_html = `<p>${"Nội dung mỏng chỉ tóm tắt chung chung về EPIC. ".repeat(10)}</p><h2>Tóm tắt</h2><p>Không có bước đi cụ thể.</p>`;
+    expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, drafts: draftsShallow }])[0].errors.some((e: any) => e.code === "shallow_structure")).toBe(true);
+    const judgeMissingChecks = validEvaluations();
+    delete (judgeMissingChecks.en as any).checks;
+    expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, evaluations: judgeMissingChecks }])[0].errors.some((e: any) => e.code === "judge_checks_failed")).toBe(true);
   });
 
   it("selects the same-day validated manifest once per Vietnam calendar day and holds incomplete or edited sets", () => {

@@ -201,41 +201,76 @@ return [{ json: { gsc: { current: current.rows ? current : (current.result || cu
 const PREPARE_VI_GENERATION_CODE = String.raw`
 const selected = $("Evaluate daily opportunity").first().json;
 if (!selected || selected.selected !== true) return [{ json: { skip: true, code: selected?.code || "no_selection" } }];
+const brief = selected.brief || {};
 const facts = (selected.evidence || []).map((f) => ({ id: f.id, text: f.text, source: f.source, asOf: f.asOf || "" }));
+const ctaHref = (brief.cta_path_i18n && brief.cta_path_i18n.vi) || "";
+const ctaLabel = (brief.cta_label_i18n && brief.cta_label_i18n.vi) || "";
+const related = Array.isArray(brief.related_links) ? brief.related_links : [];
+const market = brief.market_context || {};
 const system = [
   "You are an EPIC Coffee Roaster journal writer. Write in Vietnamese only.",
-  "Use ONLY the approved facts and approved photo assets in the brief. Cite facts through sourceIds field; never add URLs in HTML body.",
-  "Return JSON object with keys: title, excerpt, content_html, sourceIds, assetIds. content_html uses <p> and <h2> only and must be at least 120 characters. Do not include <img>, <figure>, Markdown images or external image URLs; select approved assetIds and the workflow will render localized figures.",
+  "Use ONLY the approved facts, market_context and approved photo assets in the brief. Never invent prices, wholesale terms, certifications, client counts, statistics, competitor claims or URLs. Wholesale pricing is quote-only.",
+  "Answer one concrete reader decision or problem. Every paragraph must add practical value; no generic filler, repetition or sales fluff.",
+  "Required structure: an opening paragraph naming the reader and decision; at least 4 H2 sections including \"Góc nhìn thị trường\", \"Vì sao chọn EPIC\" and \"Đọc tiếp trong hành trình\"; at least one numbered or bulleted list of concrete steps or criteria with at least 4 items; at least one comparison table, checklist or worked example with explicit assumptions; at least 2 contextual internal links using class=\"journey-link\" to approved related slugs; exactly one visible localized CTA button using this exact HTML: <div class=\"wp-block-buttons\"><div class=\"wp-block-button\"><a class=\"wp-block-button__link\" href=\"" + ctaHref + "\">" + ctaLabel + "</a></div></div>",
+  "In Góc nhìn thị trường, cite the named source and year from market_context (USDA Foreign Agricultural Service, VM2026-0016, 20 May 2026) and keep it about the market, not EPIC. Do not invent any other statistic.",
+  "Internal links must use href \"/vi/news/{slug}\" with slugs from approved_related_slugs only, never the own slug; anchor text should describe the linked reading naturally in Vietnamese. Do not add external URLs.",
+  "Return JSON object with keys: title, excerpt, content_html, sourceIds, assetIds. content_html must be substantive, useful and at least 800 words with concrete steps/criteria/example; use only <p>, <h2>, <h3>, <ul>, <ol>, <li>, <strong>, <em>, <table>, <thead>, <tbody>, <tr>, <th>, <td> and the approved internal <a> links and CTA button. Do not include <img>, <figure>, Markdown images or external image URLs; select approved assetIds and the workflow will render localized figures.",
 ].join("\\n");
-return [{ json: { model: "deepseek-chat", max_tokens: 8000, messages: [ { role: "system", content: system }, { role: "user", content: JSON.stringify({ brief: selected.brief, facts, base_slug: selected.base_slug, locale: "vi", action: selected.action }) } ] } }];
+return [{ json: { model: "deepseek-chat", max_tokens: 8000, messages: [ { role: "system", content: system }, { role: "user", content: JSON.stringify({ brief, facts, market_context: market, cta_href: ctaHref, cta_label: ctaLabel, approved_related_slugs: related, base_slug: selected.base_slug, locale: "vi", action: selected.action }) } ] } }];
 `;
 
 const PREPARE_VI_EVALUATION_CODE = String.raw`
 const generated = $input.first().json;
 const selected = $("Evaluate daily opportunity").first().json;
-const system = "You are a strict Vietnamese editorial fact checker. Evaluate the draft against the approved facts only. Return JSON {passed:boolean, issues:string[], score:number}. Do not rewrite the draft.";
-return [{ json: { model: "deepseek-chat", max_tokens: 1200, temperature: 0, messages: [ { role: "system", content: system }, { role: "user", content: JSON.stringify({ draft: generated, brief: selected.brief, locale: "vi" }) } ] } }];
+const brief = selected.brief || {};
+const ctaHref = (brief.cta_path_i18n && brief.cta_path_i18n.vi) || "";
+const ctaLabel = (brief.cta_label_i18n && brief.cta_label_i18n.vi) || "";
+const related = Array.isArray(brief.related_links) ? brief.related_links : [];
+const system = [
+  "You are an independent strict Vietnamese editorial judge for EPIC Coffee Roaster journal drafts. You did not write the draft. Do not rewrite it.",
+  "Judge factual fidelity against brief facts and market_context only. Reject any invented price, wholesale term, certification, client count, statistic, competitor claim or URL.",
+  "Judge reader value: the draft must name the reader decision and provide concrete steps, criteria/checklist, a comparison table or worked example, and a sourced market section. Reject shallow summary copy, generic filler or repeating the same point.",
+  "Judge structure/CTA: at least 4 H2 sections including market context, why EPIC and continue reading; at least one list with 4+ items; at least 2 contextual internal links to approved related slugs; exactly one visible localized CTA button with href \"" + ctaHref + "\" and accessible label \"" + ctaLabel + "\"; no arbitrary media/external image markup.",
+  "Return JSON object with keys: passed (boolean), issues (string array), score (0-100), checks: {facts:boolean, reader_value:boolean, structure:boolean, cta:boolean, claims_or_prices:boolean}. claims_or_prices must be false when no unsupported claim/price/term was found; set passed true only when facts, reader_value, structure and cta are all true and claims_or_prices is false and there are no serious issues.",
+].join("\\n");
+return [{ json: { model: "deepseek-chat", max_tokens: 1200, temperature: 0, messages: [ { role: "system", content: system }, { role: "user", content: JSON.stringify({ draft: generated, brief, approved_related_slugs: related, locale: "vi" }) } ] } }];
 `;
 
 const PREPARE_TRANSLATION_CODE = String.raw`
 const evaluation = $input.first().json;
 const generated = $("Generate Vietnamese draft").first().json;
 const selected = $("Evaluate daily opportunity").first().json;
+const brief = selected.brief || {};
 const targets = ["en", "ru", "hi", "zh", "ko", "ja"];
+const ctaMap = brief.cta_path_i18n || {};
+const labelMap = brief.cta_label_i18n || {};
+const related = Array.isArray(brief.related_links) ? brief.related_links : [];
+const market = brief.market_context || {};
 const system = [
-  "Translate and culturally adapt the Vietnamese EPIC journal draft into en, ru, hi, zh, ko and ja.",
-  "Keep every approved fact, sourceIds and assetIds. Do not add claims, prices, certifications or URLs. Keep brand names and Vietnamese addresses unchanged.",
-  "Return JSON object keyed by locale, each value {title, excerpt, content_html, sourceIds, assetIds}. Use only <p> and <h2> in content_html; do not include <img>, <figure>, Markdown images or image URLs.",
+  "Translate and culturally adapt the Vietnamese EPIC journal draft into en, ru, hi, zh, ko and ja. Write each locale as a natural local editor, not a literal word-for-word translation.",
+  "Keep every approved fact and sourceIds/assetIds; keep the same substantive structure (headings, paragraphs, lists, comparison table or example). Do not add claims, prices, certifications, wholesale terms, statistics, URLs or competitor comparisons. Keep brand names, proper nouns, addresses and coffee terms accurate; translate market citation while keeping source name USDA and report code/year.",
+  "Localize every internal article link to /{locale}/news/{base_slug} using only approved_related_slugs; never use locale-suffixed slugs like -en/-ja and never link the own slug. Keep class=\"journey-link\" on contextual links.",
+  "Each locale must contain exactly one visible localized CTA button using its exact cta_path_i18n and cta_label_i18n with WP block markup: <div class=\"wp-block-buttons\"><div class=\"wp-block-button\"><a class=\"wp-block-button__link\" href=\"PATH\">LABEL</a></div></div>. Use the locale's exact label; do not translate it differently or use a generic label.",
+  "Do not include <img>, <figure>, Markdown images, external image URLs or invented links. Use only <p>, <h2>, <h3>, <ul>, <ol>, <li>, <strong>, <em>, <table>, <thead>, <tbody>, <tr>, <th>, <td> and approved <a> links/CTA.",
+  "Return JSON object keyed by locale, each value {title, excerpt, content_html, sourceIds, assetIds}. content_html must be substantive and at least as complete as the Vietnamese source.",
 ].join("\\n");
-return [{ json: { model: "deepseek-chat", max_tokens: 16000, messages: [ { role: "system", content: system }, { role: "user", content: JSON.stringify({ sourceLocale: "vi", targets, viDraft: generated, viEvaluation: evaluation, brief: selected.brief, base_slug: selected.base_slug }) } ] } }];
+return [{ json: { model: "deepseek-chat", max_tokens: 16000, messages: [ { role: "system", content: system }, { role: "user", content: JSON.stringify({ sourceLocale: "vi", targets, viDraft: generated, viEvaluation: evaluation, brief, market_context: market, cta_path_i18n: ctaMap, cta_label_i18n: labelMap, approved_related_slugs: related, base_slug: selected.base_slug }) } ] } }];
 `;
 
 const PREPARE_LOCALE_EVALUATION_CODE = String.raw`
 const translations = $input.first().json;
 const selected = $("Evaluate daily opportunity").first().json;
 const viDraft = $("Generate Vietnamese draft").first().json;
-const system = "You are a multilingual EPIC journal evaluator. Evaluate each locale separately for fact fidelity, natural language, completeness and sourceIds. Return JSON object keyed by locale: {passed:boolean, issues:string[], score:number}.";
-return [{ json: { model: "deepseek-chat", max_tokens: 4000, temperature: 0, messages: [ { role: "system", content: system }, { role: "user", content: JSON.stringify({ targets: ["vi","en","ru","hi","zh","ko","ja"], viDraft, translations, brief: selected.brief }) } ] } }];
+const brief = selected.brief || {};
+const ctaMap = brief.cta_path_i18n || {};
+const labelMap = brief.cta_label_i18n || {};
+const related = Array.isArray(brief.related_links) ? brief.related_links : [];
+const system = [
+  "You are an independent multilingual EPIC journal editor. Evaluate each locale separately for: fact fidelity to brief facts/market_context only (no invented prices, wholesale terms, certifications, statistics or URLs), natural language quality, substantive reader value (concrete steps, criteria/checklist, comparison/example; reject shallow or generic copy), preserved structure, localized internal links using /{locale}/news/{base_slug} with approved related slugs only, and the exact localized CTA button href/label from cta_path_i18n/cta_label_i18n.",
+  "Do not reward long filler; reject shallow copy or missing CTA. Check sourceIds and no arbitrary image markup.",
+  "Return JSON object keyed by locale, each value {passed:boolean, issues:string[], score:number, checks:{facts:boolean, reader_value:boolean, structure:boolean, cta:boolean, claims_or_prices:boolean}} where claims_or_prices is false when no unsupported claim/price/term is found and passed is true only if all required checks pass.",
+].join("\\n");
+return [{ json: { model: "deepseek-chat", max_tokens: 4000, temperature: 0, messages: [ { role: "system", content: system }, { role: "user", content: JSON.stringify({ targets: ["vi","en","ru","hi","zh","ko","ja"], viDraft, translations, brief, market_context: brief.market_context || {}, cta_path_i18n: ctaMap, cta_label_i18n: labelMap, approved_related_slugs: related, base_slug: selected.base_slug }) } ] } }];
 `;
 
 const PREPARE_VALIDATION_INPUT_CODE = String.raw`

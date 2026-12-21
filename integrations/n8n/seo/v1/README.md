@@ -23,3 +23,10 @@ After seven-locale validation and before drafts are saved, `Import approved medi
 - Workflow `Render localized media captions` renders localized `<figure><img alt="…"><figcaption>` captions and alt text for all seven locales. When no external asset is licensed/importable (including when the external allowlist is not configured), it falls back only to approved EPIC `/assets/...` assets. Arbitrary web image URLs or model-generated `<img>`/Markdown images are rejected by validation.
 
 External media allowlists are fail-closed by default; configure the env names above only with approved sources whose commercial reuse/reupload rights have been verified. Update `briefs.json` and regenerate the workflow JSON together; never inject unverified facts or unapproved images through runtime input.
+
+## Editorial depth, contextual journey links and localized CTA (2026-12-21)
+
+- Approved briefs now carry `cta_path_i18n`, `cta_label_i18n`, `related_links` and `market_context`; generation prompts require concrete steps, criteria/checklist, a comparison table or worked example, a named-source market section and contextual internal links to approved related slugs.
+- Independent Vietnamese and locale judges return explicit `checks` for facts, reader value, structure, CTA and unsupported claims/prices; the deterministic validator rejects shallow two-paragraph copy, missing lists/structure, missing USDA market source, missing/wrong localized CTA URL or label, duplicate/missing buttons, wrong-locale links, locale-suffixed internal links and fewer than two approved related links.
+- The visible CTA uses the storefront's WordPress button classes (`wp-block-buttons` / `wp-block-button` / `wp-block-button__link`) with a localized `/LOCALE/wholesale` URL and descriptive accessible label per locale; the existing storefront CSS renders it as an action button.
+- Definition of done for a future publish: the workflow must complete `Validate seven-locale drafts` without errors, including the new CTA/richness guards; do not bypass them.

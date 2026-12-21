@@ -1,6 +1,6 @@
 {
   "schema": "epic-seo-brief-catalog-v1",
-  "version": "2026-12-21.2",
+  "version": "2026-12-21.3",
   "approved_at": "2026-12-21",
   "briefs": [
     {
@@ -13,7 +13,7 @@
       "base_slug": "xuong-rang-ca-phe-sai-gon",
       "action": "create",
       "category": "roastery-update",
-      "cta": "Ghé thăm xưởng rang hoặc xem cà phê EPIC.",
+      "cta": "Gửi yêu cầu rang B2B và nhận báo giá.",
       "source_notes": "Dữ kiện đối chiếu trang công khai /vi/roastery ngày 2026-12-21.",
       "facts": [
         {
@@ -32,6 +32,18 @@
           "id": "b2b-services",
           "text": "Ngoài bán lẻ, EPIC nhận rang theo công thức riêng, phối trộn theo yêu cầu, đóng gói nhãn riêng OEM và tổ chức cupping cho đối tác.",
           "source": "https://www.epicroastery.coffee/vi/roastery",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "roastery-location",
+          "text": "Xưởng rang EPIC ở 54/8 Ao Đôi, Bình Hưng Hòa, TP.HCM; quán EPIC ở 49 Ngô Thời Nhiệm, Phường Võ Thị Sáu, Quận 3.",
+          "source": "https://www.epicroastery.coffee/vi/roastery",
+          "asOf": "2026-12-21"
+        },
+        {
+          "id": "wholesale-terms",
+          "text": "Trang bán sỉ EPIC công bố đơn tối thiểu từ 5kg/tháng, giá sỉ báo theo nhu cầu, miễn phí giao hàng cho đơn định kỳ hằng tháng và cupping miễn phí tại xưởng hoặc bộ mẫu gửi đến quán.",
+          "source": "https://www.epicroastery.coffee/vi/wholesale",
           "asOf": "2026-12-21"
         }
       ],
@@ -68,7 +80,37 @@
           },
           "credit": "EPIC Coffee Roaster"
         }
-      ]
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/wholesale",
+        "en": "/en/wholesale",
+        "ru": "/ru/wholesale",
+        "hi": "/hi/wholesale",
+        "zh": "/zh/wholesale",
+        "ko": "/ko/wholesale",
+        "ja": "/ja/wholesale"
+      },
+      "cta_label_i18n": {
+        "vi": "Gửi yêu cầu rang B2B và nhận báo giá",
+        "en": "Request a B2B roasting quote",
+        "ru": "Запросить расчёт B2B-обжарки",
+        "hi": "B2B रोस्टिंग कोटेशन का अनुरोध करें",
+        "zh": "提交 B2B 烘焙报价请求",
+        "ko": "B2B 로스팅 견적 요청하기",
+        "ja": "B2B焙煎の見積もりを依頼する"
+      },
+      "related_links": [
+        "quy-trinh-rang-thu-mau-truoc-khi-ky-hop-dong",
+        "dat-rang-rieng-theo-profile-mong-muon",
+        "kiem-soat-chat-luong-me-rang-cupping",
+        "quy-trinh-lam-viec-xuong-rang-b2b"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
     },
     {
       "id": "brief-setup-quan-ca-phe",
@@ -135,7 +177,37 @@
           },
           "credit": "EPIC Coffee Roaster"
         }
-      ]
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/wholesale",
+        "en": "/en/wholesale",
+        "ru": "/ru/wholesale",
+        "hi": "/hi/wholesale",
+        "zh": "/zh/wholesale",
+        "ko": "/ko/wholesale",
+        "ja": "/ja/wholesale"
+      },
+      "cta_label_i18n": {
+        "vi": "Gửi yêu cầu tư vấn setup quán",
+        "en": "Request café setup advice",
+        "ru": "Запросить консультацию по открытию кафе",
+        "hi": "कैफ़े सेटअप सलाह का अनुरोध करें",
+        "zh": "咨询咖啡馆开业方案",
+        "ko": "카페 셋업 상담 요청하기",
+        "ja": "カフェ立ち上げの相談を依頼する"
+      },
+      "related_links": [
+        "cach-setup-quan-ca-phe-nho-tung-buoc",
+        "chon-mat-bang-mo-quan-ca-phe",
+        "tieu-chuan-chon-nha-rang-ca-phe-cho-quan",
+        "dao-tao-barista-cho-quan-moi-mo"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
     },
     {
       "id": "brief-thue-may-pha-ca-phe",
@@ -202,7 +274,37 @@
           },
           "credit": "EPIC Coffee Roaster"
         }
-      ]
+      ],
+      "cta_path_i18n": {
+        "vi": "/vi/wholesale",
+        "en": "/en/wholesale",
+        "ru": "/ru/wholesale",
+        "hi": "/hi/wholesale",
+        "zh": "/zh/wholesale",
+        "ko": "/ko/wholesale",
+        "ja": "/ja/wholesale"
+      },
+      "cta_label_i18n": {
+        "vi": "Gửi yêu cầu tư vấn thuê hoặc mua máy",
+        "en": "Ask about machine rental or purchase",
+        "ru": "Запросить консультацию по аренде или покупке оборудования",
+        "hi": "मशीन किराये या खरीद की जानकारी लें",
+        "zh": "咨询设备租赁或购买",
+        "ko": "장비 임대·구매 상담 요청하기",
+        "ja": "機材のレンタル・購入を相談する"
+      },
+      "related_links": [
+        "khi-nao-nen-thue-may-pha-ca-phe",
+        "chon-may-pha-espresso-cho-quan-nho",
+        "bao-tri-may-pha-ca-phe-dinh-ky",
+        "kinh-nghiem-chon-may-pha-ca-phe-mua-thue-sua-chua"
+      ],
+      "market_context": {
+        "text": "Theo báo cáo Vietnam: Coffee Annual (mã VM2026-0016) của Bộ Nông nghiệp Mỹ (USDA Foreign Agricultural Service) công bố ngày 20/05/2026, tiêu thụ cà phê nội địa Việt Nam niên vụ 2026/27 được dự báo đạt 5 triệu bao (60kg/bao), tăng khoảng 2% so với niên vụ 2025/26, nhờ tầng lớp trung lưu mở rộng và xu hướng cà phê đặc sản, pha chế tại nhà tiếp tục tăng.",
+        "source": "USDA Foreign Agricultural Service, Vietnam: Coffee Annual (VM2026-0016), 20 May 2026",
+        "source_url": "https://www.fas.usda.gov/data/gain/2026/05/vietnam-coffee-annual",
+        "checked_at": "2026-12-21"
+      }
     }
   ]
 }

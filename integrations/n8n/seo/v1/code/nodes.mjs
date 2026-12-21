@@ -329,10 +329,30 @@ const LOCALES = ["vi", "en", "ru", "hi", "zh", "ko", "ja"];
 const factIds = new Set((Array.isArray(brief.facts) ? brief.facts : []).map((f) => f && f.id).filter(Boolean));
 const assetIds = new Set((Array.isArray(brief.assets) ? brief.assets : []).filter((a) => a && a.approved === true).map((a) => a.id).filter(Boolean));
 const baseSlug = String(input.base_slug || brief.base_slug || "").trim();
+const relatedSlugs = new Set(Array.isArray(brief.related_links) ? brief.related_links.filter((s) => typeof s === "string") : []);
+const ctaPaths = brief.cta_path_i18n && typeof brief.cta_path_i18n === "object" ? brief.cta_path_i18n : {};
+const ctaLabels = brief.cta_label_i18n && typeof brief.cta_label_i18n === "object" ? brief.cta_label_i18n : {};
 const errors = [];
 if (correctionPass > 1) errors.push({ code: "correction_limit_exceeded", message: "Chỉ được một lượt sửa chất lượng." });
 if (!factIds.size) errors.push({ code: "missing_evidence", message: "Thiếu dữ kiện đã xác minh." });
 if (!/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(baseSlug)) errors.push({ code: "invalid_slug", message: "Thiếu base_slug hợp lệ." });
+function normalizeText(v) {
+  return String(v || "").replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/gi, " ").replace(/\s+/g, " ").trim();
+}
+function parseAttrs(tag) {
+  const attrs = {};
+  const re = /([a-zA-Z0-9_-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+  let m;
+  while ((m = re.exec(tag))) attrs[m[1].toLowerCase()] = m[2] !== undefined ? m[2] : m[3];
+  return attrs;
+}
+function classTokens(attrs) {
+  return String(attrs.class || "").toLowerCase().split(/\s+/).filter(Boolean);
+}
+function isButton(attrs) {
+  return classTokens(attrs).some((c) => c === "wp-block-button__link" || c === "cta-button" || c === "btn" || c === "button");
+}
+const genericLabels = ["click here", "read more", "learn more", "here", "nhấn vào đây", "xem thêm", "đọc thêm", "tìm hiểu thêm", "详情", "点击这里", "了解更多", "こちら", "여기", "자세히 보기"];
 const ordered = [];
 for (const locale of LOCALES) {
   const draft = drafts[locale];
@@ -343,10 +363,10 @@ for (const locale of LOCALES) {
   const title = typeof draft.title === "string" ? draft.title.trim() : "";
   const excerpt = typeof draft.excerpt === "string" ? draft.excerpt.trim() : "";
   const content = typeof draft.content_html === "string" ? draft.content_html.trim() : "";
+  const expectedSlug = locale === "vi" ? baseSlug : baseSlug + "-" + locale;
   if (title.length < 8 || excerpt.length < 20 || content.length < 120) {
     errors.push({ code: "draft_quality", locale, message: "Bản nháp " + locale + " quá ngắn hoặc thiếu tiêu đề/mô tả/nội dung." });
   }
-  const expectedSlug = locale === "vi" ? baseSlug : baseSlug + "-" + locale;
   if (draft.slug && draft.slug !== expectedSlug) {
     errors.push({ code: "slug_contract_mismatch", locale, message: "Slug phải giữ quy ước WordPress: " + expectedSlug });
   }
@@ -364,6 +384,79 @@ for (const locale of LOCALES) {
   if (/<(?:img|picture|source|svg|video|audio|figure|iframe)\b/i.test(content) || /!\[[^\]]*\]\([^)]*\)/.test(content) || /(?:https?:)?\/\/[^\s"'<>]+\.(?:png|jpe?g|gif|webp|svg)(?:[?#"'\s<>]|$)/i.test(content)) {
     errors.push({ code: "arbitrary_media_markup", locale, message: "Bản nháp " + locale + " không được tự chèn ảnh/URL ảnh; chỉ render ảnh đã duyệt qua luồng provenance." });
   }
+
+  // Deterministic substantive-content gates (structure, decision support, sourcing, CTA and links),
+  // not a length-only gate: shallow two-paragraph summaries cannot pass even if long enough.
+  const h2Count = (content.match(/<h2\b/gi) || []).length;
+  const h3Count = (content.match(/<h3\b/gi) || []).length;
+  const pCount = (content.match(/<p\b/gi) || []).length;
+  const liCount = (content.match(/<li\b/gi) || []).length;
+  const ulCount = (content.match(/<ul\b/gi) || []).length;
+  const olCount = (content.match(/<ol\b/gi) || []).length;
+  const tableCount = (content.match(/<table\b/gi) || []).length;
+  const visibleText = normalizeText(content);
+  if (h2Count < 4 || pCount < 5) {
+    errors.push({ code: "shallow_structure", locale, message: "Bản nháp " + locale + " quá mỏng: cần ít nhất 4 mục H2 và 5 đoạn triển khai có nội dung cụ thể." });
+  }
+  if (liCount < 4) {
+    errors.push({ code: "missing_steps_or_checklist", locale, message: "Bản nháp " + locale + " cần danh sách bước hoặc tiêu chí/checklist có ít nhất 4 mục." });
+  }
+  const structuralSignals = (tableCount > 0 ? 1 : 0) + (olCount > 0 ? 1 : 0) + (ulCount > 0 ? 1 : 0) + (h3Count >= 3 ? 1 : 0);
+  if (structuralSignals < 2) {
+    errors.push({ code: "missing_comparison_or_example", locale, message: "Bản nháp " + locale + " cần bảng so sánh, ví dụ minh họa hoặc nhiều mục tiêu chí rõ ràng." });
+  }
+  if (!/usda/i.test(content)) {
+    errors.push({ code: "missing_sourced_market_context", locale, message: "Bản nháp " + locale + " thiếu đoạn góc nhìn thị trường có nguồn USDA được nêu rõ." });
+  }
+  if (visibleText.length < 350) {
+    errors.push({ code: "shallow_copy", locale, message: "Bản nháp " + locale + " thiếu nội dung thực chất để ra quyết định." });
+  }
+
+  const expectedCtaHref = String(ctaPaths[locale] || "");
+  const expectedCtaLabel = String(ctaLabels[locale] || "").replace(/\s+/g, " ").trim();
+  const anchors = [...content.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/gi)].map((m) => {
+    const tag = m[0].slice(0, m[0].indexOf(">") + 1);
+    const inner = m[0].replace(/^<a\b[^>]*>/i, "").replace(/<\/a>$/i, "");
+    return { attrs: parseAttrs(tag), label: normalizeText(inner), href: (parseAttrs(tag).href || "").trim() };
+  });
+  const buttons = anchors.filter((a) => isButton(a.attrs));
+  const ctaMatches = buttons.filter((a) => a.href === expectedCtaHref && expectedCtaLabel && a.label === expectedCtaLabel);
+  if (!expectedCtaHref || !expectedCtaLabel) {
+    errors.push({ code: "cta_contract_missing", locale, message: "Thiếu CTA đã duyệt cho " + locale });
+  } else if (buttons.length !== 1 || ctaMatches.length !== 1) {
+    const wrongHref = buttons.some((a) => a.href !== expectedCtaHref);
+    const wrongLabel = buttons.some((a) => a.label !== expectedCtaLabel || a.label.toLowerCase().includes("click here") || genericLabels.includes(a.label.toLowerCase()));
+    errors.push({
+      code: wrongHref ? "invalid_cta_url" : (wrongLabel ? "invalid_cta_label" : (buttons.length === 0 ? "missing_cta" : "invalid_cta_button")),
+      locale,
+      message: "Bản nháp " + locale + " cần đúng một nút CTA hiển thị với URL " + expectedCtaHref + " và nhãn trợ năng đã bản địa hóa: " + expectedCtaLabel,
+    });
+  }
+  const newsLinks = new Set();
+  let journeyLinks = 0;
+  for (const anchor of anchors) {
+    if (classTokens(anchor.attrs).includes("journey-link")) journeyLinks += 1;
+    const href = anchor.href;
+    const locMatch = href.match(/^\/(vi|en|ru|hi|zh|ko|ja)\//);
+    if (locMatch && locMatch[1] !== locale) {
+      errors.push({ code: "locale_link_mismatch", locale, message: "Liên kết " + href + " trong bản " + locale + " phải dùng tiền tố /" + locale + "/." });
+    }
+    const newsPrefix = "/" + locale + "/news/";
+    if (href.startsWith(newsPrefix)) {
+      const slug = href.slice(newsPrefix.length).split(/[?#]/)[0].replace(/\/+$/, "");
+      if (/-(?:en|ru|hi|zh|ko|ja)$/.test(slug)) {
+        errors.push({ code: "locale_suffix_link", locale, message: "Liên kết nội bộ " + href + " phải dùng base-slug không kèm hậu tố ngôn ngữ." });
+      }
+      if (slug && slug !== baseSlug && relatedSlugs.has(slug)) newsLinks.add(slug);
+    }
+  }
+  if (newsLinks.size < 2) {
+    errors.push({ code: "missing_contextual_links", locale, message: "Bản nháp " + locale + " cần ít nhất 2 liên kết nội bộ liên quan từ danh mục slug đã duyệt." });
+  }
+  if (journeyLinks < 1) {
+    errors.push({ code: "missing_journey_link", locale, message: "Bản nháp " + locale + " cần liên kết ngữ cảnh có class journey-link." });
+  }
+
   const evaluation = evaluations[locale];
   if (!evaluation || typeof evaluation !== "object") {
     errors.push({ code: "evaluation_missing", locale, message: "Chưa chấm chất lượng riêng cho " + locale });
@@ -373,6 +466,8 @@ for (const locale of LOCALES) {
     } else {
       errors.push({ code: "quality_correction_required", locale, message: "Đánh giá " + locale + " chưa đạt; còn một lượt sửa." });
     }
+  } else if (!evaluation.checks || evaluation.checks.facts !== true || evaluation.checks.reader_value !== true || evaluation.checks.structure !== true || evaluation.checks.cta !== true || evaluation.checks.claims_or_prices !== false) {
+    errors.push({ code: "judge_checks_failed", locale, message: "Trọng tài độc lập chưa xác nhận đủ dữ kiện, giá trị người đọc, cấu trúc và CTA cho " + locale });
   }
   ordered.push({ locale, slug: expectedSlug, title, excerpt, content_html: content, sourceIds, assetIds: usedAssets });
 }

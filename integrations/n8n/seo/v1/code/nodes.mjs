@@ -119,7 +119,7 @@ for (const item of Array.isArray(inventory.items) ? inventory.items : []) {
   if (intent) usedIntents.add(intent);
 }
 for (const candidate of Array.isArray(state.candidates) ? state.candidates : []) {
-  if (["archived", "rejected"].includes(candidate.status)) continue;
+  if (["archived", "rejected", "claimed", "brief_frozen"].includes(candidate.status)) continue;
   const slug = normalizeIntent(candidate.base_slug || candidate.baseSlug || "");
   const intent = normalizeIntent(candidate.intent_key || candidate.intentKey || "");
   if (slug) usedSlugs.add(slug);
@@ -226,7 +226,7 @@ function vnDateOf(value) {
 }
 const vnToday = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);
 const todaySets = (Array.isArray(state.candidates) ? state.candidates : []).filter((c) => {
-  if (!c || ["archived", "rejected"].includes(c.status)) return false;
+  if (!c || ["archived", "rejected", "claimed", "brief_frozen"].includes(c.status)) return false;
   const day = c.manifest_date || c.manifestDate || vnDateOf(c.created_at || c.createdAt || c.updated_at || c.updatedAt);
   return day && day === vnToday;
 });
@@ -256,7 +256,7 @@ if (assets.length > 0 && assets.some((a) => !validAsset(a))) {
 const keyword = normalizeIntent(brief.keyword_primary || brief.keywordPrimary || "");
 if (!keyword) return skip("invalid_brief", "Thiếu từ khóa chính.");
 const requested = brief.target || {};
-const existingCandidates = (Array.isArray(state.candidates) ? state.candidates : []).filter((c) => !["archived", "rejected", "published"].includes(c.status));
+const existingCandidates = (Array.isArray(state.candidates) ? state.candidates : []).filter((c) => !["archived", "rejected", "published", "claimed", "brief_frozen"].includes(c.status));
 const rows = current.rows || [];
 function rowForPage(item) {
   const baseUrl = item.destination_url || "";

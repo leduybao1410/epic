@@ -149,8 +149,21 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     expect(tuesdayCron).toEqual(["0 7 * * *"]);
     const thursdayCron = thursday.nodes.filter((n) => n.type === "n8n-nodes-base.scheduleTrigger").map((n) => n.parameters.rule.interval[0].expression);
     expect(thursdayCron).toEqual(["0 9 * * *", "15 9 * * *", "30 10 * * *", "0 9 * * *"]);
+    for (const wf of [tuesday, thursday]) {
+      const names = new Set(wf.nodes.map((n) => n.name));
+      const refs = new Set<string>();
+      const scan = (value: any) => {
+        if (typeof value === "string") {
+          for (const match of value.matchAll(/\$\(\s*["']([^"']+)["']\s*\)/g)) refs.add(match[1]);
+        } else if (value && typeof value === "object") {
+          Object.values(value).forEach(scan);
+        }
+      };
+      wf.nodes.forEach((n) => scan(n.parameters));
+      for (const ref of refs) expect(names.has(ref), `missing node reference ${ref} in ${wf.name}`).toBe(true);
+    }
     const rawTuesday = JSON.stringify(tuesday);
-    for (const ability of ["get-state", "inventory-journal", "claim", "freeze-brief", "save-draft", "validate-drafts"]) {
+    for (const ability of ["get-state", "inventory-journal", "claim", "freeze-brief", "import-media", "save-draft", "validate-drafts"]) {
       expect(rawTuesday).toContain(`epic-seo/${ability}`);
     }
     const rawThursday = JSON.stringify(thursday);
@@ -291,6 +304,17 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
       },
     }])[0];
     expect(sameDay).toMatchObject({ selected: false, code: "daily_draft_limit" });
+    // A failed pre-draft run (claim/freeze only) may retry the same candidate on the same day.
+    const retryable = runCode(tuesday, "Evaluate daily opportunity", [{
+      ...baseInput,
+      state: {
+        ...baseState,
+        candidates: [
+          { id: "c-retry", status: "brief_frozen", manifest_date: "2026-12-17", createdAt: "2026-12-17T00:30:00Z", base_slug: "bao-quan-ca-phe", intent_key: "bao-quan-ca-phe" },
+        ],
+      },
+    }])[0];
+    expect(retryable).toMatchObject({ selected: true, action: "create", manifest_date: "2026-12-17" });
 
     const refresh = runCode(tuesday, "Evaluate daily opportunity", [{
       ...baseInput,
@@ -369,6 +393,13 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
       base_slug: briefCatalog.briefs[0].base_slug,
     });
 
+    const retryBrief = runCode(tuesday, "Select source-backed brief", [combinedGsc.json], {
+      refs: {
+        "Check blockers & plan inventory": [{ json: { blocked: false, state: { ...baseState, candidates: [{ id: "c-retry", status: "brief_frozen", base_slug: briefCatalog.briefs[0].base_slug, intent_key: briefCatalog.briefs[0].keyword_primary }] } } }],
+        "Accumulate inventory pages": [inventoryItem.json],
+      },
+    })[0];
+    expect(retryBrief.brief.base_slug).toBe(briefCatalog.briefs[0].base_slug);
     const usedInventory = {
       json: {
         inventory: {

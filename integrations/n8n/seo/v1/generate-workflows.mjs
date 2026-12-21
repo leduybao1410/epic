@@ -241,7 +241,7 @@ return [{ json: { model: "deepseek-chat", max_tokens: 4000, temperature: 0, mess
 const PREPARE_VALIDATION_INPUT_CODE = String.raw`
 const evaluation = $input.first().json;
 const viDraft = $("Generate Vietnamese draft").first().json;
-const translations = $("Translate and adapt six locales").first().json;
+const translations = $("Translate & adapt six locales").first().json;
 const selected = $("Evaluate daily opportunity").first().json;
 function parseJsonContent(payload) {
   if (payload && payload.content_json && typeof payload.content_json === "object") return payload.content_json;

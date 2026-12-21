@@ -386,7 +386,14 @@ const receipts = Array.isArray(state.receipts) ? state.receipts.filter((r) => r.
 const latest = receipts[0];
 if (!latest) return [{ json: { skipped: true, code: "no_same_day_published_receipt" } }];
 const posts = Array.isArray(latest.posts) ? latest.posts : [];
-const expected = posts.map((p) => ({ locale: p.locale, url: p.storefront_url || ("https://www.epicroastery.coffee/" + p.locale + "/news/" + p.wordpress_slug), title: p.title || "", post_id: p.post_id }));
+const detailed = Array.isArray(latest.response?.posts) ? latest.response.posts : [];
+const expected = posts.map((p) => {
+  const detail = detailed.find((d) => d && d.locale === p.locale && (!p.post_id || d.post_id === p.post_id)) || {};
+  const rawSlug = String(p.wordpress_slug || detail.wordpress_slug || "");
+  const baseSlug = p.locale === "vi" ? rawSlug : rawSlug.replace(new RegExp("-" + p.locale + "$"), "");
+  const url = p.storefront_url || detail.storefront_url || ("https://www.epicroastery.coffee/" + p.locale + "/news/" + baseSlug);
+  return { locale: p.locale, url, title: p.title || detail.title || "", post_id: p.post_id || detail.post_id };
+});
 const requests = [];
 for (const item of expected) requests.push({ url: item.url, kind: "html", locale: item.locale, expected: item });
 requests.push({ url: "https://www.epicroastery.coffee/sitemap.xml", kind: "sitemap", locale: "all", expected: null });

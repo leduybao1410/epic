@@ -666,6 +666,26 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     });
     expect(mismatch.html.failures[0].reason).toBe("canonical_h1_or_content_mismatch");
 
+    const verifyRequests = runCode(thursday, "Prepare verify requests", [{
+      state: {
+        ...baseState,
+        receipts: [{
+          status: "published",
+          completed_at: "2026-12-21T02:07:59+00:00",
+          posts: [
+            { locale: "vi", post_id: 1, wordpress_slug: "xuong-rang-ca-phe-sai-gon", status: "publish" },
+            { locale: "en", post_id: 2, wordpress_slug: "xuong-rang-ca-phe-sai-gon-en", status: "publish" },
+          ],
+        }],
+      },
+      now: "2026-12-21T02:15:00Z",
+    }]);
+    expect(verifyRequests.map((r: any) => r.url)).toEqual([
+      "https://www.epicroastery.coffee/vi/news/xuong-rang-ca-phe-sai-gon",
+      "https://www.epicroastery.coffee/en/news/xuong-rang-ca-phe-sai-gon",
+      "https://www.epicroastery.coffee/sitemap.xml",
+    ]);
+
     const mergedWorkflowInput = runCode(thursday, "Merge verification responses", [
       { statusCode: 200, body: `<html><head><link rel="canonical" href="${expected[0].url}"></head><body><h1>${expected[0].title}</h1><p>${"Nội dung bài viết đủ dài. ".repeat(60)}</p></body></html>` },
       { statusCode: 200, body: `<urlset><url><loc>${expected[0].url}</loc></url></urlset>` },

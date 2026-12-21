@@ -150,12 +150,12 @@ export default async function PromotionJanuary2027Page({
 
       {/* Hero */}
       <section className="border-b border-border px-5 md:px-14 pt-16 pb-16 md:pt-24 md:pb-20">
-        <div className="grid max-w-[1080px] items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(280px,380px)] md:gap-14">
+        <div className="grid grid-cols-1 max-w-[1080px] items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(280px,380px)] md:gap-14">
           <div>
             <div className="font-mono text-[13px] tracking-[0.16em] text-orange-dark uppercase">
               {tt("promotion2027.hero.eyebrow")}
             </div>
-            <h1 className="mt-[14px] mb-6 font-display text-[52px] leading-[1.04] font-normal md:text-[68px]">
+            <h1 className="mt-[14px] mb-6 break-words font-display text-[52px] leading-[1.04] font-normal md:text-[68px]">
               {tt("promotion2027.hero.title")}
             </h1>
             <p className="max-w-[660px] text-[17px] leading-[1.8] text-body">
@@ -176,7 +176,7 @@ export default async function PromotionJanuary2027Page({
               </Link>
             </div>
           </div>
-          <figure className="relative mx-auto w-full max-w-[420px] overflow-hidden rounded-2xl border border-border bg-kraft shadow-sm md:max-w-none">
+          <figure className="relative mx-auto min-w-0 w-full max-w-[420px] overflow-hidden rounded-2xl border border-border bg-kraft shadow-sm md:max-w-none">
             <Image
               src="/assets/promotions/epic-machine-rental-2027-01.webp"
               alt={tt("promotion2027.popup.imageAlt")}

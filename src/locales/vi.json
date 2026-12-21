@@ -1674,6 +1674,16 @@
       "title": "Thuê hoặc mua máy pha cà phê tự động.",
       "body": "Ưu đãi tháng 1/2027: thuê 1.800.000 ₫/tháng, ưu đãi 1.500.000 ₫/tháng cho khách hàng EPIC Coffee; máy mới 26.000.000 ₫, máy trưng bày 18.000.000 ₫.",
       "cta": "Xem ưu đãi máy pha tự động →"
+    },
+    "popup": {
+      "label": "Ưu đãi thuê máy pha cà phê tự động tháng 1/2027",
+      "eyebrow": "Ưu đãi tháng 1/2027",
+      "title": "Thuê máy pha cà phê tự động",
+      "priceNote": "khi dùng cà phê EPIC",
+      "terms": "Đặt cọc {deposit} và hợp đồng {months} tháng.",
+      "cta": "Xem ưu đãi tháng 1/2027",
+      "imageAlt": "Hình minh họa máy pha cà phê tự động và túi cà phê EPIC",
+      "illustrative": "Hình minh họa"
     }
   },
   "promotionIndex": {

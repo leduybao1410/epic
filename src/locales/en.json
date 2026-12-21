@@ -1674,6 +1674,16 @@
       "title": "Rent or buy an automatic coffee machine.",
       "body": "January 2027 offer: rent for 1.800.000 ₫/month, or 1.500.000 ₫/month for EPIC Coffee customers; new machine 26.000.000 ₫, display machine 18.000.000 ₫.",
       "cta": "View automatic machine offer →"
+    },
+    "popup": {
+      "label": "Automatic coffee machine rental offer, January 2027",
+      "eyebrow": "January 2027 offer",
+      "title": "Automatic coffee machine rental",
+      "priceNote": "when you use EPIC coffee",
+      "terms": "Deposit {deposit} and a {months}-month contract.",
+      "cta": "See the January 2027 offer",
+      "imageAlt": "Illustrative automatic coffee machine and EPIC coffee bag",
+      "illustrative": "Illustrative image"
     }
   },
   "promotionIndex": {

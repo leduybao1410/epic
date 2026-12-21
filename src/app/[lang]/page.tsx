@@ -19,7 +19,7 @@ import { BrewMethodShowcase } from "@/components/BrewMethodShowcase";
 import { EventCard } from "@/components/EventCard";
 import { FaqSection } from "@/components/FaqSection";
 import { FlashSaleBanner } from "@/components/FlashSaleBanner";
-import { FlashSalePromotionModal } from "@/components/FlashSalePromotionModal";
+import { HomepagePromotionModal } from "@/components/HomepagePromotionModal";
 import { HomeStoryBand } from "@/components/HomeStoryBand";
 import { Marquee } from "@/components/Marquee";
 import { NewsCard } from "@/components/NewsCard";
@@ -131,14 +131,14 @@ export default async function HomePage({
         />
       )}
 
-      {/* Same offer as a one-a-day popup. */}
-      {flashSaleOffer && (
-        <FlashSalePromotionModal
-          offer={flashSaleOffer}
-          productName={flashSaleName}
-          locale={lang}
-        />
-      )}
+      {/* Homepage advertising popup: January 2027 machine rental creative when
+          active, with the existing live flash-sale creative preserved as its
+          own fallback creative. */}
+      <HomepagePromotionModal
+        offer={flashSaleOffer}
+        productName={flashSaleName}
+        locale={lang}
+      />
 
       {/* Hero — immediate clarity on what EPIC sells (freshly roasted specialty
           coffee from Vietnam to global origins) with the 2-gu taste selector

@@ -178,3 +178,8 @@ Owned contract: versioned, deterministic exports under `integrations/n8n/seo/v1/
   interrupted publication reconciliation); only then enable schedules after
   explicit production approval. This repository change does not import, deploy
   or activate any live n8n workflow and performs no live content writes.
+## EPIC SEO v1 daily production update (2026-12-21)
+
+- Both v1 workflows now target the daily Vietnam schedule: draft at `07:00 Asia/Ho_Chi_Minh` (`0 7 * * *`) and publication at `09:00` (`0 9 * * *`), followed by verify `09:15`, propagation recheck `10:30`, and the daily 28/56-day review observer. Legacy `yqqK1U8yeEGxEnVh` must stay inactive.
+- The old 7-day rolling/2-set cap and Tuesday/Thursday weekday checks were replaced by a same-day manifest rule and max one seven-locale publication per Vietnam calendar day (enforced in workflow selection and atomically in the Rust `epic-seo/publish` backend). Quality, source, seven-locale, concurrency/lease, rollback/reconciliation and no-eligible-work gates remain.
+- Before saving drafts, `epic-seo/import-media` imports only approved source-backed external media with ONTO-style provenance/allowlist/robots/bytes/size/dedupe checks through authenticated WordPress Rust MCP; attribution is persisted and figures/captions/alt are rendered per locale, with fail-closed fallback to approved EPIC assets. See `seo/v1/README.md`.

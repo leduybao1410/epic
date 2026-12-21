@@ -1,6 +1,6 @@
 {
   "schema": "epic-seo-brief-catalog-v1",
-  "version": "2026-12-21.1",
+  "version": "2026-12-21.2",
   "approved_at": "2026-12-21",
   "briefs": [
     {
@@ -40,13 +40,33 @@
           "id": "asset-roastery-machine",
           "url": "/assets/roastery-machine.jpg",
           "alt": "Máy rang trống tại xưởng rang EPIC Coffee Roaster ở Sài Gòn",
-          "approved": true
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Máy rang trống tại xưởng rang EPIC Coffee Roaster ở Sài Gòn",
+            "en": "Drum roaster at the EPIC Coffee Roaster workshop in Saigon",
+            "ru": "Барабанный ростер в цехе EPIC Coffee Roaster в Сайгоне",
+            "hi": "साइगॉन में EPIC Coffee Roaster वर्कशॉप का ड्रम रोस्टर",
+            "zh": "西贡 EPIC Coffee Roaster 烘焙工坊的滚筒烘豆机",
+            "ko": "사이공 EPIC Coffee Roaster 로스터리 작업장의 드럼 로스터",
+            "ja": "サイゴンのEPIC Coffee Roaster焙煎工房のドラムロースター"
+          },
+          "credit": "EPIC Coffee Roaster"
         },
         {
           "id": "asset-roastery-beans",
           "url": "/assets/roaster-inspecting-roasted-beans.jpg",
           "alt": "Kiểm tra hạt cà phê sau khi rang tại EPIC Coffee Roaster",
-          "approved": true
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Kiểm tra hạt cà phê sau khi rang tại EPIC Coffee Roaster",
+            "en": "Inspecting roasted coffee beans at EPIC Coffee Roaster",
+            "ru": "Проверка обжаренных кофейных зёрен в EPIC Coffee Roaster",
+            "hi": "EPIC Coffee Roaster में भुनी हुई कॉफ़ी बीन्स की जाँच",
+            "zh": "在 EPIC Coffee Roaster 检查烘焙后的咖啡豆",
+            "ko": "EPIC Coffee Roaster에서 로스팅한 커피 원두를 확인하는 모습",
+            "ja": "EPIC Coffee Roasterで焙煎後のコーヒー豆を確認する様子"
+          },
+          "credit": "EPIC Coffee Roaster"
         }
       ]
     },
@@ -87,13 +107,33 @@
           "id": "asset-bar-counter",
           "url": "/assets/bar-counter.jpg",
           "alt": "Quầy bar tại EPIC Coffee Roaster",
-          "approved": true
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Quầy bar tại EPIC Coffee Roaster",
+            "en": "Bar counter at EPIC Coffee Roaster",
+            "ru": "Барная стойка в EPIC Coffee Roaster",
+            "hi": "EPIC Coffee Roaster में बार काउंटर",
+            "zh": "EPIC Coffee Roaster 的吧台",
+            "ko": "EPIC Coffee Roaster의 바 카운터",
+            "ja": "EPIC Coffee Roasterのバーカウンター"
+          },
+          "credit": "EPIC Coffee Roaster"
         },
         {
           "id": "asset-cafe-pourover-bar",
           "url": "/assets/cafe-pourover-bar.jpg",
           "alt": "Quầy pha chế tại quán EPIC Coffee Roaster",
-          "approved": true
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Quầy pha chế tại quán EPIC Coffee Roaster",
+            "en": "Brew bar at the EPIC Coffee Roaster café",
+            "ru": "Зона приготовления кофе в кафе EPIC Coffee Roaster",
+            "hi": "EPIC Coffee Roaster कैफ़े में ब्रू बार",
+            "zh": "EPIC Coffee Roaster 咖啡馆的手冲吧台",
+            "ko": "EPIC Coffee Roaster 카페의 브루 바",
+            "ja": "EPIC Coffee Roasterカフェの抽出バー"
+          },
+          "credit": "EPIC Coffee Roaster"
         }
       ]
     },
@@ -134,13 +174,33 @@
           "id": "asset-cafe-pourover-bar",
           "url": "/assets/cafe-pourover-bar.jpg",
           "alt": "Quầy pha chế tại quán EPIC Coffee Roaster",
-          "approved": true
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Quầy pha chế tại quán EPIC Coffee Roaster",
+            "en": "Brew bar at the EPIC Coffee Roaster café",
+            "ru": "Зона приготовления кофе в кафе EPIC Coffee Roaster",
+            "hi": "EPIC Coffee Roaster कैफ़े में ब्रू बार",
+            "zh": "EPIC Coffee Roaster 咖啡馆的手冲吧台",
+            "ko": "EPIC Coffee Roaster 카페의 브루 바",
+            "ja": "EPIC Coffee Roasterカフェの抽出バー"
+          },
+          "credit": "EPIC Coffee Roaster"
         },
         {
           "id": "asset-espresso-machine",
           "url": "/assets/espresso-machine.jpg",
           "alt": "Máy pha cà phê tại quầy EPIC Coffee Roaster",
-          "approved": true
+          "approved": true,
+          "alt_i18n": {
+            "vi": "Máy pha cà phê tại quầy EPIC Coffee Roaster",
+            "en": "Espresso machine at the EPIC Coffee Roaster counter",
+            "ru": "Эспрессо-машина у стойки EPIC Coffee Roaster",
+            "hi": "EPIC Coffee Roaster काउंटर पर एस्प्रेसो मशीन",
+            "zh": "EPIC Coffee Roaster 吧台的意式咖啡机",
+            "ko": "EPIC Coffee Roaster 카운터의 에스프레소 머신",
+            "ja": "EPIC Coffee Roasterのカウンターにあるエスプレッソマシン"
+          },
+          "credit": "EPIC Coffee Roaster"
         }
       ]
     }

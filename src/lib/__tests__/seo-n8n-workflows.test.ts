@@ -146,9 +146,9 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
       }
     }
     const tuesdayCron = tuesday.nodes.filter((n) => n.type === "n8n-nodes-base.scheduleTrigger").map((n) => n.parameters.rule.interval[0].expression);
-    expect(tuesdayCron).toEqual(["0 9 * * 2"]);
+    expect(tuesdayCron).toEqual(["0 7 * * *"]);
     const thursdayCron = thursday.nodes.filter((n) => n.type === "n8n-nodes-base.scheduleTrigger").map((n) => n.parameters.rule.interval[0].expression);
-    expect(thursdayCron).toEqual(["0 9 * * 4", "15 9 * * 4", "30 10 * * 4", "0 9 * * *"]);
+    expect(thursdayCron).toEqual(["0 9 * * *", "15 9 * * *", "30 10 * * *", "0 9 * * *"]);
     const rawTuesday = JSON.stringify(tuesday);
     for (const ability of ["get-state", "inventory-journal", "claim", "freeze-brief", "save-draft", "validate-drafts"]) {
       expect(rawTuesday).toContain(`epic-seo/${ability}`);
@@ -235,7 +235,7 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
       now: "2026-12-17T02:00:00Z",
       brief,
     };
-    const incomplete = runCode(tuesday, "Evaluate Tuesday opportunity", [{
+    const incomplete = runCode(tuesday, "Evaluate daily opportunity", [{
       ...baseInput,
       gsc: {
         current: completeWindow("2026-11-21", "2026-12-18", []),
@@ -243,7 +243,7 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
       },
     }])[0];
     expect(incomplete).toMatchObject({ selected: false, code: "incomplete_search_console_windows" });
-    const futureWindow = runCode(tuesday, "Evaluate Tuesday opportunity", [{
+    const futureWindow = runCode(tuesday, "Evaluate daily opportunity", [{
       ...baseInput,
       gsc: {
         current: completeWindow("2026-12-02", "2026-12-29", []),
@@ -251,7 +251,7 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
       },
     }])[0];
     expect(futureWindow.code).toBe("incomplete_search_console_windows");
-    const gapWindow = runCode(tuesday, "Evaluate Tuesday opportunity", [{
+    const gapWindow = runCode(tuesday, "Evaluate daily opportunity", [{
       ...baseInput,
       gsc: {
         current: completeWindow("2026-11-21", "2026-12-18", []),
@@ -260,16 +260,17 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     }])[0];
     expect(gapWindow.code).toBe("incomplete_search_console_windows");
 
-    const missingEvidence = runCode(tuesday, "Evaluate Tuesday opportunity", [{ ...baseInput, brief: { ...brief, facts: [] } }])[0];
+    const missingEvidence = runCode(tuesday, "Evaluate daily opportunity", [{ ...baseInput, brief: { ...brief, facts: [] } }])[0];
     expect(missingEvidence).toMatchObject({ selected: false, code: "missing_evidence" });
-    const unapprovedAsset = runCode(tuesday, "Evaluate Tuesday opportunity", [{ ...baseInput, brief: { ...brief, assets: [{ id: "a1", url: "/x.jpg", approved: false }] } }])[0];
+    const unapprovedAsset = runCode(tuesday, "Evaluate daily opportunity", [{ ...baseInput, brief: { ...brief, assets: [{ id: "a1", url: "/x.jpg", approved: false }] } }])[0];
     expect(unapprovedAsset).toMatchObject({ selected: false, code: "unapproved_asset" });
-    const duplicateIntent = runCode(tuesday, "Evaluate Tuesday opportunity", [{
+    const duplicateIntent = runCode(tuesday, "Evaluate daily opportunity", [{
       ...baseInput,
       inventory: { items: [{ status: "publish", base_slug: "bao-quan-ca-phe", intent_key: "bao-quan-ca-phe", destination_url: "https://www.epicroastery.coffee/vi/news/bao-quan-ca-phe" }] },
     }])[0];
     expect(duplicateIntent).toMatchObject({ selected: false, code: "duplicate_intent" });
-    const rollingLimit = runCode(tuesday, "Evaluate Tuesday opportunity", [{
+    // Old rolling 7-day/2-set cap no longer blocks daily publishing.
+    const priorDays = runCode(tuesday, "Evaluate daily opportunity", [{
       ...baseInput,
       state: {
         ...baseState,
@@ -279,9 +280,19 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
         ],
       },
     }])[0];
-    expect(rollingLimit).toMatchObject({ selected: false, code: "rolling_seven_day_limit" });
+    expect(priorDays).toMatchObject({ selected: true, action: "create", manifest_date: "2026-12-17" });
+    const sameDay = runCode(tuesday, "Evaluate daily opportunity", [{
+      ...baseInput,
+      state: {
+        ...baseState,
+        candidates: [
+          { id: "c-today", status: "validated", manifest_date: "2026-12-17", createdAt: "2026-12-17T00:30:00Z", base_slug: "other-today", intent_key: "other-today" },
+        ],
+      },
+    }])[0];
+    expect(sameDay).toMatchObject({ selected: false, code: "daily_draft_limit" });
 
-    const refresh = runCode(tuesday, "Evaluate Tuesday opportunity", [{
+    const refresh = runCode(tuesday, "Evaluate daily opportunity", [{
       ...baseInput,
       inventory: { items: [{ status: "publish", base_slug: "old-guide", locale: "vi", intent_key: "old-guide", destination_url: "https://www.epicroastery.coffee/vi/news/old-guide" }] },
       gsc: {
@@ -293,7 +304,7 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     expect(refresh).toMatchObject({ selected: true, action: "refresh", base_slug: "old-guide" });
     expect(refresh.target.destination_url).toBe("https://www.epicroastery.coffee/vi/news/old-guide");
 
-    const create = runCode(tuesday, "Evaluate Tuesday opportunity", [{
+    const create = runCode(tuesday, "Evaluate daily opportunity", [{
       ...baseInput,
       gsc: {
         current: completeWindow("2026-11-20", "2026-12-17", [{ keys: ["https://www.epicroastery.coffee/vi/news/unrelated"], clicks: 1, impressions: 10, position: 20 }]),
@@ -351,7 +362,7 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     expect(prepared.now).toBe("2026-12-17T02:00:00.000Z");
     expect(prepared.gsc.current.start_date).toBe("2026-11-20");
 
-    const evaluated = runCode(tuesday, "Evaluate Tuesday opportunity", [prepared])[0];
+    const evaluated = runCode(tuesday, "Evaluate daily opportunity", [prepared])[0];
     expect(evaluated).toMatchObject({
       selected: true,
       action: "create",
@@ -400,12 +411,12 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
       },
       now: new Date("2026-12-17T02:00:00Z"),
     })[0];
-    expect(runCode(tuesday, "Evaluate Tuesday opportunity", [noBriefPrepared])[0]).toMatchObject({
+    expect(runCode(tuesday, "Evaluate daily opportunity", [noBriefPrepared])[0]).toMatchObject({
       selected: false,
       code: "missing_evidence",
     });
 
-    const unmatchedDrop = runCode(tuesday, "Evaluate Tuesday opportunity", [{
+    const unmatchedDrop = runCode(tuesday, "Evaluate daily opportunity", [{
       ...prepared,
       inventory: { items: [{ status: "publish", base_slug: "old-guide", locale: "vi", intent_key: "old-guide", destination_url: "https://www.epicroastery.coffee/vi/news/old-guide" }] },
       gsc: {
@@ -457,49 +468,104 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     const missingEval = validEvaluations();
     delete (missingEval as any).hi;
     expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, evaluations: missingEval }])[0].errors.some((e: any) => e.code === "evaluation_missing")).toBe(true);
+    const draftsWithImage = validDrafts();
+    draftsWithImage.vi.content_html = '<p><img src="https://example.com/arbitrary.jpg" alt="x"></p>' + draftsWithImage.vi.content_html;
+    expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, drafts: draftsWithImage }])[0].errors.some((e: any) => e.code === "arbitrary_media_markup")).toBe(true);
+    const draftsNoAsset = validDrafts();
+    draftsNoAsset.vi.assetIds = [];
+    expect(runCode(tuesday, "Validate seven-locale drafts", [{ ...input, drafts: draftsNoAsset }])[0].errors.some((e: any) => e.code === "missing_approved_asset")).toBe(true);
   });
 
-  it("selects the exact eligible Tuesday set within 72 hours and holds incomplete or edited sets", () => {
+  it("selects the same-day validated manifest once per Vietnam calendar day and holds incomplete or edited sets", () => {
     const locales = ["vi", "en", "ru", "hi", "zh", "ko", "ja"].map((locale) => ({
       locale, validated: true, status: "validated", content_hash: "a".repeat(64), slug: locale === "vi" ? "bao-quan-ca-phe" : `bao-quan-ca-phe-${locale}`,
     }));
     const candidate = {
-      id: "cand-tue", base_slug: "bao-quan-ca-phe", baseSlug: "bao-quan-ca-phe", intent_key: "bao-quan", status: "validated",
-      brief_hash: "b".repeat(64), briefHash: "b".repeat(64), created_at: "2026-12-15T02:00:00Z", action: "create", locales,
+      id: "cand-day", base_slug: "bao-quan-ca-phe", baseSlug: "bao-quan-ca-phe", intent_key: "bao-quan", status: "validated",
+      brief_hash: "b".repeat(64), briefHash: "b".repeat(64), manifest_date: "2026-12-17", created_at: "2026-12-17T00:30:00Z", action: "create", locales,
     };
-    const state = {
-      ...baseState,
-      candidates: [candidate],
-      receipts: [],
-    };
-    const selected = runCode(thursday, "Select eligible Tuesday set", [{ state, now: "2026-12-17T02:00:00Z" }])[0];
-    expect(selected).toMatchObject({ selected: true, publication_key: "seo-bao-quan-ca-phe-20261215" });
+    const state = { ...baseState, candidates: [candidate], receipts: [] };
+    const now = "2026-12-17T02:00:00Z";
+    const selected = runCode(thursday, "Select eligible same-day manifest", [{ state, now }])[0];
+    expect(selected).toMatchObject({ selected: true, publication_key: "seo-bao-quan-ca-phe-20261217", manifest_date: "2026-12-17" });
     expect(selected.publish_parameters.expected_brief_hash).toBe("b".repeat(64));
+    expect(selected.publish_parameters.idempotency_key).toBe("seo-claim-bao-quan-ca-phe-2026-12-17");
 
-    const paused = runCode(thursday, "Select eligible Tuesday set", [{ state: { ...state, controls: { paused: true } }, now: "2026-12-17T02:00:00Z" }])[0];
+    const paused = runCode(thursday, "Select eligible same-day manifest", [{ state: { ...state, controls: { paused: true } }, now }])[0];
     expect(paused.code).toBe("pipeline_paused");
-    const held = runCode(thursday, "Select eligible Tuesday set", [{ state: { ...state, controls: { hold: true, reason: "x" } }, now: "2026-12-17T02:00:00Z" }])[0];
+    const held = runCode(thursday, "Select eligible same-day manifest", [{ state: { ...state, controls: { hold: true, reason: "x" } }, now }])[0];
     expect(held.code).toBe("pipeline_held");
-    const missingPublishKey = runCode(thursday, "Select eligible Tuesday set", [{ state: { ...state, credentials: { publish_configured: false } }, now: "2026-12-17T02:00:00Z" }])[0];
+    const missingPublishKey = runCode(thursday, "Select eligible same-day manifest", [{ state: { ...state, credentials: { publish_configured: false } }, now }])[0];
     expect(missingPublishKey.code).toBe("seo_publish_credential_unconfigured");
-    const uncertainReceipt = runCode(thursday, "Select eligible Tuesday set", [{ state: { ...state, receipts: [{ status: "uncertain", candidate_id: "cand-tue" }] }, now: "2026-12-17T02:00:00Z" }])[0];
+    const uncertainReceipt = runCode(thursday, "Select eligible same-day manifest", [{ state: { ...state, receipts: [{ status: "uncertain", candidate_id: "cand-day" }] }, now }])[0];
     expect(uncertainReceipt.code).toBe("publication_receipt_needs_reconcile");
 
     const incomplete = { ...candidate, locales: locales.slice(0, 6).map((l) => ({ ...l })) };
-    expect(runCode(thursday, "Select eligible Tuesday set", [{ state: { ...state, candidates: [incomplete] }, now: "2026-12-17T02:00:00Z" }])[0].code).toBe("no_eligible_set");
+    expect(runCode(thursday, "Select eligible same-day manifest", [{ state: { ...state, candidates: [incomplete] }, now }])[0].code).toBe("no_eligible_set");
     const edited = { ...candidate, locales: locales.map((l) => l.locale === "en" ? { ...l, validated: false } : l) };
-    expect(runCode(thursday, "Select eligible Tuesday set", [{ state: { ...state, candidates: [edited] }, now: "2026-12-17T02:00:00Z" }])[0].code).toBe("no_eligible_set");
+    expect(runCode(thursday, "Select eligible same-day manifest", [{ state: { ...state, candidates: [edited] }, now }])[0].code).toBe("no_eligible_set");
     const changedStatus = { ...candidate, status: "held" };
-    expect(runCode(thursday, "Select eligible Tuesday set", [{ state: { ...state, candidates: [changedStatus] }, now: "2026-12-17T02:00:00Z" }])[0].code).toBe("no_eligible_set");
-    const late = runCode(thursday, "Select eligible Tuesday set", [{ state, now: "2026-12-18T03:00:00Z" }])[0];
+    expect(runCode(thursday, "Select eligible same-day manifest", [{ state: { ...state, candidates: [changedStatus] }, now }])[0].code).toBe("no_eligible_set");
+    const late = runCode(thursday, "Select eligible same-day manifest", [{ state, now: "2026-12-18T03:00:00Z" }])[0];
     expect(late.code).toBe("no_eligible_set");
-    expect(late.reasons[0].code).toBe("outside_72h_window");
-    const notTuesday = { ...candidate, created_at: "2026-12-16T02:00:00Z" };
-    expect(runCode(thursday, "Select eligible Tuesday set", [{ state: { ...state, candidates: [notTuesday] }, now: "2026-12-17T02:00:00Z" }])[0].reasons[0].code).toBe("not_tuesday_0900_set");
-    const alreadyPublished = runCode(thursday, "Select eligible Tuesday set", [{ state: { ...state, receipts: [{ status: "published", candidate_id: "cand-tue" }] }, now: "2026-12-17T02:00:00Z" }])[0];
+    expect(late.reasons[0].code).toBe("not_same_day_manifest");
+    // Any weekday works for the daily opportunity (no Tuesday-only gate).
+    const nextDayCandidate = { ...candidate, id: "cand-wed", manifest_date: "2026-12-16", created_at: "2026-12-16T00:30:00Z" };
+    const weekdayFree = runCode(thursday, "Select eligible same-day manifest", [{ state: { ...state, candidates: [nextDayCandidate] }, now: "2026-12-16T02:00:00Z" }])[0];
+    expect(weekdayFree).toMatchObject({ selected: true, publication_key: "seo-bao-quan-ca-phe-20261216" });
+    const alreadyPublished = runCode(thursday, "Select eligible same-day manifest", [{ state: { ...state, receipts: [{ status: "published", candidate_id: "cand-day" }] }, now }])[0];
     expect(alreadyPublished.code).toBe("no_eligible_set");
-    const duplicateSets = runCode(thursday, "Select eligible Tuesday set", [{ state: { ...state, candidates: [candidate, { ...candidate, id: "cand-2" }] }, now: "2026-12-17T02:00:00Z" }])[0];
+    const dailyLimit = runCode(thursday, "Select eligible same-day manifest", [{ state: { ...state, receipts: [{ status: "published", candidate_id: "cand-old", completed_at: "2026-12-17T02:05:00Z" }] }, now }])[0];
+    expect(dailyLimit.code).toBe("daily_publication_limit");
+    const duplicateSets = runCode(thursday, "Select eligible same-day manifest", [{ state: { ...state, candidates: [candidate, { ...candidate, id: "cand-2" }] }, now }])[0];
     expect(duplicateSets.code).toBe("multiple_eligible_sets");
+  });
+
+  it("renders localized captions/alt from imported licensed media and falls back to approved EPIC assets", () => {
+    const sourceBrief = {
+      base_slug: "bao-quan-ca-phe",
+      facts: [{ id: "f1", text: "fact", source: "https://www.epicroastery.coffee/vi/roastery" }],
+      assets: [
+        { id: "ext-1", url: "https://upload.wikimedia.org/example.jpg", sourceImageUrl: "https://upload.wikimedia.org/example.jpg", sourcePageUrl: "https://commons.wikimedia.org/wiki/File:Example.jpg", organization: "Wikimedia Commons", author: "Example Author", rights: "cc-by", evidence: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0/", changes: "cropped", alt: "External photo", approved: true, alt_i18n: { en: "External photo", vi: "Ảnh ngoài" } },
+        { id: "epic-1", url: "/assets/espresso-machine.jpg", alt: "Máy pha cà phê", approved: true, credit: "EPIC Coffee Roaster", alt_i18n: { en: "Espresso machine", vi: "Máy pha cà phê" } },
+      ],
+    };
+    const parsed = runCode(tuesday, "Parse media import", [mcpEnvelope({ assets: [{ id: "ext-1", status: "imported", asset_id: "media-1", attachment_id: 77, url: "https://admin.epicroastery.coffee/wp-content/uploads/2026/12/example.jpg", credit: "Example Author | Wikimedia Commons | https://creativecommons.org/licenses/by/4.0/ | cropped", rights: "cc-by", license_url: "https://creativecommons.org/licenses/by/4.0/", source_page_url: "https://commons.wikimedia.org/wiki/File:Example.jpg", changes: "cropped", alt: "External photo" }, { id: "epic-1", status: "epic_asset", url: "/assets/espresso-machine.jpg" }] })])[0];
+    expect(parsed.ok).toBe(true);
+    expect(parsed.media).toHaveLength(2);
+    const draftMap = validDrafts();
+    const validated = { ok: true, drafts: Object.entries(draftMap).map(([locale, draft]) => ({ locale, ...(draft as any) })) };
+    const rendered = runCode(tuesday, "Render localized media captions", [parsed], {
+      refs: {
+        "Validate seven-locale drafts": [validated],
+        "Select source-backed brief": [{ brief: sourceBrief }],
+      },
+    })[0];
+    expect(rendered.media_manifest[0]).toMatchObject({ id: "ext-1", status: "imported", attachment_id: 77 });
+    const viDraft = rendered.drafts.find((d: any) => d.locale === "vi");
+    const enDraft = rendered.drafts.find((d: any) => d.locale === "en");
+    expect(viDraft.content_html).toContain('<figure class="epic-seo-photo">');
+    expect(viDraft.content_html).toContain('alt="Ảnh ngoài"');
+    expect(viDraft.content_html).toContain('Ảnh: <a href="https://commons.wikimedia.org/wiki/File:Example.jpg"');
+    expect(viDraft.content_html).toContain('rel="license');
+    expect(enDraft.content_html).toContain('Photo:');
+    expect(enDraft.content_html).toContain('alt="External photo"');
+    expect(enDraft.content_html).toContain('CC BY 4.0');
+    expect(viDraft.content_html).not.toContain('espresso-machine.jpg');
+
+    const failedImport = runCode(tuesday, "Parse media import", [mcpEnvelope({ code: "hosts_not_configured" }, true)])[0];
+    expect(failedImport).toMatchObject({ ok: false, media: [], error: "hosts_not_configured" });
+    const fallback = runCode(tuesday, "Render localized media captions", [failedImport], {
+      refs: {
+        "Validate seven-locale drafts": [validated],
+        "Select source-backed brief": [{ brief: sourceBrief }],
+      },
+    })[0];
+    const fallbackVi = fallback.drafts.find((d: any) => d.locale === "vi");
+    expect(fallbackVi.content_html).toContain('/assets/espresso-machine.jpg');
+    expect(fallbackVi.content_html).toContain('Ảnh: EPIC Coffee Roaster');
+    expect(fallbackVi.content_html).not.toContain('commons.wikimedia.org');
+    expect(fallback.media_manifest.map((m: any) => m.id)).toEqual(["epic-1"]);
   });
 
   it("verifies HTML/canonical/content separately from sitemap and keeps Google index unknown", () => {

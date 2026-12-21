@@ -13,7 +13,9 @@ import {
   MCP_DRAFT_PLACEHOLDER_CREDENTIAL,
   MCP_PUBLISH_PLACEHOLDER_CREDENTIAL,
   MCP_URL,
+  PARSE_MEDIA_IMPORT_CODE,
   PREPARE_OPPORTUNITY_INPUT_CODE,
+  RENDER_LOCALIZED_MEDIA_CODE,
   SELECT_PUBLISH_SET_CODE,
   SELECT_REVIEWS_CODE,
   SELECT_SOURCE_BACKED_BRIEF_CODE,
@@ -197,20 +199,20 @@ return [{ json: { gsc: { current: current.rows ? current : (current.result || cu
 `;
 
 const PREPARE_VI_GENERATION_CODE = String.raw`
-const selected = $("Evaluate Tuesday opportunity").first().json;
+const selected = $("Evaluate daily opportunity").first().json;
 if (!selected || selected.selected !== true) return [{ json: { skip: true, code: selected?.code || "no_selection" } }];
 const facts = (selected.evidence || []).map((f) => ({ id: f.id, text: f.text, source: f.source, asOf: f.asOf || "" }));
 const system = [
   "You are an EPIC Coffee Roaster journal writer. Write in Vietnamese only.",
   "Use ONLY the approved facts and approved photo assets in the brief. Cite facts through sourceIds field; never add URLs in HTML body.",
-  "Return JSON object with keys: title, excerpt, content_html, sourceIds, assetIds. content_html uses <p>, <h2>, <img src=\"/assets/...\" alt=\"...\"> and must be at least 120 characters.",
+  "Return JSON object with keys: title, excerpt, content_html, sourceIds, assetIds. content_html uses <p> and <h2> only and must be at least 120 characters. Do not include <img>, <figure>, Markdown images or external image URLs; select approved assetIds and the workflow will render localized figures.",
 ].join("\\n");
 return [{ json: { model: "deepseek-chat", max_tokens: 8000, messages: [ { role: "system", content: system }, { role: "user", content: JSON.stringify({ brief: selected.brief, facts, base_slug: selected.base_slug, locale: "vi", action: selected.action }) } ] } }];
 `;
 
 const PREPARE_VI_EVALUATION_CODE = String.raw`
 const generated = $input.first().json;
-const selected = $("Evaluate Tuesday opportunity").first().json;
+const selected = $("Evaluate daily opportunity").first().json;
 const system = "You are a strict Vietnamese editorial fact checker. Evaluate the draft against the approved facts only. Return JSON {passed:boolean, issues:string[], score:number}. Do not rewrite the draft.";
 return [{ json: { model: "deepseek-chat", max_tokens: 1200, temperature: 0, messages: [ { role: "system", content: system }, { role: "user", content: JSON.stringify({ draft: generated, brief: selected.brief, locale: "vi" }) } ] } }];
 `;
@@ -218,19 +220,19 @@ return [{ json: { model: "deepseek-chat", max_tokens: 1200, temperature: 0, mess
 const PREPARE_TRANSLATION_CODE = String.raw`
 const evaluation = $input.first().json;
 const generated = $("Generate Vietnamese draft").first().json;
-const selected = $("Evaluate Tuesday opportunity").first().json;
+const selected = $("Evaluate daily opportunity").first().json;
 const targets = ["en", "ru", "hi", "zh", "ko", "ja"];
 const system = [
   "Translate and culturally adapt the Vietnamese EPIC journal draft into en, ru, hi, zh, ko and ja.",
   "Keep every approved fact, sourceIds and assetIds. Do not add claims, prices, certifications or URLs. Keep brand names and Vietnamese addresses unchanged.",
-  "Return JSON object keyed by locale, each value {title, excerpt, content_html, sourceIds, assetIds}.",
+  "Return JSON object keyed by locale, each value {title, excerpt, content_html, sourceIds, assetIds}. Use only <p> and <h2> in content_html; do not include <img>, <figure>, Markdown images or image URLs.",
 ].join("\\n");
 return [{ json: { model: "deepseek-chat", max_tokens: 16000, messages: [ { role: "system", content: system }, { role: "user", content: JSON.stringify({ sourceLocale: "vi", targets, viDraft: generated, viEvaluation: evaluation, brief: selected.brief, base_slug: selected.base_slug }) } ] } }];
 `;
 
 const PREPARE_LOCALE_EVALUATION_CODE = String.raw`
 const translations = $input.first().json;
-const selected = $("Evaluate Tuesday opportunity").first().json;
+const selected = $("Evaluate daily opportunity").first().json;
 const viDraft = $("Generate Vietnamese draft").first().json;
 const system = "You are a multilingual EPIC journal evaluator. Evaluate each locale separately for fact fidelity, natural language, completeness and sourceIds. Return JSON object keyed by locale: {passed:boolean, issues:string[], score:number}.";
 return [{ json: { model: "deepseek-chat", max_tokens: 4000, temperature: 0, messages: [ { role: "system", content: system }, { role: "user", content: JSON.stringify({ targets: ["vi","en","ru","hi","zh","ko","ja"], viDraft, translations, brief: selected.brief }) } ] } }];
@@ -240,7 +242,7 @@ const PREPARE_VALIDATION_INPUT_CODE = String.raw`
 const evaluation = $input.first().json;
 const viDraft = $("Generate Vietnamese draft").first().json;
 const translations = $("Translate and adapt six locales").first().json;
-const selected = $("Evaluate Tuesday opportunity").first().json;
+const selected = $("Evaluate daily opportunity").first().json;
 function parseJsonContent(payload) {
   if (payload && payload.content_json && typeof payload.content_json === "object") return payload.content_json;
   const raw = payload && (payload.choices?.[0]?.message?.content ?? payload.output ?? payload.text);
@@ -257,7 +259,10 @@ return [{ json: { brief: selected.brief, base_slug: selected.base_slug, drafts, 
 const PREPARE_CLAIM_CODE = String.raw`
 const selected = $input.first().json;
 if (!selected.selected) return [{ json: { skip: true, code: selected.code || "no_selection" } }];
-const idempotencyKey = "seo-claim-" + selected.base_slug + "-" + new Date().toISOString().slice(0, 10);
+const now = $now && typeof $now.toJSDate === "function" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date());
+const vnToday = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+const manifestDate = selected.manifest_date || selected.manifestDate || vnToday;
+const idempotencyKey = "seo-claim-" + selected.base_slug + "-" + manifestDate;
 return [{ json: { ...selected, idempotency_key: idempotencyKey } }];
 `;
 
@@ -275,7 +280,7 @@ function parseEnvelope(value) {
 const parsed = parseEnvelope(claimed);
 if (!parsed.ok) return [{ json: { blocked: true, code: parsed.code, message: "Claim thất bại; dừng trước khi gọi AI." } }];
 if (parsed.payload.claimed === false) return [{ json: { blocked: true, code: parsed.payload.code || "not_claimed", message: parsed.payload.message || "Không giành được claim." } }];
-const selected = $("Evaluate Tuesday opportunity").first().json;
+const selected = $("Evaluate daily opportunity").first().json;
 const idem = selected.idempotency_key || $("Prepare claim").first().json.idempotency_key;
 return [{ json: { candidate_id: parsed.payload.candidate_id, idempotency_key: idem, brief: selected.brief, base_slug: selected.base_slug, correction_passes: selected.correction_passes || 0, brief_hash: "" } }];
 `;
@@ -347,7 +352,7 @@ return [{ json: { ...chosen, rpc_parameters: { idempotency_key: chosen.publish_p
 
 const PARSE_PUBLISH_CODE = String.raw`
 const value = $input.first().json;
-const chosen = $("Select eligible Tuesday set").first().json;
+const chosen = $("Select eligible same-day manifest").first().json;
 function parseEnvelope(v) {
   if (!v || typeof v !== "object") return { ok: false, code: "empty_mcp_response" };
   const text = v.result && v.result.content && v.result.content[0] && v.result.content[0].text;
@@ -370,9 +375,16 @@ return (result.posts || []).map((post) => ({ json: { ...post, publication_key: r
 const PREPARE_VERIFY_REQUESTS_CODE = String.raw`
 const input = $input.first().json;
 const state = input.state || {};
-const receipts = Array.isArray(state.receipts) ? state.receipts.filter((r) => r.status === "published") : [];
+const now = new Date(input.now || Date.now());
+const vnToday = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+function vnDateOf(value) {
+  const d = new Date(value || 0);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+}
+const receipts = Array.isArray(state.receipts) ? state.receipts.filter((r) => r.status === "published" && vnDateOf(r.completed_at || r.completedAt || r.updated_at || r.updatedAt || r.created_at || r.createdAt) === vnToday) : [];
 const latest = receipts[0];
-if (!latest) return [{ json: { skipped: true, code: "no_published_receipt" } }];
+if (!latest) return [{ json: { skipped: true, code: "no_same_day_published_receipt" } }];
 const posts = Array.isArray(latest.posts) ? latest.posts : [];
 const expected = posts.map((p) => ({ locale: p.locale, url: p.storefront_url || ("https://www.epicroastery.coffee/" + p.locale + "/news/" + p.wordpress_slug), title: p.title || "", post_id: p.post_id }));
 const requests = [];
@@ -401,7 +413,7 @@ const MERGE_RECHECK_RESPONSES_CODE = MERGE_VERIFY_RESPONSES_CODE.replace('$("Pre
 function buildTuesday() {
   const nodes = [];
   const connections = {};
-  nodes.push(scheduleNode("Schedule Tue 09:00", "0 9 * * 2", [-1600, 0]));
+  nodes.push(scheduleNode("Schedule Daily 07:00", "0 7 * * *", [-1600, 0]));
   nodes.push(codeNode("Prepare state request", `return [{ json: { rpc: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "mcp-adapter-execute-ability", arguments: { ability_name: "epic-seo/get-state", parameters: {} } } } } }];`, [-1400, 0]));
   nodes.push(mcpNode("Read pipeline state", "epic-seo/get-state", "{}", [-1200, 0]));
   // Use a direct static body for get-state by overriding (keeps node call preview aligned with ability contract).
@@ -425,7 +437,7 @@ function buildTuesday() {
   nodes.push(codeNode("Prepare combined GSC input", `const windows = $("Prepare Search Console windows").first().json; const prev = $("Fetch Search Console previous 28 days").first().json; const cur = $input.first().json; return [{ json: { gsc: { current: { start_date: windows.current.startDate, end_date: windows.current.endDate, rows: cur.rows || [] }, previous: { start_date: windows.previous.startDate, end_date: windows.previous.endDate, rows: prev.rows || [] } } } }];`, [800, 0]));
   nodes.push(codeNode("Select source-backed brief", SELECT_SOURCE_BACKED_BRIEF_WITH_CATALOG_CODE, [900, 0]));
   nodes.push(codeNode("Prepare opportunity input", PREPARE_OPPORTUNITY_INPUT_CODE, [1000, 0]));
-  nodes.push(codeNode("Evaluate Tuesday opportunity", EVALUATE_OPPORTUNITY_CODE, [1200, 0]));
+  nodes.push(codeNode("Evaluate daily opportunity", EVALUATE_OPPORTUNITY_CODE, [1200, 0]));
   nodes.push(ifNode("Selected eligible work?", "={{ $json.selected === true }}", [1400, 0]));
   nodes.push(codeNode("Report no eligible work", REPORT_CODE, [1400, 180]));
   nodes.push(codeNode("Prepare claim", PREPARE_CLAIM_CODE, [1600, 0]));
@@ -449,13 +461,16 @@ function buildTuesday() {
   nodes.push(codeNode("Validate seven-locale drafts", VALIDATE_SEVEN_LOCALES_CODE, [4800, 0]));
   nodes.push(ifNode("Seven locales valid?", "={{ $json.ok === true }}", [5000, 0]));
   nodes.push(codeNode("Report validation blocker", REPORT_CODE, [5000, 180]));
-  nodes.push(codeNode("Split locale drafts", SPLIT_LOCALE_DRAFTS_CODE, [5200, 0]));
+  nodes.push(mcpNode("Import approved media", "epic-seo/import-media", `{ assets: $("Select source-backed brief").first().json.brief.assets }`, [5100, 0]));
+  nodes.push(codeNode("Parse media import", PARSE_MEDIA_IMPORT_CODE, [5250, 0]));
+  nodes.push(codeNode("Render localized media captions", RENDER_LOCALIZED_MEDIA_CODE, [5400, 0]));
+  nodes.push(codeNode("Split locale drafts", SPLIT_LOCALE_DRAFTS_CODE, [5550, 0]));
   nodes.push(mcpNode("Save locale draft", "epic-seo/save-draft", SAVE_DRAFT_PARAMS, [5400, 0]));
   nodes.push(codeNode("Collect saved draft hashes", `const req = $("Split locale drafts").first().json; const results = $input.all().map((i) => i.json); return [{ json: { idempotency_key: req.idempotency_key, expected_brief_hash: req.expected_brief_hash, saved: results } }];`, [5600, 0]));
   nodes.push(mcpNode("Validate draft set", "epic-seo/validate-drafts", `{ idempotency_key: $json.idempotency_key, expected_brief_hash: $json.expected_brief_hash, correction_pass: false }`, [5800, 0]));
   nodes.push(codeNode("Parse validation result", PARSE_VALIDATE_CODE, [6000, 0]));
 
-  connect(connections, "Schedule Tue 09:00", "Read pipeline state");
+  connect(connections, "Schedule Daily 07:00", "Read pipeline state");
   connect(connections, "Read pipeline state", "Check blockers & plan inventory");
   connect(connections, "Check blockers & plan inventory", "Not blocked?");
   connect(connections, "Not blocked?", "Prepare inventory request", 0);
@@ -472,8 +487,8 @@ function buildTuesday() {
   connect(connections, "Fetch Search Console current 28 days", "Prepare combined GSC input");
   connect(connections, "Prepare combined GSC input", "Select source-backed brief");
   connect(connections, "Select source-backed brief", "Prepare opportunity input");
-  connect(connections, "Prepare opportunity input", "Evaluate Tuesday opportunity");
-  connect(connections, "Evaluate Tuesday opportunity", "Selected eligible work?");
+  connect(connections, "Prepare opportunity input", "Evaluate daily opportunity");
+  connect(connections, "Evaluate daily opportunity", "Selected eligible work?");
   connect(connections, "Selected eligible work?", "Prepare claim", 0);
   connect(connections, "Selected eligible work?", "Report no eligible work", 1);
   connect(connections, "Prepare claim", "Claim candidate");
@@ -495,8 +510,11 @@ function buildTuesday() {
   connect(connections, "Evaluate six locales separately", "Prepare seven-locale validation input");
   connect(connections, "Prepare seven-locale validation input", "Validate seven-locale drafts");
   connect(connections, "Validate seven-locale drafts", "Seven locales valid?");
-  connect(connections, "Seven locales valid?", "Split locale drafts", 0);
+  connect(connections, "Seven locales valid?", "Import approved media", 0);
   connect(connections, "Seven locales valid?", "Report validation blocker", 1);
+  connect(connections, "Import approved media", "Parse media import");
+  connect(connections, "Parse media import", "Render localized media captions");
+  connect(connections, "Render localized media captions", "Split locale drafts");
   connect(connections, "Split locale drafts", "Save locale draft");
   connect(connections, "Save locale draft", "Collect saved draft hashes");
   connect(connections, "Collect saved draft hashes", "Validate draft set");
@@ -506,9 +524,9 @@ function buildTuesday() {
   const names = new Set(Object.keys(connections).concat(...Object.values(connections).flatMap((c) => c.main.flat().map((e) => e.node))));
   const filtered = nodes.filter((n) => names.has(n.name));
   return {
-    name: "EPIC SEO v1 — Tuesday Compare, Brief & Seven-Locale Drafts",
+    name: "EPIC SEO v1 — Daily 07:00 Compare, Brief & Seven-Locale Drafts",
     active: false,
-    versionId: "epic-seo-v1-tuesday-2026-12-20",
+    versionId: "epic-seo-v1-daily-draft-2026-12-21",
     settings: { executionOrder: "v1", timezone: "Asia/Ho_Chi_Minh", saveDataErrorExecution: "all", saveDataSuccessExecution: "all" },
     meta: { epicSeoVersion: "v1", legacyWorkflowId: "9PINB9jyIt58j9Wo", legacyStatus: "archived", stagingRequired: true, activationGate: "staging+credential checks" },
     tags: [{ name: "epic-seo-v1" }, { name: "inactive-import" }],
@@ -521,11 +539,11 @@ function buildThursday() {
   const nodes = [];
   const connections = {};
   let y = 0;
-  nodes.push(scheduleNode("Schedule Thu 09:00 Autopublish", "0 9 * * 4", [-1400, y]));
+  nodes.push(scheduleNode("Schedule Daily 09:00 Autopublish", "0 9 * * *", [-1400, y]));
   nodes.push(mcpNode("Read state for publish", "epic-seo/get-state", "{}", [-1200, y]));
   nodes[nodes.length - 1].parameters.body = `={{ JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "mcp-adapter-execute-ability", arguments: { ability_name: "epic-seo/get-state", parameters: {} } } }) }}`;
   nodes.push(codeNode("Prepare publish selection input", PARSE_STATE_CODE, [-1000, y]));
-  nodes.push(codeNode("Select eligible Tuesday set", SELECT_PUBLISH_SET_CODE, [-800, y]));
+  nodes.push(codeNode("Select eligible same-day manifest", SELECT_PUBLISH_SET_CODE, [-800, y]));
   nodes.push(ifNode("Eligible set?", "={{ $json.selected === true }}", [-600, y]));
   nodes.push(codeNode("Report no publish set", REPORT_CODE, [-600, y + 180]));
   nodes.push(codeNode("Prepare publish request", PREPARE_PUBLISH_BODY_CODE, [-400, y]));
@@ -539,7 +557,7 @@ function buildThursday() {
 
   // Verification branch 09:15
   const yVerify = 420;
-  nodes.push(scheduleNode("Schedule Thu 09:15 Verify", "15 9 * * 4", [-1400, yVerify]));
+  nodes.push(scheduleNode("Schedule Daily 09:15 Verify", "15 9 * * *", [-1400, yVerify]));
   nodes.push(mcpNode("Read state for verify", "epic-seo/get-state", "{}", [-1200, yVerify]));
   nodes[nodes.length - 1].parameters.body = `={{ JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "mcp-adapter-execute-ability", arguments: { ability_name: "epic-seo/get-state", parameters: {} } } }) }}`;
   nodes.push(codeNode("Parse verify state", PARSE_STATE_CODE, [-1000, yVerify]));
@@ -553,7 +571,7 @@ function buildThursday() {
 
   // Propagation recheck at 90 minutes (10:30)
   const yRecheck = 840;
-  nodes.push(scheduleNode("Schedule Thu 10:30 Recheck (+90m)", "30 10 * * 4", [-1400, yRecheck]));
+  nodes.push(scheduleNode("Schedule Daily 10:30 Recheck (+90m)", "30 10 * * *", [-1400, yRecheck]));
   nodes.push(mcpNode("Read state for recheck", "epic-seo/get-state", "{}", [-1200, yRecheck]));
   nodes[nodes.length - 2].parameters.body = `={{ JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "mcp-adapter-execute-ability", arguments: { ability_name: "epic-seo/get-state", parameters: {} } } }) }}`;
   nodes.push(codeNode("Parse recheck state", PARSE_STATE_CODE, [-1000, yRecheck]));
@@ -575,10 +593,10 @@ function buildThursday() {
   nodes.push(codeNode("Select 28/56-day reviews", SELECT_REVIEWS_CODE, [-600, yReview]));
   nodes.push(codeNode("Report review windows", `const report = $input.first().json; return [{ json: { status: report.due_count ? "review_due" : "no_review_due", ...report } }];`, [-400, yReview]));
 
-  connect(connections, "Schedule Thu 09:00 Autopublish", "Read state for publish");
+  connect(connections, "Schedule Daily 09:00 Autopublish", "Read state for publish");
   connect(connections, "Read state for publish", "Prepare publish selection input");
-  connect(connections, "Prepare publish selection input", "Select eligible Tuesday set");
-  connect(connections, "Select eligible Tuesday set", "Eligible set?");
+  connect(connections, "Prepare publish selection input", "Select eligible same-day manifest");
+  connect(connections, "Select eligible same-day manifest", "Eligible set?");
   connect(connections, "Eligible set?", "Prepare publish request", 0);
   connect(connections, "Eligible set?", "Report no publish set", 1);
   connect(connections, "Prepare publish request", "Publish exact seven-draft set");
@@ -589,7 +607,7 @@ function buildThursday() {
   connect(connections, "Split published posts", "Reread published post");
   connect(connections, "Reread published post", "Summarize reread posts");
 
-  connect(connections, "Schedule Thu 09:15 Verify", "Read state for verify");
+  connect(connections, "Schedule Daily 09:15 Verify", "Read state for verify");
   connect(connections, "Read state for verify", "Parse verify state");
   connect(connections, "Parse verify state", "Prepare verify requests");
   connect(connections, "Prepare verify requests", "Has verification targets?");
@@ -599,7 +617,7 @@ function buildThursday() {
   connect(connections, "Merge verification responses", "Evaluate public verification");
   connect(connections, "Evaluate public verification", "Report verification");
 
-  connect(connections, "Schedule Thu 10:30 Recheck (+90m)", "Read state for recheck");
+  connect(connections, "Schedule Daily 10:30 Recheck (+90m)", "Read state for recheck");
   connect(connections, "Read state for recheck", "Parse recheck state");
   connect(connections, "Parse recheck state", "Prepare 90m recheck requests");
   connect(connections, "Prepare 90m recheck requests", "Has recheck targets?");
@@ -618,9 +636,9 @@ function buildThursday() {
   const names = new Set(Object.keys(connections).concat(...Object.values(connections).flatMap((c) => c.main.flat().map((e) => e.node))));
   const filtered = nodes.filter((n) => names.has(n.name));
   return {
-    name: "EPIC SEO v1 — Thursday Autopublish, Public Verify & 28/56-Day Review",
+    name: "EPIC SEO v1 — Daily 09:00 Autopublish, Public Verify & 28/56-Day Review",
     active: false,
-    versionId: "epic-seo-v1-thursday-2026-12-20",
+    versionId: "epic-seo-v1-daily-publish-2026-12-21",
     settings: { executionOrder: "v1", timezone: "Asia/Ho_Chi_Minh", saveDataErrorExecution: "all", saveDataSuccessExecution: "all" },
     meta: { epicSeoVersion: "v1", legacyWorkflowId: "vC843aMTrDah4cSn", legacyStatus: "archived", stagingRequired: true, activationGate: "staging+credential checks" },
     tags: [{ name: "epic-seo-v1" }, { name: "inactive-import" }],

@@ -1,7 +1,7 @@
 {
-  "name": "EPIC SEO v1 — Thursday Autopublish, Public Verify & 28/56-Day Review",
+  "name": "EPIC SEO v1 — Daily 09:00 Autopublish, Public Verify & 28/56-Day Review",
   "active": false,
-  "versionId": "epic-seo-v1-thursday-2026-12-20",
+  "versionId": "epic-seo-v1-daily-publish-2026-12-21",
   "settings": {
     "executionOrder": "v1",
     "timezone": "Asia/Ho_Chi_Minh",
@@ -30,13 +30,13 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "0 9 * * 4"
+              "expression": "0 9 * * *"
             }
           ]
         }
       },
-      "id": "seo-v1-0054",
-      "name": "Schedule Thu 09:00 Autopublish",
+      "id": "seo-v1-0057",
+      "name": "Schedule Daily 09:00 Autopublish",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -82,7 +82,7 @@
           "name": "EPIC WordPress MCP + SEO Draft"
         }
       },
-      "id": "seo-v1-0055",
+      "id": "seo-v1-0058",
       "name": "Read state for publish",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -96,7 +96,7 @@
       "parameters": {
         "jsCode": "\nfunction parseEnvelope(v) {\n  if (!v || typeof v !== \"object\") return { error: \"empty_mcp_response\" };\n  if (v.error) return { error: v.error.message || \"jsonrpc_error\" };\n  const text = v.result && v.result.content && v.result.content[0] && v.result.result && v.result.content[0].text || (v.result && v.result.content && v.result.content[0] && v.result.content[0].text);\n  if (typeof text !== \"string\") return { error: \"invalid_mcp_envelope\" };\n  const payload = JSON.parse(text);\n  if (v.result.isError) return { error: payload.code || \"ability_error\", payload };\n  return { payload };\n}\nconst parsed = parseEnvelope($input.first().json);\nconst now = $now && typeof $now.toJSDate === \"function\" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date());\nif (parsed.error) return [{ json: { blocked: true, code: parsed.error, state: null, now: now.toISOString() } }];\nreturn [{ json: { state: parsed.payload || {}, now: now.toISOString(), claim_idempotency_key: $json.claim_idempotency_key || \"\" } }];\n"
       },
-      "id": "seo-v1-0056",
+      "id": "seo-v1-0059",
       "name": "Prepare publish selection input",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -108,10 +108,10 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst input = $input.first().json || {};\nconst state = input.state || {};\nconst now = new Date(input.now || Date.now());\nconst controls = state.controls || {};\nconst blockers = Array.isArray(state.blockers) ? state.blockers : [];\nfunction skip(code, message, extra) {\n  return [{ json: { selected: false, skipped: true, code, message, ...(extra || {}) } }];\n}\nif (controls.paused || controls.hold) return skip(controls.paused ? \"pipeline_paused\" : \"pipeline_held\", controls.reason || \"Đường chạy đang bị chặn.\");\nconst credentials = state.credentials || {};\nif (credentials.publish_configured !== true) return skip(\"seo_publish_credential_unconfigured\", \"Chưa cấu hình khóa xuất bản.\");\nif (credentials.separate === false) return skip(\"seo_credentials_not_separate\", \"Khóa xuất bản chưa tách khỏi khóa nháp.\");\nconst receiptBlocker = blockers.find((b) => [\"publication_receipt_needs_reconcile\", \"seo_publish_credential_unconfigured\", \"seo_credentials_not_separate\"].includes(b.code));\nif (receiptBlocker) return skip(receiptBlocker.code, receiptBlocker.message || \"Có phiếu xuất bản cần đối soát.\");\nconst LOCALES = [\"vi\", \"en\", \"ru\", \"hi\", \"zh\", \"ko\", \"ja\"];\nconst fmt = new Intl.DateTimeFormat(\"en-US\", { timeZone: \"Asia/Ho_Chi_Minh\", weekday: \"short\", hour: \"2-digit\", minute: \"2-digit\", hour12: false, year: \"numeric\", month: \"2-digit\", day: \"2-digit\" });\nconst candidates = Array.isArray(state.candidates) ? state.candidates : [];\nconst publishedIds = new Set((Array.isArray(state.receipts) ? state.receipts : []).filter((r) => r.status === \"published\").map((r) => r.candidate_id));\nconst uncertain = (Array.isArray(state.receipts) ? state.receipts : []).filter((r) => [\"pending\", \"partial\", \"uncertain\"].includes(r.status));\nif (uncertain.length) return skip(\"publication_receipt_needs_reconcile\", \"Có phiếu xuất bản đang chờ/không chắc chắn; cần đối soát trước.\", { receipt: uncertain[0] });\nconst eligible = [];\nconst reasons = [];\nfor (const candidate of candidates) {\n  if (candidate.status !== \"validated\") {\n    if (candidate.status === \"held\") reasons.push({ candidate_id: candidate.id, code: \"candidate_held\" });\n    continue;\n  }\n  if (!candidate.briefHash && !candidate.brief_hash) { reasons.push({ candidate_id: candidate.id, code: \"missing_brief\" }); continue; }\n  const locales = Array.isArray(candidate.locales) ? candidate.locales : [];\n  const present = new Set(locales.map((l) => l.locale));\n  if (LOCALES.some((l) => !present.has(l))) { reasons.push({ candidate_id: candidate.id, code: \"incomplete_locales\" }); continue; }\n  const unvalidated = locales.filter((l) => l.validated !== true || l.status === \"changed_after_validation\" || (l.contentHash && l.validated && l.validated !== true));\n  if (unvalidated.length || locales.some((l) => l.status === \"changed_after_validation\")) { reasons.push({ candidate_id: candidate.id, code: \"edits_after_validation\" }); continue; }\n  if (publishedIds.has(candidate.id)) { reasons.push({ candidate_id: candidate.id, code: \"already_published\" }); continue; }\n  const createdAt = new Date(candidate.createdAt || candidate.created_at || candidate.updated_at || 0);\n  if (Number.isNaN(createdAt.getTime())) { reasons.push({ candidate_id: candidate.id, code: \"missing_created_at\" }); continue; }\n  const ageHours = (now.getTime() - createdAt.getTime()) / 3600000;\n  if (ageHours < 0 || ageHours > 72) { reasons.push({ candidate_id: candidate.id, code: \"outside_72h_window\" }); continue; }\n  const parts = Object.fromEntries(fmt.formatToParts(createdAt).map((p) => [p.type, p.value]));\n  const hhmm = parts.hour + \":\" + parts.minute;\n  if (parts.weekday !== \"Tue\" || hhmm < \"09:00\") { reasons.push({ candidate_id: candidate.id, code: \"not_tuesday_0900_set\" }); continue; }\n  eligible.push(candidate);\n}\nif (!eligible.length) return skip(\"no_eligible_set\", \"Không có bộ 7 bản đã kiểm duyệt đủ điều kiện trong 72 giờ.\", { reasons });\nif (eligible.length > 1) return skip(\"multiple_eligible_sets\", \"Có nhiều hơn một bộ đủ điều kiện; cần kiểm tra thủ công.\", { candidate_ids: eligible.map((c) => c.id) });\nconst chosen = eligible[0];\nconst tuesday = Object.fromEntries(fmt.formatToParts(new Date(chosen.createdAt || chosen.created_at)).map((p) => [p.type, p.value]));\nconst publicationKey = \"seo-\" + (chosen.baseSlug || chosen.base_slug) + \"-\" + tuesday.year + tuesday.month + tuesday.day;\nreturn [{ json: {\n  selected: true,\n  candidate: chosen,\n  publication_key: publicationKey,\n  publish_parameters: {\n    idempotency_key: input.claim_idempotency_key || chosen.claim_idempotency_key || \"\",\n    publication_key: publicationKey,\n    expected_brief_hash: chosen.briefHash || chosen.brief_hash || \"\",\n  },\n  locales: chosen.locales,\n  action: chosen.action,\n} }];\n"
+        "jsCode": "\nconst input = $input.first().json || {};\nconst state = input.state || {};\nconst now = new Date(input.now || Date.now());\nconst controls = state.controls || {};\nconst blockers = Array.isArray(state.blockers) ? state.blockers : [];\nfunction skip(code, message, extra) {\n  return [{ json: { selected: false, skipped: true, code, message, ...(extra || {}) } }];\n}\nfunction vnDateOf(value) {\n  const d = new Date(value || 0);\n  if (Number.isNaN(d.getTime())) return \"\";\n  return new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);\n}\nconst today = vnDateOf(now);\nif (controls.paused || controls.hold) return skip(controls.paused ? \"pipeline_paused\" : \"pipeline_held\", controls.reason || \"Đường chạy đang bị chặn.\");\nconst credentials = state.credentials || {};\nif (credentials.publish_configured !== true) return skip(\"seo_publish_credential_unconfigured\", \"Chưa cấu hình khóa xuất bản.\");\nif (credentials.separate === false) return skip(\"seo_credentials_not_separate\", \"Khóa xuất bản chưa tách khỏi khóa nháp.\");\nconst receiptBlocker = blockers.find((b) => [\"publication_receipt_needs_reconcile\", \"seo_publish_credential_unconfigured\", \"seo_credentials_not_separate\"].includes(b.code));\nif (receiptBlocker) return skip(receiptBlocker.code, receiptBlocker.message || \"Có phiếu xuất bản cần đối soát.\");\nconst LOCALES = [\"vi\", \"en\", \"ru\", \"hi\", \"zh\", \"ko\", \"ja\"];\nconst candidates = Array.isArray(state.candidates) ? state.candidates : [];\nconst receipts = Array.isArray(state.receipts) ? state.receipts : [];\nconst publishedReceiptsToday = receipts.filter((r) => r && r.status === \"published\" && vnDateOf(r.completed_at || r.completedAt || r.updated_at || r.updatedAt || r.created_at || r.createdAt) === today);\nif (publishedReceiptsToday.length > 0) {\n  return skip(\"daily_publication_limit\", \"Đã có một bộ 7 bài được xuất bản trong ngày hôm nay theo giờ Việt Nam.\", { publication_day: today, receipt: publishedReceiptsToday[0] });\n}\nconst publishedIds = new Set(receipts.filter((r) => r && r.status === \"published\").map((r) => r.candidate_id));\nconst uncertain = receipts.filter((r) => r && [\"pending\", \"partial\", \"uncertain\"].includes(r.status));\nif (uncertain.length) return skip(\"publication_receipt_needs_reconcile\", \"Có phiếu xuất bản đang chờ/không chắc chắn; cần đối soát trước.\", { receipt: uncertain[0] });\nconst eligible = [];\nconst reasons = [];\nfor (const candidate of candidates) {\n  if (!candidate || candidate.status !== \"validated\") {\n    if (candidate && candidate.status === \"held\") reasons.push({ candidate_id: candidate.id, code: \"candidate_held\" });\n    continue;\n  }\n  if (!candidate.briefHash && !candidate.brief_hash) { reasons.push({ candidate_id: candidate.id, code: \"missing_brief\" }); continue; }\n  const locales = Array.isArray(candidate.locales) ? candidate.locales : [];\n  const present = new Set(locales.map((l) => l.locale));\n  if (LOCALES.some((l) => !present.has(l))) { reasons.push({ candidate_id: candidate.id, code: \"incomplete_locales\" }); continue; }\n  const unvalidated = locales.filter((l) => l.validated !== true || l.status === \"changed_after_validation\" || (l.contentHash && l.validated && l.validated !== true));\n  if (unvalidated.length || locales.some((l) => l.status === \"changed_after_validation\")) { reasons.push({ candidate_id: candidate.id, code: \"edits_after_validation\" }); continue; }\n  if (publishedIds.has(candidate.id)) { reasons.push({ candidate_id: candidate.id, code: \"already_published\" }); continue; }\n  const manifestDate = candidate.manifest_date || candidate.manifestDate || vnDateOf(candidate.created_at || candidate.createdAt || candidate.updated_at || candidate.updatedAt);\n  if (!manifestDate || manifestDate !== today) { reasons.push({ candidate_id: candidate.id, code: \"not_same_day_manifest\" }); continue; }\n  eligible.push({ candidate, manifestDate });\n}\nif (!eligible.length) return skip(\"no_eligible_set\", \"Không có bộ 7 bản đã kiểm duyệt cùng ngày theo giờ Việt Nam.\", { reasons, manifest_date: today });\nif (eligible.length > 1) return skip(\"multiple_eligible_sets\", \"Có nhiều hơn một bộ đủ điều kiện trong ngày; cần kiểm tra thủ công.\", { candidate_ids: eligible.map((e) => e.candidate.id) });\nconst { candidate: chosen, manifestDate } = eligible[0];\nconst baseSlug = chosen.baseSlug || chosen.base_slug;\nconst publicationKey = \"seo-\" + baseSlug + \"-\" + manifestDate.replace(/-/g, \"\");\nconst claimIdempotencyKey = \"seo-claim-\" + baseSlug + \"-\" + manifestDate;\nreturn [{ json: {\n  selected: true,\n  manifest_date: manifestDate,\n  candidate: chosen,\n  publication_key: publicationKey,\n  publish_parameters: {\n    idempotency_key: input.claim_idempotency_key || chosen.claim_idempotency_key || claimIdempotencyKey,\n    publication_key: publicationKey,\n    expected_brief_hash: chosen.briefHash || chosen.brief_hash || \"\",\n  },\n  locales: chosen.locales,\n  action: chosen.action,\n} }];\n"
       },
-      "id": "seo-v1-0057",
-      "name": "Select eligible Tuesday set",
+      "id": "seo-v1-0060",
+      "name": "Select eligible same-day manifest",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -131,7 +131,7 @@
           },
           "conditions": [
             {
-              "id": "seo-v1-0058",
+              "id": "seo-v1-0061",
               "leftValue": "={{ $json.selected === true }}",
               "rightValue": "",
               "operator": {
@@ -145,7 +145,7 @@
         },
         "options": {}
       },
-      "id": "seo-v1-0059",
+      "id": "seo-v1-0062",
       "name": "Eligible set?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -158,7 +158,7 @@
       "parameters": {
         "jsCode": "const item = $input.first()?.json ?? {}; return [{ json: { status: item.blocked || item.selected === false ? \"blocked_or_skipped\" : \"completed\", detail: item } }];"
       },
-      "id": "seo-v1-0060",
+      "id": "seo-v1-0063",
       "name": "Report no publish set",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -172,7 +172,7 @@
       "parameters": {
         "jsCode": "\nconst chosen = $input.first().json;\nif (!chosen.selected) return [{ json: { skip: true, code: chosen.code || \"no_selection\" } }];\nreturn [{ json: { ...chosen, rpc_parameters: { idempotency_key: chosen.publish_parameters.idempotency_key, publication_key: chosen.publish_parameters.publication_key, expected_brief_hash: chosen.publish_parameters.expected_brief_hash } } }];\n"
       },
-      "id": "seo-v1-0061",
+      "id": "seo-v1-0064",
       "name": "Prepare publish request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -220,7 +220,7 @@
           "name": "EPIC WordPress MCP + SEO Publish"
         }
       },
-      "id": "seo-v1-0062",
+      "id": "seo-v1-0065",
       "name": "Publish exact seven-draft set",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -232,9 +232,9 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst value = $input.first().json;\nconst chosen = $(\"Select eligible Tuesday set\").first().json;\nfunction parseEnvelope(v) {\n  if (!v || typeof v !== \"object\") return { ok: false, code: \"empty_mcp_response\" };\n  const text = v.result && v.result.content && v.result.content[0] && v.result.content[0].text;\n  if (typeof text !== \"string\") return { ok: false, code: \"invalid_mcp_envelope\" };\n  const payload = JSON.parse(text);\n  if (v.result.isError) return { ok: false, code: payload.code || \"ability_error\", payload };\n  return { ok: true, payload };\n}\nconst parsed = parseEnvelope(value);\nif (!parsed.ok) return [{ json: { ok: false, need_reconcile: true, code: parsed.code, message: parsed.payload?.message || \"Xuất bản lỗi; đối soát phiếu.\", publication_key: chosen.publication_key } }];\nreturn [{ json: { ok: true, publication_key: chosen.publication_key, result: parsed.payload, posts: parsed.payload.posts || [] } }];\n"
+        "jsCode": "\nconst value = $input.first().json;\nconst chosen = $(\"Select eligible same-day manifest\").first().json;\nfunction parseEnvelope(v) {\n  if (!v || typeof v !== \"object\") return { ok: false, code: \"empty_mcp_response\" };\n  const text = v.result && v.result.content && v.result.content[0] && v.result.content[0].text;\n  if (typeof text !== \"string\") return { ok: false, code: \"invalid_mcp_envelope\" };\n  const payload = JSON.parse(text);\n  if (v.result.isError) return { ok: false, code: payload.code || \"ability_error\", payload };\n  return { ok: true, payload };\n}\nconst parsed = parseEnvelope(value);\nif (!parsed.ok) return [{ json: { ok: false, need_reconcile: true, code: parsed.code, message: parsed.payload?.message || \"Xuất bản lỗi; đối soát phiếu.\", publication_key: chosen.publication_key } }];\nreturn [{ json: { ok: true, publication_key: chosen.publication_key, result: parsed.payload, posts: parsed.payload.posts || [] } }];\n"
       },
-      "id": "seo-v1-0063",
+      "id": "seo-v1-0066",
       "name": "Parse publish result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -255,7 +255,7 @@
           },
           "conditions": [
             {
-              "id": "seo-v1-0064",
+              "id": "seo-v1-0067",
               "leftValue": "={{ $json.ok === true }}",
               "rightValue": "",
               "operator": {
@@ -269,7 +269,7 @@
         },
         "options": {}
       },
-      "id": "seo-v1-0065",
+      "id": "seo-v1-0068",
       "name": "Publish succeeded?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -316,7 +316,7 @@
           "name": "EPIC WordPress MCP + SEO Publish"
         }
       },
-      "id": "seo-v1-0066",
+      "id": "seo-v1-0069",
       "name": "Reconcile publication receipt",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -330,7 +330,7 @@
       "parameters": {
         "jsCode": "\nconst result = $input.first().json;\nif (!result.ok) return [{ json: { skipped: true, code: result.code } }];\nreturn (result.posts || []).map((post) => ({ json: { ...post, publication_key: result.publication_key } }));\n"
       },
-      "id": "seo-v1-0067",
+      "id": "seo-v1-0070",
       "name": "Split published posts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -378,7 +378,7 @@
           "name": "EPIC WordPress MCP + SEO Draft"
         }
       },
-      "id": "seo-v1-0068",
+      "id": "seo-v1-0071",
       "name": "Reread published post",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -392,7 +392,7 @@
       "parameters": {
         "jsCode": "const results = $input.all().map((i) => i.json.result?.content?.[0]?.text || i.json); return [{ json: { status: \"published_reread\", publication_key: $(\"Split published posts\").first().json.publication_key, posts: results } }];"
       },
-      "id": "seo-v1-0069",
+      "id": "seo-v1-0072",
       "name": "Summarize reread posts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -408,13 +408,13 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "15 9 * * 4"
+              "expression": "15 9 * * *"
             }
           ]
         }
       },
-      "id": "seo-v1-0070",
-      "name": "Schedule Thu 09:15 Verify",
+      "id": "seo-v1-0073",
+      "name": "Schedule Daily 09:15 Verify",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -460,7 +460,7 @@
           "name": "EPIC WordPress MCP + SEO Draft"
         }
       },
-      "id": "seo-v1-0071",
+      "id": "seo-v1-0074",
       "name": "Read state for verify",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -474,7 +474,7 @@
       "parameters": {
         "jsCode": "\nfunction parseEnvelope(v) {\n  if (!v || typeof v !== \"object\") return { error: \"empty_mcp_response\" };\n  if (v.error) return { error: v.error.message || \"jsonrpc_error\" };\n  const text = v.result && v.result.content && v.result.content[0] && v.result.result && v.result.content[0].text || (v.result && v.result.content && v.result.content[0] && v.result.content[0].text);\n  if (typeof text !== \"string\") return { error: \"invalid_mcp_envelope\" };\n  const payload = JSON.parse(text);\n  if (v.result.isError) return { error: payload.code || \"ability_error\", payload };\n  return { payload };\n}\nconst parsed = parseEnvelope($input.first().json);\nconst now = $now && typeof $now.toJSDate === \"function\" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date());\nif (parsed.error) return [{ json: { blocked: true, code: parsed.error, state: null, now: now.toISOString() } }];\nreturn [{ json: { state: parsed.payload || {}, now: now.toISOString(), claim_idempotency_key: $json.claim_idempotency_key || \"\" } }];\n"
       },
-      "id": "seo-v1-0072",
+      "id": "seo-v1-0075",
       "name": "Parse verify state",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -486,9 +486,9 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst input = $input.first().json;\nconst state = input.state || {};\nconst receipts = Array.isArray(state.receipts) ? state.receipts.filter((r) => r.status === \"published\") : [];\nconst latest = receipts[0];\nif (!latest) return [{ json: { skipped: true, code: \"no_published_receipt\" } }];\nconst posts = Array.isArray(latest.posts) ? latest.posts : [];\nconst expected = posts.map((p) => ({ locale: p.locale, url: p.storefront_url || (\"https://www.epicroastery.coffee/\" + p.locale + \"/news/\" + p.wordpress_slug), title: p.title || \"\", post_id: p.post_id }));\nconst requests = [];\nfor (const item of expected) requests.push({ url: item.url, kind: \"html\", locale: item.locale, expected: item });\nrequests.push({ url: \"https://www.epicroastery.coffee/sitemap.xml\", kind: \"sitemap\", locale: \"all\", expected: null });\nreturn requests.map((request) => ({ json: { ...request, verification: { publishedAt: latest.completed_at || latest.updated_at, checkedAt: input.now || new Date().toISOString(), expected, profile: input.profile || \"initial\" } } }));\n"
+        "jsCode": "\nconst input = $input.first().json;\nconst state = input.state || {};\nconst now = new Date(input.now || Date.now());\nconst vnToday = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);\nfunction vnDateOf(value) {\n  const d = new Date(value || 0);\n  if (Number.isNaN(d.getTime())) return \"\";\n  return new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);\n}\nconst receipts = Array.isArray(state.receipts) ? state.receipts.filter((r) => r.status === \"published\" && vnDateOf(r.completed_at || r.completedAt || r.updated_at || r.updatedAt || r.created_at || r.createdAt) === vnToday) : [];\nconst latest = receipts[0];\nif (!latest) return [{ json: { skipped: true, code: \"no_same_day_published_receipt\" } }];\nconst posts = Array.isArray(latest.posts) ? latest.posts : [];\nconst expected = posts.map((p) => ({ locale: p.locale, url: p.storefront_url || (\"https://www.epicroastery.coffee/\" + p.locale + \"/news/\" + p.wordpress_slug), title: p.title || \"\", post_id: p.post_id }));\nconst requests = [];\nfor (const item of expected) requests.push({ url: item.url, kind: \"html\", locale: item.locale, expected: item });\nrequests.push({ url: \"https://www.epicroastery.coffee/sitemap.xml\", kind: \"sitemap\", locale: \"all\", expected: null });\nreturn requests.map((request) => ({ json: { ...request, verification: { publishedAt: latest.completed_at || latest.updated_at, checkedAt: input.now || new Date().toISOString(), expected, profile: input.profile || \"initial\" } } }));\n"
       },
-      "id": "seo-v1-0073",
+      "id": "seo-v1-0076",
       "name": "Prepare verify requests",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -509,7 +509,7 @@
           },
           "conditions": [
             {
-              "id": "seo-v1-0074",
+              "id": "seo-v1-0077",
               "leftValue": "={{ $json.skipped !== true }}",
               "rightValue": "",
               "operator": {
@@ -523,7 +523,7 @@
         },
         "options": {}
       },
-      "id": "seo-v1-0075",
+      "id": "seo-v1-0078",
       "name": "Has verification targets?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -536,7 +536,7 @@
       "parameters": {
         "jsCode": "const item = $input.first()?.json ?? {}; return [{ json: { status: item.blocked || item.selected === false ? \"blocked_or_skipped\" : \"completed\", detail: item } }];"
       },
-      "id": "seo-v1-0076",
+      "id": "seo-v1-0079",
       "name": "Report no verification targets",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -568,7 +568,7 @@
           }
         }
       },
-      "id": "seo-v1-0077",
+      "id": "seo-v1-0080",
       "name": "Fetch public verification pages",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -582,7 +582,7 @@
       "parameters": {
         "jsCode": "\nconst requests = $(\"Prepare verify requests\").all().map((item) => item.json);\nconst responses = $input.all().map((item) => item.json);\nreturn responses.map((response, index) => {\n  const req = requests[index] || {};\n  return { json: { url: req.url, kind: req.kind || \"html\", expected: req.expected || null, locale: req.locale || \"vi\", verification: req.verification || {}, statusCode: response.statusCode || response.status || 0, body: response.body || \"\" } };\n});\n"
       },
-      "id": "seo-v1-0078",
+      "id": "seo-v1-0081",
       "name": "Merge verification responses",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -596,7 +596,7 @@
       "parameters": {
         "jsCode": "\nconst firstItem = $input.first().json || {};\nlet input;\nif (Array.isArray(firstItem.pages)) {\n  input = firstItem;\n} else {\n  const all = $input.all();\n  const meta = firstItem.verification || {};\n  const htmlPages = [];\n  let sitemap = { status: 0, urls: [] };\n  for (const item of all) {\n    const j = item.json || {};\n    const status = Number(j.statusCode || (j.response && j.response.status) || j.status || 0);\n    const body = typeof j.body === \"string\" ? j.body : \"\";\n    if (j.kind === \"sitemap\" || String(j.url || \"\").endsWith(\"sitemap.xml\")) {\n      const urls = [];\n      const re = /<loc>([^<]+)<[/]loc>/g;\n      let match;\n      while ((match = re.exec(body))) urls.push(match[1].trim());\n      sitemap = { status, urls };\n    } else {\n      const canonicalMatch = body.match(/<link[^>]+rel=\"canonical\"[^>]+href=\"([^\"]+)\"/i);\n      const h1Match = body.match(/<h1[^>]*>([^]*?)<[/]h1>/i);\n      const h1 = h1Match ? h1Match[1].replace(/<[^>]+>/g, \" \").replace(/\\s+/g, \" \").trim() : \"\";\n      const expected = j.expected || {};\n      const contentPresent = body.length > 800 && (!expected.title || body.includes(expected.title.split(\" \")[0]));\n      const noindex = /<meta[^>]+name=[\"']robots[\"'][^>]+content=[\"'][^\"']*noindex/i.test(body);\n      htmlPages.push({ url: j.url, status, html: { status, canonical: canonicalMatch ? canonicalMatch[1] : \"\", h1, contentPresent, noindex } });\n    }\n  }\n  input = {\n    pages: htmlPages,\n    sitemap,\n    expected: meta.expected || [],\n    publishedAt: meta.publishedAt,\n    checkedAt: meta.checkedAt,\n    profile: meta.profile,\n    forceFinal: meta.profile === \"recheck\",\n  };\n}\nconst publishedAt = new Date(input.publishedAt || input.published_at || 0);\nconst checkedAt = new Date(input.checkedAt || input.checked_at || Date.now());\nconst pages = Array.isArray(input.pages) ? input.pages : [];\nconst sitemap = input.sitemap || {};\nconst expected = Array.isArray(input.expected) ? input.expected : [];\nconst minutesSince = Number.isNaN(publishedAt.getTime()) ? null : (checkedAt.getTime() - publishedAt.getTime()) / 60000;\nconst inGrace = input.forceFinal !== true && minutesSince !== null && minutesSince >= 0 && minutesSince < 90;\nconst sitemapUrls = new Set((Array.isArray(sitemap.urls) ? sitemap.urls : []).map(String));\nconst sitemapFetchFailed = Number(sitemap.status || 0) < 200 || Number(sitemap.status || 0) >= 300;\nconst byUrl = {};\nfor (const page of pages) byUrl[page.url] = page;\nconst htmlFailures = [], sitemapMissing = [], noindexDetected = [], awaitingHtml = [], awaitingSitemap = [], propagation = [];\nfor (const item of expected) {\n  const page = byUrl[item.url] || null;\n  const html = (page && page.html) || page || {};\n  const status = Number(html.status || (page && page.status) || 0);\n  const htmlOk = status >= 200 && status < 300 && html.canonical === item.url && html.h1 === item.title && html.contentPresent === true;\n  const noindex = html.noindex === true || /noindex/i.test(String(html.metaRobots || \"\"));\n  if (noindex) noindexDetected.push(item.url);\n  if (!htmlOk) {\n    if (inGrace) awaitingHtml.push(item.url);\n    else htmlFailures.push({ url: item.url, reason: status >= 200 && status < 300 ? \"canonical_h1_or_content_mismatch\" : \"http_\" + status });\n  }\n  const inSitemap = sitemapUrls.has(item.url);\n  if (!inSitemap) {\n    if (sitemapFetchFailed) {\n      if (!inGrace) sitemapMissing.push({ url: item.url, reason: \"sitemap_fetch_failed\" });\n    } else if (inGrace) awaitingSitemap.push(item.url);\n    else sitemapMissing.push({ url: item.url, reason: \"sitemap_missing\" });\n  }\n}\nif (inGrace && (awaitingHtml.length || awaitingSitemap.length)) propagation.push(\"within_90_minute_grace\");\nconst htmlActionable = htmlFailures.length > 0;\nconst sitemapActionable = sitemapMissing.length > 0;\nconst actionable = htmlActionable || sitemapActionable || noindexDetected.length > 0;\nreturn [{ json: {\n  ok: !htmlActionable && !sitemapActionable && noindexDetected.length === 0 && awaitingHtml.length === 0 && awaitingSitemap.length === 0,\n  profile: input.profile || (inGrace && !input.forceFinal ? \"propagation_grace\" : \"final\"),\n  minutes_since_publish: minutesSince === null ? null : Math.round(minutesSince),\n  index: { status: \"unknown\", checked: false, reason: \"Không suy đoán trạng thái index từ HTML/sitemap; cần URL Inspection thủ công.\" },\n  html: { passed: htmlActionable === false && awaitingHtml.length === 0, failures: htmlFailures, awaiting: awaitingHtml },\n  sitemap: { fetched: !sitemapFetchFailed, missing: sitemapMissing, awaiting: awaitingSitemap },\n  robots: { noindex_detected: noindexDetected },\n  propagation,\n  actionable,\n  report: {\n    html: htmlActionable ? \"fail\" : (inGrace ? \"awaiting_propagation\" : \"pass\"),\n    sitemap: sitemapActionable ? \"missing\" : (inGrace ? \"awaiting_propagation\" : \"present\"),\n    index: \"unknown\",\n  },\n} }];\n"
       },
-      "id": "seo-v1-0079",
+      "id": "seo-v1-0082",
       "name": "Evaluate public verification",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -610,7 +610,7 @@
       "parameters": {
         "jsCode": "const result = $input.first().json; return [{ json: { status: result.ok ? \"verified\" : (result.actionable ? \"actionable_alert\" : \"awaiting_propagation\"), report: result.report, index: result.index, html: result.html, sitemap: result.sitemap, robots: result.robots } }];"
       },
-      "id": "seo-v1-0080",
+      "id": "seo-v1-0083",
       "name": "Report verification",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -626,14 +626,14 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "30 10 * * 4"
+              "expression": "30 10 * * *"
             }
           ]
         },
         "body": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"mcp-adapter-execute-ability\", arguments: { ability_name: \"epic-seo/get-state\", parameters: {} } } }) }}"
       },
-      "id": "seo-v1-0081",
-      "name": "Schedule Thu 10:30 Recheck (+90m)",
+      "id": "seo-v1-0084",
+      "name": "Schedule Daily 10:30 Recheck (+90m)",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -679,7 +679,7 @@
           "name": "EPIC WordPress MCP + SEO Draft"
         }
       },
-      "id": "seo-v1-0082",
+      "id": "seo-v1-0085",
       "name": "Read state for recheck",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -693,7 +693,7 @@
       "parameters": {
         "jsCode": "\nfunction parseEnvelope(v) {\n  if (!v || typeof v !== \"object\") return { error: \"empty_mcp_response\" };\n  if (v.error) return { error: v.error.message || \"jsonrpc_error\" };\n  const text = v.result && v.result.content && v.result.content[0] && v.result.result && v.result.content[0].text || (v.result && v.result.content && v.result.content[0] && v.result.content[0].text);\n  if (typeof text !== \"string\") return { error: \"invalid_mcp_envelope\" };\n  const payload = JSON.parse(text);\n  if (v.result.isError) return { error: payload.code || \"ability_error\", payload };\n  return { payload };\n}\nconst parsed = parseEnvelope($input.first().json);\nconst now = $now && typeof $now.toJSDate === \"function\" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date());\nif (parsed.error) return [{ json: { blocked: true, code: parsed.error, state: null, now: now.toISOString() } }];\nreturn [{ json: { state: parsed.payload || {}, now: now.toISOString(), claim_idempotency_key: $json.claim_idempotency_key || \"\" } }];\n"
       },
-      "id": "seo-v1-0083",
+      "id": "seo-v1-0086",
       "name": "Parse recheck state",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -705,9 +705,9 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst input = { ...$input.first().json, profile: 'recheck' };\nconst state = input.state || {};\nconst receipts = Array.isArray(state.receipts) ? state.receipts.filter((r) => r.status === \"published\") : [];\nconst latest = receipts[0];\nif (!latest) return [{ json: { skipped: true, code: \"no_published_receipt\" } }];\nconst posts = Array.isArray(latest.posts) ? latest.posts : [];\nconst expected = posts.map((p) => ({ locale: p.locale, url: p.storefront_url || (\"https://www.epicroastery.coffee/\" + p.locale + \"/news/\" + p.wordpress_slug), title: p.title || \"\", post_id: p.post_id }));\nconst requests = [];\nfor (const item of expected) requests.push({ url: item.url, kind: \"html\", locale: item.locale, expected: item });\nrequests.push({ url: \"https://www.epicroastery.coffee/sitemap.xml\", kind: \"sitemap\", locale: \"all\", expected: null });\nreturn requests.map((request) => ({ json: { ...request, verification: { publishedAt: latest.completed_at || latest.updated_at, checkedAt: input.now || new Date().toISOString(), expected, profile: input.profile || \"initial\" } } }));\n"
+        "jsCode": "\nconst input = { ...$input.first().json, profile: 'recheck' };\nconst state = input.state || {};\nconst now = new Date(input.now || Date.now());\nconst vnToday = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);\nfunction vnDateOf(value) {\n  const d = new Date(value || 0);\n  if (Number.isNaN(d.getTime())) return \"\";\n  return new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);\n}\nconst receipts = Array.isArray(state.receipts) ? state.receipts.filter((r) => r.status === \"published\" && vnDateOf(r.completed_at || r.completedAt || r.updated_at || r.updatedAt || r.created_at || r.createdAt) === vnToday) : [];\nconst latest = receipts[0];\nif (!latest) return [{ json: { skipped: true, code: \"no_same_day_published_receipt\" } }];\nconst posts = Array.isArray(latest.posts) ? latest.posts : [];\nconst expected = posts.map((p) => ({ locale: p.locale, url: p.storefront_url || (\"https://www.epicroastery.coffee/\" + p.locale + \"/news/\" + p.wordpress_slug), title: p.title || \"\", post_id: p.post_id }));\nconst requests = [];\nfor (const item of expected) requests.push({ url: item.url, kind: \"html\", locale: item.locale, expected: item });\nrequests.push({ url: \"https://www.epicroastery.coffee/sitemap.xml\", kind: \"sitemap\", locale: \"all\", expected: null });\nreturn requests.map((request) => ({ json: { ...request, verification: { publishedAt: latest.completed_at || latest.updated_at, checkedAt: input.now || new Date().toISOString(), expected, profile: input.profile || \"initial\" } } }));\n"
       },
-      "id": "seo-v1-0084",
+      "id": "seo-v1-0087",
       "name": "Prepare 90m recheck requests",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -728,7 +728,7 @@
           },
           "conditions": [
             {
-              "id": "seo-v1-0085",
+              "id": "seo-v1-0088",
               "leftValue": "={{ $json.skipped !== true }}",
               "rightValue": "",
               "operator": {
@@ -742,7 +742,7 @@
         },
         "options": {}
       },
-      "id": "seo-v1-0086",
+      "id": "seo-v1-0089",
       "name": "Has recheck targets?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -755,7 +755,7 @@
       "parameters": {
         "jsCode": "const item = $input.first()?.json ?? {}; return [{ json: { status: item.blocked || item.selected === false ? \"blocked_or_skipped\" : \"completed\", detail: item } }];"
       },
-      "id": "seo-v1-0087",
+      "id": "seo-v1-0090",
       "name": "Report no recheck targets",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -787,7 +787,7 @@
           }
         }
       },
-      "id": "seo-v1-0088",
+      "id": "seo-v1-0091",
       "name": "Fetch public recheck pages",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -801,7 +801,7 @@
       "parameters": {
         "jsCode": "\nconst requests = $(\"Prepare 90m recheck requests\").all().map((item) => item.json);\nconst responses = $input.all().map((item) => item.json);\nreturn responses.map((response, index) => {\n  const req = requests[index] || {};\n  return { json: { url: req.url, kind: req.kind || \"html\", expected: req.expected || null, locale: req.locale || \"vi\", verification: req.verification || {}, statusCode: response.statusCode || response.status || 0, body: response.body || \"\" } };\n});\n"
       },
-      "id": "seo-v1-0089",
+      "id": "seo-v1-0092",
       "name": "Merge recheck responses",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -815,7 +815,7 @@
       "parameters": {
         "jsCode": "\nconst firstItem = $input.first().json || {};\nlet input;\nif (Array.isArray(firstItem.pages)) {\n  input = firstItem;\n} else {\n  const all = $input.all();\n  const meta = firstItem.verification || {};\n  const htmlPages = [];\n  let sitemap = { status: 0, urls: [] };\n  for (const item of all) {\n    const j = item.json || {};\n    const status = Number(j.statusCode || (j.response && j.response.status) || j.status || 0);\n    const body = typeof j.body === \"string\" ? j.body : \"\";\n    if (j.kind === \"sitemap\" || String(j.url || \"\").endsWith(\"sitemap.xml\")) {\n      const urls = [];\n      const re = /<loc>([^<]+)<[/]loc>/g;\n      let match;\n      while ((match = re.exec(body))) urls.push(match[1].trim());\n      sitemap = { status, urls };\n    } else {\n      const canonicalMatch = body.match(/<link[^>]+rel=\"canonical\"[^>]+href=\"([^\"]+)\"/i);\n      const h1Match = body.match(/<h1[^>]*>([^]*?)<[/]h1>/i);\n      const h1 = h1Match ? h1Match[1].replace(/<[^>]+>/g, \" \").replace(/\\s+/g, \" \").trim() : \"\";\n      const expected = j.expected || {};\n      const contentPresent = body.length > 800 && (!expected.title || body.includes(expected.title.split(\" \")[0]));\n      const noindex = /<meta[^>]+name=[\"']robots[\"'][^>]+content=[\"'][^\"']*noindex/i.test(body);\n      htmlPages.push({ url: j.url, status, html: { status, canonical: canonicalMatch ? canonicalMatch[1] : \"\", h1, contentPresent, noindex } });\n    }\n  }\n  input = {\n    pages: htmlPages,\n    sitemap,\n    expected: meta.expected || [],\n    publishedAt: meta.publishedAt,\n    checkedAt: meta.checkedAt,\n    profile: meta.profile,\n    forceFinal: meta.profile === \"recheck\",\n  };\n}\nconst publishedAt = new Date(input.publishedAt || input.published_at || 0);\nconst checkedAt = new Date(input.checkedAt || input.checked_at || Date.now());\nconst pages = Array.isArray(input.pages) ? input.pages : [];\nconst sitemap = input.sitemap || {};\nconst expected = Array.isArray(input.expected) ? input.expected : [];\nconst minutesSince = Number.isNaN(publishedAt.getTime()) ? null : (checkedAt.getTime() - publishedAt.getTime()) / 60000;\nconst inGrace = input.forceFinal !== true && minutesSince !== null && minutesSince >= 0 && minutesSince < 90;\nconst sitemapUrls = new Set((Array.isArray(sitemap.urls) ? sitemap.urls : []).map(String));\nconst sitemapFetchFailed = Number(sitemap.status || 0) < 200 || Number(sitemap.status || 0) >= 300;\nconst byUrl = {};\nfor (const page of pages) byUrl[page.url] = page;\nconst htmlFailures = [], sitemapMissing = [], noindexDetected = [], awaitingHtml = [], awaitingSitemap = [], propagation = [];\nfor (const item of expected) {\n  const page = byUrl[item.url] || null;\n  const html = (page && page.html) || page || {};\n  const status = Number(html.status || (page && page.status) || 0);\n  const htmlOk = status >= 200 && status < 300 && html.canonical === item.url && html.h1 === item.title && html.contentPresent === true;\n  const noindex = html.noindex === true || /noindex/i.test(String(html.metaRobots || \"\"));\n  if (noindex) noindexDetected.push(item.url);\n  if (!htmlOk) {\n    if (inGrace) awaitingHtml.push(item.url);\n    else htmlFailures.push({ url: item.url, reason: status >= 200 && status < 300 ? \"canonical_h1_or_content_mismatch\" : \"http_\" + status });\n  }\n  const inSitemap = sitemapUrls.has(item.url);\n  if (!inSitemap) {\n    if (sitemapFetchFailed) {\n      if (!inGrace) sitemapMissing.push({ url: item.url, reason: \"sitemap_fetch_failed\" });\n    } else if (inGrace) awaitingSitemap.push(item.url);\n    else sitemapMissing.push({ url: item.url, reason: \"sitemap_missing\" });\n  }\n}\nif (inGrace && (awaitingHtml.length || awaitingSitemap.length)) propagation.push(\"within_90_minute_grace\");\nconst htmlActionable = htmlFailures.length > 0;\nconst sitemapActionable = sitemapMissing.length > 0;\nconst actionable = htmlActionable || sitemapActionable || noindexDetected.length > 0;\nreturn [{ json: {\n  ok: !htmlActionable && !sitemapActionable && noindexDetected.length === 0 && awaitingHtml.length === 0 && awaitingSitemap.length === 0,\n  profile: input.profile || (inGrace && !input.forceFinal ? \"propagation_grace\" : \"final\"),\n  minutes_since_publish: minutesSince === null ? null : Math.round(minutesSince),\n  index: { status: \"unknown\", checked: false, reason: \"Không suy đoán trạng thái index từ HTML/sitemap; cần URL Inspection thủ công.\" },\n  html: { passed: htmlActionable === false && awaitingHtml.length === 0, failures: htmlFailures, awaiting: awaitingHtml },\n  sitemap: { fetched: !sitemapFetchFailed, missing: sitemapMissing, awaiting: awaitingSitemap },\n  robots: { noindex_detected: noindexDetected },\n  propagation,\n  actionable,\n  report: {\n    html: htmlActionable ? \"fail\" : (inGrace ? \"awaiting_propagation\" : \"pass\"),\n    sitemap: sitemapActionable ? \"missing\" : (inGrace ? \"awaiting_propagation\" : \"present\"),\n    index: \"unknown\",\n  },\n} }];\n"
       },
-      "id": "seo-v1-0090",
+      "id": "seo-v1-0093",
       "name": "Evaluate propagation recheck",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -829,7 +829,7 @@
       "parameters": {
         "jsCode": "const result = $input.first().json; return [{ json: { status: result.ok ? \"recheck_passed\" : (result.actionable ? \"actionable_alert\" : \"awaiting_propagation\"), report: result.report, index: result.index, html: result.html, sitemap: result.sitemap, robots: result.robots } }];"
       },
-      "id": "seo-v1-0091",
+      "id": "seo-v1-0094",
       "name": "Report recheck",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -851,7 +851,7 @@
         },
         "body": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"mcp-adapter-execute-ability\", arguments: { ability_name: \"epic-seo/get-state\", parameters: {} } } }) }}"
       },
-      "id": "seo-v1-0092",
+      "id": "seo-v1-0095",
       "name": "Schedule Daily 09:00 Review 28/56 days",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -898,7 +898,7 @@
           "name": "EPIC WordPress MCP + SEO Draft"
         }
       },
-      "id": "seo-v1-0093",
+      "id": "seo-v1-0096",
       "name": "Read state for reviews",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -912,7 +912,7 @@
       "parameters": {
         "jsCode": "\nfunction parseEnvelope(v) {\n  if (!v || typeof v !== \"object\") return { error: \"empty_mcp_response\" };\n  if (v.error) return { error: v.error.message || \"jsonrpc_error\" };\n  const text = v.result && v.result.content && v.result.content[0] && v.result.result && v.result.content[0].text || (v.result && v.result.content && v.result.content[0] && v.result.content[0].text);\n  if (typeof text !== \"string\") return { error: \"invalid_mcp_envelope\" };\n  const payload = JSON.parse(text);\n  if (v.result.isError) return { error: payload.code || \"ability_error\", payload };\n  return { payload };\n}\nconst parsed = parseEnvelope($input.first().json);\nconst now = $now && typeof $now.toJSDate === \"function\" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date());\nif (parsed.error) return [{ json: { blocked: true, code: parsed.error, state: null, now: now.toISOString() } }];\nreturn [{ json: { state: parsed.payload || {}, now: now.toISOString(), claim_idempotency_key: $json.claim_idempotency_key || \"\" } }];\n"
       },
-      "id": "seo-v1-0094",
+      "id": "seo-v1-0097",
       "name": "Parse review state",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -926,7 +926,7 @@
       "parameters": {
         "jsCode": "\nconst input = $input.first().json;\nreturn [{ json: { ...input, reviews: (input.state?.receipts || []).filter((r) => r.status === \"published\").map((r) => ({ candidateId: r.candidate_id, baseSlug: r.publication_key_hash?.slice(0, 12) || \"\", publishedAt: r.completed_at || r.updated_at, review_28_completed: false, review_56_completed: false })) } }];\n"
       },
-      "id": "seo-v1-0095",
+      "id": "seo-v1-0098",
       "name": "Prepare review inputs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -940,7 +940,7 @@
       "parameters": {
         "jsCode": "\nconst input = $input.first().json || {};\nconst now = new Date(input.now || Date.now());\nconst reviews = Array.isArray(input.reviews) ? input.reviews : [];\nconst vnDate = (d) => new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);\nconst today = vnDate(now);\nconst due = [];\nfor (const review of reviews) {\n  const published = new Date(review.publishedAt || review.published_at || 0);\n  if (Number.isNaN(published.getTime())) continue;\n  if (review.completed === true) continue;\n  for (const days of [28, 56]) {\n    const dueDate = new Date(published.getTime() + days * 86400000);\n    const dueKey = vnDate(dueDate);\n    const completedKey = days === 28 ? \"review_28_completed\" : \"review_56_completed\";\n    if (review[completedKey] === true || (review.reviews && review.reviews[days] && review.reviews[days].completed === true)) continue;\n    if (today >= dueKey) {\n      due.push({\n        candidate_id: review.candidateId || review.candidate_id || \"\",\n        base_slug: review.baseSlug || review.base_slug || \"\",\n        days,\n        due_date: dueKey,\n        overdue_days: Math.max(0, Math.round((new Date(today + \"T00:00:00Z\") - new Date(dueKey + \"T00:00:00Z\")) / 86400000)),\n      });\n    }\n  }\n}\nreturn [{ json: { checked_on: today, due, due_count: due.length, next_steps: due.map((d) => \"Đánh giá \" + d.days + \" ngày cho \" + d.base_slug) } }];\n"
       },
-      "id": "seo-v1-0096",
+      "id": "seo-v1-0099",
       "name": "Select 28/56-day reviews",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -954,7 +954,7 @@
       "parameters": {
         "jsCode": "const report = $input.first().json; return [{ json: { status: report.due_count ? \"review_due\" : \"no_review_due\", ...report } }];"
       },
-      "id": "seo-v1-0097",
+      "id": "seo-v1-0100",
       "name": "Report review windows",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -966,7 +966,7 @@
     }
   ],
   "connections": {
-    "Schedule Thu 09:00 Autopublish": {
+    "Schedule Daily 09:00 Autopublish": {
       "main": [
         [
           {
@@ -992,14 +992,14 @@
       "main": [
         [
           {
-            "node": "Select eligible Tuesday set",
+            "node": "Select eligible same-day manifest",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Select eligible Tuesday set": {
+    "Select eligible same-day manifest": {
       "main": [
         [
           {
@@ -1101,7 +1101,7 @@
         ]
       ]
     },
-    "Schedule Thu 09:15 Verify": {
+    "Schedule Daily 09:15 Verify": {
       "main": [
         [
           {
@@ -1196,7 +1196,7 @@
         ]
       ]
     },
-    "Schedule Thu 10:30 Recheck (+90m)": {
+    "Schedule Daily 10:30 Recheck (+90m)": {
       "main": [
         [
           {

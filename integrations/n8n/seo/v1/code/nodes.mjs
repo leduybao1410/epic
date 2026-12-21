@@ -219,14 +219,19 @@ if (dayDiff(prevEnd, curStart) !== 1) {
 }
 const controls = state.controls || {};
 if (controls.paused || controls.hold) return skip(controls.paused ? "pipeline_paused" : "pipeline_held", controls.reason || "Đường chạy đang bị chặn.");
-const sevenDaysAgo = new Date(now.getTime() - 7 * 86400000);
-const recentSets = (Array.isArray(state.candidates) ? state.candidates : []).filter((c) => {
-  if (!["drafted", "validated", "published", "brief_frozen"].includes(c.status)) return false;
-  const created = new Date(c.createdAt || c.created_at || c.updatedAt || c.updated_at || 0);
-  return !Number.isNaN(created.getTime()) && created >= sevenDaysAgo && created <= now;
+function vnDateOf(value) {
+  const d = new Date(value || 0);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+}
+const vnToday = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+const todaySets = (Array.isArray(state.candidates) ? state.candidates : []).filter((c) => {
+  if (!c || ["archived", "rejected"].includes(c.status)) return false;
+  const day = c.manifest_date || c.manifestDate || vnDateOf(c.created_at || c.createdAt || c.updated_at || c.updatedAt);
+  return day && day === vnToday;
 });
-if (recentSets.length >= 2) {
-  return skip("rolling_seven_day_limit", "Đã có 2 bộ bài trong cửa sổ 7 ngày cuộn; dừng tạo bộ mới.");
+if (todaySets.length > 0) {
+  return skip("daily_draft_limit", "Đã có bộ đề bài trong ngày hôm nay theo giờ Việt Nam; mỗi ngày chỉ tạo một bộ.");
 }
 if (!brief || typeof brief !== "object") return skip("missing_evidence", "Thiếu đề bài nguồn cho chủ đề được chọn.");
 const facts = Array.isArray(brief.facts) ? brief.facts : [];
@@ -234,8 +239,19 @@ if (!facts.length || facts.some((f) => !f || !f.id || !f.text || !/^https?:\/\//
   return skip("missing_evidence", "Đề bài cần ít nhất một dữ kiện đã xác minh kèm nguồn công khai.");
 }
 const assets = Array.isArray(brief.assets) ? brief.assets : [];
-if (assets.some((a) => !a || a.approved !== true || !a.url)) {
-  return skip("unapproved_asset", "Mọi ảnh trong đề bài phải được duyệt rõ ràng.");
+function validAsset(a) {
+  if (!a || a.approved !== true) return false;
+  const url = String(a.url || a.sourceImageUrl || "");
+  if (!url) return false;
+  if (url.startsWith("/assets/")) return !url.includes("..");
+  const rightsOk = ["partner", "owned", "cc-by"].includes(String(a.rights || ""));
+  const evidenceOk = typeof a.evidence === "string" && a.evidence.trim().length > 0;
+  const urlsOk = /^https:\/\//.test(String(a.sourcePageUrl || "")) && /^https:\/\//.test(String(a.sourceImageUrl || ""));
+  const ccOk = a.rights !== "cc-by" || (typeof a.author === "string" && a.author.trim().length > 0 && /^https:\/\//.test(String(a.licenseUrl || "")));
+  return rightsOk && evidenceOk && urlsOk && ccOk;
+}
+if (assets.length > 0 && assets.some((a) => !validAsset(a))) {
+  return skip("unapproved_asset", "Mọi ảnh trong đề bài phải được duyệt rõ ràng; ảnh ngoài cần quyền tải lại thương mại, bằng chứng, tác giả và giấy phép.");
 }
 const keyword = normalizeIntent(brief.keyword_primary || brief.keywordPrimary || "");
 if (!keyword) return skip("invalid_brief", "Thiếu từ khóa chính.");
@@ -297,6 +313,8 @@ return [{ json: {
   evidence: facts,
   brief,
   target,
+  manifest_date: vnToday,
+  manifest_generated_at: now.toISOString(),
   gsc_window: { current_start: current.start_date || current.startDate, current_end: current.end_date || current.endDate, previous_start: previous.start_date || previous.startDate, previous_end: previous.end_date || previous.endDate },
 } }];
 `;
@@ -340,6 +358,12 @@ for (const locale of LOCALES) {
   if (usedAssets.some((id) => !assetIds.has(id))) {
     errors.push({ code: "unapproved_asset", locale, message: "Bản nháp " + locale + " dùng ảnh chưa duyệt." });
   }
+  if (!usedAssets.length) {
+    errors.push({ code: "missing_approved_asset", locale, message: "Bản nháp " + locale + " cần chọn ít nhất một ảnh đã duyệt." });
+  }
+  if (/<(?:img|picture|source|svg|video|audio|figure|iframe)\b/i.test(content) || /!\[[^\]]*\]\([^)]*\)/.test(content) || /(?:https?:)?\/\/[^\s"'<>]+\.(?:png|jpe?g|gif|webp|svg)(?:[?#"'\s<>]|$)/i.test(content)) {
+    errors.push({ code: "arbitrary_media_markup", locale, message: "Bản nháp " + locale + " không được tự chèn ảnh/URL ảnh; chỉ render ảnh đã duyệt qua luồng provenance." });
+  }
   const evaluation = evaluations[locale];
   if (!evaluation || typeof evaluation !== "object") {
     errors.push({ code: "evaluation_missing", locale, message: "Chưa chấm chất lượng riêng cho " + locale });
@@ -366,6 +390,12 @@ const blockers = Array.isArray(state.blockers) ? state.blockers : [];
 function skip(code, message, extra) {
   return [{ json: { selected: false, skipped: true, code, message, ...(extra || {}) } }];
 }
+function vnDateOf(value) {
+  const d = new Date(value || 0);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+}
+const today = vnDateOf(now);
 if (controls.paused || controls.hold) return skip(controls.paused ? "pipeline_paused" : "pipeline_held", controls.reason || "Đường chạy đang bị chặn.");
 const credentials = state.credentials || {};
 if (credentials.publish_configured !== true) return skip("seo_publish_credential_unconfigured", "Chưa cấu hình khóa xuất bản.");
@@ -373,16 +403,20 @@ if (credentials.separate === false) return skip("seo_credentials_not_separate", 
 const receiptBlocker = blockers.find((b) => ["publication_receipt_needs_reconcile", "seo_publish_credential_unconfigured", "seo_credentials_not_separate"].includes(b.code));
 if (receiptBlocker) return skip(receiptBlocker.code, receiptBlocker.message || "Có phiếu xuất bản cần đối soát.");
 const LOCALES = ["vi", "en", "ru", "hi", "zh", "ko", "ja"];
-const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Ho_Chi_Minh", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false, year: "numeric", month: "2-digit", day: "2-digit" });
 const candidates = Array.isArray(state.candidates) ? state.candidates : [];
-const publishedIds = new Set((Array.isArray(state.receipts) ? state.receipts : []).filter((r) => r.status === "published").map((r) => r.candidate_id));
-const uncertain = (Array.isArray(state.receipts) ? state.receipts : []).filter((r) => ["pending", "partial", "uncertain"].includes(r.status));
+const receipts = Array.isArray(state.receipts) ? state.receipts : [];
+const publishedReceiptsToday = receipts.filter((r) => r && r.status === "published" && vnDateOf(r.completed_at || r.completedAt || r.updated_at || r.updatedAt || r.created_at || r.createdAt) === today);
+if (publishedReceiptsToday.length > 0) {
+  return skip("daily_publication_limit", "Đã có một bộ 7 bài được xuất bản trong ngày hôm nay theo giờ Việt Nam.", { publication_day: today, receipt: publishedReceiptsToday[0] });
+}
+const publishedIds = new Set(receipts.filter((r) => r && r.status === "published").map((r) => r.candidate_id));
+const uncertain = receipts.filter((r) => r && ["pending", "partial", "uncertain"].includes(r.status));
 if (uncertain.length) return skip("publication_receipt_needs_reconcile", "Có phiếu xuất bản đang chờ/không chắc chắn; cần đối soát trước.", { receipt: uncertain[0] });
 const eligible = [];
 const reasons = [];
 for (const candidate of candidates) {
-  if (candidate.status !== "validated") {
-    if (candidate.status === "held") reasons.push({ candidate_id: candidate.id, code: "candidate_held" });
+  if (!candidate || candidate.status !== "validated") {
+    if (candidate && candidate.status === "held") reasons.push({ candidate_id: candidate.id, code: "candidate_held" });
     continue;
   }
   if (!candidate.briefHash && !candidate.brief_hash) { reasons.push({ candidate_id: candidate.id, code: "missing_brief" }); continue; }
@@ -392,26 +426,23 @@ for (const candidate of candidates) {
   const unvalidated = locales.filter((l) => l.validated !== true || l.status === "changed_after_validation" || (l.contentHash && l.validated && l.validated !== true));
   if (unvalidated.length || locales.some((l) => l.status === "changed_after_validation")) { reasons.push({ candidate_id: candidate.id, code: "edits_after_validation" }); continue; }
   if (publishedIds.has(candidate.id)) { reasons.push({ candidate_id: candidate.id, code: "already_published" }); continue; }
-  const createdAt = new Date(candidate.createdAt || candidate.created_at || candidate.updated_at || 0);
-  if (Number.isNaN(createdAt.getTime())) { reasons.push({ candidate_id: candidate.id, code: "missing_created_at" }); continue; }
-  const ageHours = (now.getTime() - createdAt.getTime()) / 3600000;
-  if (ageHours < 0 || ageHours > 72) { reasons.push({ candidate_id: candidate.id, code: "outside_72h_window" }); continue; }
-  const parts = Object.fromEntries(fmt.formatToParts(createdAt).map((p) => [p.type, p.value]));
-  const hhmm = parts.hour + ":" + parts.minute;
-  if (parts.weekday !== "Tue" || hhmm < "09:00") { reasons.push({ candidate_id: candidate.id, code: "not_tuesday_0900_set" }); continue; }
-  eligible.push(candidate);
+  const manifestDate = candidate.manifest_date || candidate.manifestDate || vnDateOf(candidate.created_at || candidate.createdAt || candidate.updated_at || candidate.updatedAt);
+  if (!manifestDate || manifestDate !== today) { reasons.push({ candidate_id: candidate.id, code: "not_same_day_manifest" }); continue; }
+  eligible.push({ candidate, manifestDate });
 }
-if (!eligible.length) return skip("no_eligible_set", "Không có bộ 7 bản đã kiểm duyệt đủ điều kiện trong 72 giờ.", { reasons });
-if (eligible.length > 1) return skip("multiple_eligible_sets", "Có nhiều hơn một bộ đủ điều kiện; cần kiểm tra thủ công.", { candidate_ids: eligible.map((c) => c.id) });
-const chosen = eligible[0];
-const tuesday = Object.fromEntries(fmt.formatToParts(new Date(chosen.createdAt || chosen.created_at)).map((p) => [p.type, p.value]));
-const publicationKey = "seo-" + (chosen.baseSlug || chosen.base_slug) + "-" + tuesday.year + tuesday.month + tuesday.day;
+if (!eligible.length) return skip("no_eligible_set", "Không có bộ 7 bản đã kiểm duyệt cùng ngày theo giờ Việt Nam.", { reasons, manifest_date: today });
+if (eligible.length > 1) return skip("multiple_eligible_sets", "Có nhiều hơn một bộ đủ điều kiện trong ngày; cần kiểm tra thủ công.", { candidate_ids: eligible.map((e) => e.candidate.id) });
+const { candidate: chosen, manifestDate } = eligible[0];
+const baseSlug = chosen.baseSlug || chosen.base_slug;
+const publicationKey = "seo-" + baseSlug + "-" + manifestDate.replace(/-/g, "");
+const claimIdempotencyKey = "seo-claim-" + baseSlug + "-" + manifestDate;
 return [{ json: {
   selected: true,
+  manifest_date: manifestDate,
   candidate: chosen,
   publication_key: publicationKey,
   publish_parameters: {
-    idempotency_key: input.claim_idempotency_key || chosen.claim_idempotency_key || "",
+    idempotency_key: input.claim_idempotency_key || chosen.claim_idempotency_key || claimIdempotencyKey,
     publication_key: publicationKey,
     expected_brief_hash: chosen.briefHash || chosen.brief_hash || "",
   },
@@ -546,4 +577,112 @@ return [{ json: { checked_on: today, due, due_count: due.length, next_steps: due
 export const ASSEMBLE_MCP_CALL_CODE = String.raw`
 const input = $input.first().json || {};
 return [{ json: { rpc: { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "mcp-adapter-execute-ability", arguments: { ability_name: input.ability_name, parameters: input.parameters } } } } }];
+`;
+
+export const PARSE_MEDIA_IMPORT_CODE = String.raw`
+const raw = $input.first().json;
+function parseEnvelope(value) {
+  if (!value || typeof value !== "object") return { ok: false, error: "empty_mcp_response" };
+  if (value.error) return { ok: false, error: value.error.message || "jsonrpc_error" };
+  const content = value.result && value.result.content;
+  if (!Array.isArray(content) || !content[0] || typeof content[0].text !== "string") return { ok: false, error: "invalid_mcp_envelope" };
+  let payload;
+  try { payload = JSON.parse(content[0].text); } catch { return { ok: false, error: "invalid_ability_json" }; }
+  if (value.result.isError) return { ok: false, error: payload.code || "ability_error" };
+  return { ok: true, payload };
+}
+const parsed = parseEnvelope(raw);
+if (!parsed.ok) return [{ json: { ok: false, error: parsed.error, media: [] } }];
+const payload = parsed.payload || {};
+return [{ json: { ok: true, media: Array.isArray(payload.assets) ? payload.assets : [], processed: payload.processed || 0, manifest_date: payload.manifest_date || "" } }];
+`;
+
+export const RENDER_LOCALIZED_MEDIA_CODE = String.raw`
+const validated = $("Validate seven-locale drafts").first().json || {};
+const brief = ($("Select source-backed brief").first().json || {}).brief || {};
+const payload = $input.first().json || {};
+const imported = Array.isArray(payload.media) ? payload.media : [];
+if (validated.ok !== true || !Array.isArray(validated.drafts)) return [{ json: validated }];
+const briefAssets = Array.isArray(brief.assets) ? brief.assets : [];
+const importedById = {};
+for (const item of imported) if (item && item.id) importedById[item.id] = item;
+const assets = briefAssets.map((a) => {
+  const r = importedById[a.id] || {};
+  const local = String(a.url || "").startsWith("/assets/");
+  const status = r.status || (local ? "epic_asset" : "rejected");
+  return {
+    id: a.id,
+    asset_id: r.asset_id || a.id,
+    status,
+    attachment_id: r.attachment_id || null,
+    url: r.url || r.delivery_url || a.url || a.sourceImageUrl || "",
+    alt: r.alt || a.alt || a.id,
+    alt_i18n: r.alt_i18n && typeof r.alt_i18n === "object" ? r.alt_i18n : (a.alt_i18n || {}),
+    credit: r.credit || a.credit || (local ? "EPIC Coffee Roaster" : (a.organization || a.author || "")),
+    license_url: r.license_url || a.licenseUrl || "",
+    source_page_url: r.source_page_url || a.sourcePageUrl || "",
+    source_image_url: r.source_image_url || a.sourceImageUrl || a.url || "",
+    author: r.author || a.author || "",
+    organization: r.organization || a.organization || "",
+    rights: r.rights || a.rights || (local ? "owned" : ""),
+    changes: r.changes || a.changes || "",
+    sha256: r.sha256 || a.sha256 || "",
+  };
+});
+const epicFallback = assets.filter((a) => String(a.url || "").startsWith("/assets/"));
+const usableExternal = assets.filter((a) => ["imported", "deduped"].includes(a.status) && a.url && !String(a.url).startsWith("/assets/"));
+const globalFallback = [{
+  id: "asset-espresso-machine", asset_id: "asset-espresso-machine", status: "epic_asset", attachment_id: null,
+  url: "/assets/espresso-machine.jpg", credit: "EPIC Coffee Roaster", rights: "owned", license_url: "", source_page_url: "", changes: "",
+  alt: "Máy pha cà phê tại quầy EPIC Coffee Roaster",
+  alt_i18n: {
+    vi: "Máy pha cà phê tại quầy EPIC Coffee Roaster",
+    en: "Espresso machine at the EPIC Coffee Roaster counter",
+    ru: "Эспрессо-машина у стойки EPIC Coffee Roaster",
+    hi: "EPIC Coffee Roaster काउंटर पर एस्प्रेसो मशीन",
+    zh: "EPIC Coffee Roaster 吧台的意式咖啡机",
+    ko: "EPIC Coffee Roaster 카운터의 에스프레소 머신",
+    ja: "EPIC Coffee Roasterのカウンターにあるエスプレッソマシン",
+  },
+}];
+const chosen = usableExternal.length ? usableExternal : (epicFallback.length ? epicFallback : globalFallback);
+const labels = {
+  vi: { caption: "Ảnh", license: "Giấy phép", changes: "Thay đổi" },
+  en: { caption: "Photo", license: "License", changes: "Changes" },
+  ru: { caption: "Фото", license: "Лицензия", changes: "Изменения" },
+  hi: { caption: "फ़ोटो", license: "लाइसेंस", changes: "बदलाव" },
+  zh: { caption: "照片", license: "许可", changes: "改动" },
+  ko: { caption: "사진", license: "라이선스", changes: "변경 사항" },
+  ja: { caption: "写真", license: "ライセンス", changes: "変更" },
+};
+function esc(v) {
+  return String(v === undefined || v === null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function licenseLabel(url) {
+  const m = String(url || "").match(/creativecommons\.org\/licenses\/(by(?:-[a-z]+)*)\/(\d\.\d)/i);
+  return m ? "CC " + m[1].toUpperCase() + " " + m[2] : String(url || "");
+}
+function figureFor(asset, locale) {
+  const l = labels[locale] || labels.en;
+  const altText = (asset.alt_i18n && asset.alt_i18n[locale]) || asset.alt || asset.id;
+  const creditText = asset.credit || asset.organization || asset.author || "EPIC Coffee Roaster";
+  let sourceHtml = esc(creditText);
+  if (asset.source_page_url) sourceHtml = '<a href="' + esc(asset.source_page_url) + '" rel="noopener noreferrer">' + sourceHtml + '</a>';
+  let extra = "";
+  if (asset.license_url) extra += ' · <a href="' + esc(asset.license_url) + '" rel="license noopener noreferrer">' + esc(licenseLabel(asset.license_url)) + '</a>';
+  if (asset.changes && String(asset.changes).trim()) extra += ' · ' + esc(l.changes) + ': ' + esc(asset.changes);
+  return '<figure class="epic-seo-photo"><img src="' + esc(asset.url) + '" alt="' + esc(altText) + '" loading="lazy" /><figcaption>' + esc(l.caption) + ': ' + sourceHtml + extra + '</figcaption></figure>';
+}
+const figures = {};
+for (const locale of ["vi", "en", "ru", "hi", "zh", "ko", "ja"]) figures[locale] = chosen.map((a) => figureFor(a, locale)).join("");
+const drafts = validated.drafts.map((draft) => {
+  const figureHtml = figures[draft.locale] || "";
+  return { ...draft, content_html: figureHtml + String(draft.content_html || ""), assetIds: chosen.map((a) => a.id) };
+});
+const manifest = chosen.map((a) => ({
+  id: a.id, asset_id: a.asset_id, status: a.status, attachment_id: a.attachment_id, url: a.url,
+  credit: a.credit, rights: a.rights, source_page_url: a.source_page_url, source_image_url: a.source_image_url,
+  license_url: a.license_url, author: a.author, organization: a.organization, changes: a.changes, sha256: a.sha256, alt: a.alt,
+}));
+return [{ json: { ...validated, drafts, media_manifest: manifest } }];
 `;

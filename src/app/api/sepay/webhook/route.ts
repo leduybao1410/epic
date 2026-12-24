@@ -1,16 +1,31 @@
-import { invoiceMetadata } from "@/lib/retail-vat";
+import {
+  RETAIL_VAT_CUTOFF_AT,
+  invoiceMetadata,
+  pendingOrderVatRate,
+  resolveRetailVatRate,
+  vatFeeName,
+} from "@/lib/retail-vat";
 import { NextResponse } from "next/server";
 import { createOrder, WooCommerceApiError, WooCommerceConfigError } from "@/lib/woocommerce";
 import { verifyInboundWebhook } from "@/lib/sepay";
-import { claimPendingOrder, putCompletedOrder, type PendingOrder } from "@/lib/pendingOrders";
+import { claimPendingOrder, putCompletedOrder, putPendingOrder, type PendingOrder } from "@/lib/pendingOrders";
 import { formatVnd } from "@/lib/currency";
 import { campaignAttributionMetaData } from "@/lib/attribution";
 import { promotionMetaData } from "@/lib/promotion";
 import {
   COFFEE_MONTH_COUPON_CODE,
   COFFEE_MONTH_ENDS_AT,
-  parseSepayTransactionTime,
 } from "@/lib/coffee-month-campaign";
+
+/** SePay transaction_date is Vietnam-local unless it carries an explicit offset. */
+function parseSepayTransactionDateTime(value: string): number | null {
+  const input = value.trim();
+  const vietnamLocal = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/.test(input)
+    ? `${input.replace(" ", "T")}+07:00`
+    : input;
+  const timestamp = Date.parse(vietnamLocal);
+  return Number.isFinite(timestamp) ? timestamp : null;
+}
 
 /**
  * The ONLY place a WooCommerce order gets created for a SePay-paid checkout.
@@ -43,6 +58,42 @@ function failureResponse(reason: string, status = 400) {
   // treat this as a failure worth retrying/alerting on — the `error` field
   // is purely for our own logs/debugging.
   return NextResponse.json({ success: false, error: reason }, { status });
+}
+
+/**
+ * Persists a paid_needs_review handoff and, if storage is still unavailable
+ * after a short retry, releases the just-claimed pending record back to the
+ * store so SePay's retried IPN can claim it again instead of finding a
+ * consumed order id with no durable accounting record.
+ */
+async function persistPaidNeedsReview(
+  orderId: string,
+  pending: PendingOrder,
+  result: Parameters<typeof putCompletedOrder>[1],
+): Promise<boolean> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      await putCompletedOrder(orderId, result);
+      return true;
+    } catch (err) {
+      lastError = err;
+      console.error("[sepay webhook] paid-needs-review completion write failed", {
+        orderId,
+        attempt,
+      });
+    }
+  }
+  try {
+    await putPendingOrder(pending);
+  } catch (restoreErr) {
+    console.error("[sepay webhook] could not restore claimed pending order after storage failure", {
+      orderId,
+      error: restoreErr instanceof Error ? restoreErr.name : "unknown",
+      writeError: lastError instanceof Error ? lastError.name : "unknown",
+    });
+  }
+  return false;
 }
 
 export async function POST(request: Request) {
@@ -82,6 +133,12 @@ export async function POST(request: Request) {
 
   const transaction = (body.transaction ?? {}) as Record<string, unknown>;
   const referenceCode = String(transaction.transaction_id ?? order.id ?? "");
+  const transactionDateRaw = typeof transaction.transaction_date === "string"
+    ? transaction.transaction_date
+    : null;
+  const transactionDate = transactionDateRaw !== null
+    ? parseSepayTransactionDateTime(transactionDateRaw)
+    : null;
 
   // Atomically take ownership of this pending order. A duplicate delivery of
   // the *same* IPN (SePay retries on non-2xx/non-success-body, or
@@ -110,13 +167,64 @@ export async function POST(request: Request) {
     return failureResponse("AMOUNT_MISMATCH");
   }
 
+  // VAT cutoff reconciliation takes precedence over unrelated campaign
+  // coupon failures: if a legacy 8% payment crossed the VAT cutoff, it must be
+  // recorded as paid_needs_review rather than being classified only as a
+  // FREESHIP campaign failure. The `pending.amount` above is the frozen
+  // gateway amount; never reprice it here. An old 8% quote paid BEFORE the
+  // cutoff (even if its IPN arrived late) is fulfilled once at the old price.
+  // A payment that crossed the cutoff — or whose verified transaction_date is
+  // missing when the cutoff has passed — is NOT auto-repriced and does NOT
+  // create a duplicate/incorrect WooCommerce order: it is recorded durably for
+  // accounting/staff review via the paid_needs_review completed state.
+  const frozenVatRate = pendingOrderVatRate(pending);
+  if (frozenVatRate === 8) {
+    const paidBeforeCutoff = transactionDate !== null && transactionDate < RETAIL_VAT_CUTOFF_AT;
+    const crossedCutoff = transactionDate !== null && transactionDate >= RETAIL_VAT_CUTOFF_AT;
+    const missingDateAtOrAfterCutoff =
+      transactionDate === null && resolveRetailVatRate() >= 10;
+    if (crossedCutoff || missingDateAtOrAfterCutoff) {
+      const reasonCode = transactionDate === null
+        ? "vat_payment_time_unverifiable"
+        : "vat_payment_after_cutoff";
+      const reason = transactionDate === null
+        ? "SePay confirmed a legacy 8% VAT payment without transaction_date after the 2027 VAT cutoff; staff must reconcile the VAT before creating the order."
+        : "SePay captured a legacy 8% VAT payment at or after the 2027-01-01 Vietnam VAT cutoff; staff must reconcile the VAT before creating the order.";
+      console.error("[sepay webhook] legacy 8% VAT payment requires accounting review", {
+        orderId,
+        referenceCode,
+        transactionDate,
+        transactionDateRaw,
+        amount,
+        vatRate: frozenVatRate,
+      });
+      const persisted = await persistPaidNeedsReview(orderId, pending, {
+        status: "paid_needs_review",
+        reason,
+        reasonCode,
+        paymentRef: referenceCode,
+        transactionDate: transactionDateRaw,
+        amount,
+        vatRate: frozenVatRate,
+        vatBase: pending.vatBase,
+        needsAccountingReview: true,
+        createdAt: new Date().toISOString(),
+      });
+      if (!persisted) {
+        return failureResponse("COMPLETED_STORE_WRITE_FAILED", 503);
+      }
+      return successResponse();
+    }
+    if (!paidBeforeCutoff && transactionDate !== null) {
+      // Unreachable (crossedCutoff covers >= cutoff); kept explicit for clarity.
+      return failureResponse("VAT_PAYMENT_DATE_UNRESOLVED");
+    }
+  }
+
   const hasCoffeeMonthCoupon = pending.coupon?.codes.some(
     (code) => code.trim().toUpperCase() === COFFEE_MONTH_COUPON_CODE,
   );
   if (hasCoffeeMonthCoupon) {
-    const transactionDate = typeof transaction.transaction_date === "string"
-      ? parseSepayTransactionTime(transaction.transaction_date)
-      : null;
     if (transactionDate === null || transactionDate >= COFFEE_MONTH_ENDS_AT) {
       const reason = transactionDate === null
         ? "A payment with FREESHIP could not be confirmed against the campaign cutoff because SePay omitted transaction_date."
@@ -168,7 +276,7 @@ export async function POST(request: Request) {
       // (refund? charge more?) — same tradeoff already accepted for
       // subtotal/shippingFee.
       couponLines: pending.coupon?.couponLines,
-      feeLines: [...(pending.coupon?.feeLines ?? []), ...(pending.vatAmount !== undefined ? [{ name: "VAT (8%)", total: String(pending.vatAmount), tax_status: "none" as const }] : [])],
+      feeLines: [...(pending.coupon?.feeLines ?? []), ...(pending.vatAmount !== undefined ? [{ name: vatFeeName(pending.vatRate ?? frozenVatRate ?? 8), total: String(pending.vatAmount), tax_status: "none" as const }] : [])],
       internalNote:
         `Paid via SePay — orderId ${orderId}, reference ${referenceCode || "n/a"}, amount ${amount}.` +
         (pending.realShippingFee !== undefined && pending.realShippingFee !== pending.shippingFee
@@ -179,7 +287,13 @@ export async function POST(request: Request) {
           : ""),
       metaData: [
         ...invoiceMetadata(pending.invoice),
-        ...(pending.vatAmount !== undefined ? [{ key: "_epic_vat_rate", value: "8" }, { key: "_epic_vat_base", value: String(pending.vatBase ?? 0) }] : []),
+        ...(pending.vatAmount !== undefined
+          ? [
+              { key: "_epic_vat_rate", value: String(pending.vatRate ?? frozenVatRate ?? 8) },
+              { key: "_epic_vat_base", value: String(pending.vatBase ?? 0) },
+              { key: "_epic_vat_amount", value: String(pending.vatAmount) },
+            ]
+          : []),
         { key: "_sepay_order_id", value: orderId },
         { key: "_sepay_reference", value: referenceCode },
         ...(pending.shippingBreakdown
@@ -225,6 +339,8 @@ export async function POST(request: Request) {
     subtotal: pending.subtotal,
     shippingFee: pending.shippingFee,
     discountAmount: pending.coupon?.discountAmount,
+    vatRate: pending.vatRate ?? frozenVatRate ?? undefined,
+    vatBase: pending.vatBase,
     vatAmount: pending.vatAmount,
     total: pending.amount,
     confirmedAt,

@@ -121,10 +121,18 @@ vi.mock("@/lib/coffee-month-campaign", () => ({
 
 vi.mock("@/lib/sepay", () => ({
   verifyInboundWebhook: () => true,
+  generateSepayOrderId: () => "EPIC-SMOKE-NEW",
+  getCallbackBaseUrl: () => "https://example.test",
+  SepayConfigError: class extends Error {},
+  buildCheckoutForm: (input: { amount: number }) => ({ action: "https://example.test", fields: { amount: String(input.amount) } }),
 }));
 
 vi.mock("@/lib/pendingOrders", () => ({
   claimPendingOrder: async () => state.pending,
+  putPendingOrder: async (order: Record<string, unknown>) => { state.pending = order; },
+  PENDING_ORDER_TTL_SECONDS: 900,
+  PendingOrderStoreConfigError: class extends Error {},
+  PendingOrderStoreApiError: class extends Error {},
   putCompletedOrder: async () => undefined,
 }));
 
@@ -141,6 +149,7 @@ vi.mock("@/lib/google-customer-reviews.server", () => ({
 }));
 
 import { POST as checkoutPOST } from "@/app/api/checkout/route";
+import { POST as sepayCheckoutPOST } from "@/app/api/sepay/checkout/route";
 import { POST as webhookPOST } from "@/app/api/sepay/webhook/route";
 
 function jsonRequest(url: string, body: unknown): Request {
@@ -175,6 +184,18 @@ beforeEach(() => {
 });
 
 describe("COD checkout carries the shipping note as customer_note", () => {
+  it("charges VAT only on goods and records business invoice details", async () => {
+    const res = await checkoutPOST(jsonRequest("http://localhost/api/checkout", {
+      ...baseCheckoutBody, invoiceRequested: true,
+      invoiceDetails: { company: "Example", taxId: "0123456789", address: "HCMC", email: "account@example.com" },
+    }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ subtotal: 200000, shippingFee: 30000, vatAmount: 16000, total: 246000 });
+    expect(state.createOrderInputs[0].feeLines).toContainEqual({ name: "VAT (8%)", total: "16000", tax_status: "none" });
+    expect(state.createOrderInputs[0].metaData).toContainEqual({ key: "Mã số thuế", value: "0123456789" });
+    expect(state.createOrderInputs[0].customerNote).toBeUndefined();
+  });
+
   it("starts address, catalog, and session lookups concurrently", async () => {
     state.parallelGate = true;
     const pendingResponse = checkoutPOST(jsonRequest("http://localhost/api/checkout", baseCheckoutBody));
@@ -227,6 +248,27 @@ describe("COD checkout carries the shipping note as customer_note", () => {
     const input = state.createOrderInputs[0];
     expect(input.customerNote).toBeUndefined();
     expect(String(input.internalNote)).not.toContain("Delivery note:");
+  });
+});
+
+describe("checkout email", () => {
+  it.each([checkoutPOST, sepayCheckoutPOST])("rejects missing and invalid emails", async (post) => {
+    for (const email of ["", "invalid"]) {
+      const res = await post(jsonRequest("http://localhost/api/checkout", { ...baseCheckoutBody, customer: { ...baseCheckoutBody.customer, email } }));
+      expect(res.status).toBe(400);
+    }
+  });
+});
+
+describe("SePay VAT", () => {
+  it("freezes the VAT and invoice data with the gateway amount", async () => {
+    const res = await sepayCheckoutPOST(jsonRequest("http://localhost/api/sepay/checkout", {
+      ...baseCheckoutBody, invoiceRequested: true,
+      invoiceDetails: { company: "Example", taxId: "0123456789", address: "HCMC", email: "account@example.com" },
+    }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ vatAmount: 16000, total: 246000 });
+    expect(state.pending).toMatchObject({ amount: 246000, vatAmount: 16000, invoice: { taxId: "0123456789" } });
   });
 });
 

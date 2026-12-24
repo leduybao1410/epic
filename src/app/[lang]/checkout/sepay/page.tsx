@@ -12,11 +12,15 @@ import {
   loadOrderSnapshot,
   saveOrderReceipt,
 } from "@/lib/orderReceipt";
+import { clearCheckoutDraft } from "@/lib/checkoutDraft";
+import { RETAIL_VAT_CUTOFF_AT } from "@/lib/retail-vat";
 
 type StashedCheckout = {
   form: { action: string; fields: Record<string, string> };
   subtotal: number;
   shippingFee: number;
+  vatRate?: number;
+  vatBase?: number;
   vatAmount?: number;
   discountAmount?: number;
   couponCodes?: string[];
@@ -27,7 +31,15 @@ type StashedCheckout = {
 
 type StatusResponse =
   | { status: "pending" }
-  | { status: "expired" }
+  | { status: "expired"; reason?: string; vatRate?: number; requiresRefresh?: boolean }
+  | {
+      status: "paid_needs_review";
+      reason: string;
+      reasonCode?: "vat_payment_after_cutoff" | "vat_payment_time_unverifiable";
+      paymentRef?: string;
+      transactionDate?: string | null;
+      amount?: number;
+    }
   | {
       status: "failed";
       reason: string;
@@ -39,6 +51,9 @@ type StatusResponse =
     trackingCode: string | null;
     eta: string | null;
     total: number;
+    vatRate?: number;
+    vatBase?: number;
+    vatAmount?: number;
     warning?: string;
   };
 
@@ -68,10 +83,19 @@ function SepayCheckoutContent() {
   const [stashed, setStashed] = useState<StashedCheckout | null>(null);
   const [status, setStatus] = useState<StatusResponse>({ status: "pending" });
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const [staleForm, setStaleForm] = useState(false);
 
   /** POSTs the signed gateway form to SePay's hosted checkout page. */
   function submitToGateway() {
     if (!stashed || submittedRef.current) return;
+    // Never send a legacy 8% form after the cutoff. There is no server-side
+    // reissuance endpoint: the customer returns to normal checkout, where the
+    // cart and saved draft are intact and they must review a fresh 10% quote
+    // and submit through the normal validated checkout flow.
+    if ((stashed.vatRate ?? 8) < 10 && Date.now() >= RETAIL_VAT_CUTOFF_AT) {
+      setStaleForm(true);
+      return;
+    }
     submittedRef.current = true;
     const form = document.createElement("form");
     form.method = "POST";
@@ -99,6 +123,7 @@ function SepayCheckoutContent() {
         // page uses for its turnstile/fee state.
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setStashed(JSON.parse(raw));
+        setStatus({ status: "pending" });
       } catch {
         setStashed(null);
       }
@@ -161,7 +186,9 @@ function SepayCheckoutContent() {
         subtotal: stashed?.subtotal ?? 0,
         shippingFee: stashed?.shippingFee ?? 0,
         discountAmount: stashed?.discountAmount ?? 0,
-        vatAmount: stashed?.vatAmount,
+        vatRate: status.vatRate ?? stashed?.vatRate,
+        vatBase: status.vatBase ?? stashed?.vatBase,
+        vatAmount: status.vatAmount ?? stashed?.vatAmount,
         total: status.total ?? stashed?.total ?? 0,
         couponCodes: stashed?.couponCodes ?? [],
         paymentMethod: "sepay",
@@ -173,6 +200,7 @@ function SepayCheckoutContent() {
         warning: status.warning ? true : undefined,
       });
       clear();
+      clearCheckoutDraft();
       const p = new URLSearchParams({
         order: status.orderNumber,
         tracking: status.trackingCode ?? "",
@@ -191,6 +219,10 @@ function SepayCheckoutContent() {
   // the local timer here would flash a false "expired" for a payment that
   // actually succeeded).
   const expired = status.status === "expired";
+  const paidNeedsReview = status.status === "paid_needs_review";
+  const returnSucceeded = returnStatus === "success";
+  const vatQuoteExpired = status.status === "expired"
+    && (status.reason === "vat_rate_changed" || status.requiresRefresh);
   const campaignPaymentNeedsReview = status.status === "failed"
     && status.reasonCode?.startsWith("campaign_payment_");
 
@@ -213,38 +245,90 @@ function SepayCheckoutContent() {
         {t("checkout.sepay.title")}
       </h1>
 
-      {status.status === "failed" ? (
+      {paidNeedsReview ? (
         <div className="max-w-[420px] space-y-4">
-          <p className="text-[15px] text-orange-dark">
-            {campaignPaymentNeedsReview
-              ? t("checkout.sepay.manualReview")
-              : t("checkout.sepay.failed")}
-          </p>
+          <p className="text-[15px] text-orange-dark">{t("checkout.sepay.manualReview")}</p>
+          {status.paymentRef && (
+            <p className="font-mono text-[13px] text-ink">{status.paymentRef}</p>
+          )}
+          <Link
+            href={localizedPath("/contact")}
+            className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
+          >
+            {t("checkout.sepay.contactEpic")}
+          </Link>
+        </div>
+      ) : status.status === "failed" ? (
+        <div className="max-w-[420px] space-y-4">
           {campaignPaymentNeedsReview ? (
-            <Link
-              href={localizedPath("/contact")}
-              className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
-            >
-              {t("checkout.sepay.contactEpic")}
-            </Link>
+            <>
+              <p className="text-[15px] text-orange-dark">{t("checkout.sepay.manualReview")}</p>
+              <Link
+                href={localizedPath("/contact")}
+                className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
+              >
+                {t("checkout.sepay.contactEpic")}
+              </Link>
+            </>
+          ) : returnSucceeded ? (
+            <>
+              <p className="flex items-center justify-center gap-2 text-[15px] text-body-muted">
+                <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-orange" />
+                {t("checkout.sepay.confirming")}
+              </p>
+              <p className="text-[13px] text-body-muted">{t("checkout.sepay.confirmingNote")}</p>
+              <Link
+                href={localizedPath("/contact")}
+                className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
+              >
+                {t("checkout.sepay.contactEpic")}
+              </Link>
+            </>
           ) : (
-            <Link
-              href={localizedPath("/checkout")}
-              className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
-            >
-              {t("checkout.sepay.tryAgain")}
-            </Link>
+            <>
+              <p className="text-[15px] text-orange-dark">{t("checkout.sepay.failed")}</p>
+              <Link
+                href={localizedPath("/checkout")}
+                className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
+              >
+                {t("checkout.sepay.tryAgain")}
+              </Link>
+            </>
           )}
         </div>
       ) : expired ? (
         <div className="max-w-[420px] space-y-4">
-          <p className="text-[15px] text-orange-dark">{t("checkout.sepay.expired")}</p>
-          <Link
-            href={localizedPath("/checkout")}
-            className="inline-block rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90"
-          >
-            {t("checkout.sepay.tryAgain")}
-          </Link>
+          {returnSucceeded ? (
+            <>
+              <p className="flex items-center justify-center gap-2 text-[15px] text-body-muted">
+                <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-orange" />
+                {t("checkout.sepay.confirming")}
+              </p>
+              <p className="text-[13px] text-body-muted">{t("checkout.sepay.confirmingNote")}</p>
+              <Link
+                href={localizedPath("/contact")}
+                className="inline-block text-[13px] tracking-[0.08em] text-orange uppercase hover:text-ink"
+              >
+                {t("checkout.sepay.contactEpic")}
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="text-[15px] text-orange-dark">
+                {vatQuoteExpired
+                  ? t("checkout.sepay.vatExpired", "The VAT rate changed before payment. Return to checkout to review the updated 10% total and submit again.")
+                  : t("checkout.sepay.expired")}
+              </p>
+              <Link
+                href={localizedPath("/checkout")}
+                className="inline-block rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90"
+              >
+                {vatQuoteExpired
+                  ? t("checkout.sepay.reviewUpdatedTotal", "Review updated total at checkout")
+                  : t("checkout.sepay.tryAgain")}
+              </Link>
+            </>
+          )}
         </div>
       ) : returnStatus === "cancel" ? (
         <div className="max-w-[420px] space-y-4">
@@ -319,7 +403,8 @@ function SepayCheckoutContent() {
                 {stashed.shippingFee === 0 ? t("checkout.freeShipping") : formatVnd(stashed.shippingFee)}
               </span>
             </div>
-            {stashed.vatAmount !== undefined && <div className="flex justify-between"><span>VAT (8%)</span><span>{formatVnd(stashed.vatAmount)}</span></div>}
+            {stashed.vatBase !== undefined && <div className="flex justify-between"><span className="text-body-muted">{t("checkout.vatBase", "VAT base")}</span><span>{formatVnd(stashed.vatBase)}</span></div>}
+            {stashed.vatAmount !== undefined && <div className="flex justify-between"><span className="text-body-muted">VAT ({stashed.vatRate ?? 8}%)</span><span>{formatVnd(stashed.vatAmount)}</span></div>}
             {stashed.discountAmount ? (
               <div className="flex justify-between gap-4">
                 <span className="text-body-muted">{t("checkout.discount")}</span>
@@ -330,13 +415,25 @@ function SepayCheckoutContent() {
 
           <p className="text-[15px] text-body-muted">{t("checkout.sepay.payInstructions")}</p>
 
-          <button
-            type="button"
-            onClick={submitToGateway}
-            className="inline-block w-full cursor-pointer rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90"
-          >
-            {t("checkout.sepay.continueToPayment")}
-          </button>
+          {staleForm ? (
+            <div role="alert" className="space-y-3 rounded-xl border border-orange/50 bg-alt p-4 text-[13px] text-ink">
+              <p>{t("checkout.sepay.vatExpired", "The VAT rate changed before payment. Return to checkout to review the updated 10% total and submit again.")}</p>
+              <Link
+                href={localizedPath("/checkout")}
+                className="inline-block w-full rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90"
+              >
+                {t("checkout.sepay.reviewUpdatedTotal", "Review updated total at checkout")}
+              </Link>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={submitToGateway}
+              className="inline-block w-full cursor-pointer rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90"
+            >
+              {t("checkout.sepay.continueToPayment")}
+            </button>
+          )}
         </div>
       )}
     </div>

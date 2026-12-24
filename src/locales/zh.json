@@ -4,7 +4,7 @@
     "invoiceTitle": "增值税发票信息",
     "requiredEmailError": "请输入有效的邮箱地址。",
     "excludes": "价格不含增值税",
-    "cartNote": "8%增值税和运费将在结账时计算",
+    "cartNote": "增值税和运费将在结账时计算",
     "afterDiscount": "折扣后商品金额",
     "invoiceRequest": "我需要企业增值税发票",
     "company": "公司名称",

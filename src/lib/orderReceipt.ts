@@ -53,6 +53,8 @@ export type OrderReceipt = {
   eta: string | null;
   subtotal: number;
   shippingFee: number;
+  vatRate?: number;
+  vatBase?: number;
   vatAmount?: number;
   discountAmount: number;
   total: number;

@@ -4,7 +4,7 @@
     "invoiceTitle": "VAT इनवॉइस विवरण",
     "requiredEmailError": "मान्य ईमेल पता दर्ज करें।",
     "excludes": "कीमत में VAT शामिल नहीं है",
-    "cartNote": "8% VAT और शिपिंग की गणना चेकआउट पर होगी",
+    "cartNote": "VAT और शिपिंग की गणना चेकआउट पर होगी",
     "afterDiscount": "छूट के बाद वस्तुओं की राशि",
     "invoiceRequest": "मुझे व्यवसाय के लिए VAT इनवॉइस चाहिए",
     "company": "कंपनी का नाम",

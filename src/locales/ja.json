@@ -4,7 +4,7 @@
     "invoiceTitle": "VAT請求書情報",
     "requiredEmailError": "有効なメールアドレスを入力してください。",
     "excludes": "表示価格にVATは含まれていません",
-    "cartNote": "VAT 8%と送料は購入手続き時に計算されます",
+    "cartNote": "VATと送料は購入手続き時に計算されます",
     "afterDiscount": "割引後の商品代金",
     "invoiceRequest": "法人用VAT請求書を希望する",
     "company": "会社名",

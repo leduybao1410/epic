@@ -1,6 +1,6 @@
 "use client";
 
-import { calculateRetailVat, parseInvoiceDetails } from "@/lib/retail-vat";
+import { parseInvoiceDetails } from "@/lib/retail-vat";
 import { hasCoffeePreparationOptions } from "@/lib/product-preparation";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -33,12 +33,22 @@ import {
   clearCheckoutDraft,
   hasCheckoutDraftData,
   loadCheckoutDraft,
+  saveCheckoutDraft,
 } from "@/lib/checkoutDraft";
 
 type FeeState =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "ready"; subtotal: number; shippingFee: number; total: number }
+  | {
+      status: "ready";
+      subtotal: number;
+      shippingFee: number;
+      discountAmount: number;
+      vatRate: number;
+      vatBase: number;
+      vatAmount: number;
+      total: number;
+    }
   | { status: "error"; message: string };
 
 /**
@@ -162,6 +172,10 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const submitLockRef = useRef(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // Set when the server rejects a stale VAT quote with 409. The shipping quote
+  // is refreshed and the customer must explicitly confirm the new rate/total
+  // before submitting again; none of the form fields are cleared.
+  const [vatChange, setVatChange] = useState<{ rate: number } | null>(null);
   const [turnstileError, setTurnstileError] = useState(false);
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const errorSummaryRef = useRef<HTMLDivElement>(null);
@@ -276,6 +290,10 @@ export default function CheckoutPage() {
       // A free-shipping coupon waives the fee server-side; the preview only
       // matches the order when it knows which code is applied.
       couponCode: appliedCouponCode || undefined,
+      // Contact details allow the server to apply the same auto-apply coupon
+      // rules when building the authoritative VAT-inclusive total.
+      email: email.trim() || undefined,
+      phone: phone.trim() || undefined,
     };
 
     fetch("/api/shipping/fee", {
@@ -290,10 +308,17 @@ export default function CheckoutPage() {
           setFee({ status: "error", message: data?.error ?? t("checkout.errorAddress") });
           return;
         }
+        const discountAmount = data.discountAmount ?? 0;
+        const vatBase = data.vatBase ?? Math.max(0, data.subtotal - discountAmount);
+        const vatRate = Number(data.vatRate ?? 8);
         setFee({
           status: "ready",
           subtotal: data.subtotal,
           shippingFee: data.shippingFee,
+          discountAmount,
+          vatRate,
+          vatBase,
+          vatAmount: data.vatAmount ?? Math.round((vatBase * vatRate) / 100),
           total: data.total,
         });
       })
@@ -304,7 +329,7 @@ export default function CheckoutPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [newProvinceId, newProvinceName, newWardId, newWardName, debouncedStreet, cartKey, campaignRevision, appliedCouponCode, feeRetryKey, paymentMethod]);
+  }, [newProvinceId, newProvinceName, newWardId, newWardName, debouncedStreet, cartKey, campaignRevision, appliedCouponCode, feeRetryKey, paymentMethod, coupon.status, coupon.status === "ready" ? coupon.discountAmount : 0, coupon.status === "ready" ? coupon.items.map((i) => i.code).sort().join(",") : ""]);
 
   // Coupon quoting itself (fetch, debounce, auto-apply/typed-code state)
   // lives in CartContext, shared with the cart sidebar. This page only
@@ -384,6 +409,10 @@ export default function CheckoutPage() {
       focusErrorSummary();
       return;
     }
+    if (vatChange) {
+      document.getElementById("checkout-vat-change")?.focus();
+      return;
+    }
     if (!turnstileToken) {
       trackCheckoutError("turnstile", "verification", locale);
       focusErrorSummary();
@@ -426,6 +455,9 @@ export default function CheckoutPage() {
           locale,
           shippingNote: shippingNote.trim() || undefined,
           invoiceRequested, invoiceDetails: invoiceRequested ? invoiceDetails : undefined,
+          // Authoritative rate from the shipping quote; the route re-resolves
+          // the rate and answers 409 if the cutoff passed meanwhile.
+          vatRate: fee.vatRate,
         }),
       });
       const data = await res.json();
@@ -434,6 +466,17 @@ export default function CheckoutPage() {
         // fresh challenge on their next attempt.
         setCaptchaKey((k) => k + 1);
         clearCheckoutTiming();
+        if (res.status === 409 && data?.code === "VAT_RATE_CHANGED") {
+          // Keep every form field intact, refresh the authoritative shipping
+          // quote, and require an explicit confirmation of the new total.
+          setVatChange({ rate: Number(data.vatRate) || 10 });
+          setFeeRetryKey((k) => k + 1);
+          setSubmitError(null);
+          trackCheckoutError("server_rejected", "payment", locale);
+          submitLockRef.current = false;
+          setSubmitting(false);
+          return;
+        }
         setSubmitError(data?.error ?? t("checkout.errorGeneric"));
         trackCheckoutError("server_rejected", "payment", locale);
         submitLockRef.current = false;
@@ -442,10 +485,17 @@ export default function CheckoutPage() {
       }
 
       // Details were accepted (order placed, or the SePay payment is starting)
-      // — there is nothing left to keep, and the guard must let this
-      // programmatic navigation through.
+      // — the guard must let this programmatic navigation through. COD has
+      // placed the order now so its draft is cleared; SePay keeps the draft
+      // (and the cart) until payment is confirmed so a customer returned to
+      // normal checkout by an expired VAT quote can review fresh totals
+      // without re-entering their details.
       leaveAllowedRef.current = true;
-      clearCheckoutDraft();
+      if (paymentMethod === "sepay") {
+        saveCheckoutDraft({ ...draftData, savedAt: Date.now() });
+      } else {
+        clearCheckoutDraft();
+      }
 
       if (paymentMethod === "sepay") {
         // Nothing has been placed yet — the cart isn't cleared and no order
@@ -461,6 +511,8 @@ export default function CheckoutPage() {
             subtotal: data.subtotal,
             shippingFee: data.shippingFee,
             discountAmount: data.discountAmount,
+            vatRate: data.vatRate,
+            vatBase: data.vatBase,
             vatAmount: data.vatAmount,
             couponCodes: data.couponCodes,
             total: data.total,
@@ -496,6 +548,8 @@ export default function CheckoutPage() {
         subtotal: data.subtotal,
         shippingFee: data.shippingFee,
         discountAmount: data.discountAmount ?? 0,
+        vatRate: data.vatRate,
+        vatBase: data.vatBase,
         vatAmount: data.vatAmount,
         total: data.total ?? 0,
         couponCodes: data.couponCodes ?? [],
@@ -897,16 +951,15 @@ export default function CheckoutPage() {
                     label={t("checkout.shippingFee")}
                     value={fee.shippingFee === 0 ? t("checkout.freeShipping") : formatVnd(fee.shippingFee)}
                   />
-                  {coupon.status === "ready" && coupon.discountAmount > 0 && (
-                    <Row label={t("checkout.discount")} value={`−${formatVnd(coupon.discountAmount)}`} />
+                  {fee.discountAmount > 0 && (
+                    <Row label={t("checkout.discount")} value={`−${formatVnd(fee.discountAmount)}`} />
                   )}
-                  <Row label="VAT (8%)" value={formatVnd(calculateRetailVat(fee.subtotal, coupon.status === "ready" ? coupon.discountAmount : 0, fee.shippingFee).vatAmount)} />
+                  <Row label={t("checkout.vatBase", "VAT base")} value={formatVnd(fee.vatBase)} />
+                  <Row label={`VAT (${fee.vatRate}%)`} value={formatVnd(fee.vatAmount)} />
                   <div className="flex justify-between border-t border-border pt-2 text-[18px]">
                     <span>{t("checkout.total")}</span>
                     <span>
-                      {formatVnd(
-                        calculateRetailVat(fee.subtotal, coupon.status === "ready" ? coupon.discountAmount : 0, fee.shippingFee).total,
-                      )}
+                      {formatVnd(fee.total)}
                     </span>
                   </div>
                 </>
@@ -956,6 +1009,28 @@ export default function CheckoutPage() {
               {paymentMethod === "sepay" ? t("checkout.sepayNotice") : t("checkout.codNotice")}
             </p>
 
+            {vatChange && (
+              <div
+                id="checkout-vat-change"
+                role="alert"
+                tabIndex={-1}
+                className="mt-4 space-y-2 rounded-lg border border-orange/50 bg-alt p-3 text-[13px] text-ink"
+              >
+                <p>
+                  {t("checkout.vatRateChanged", "The VAT rate changed while you were checking out. Review the updated total and confirm to continue.")}{" "}
+                  <span className="font-mono">VAT {vatChange.rate}%</span>
+                </p>
+                <button
+                  type="button"
+                  disabled={fee.status !== "ready" || fee.vatRate !== vatChange.rate}
+                  onClick={() => setVatChange(null)}
+                  className="min-h-11 rounded-full border border-border-strong px-4 text-[12px] tracking-[0.05em] uppercase disabled:opacity-40"
+                >
+                  {t("checkout.vatConfirm", "Confirm updated total")}
+                </button>
+              </div>
+            )}
+
             {submitError && (
               <p role="alert" className="mt-4 text-[13px] text-orange-dark">{submitError}</p>
             )}
@@ -972,7 +1047,7 @@ export default function CheckoutPage() {
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !!vatChange}
               aria-busy={submitting}
               className="mt-4 w-full cursor-pointer rounded-full border-[1.5px] border-ink bg-ink px-[26px] py-[13px] text-center text-[13px] tracking-[0.08em] text-kraft uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCompletedOrder, peekPendingOrder } from "@/lib/pendingOrders";
 import { estimateGoogleCustomerReviewsDeliveryDate, isGoogleCustomerReviewsEmail } from "@/lib/google-customer-reviews";
+import { isRetailVatRateExpired, pendingOrderVatRate, resolveRetailVatRate } from "@/lib/retail-vat";
 import {
   clearGoogleCustomerReviewsCookies,
   readSepayGoogleCustomerReviewsContext,
@@ -51,6 +52,21 @@ export async function GET(request: NextRequest) {
 
   const pending = await peekPendingOrder(orderId);
   if (pending) {
+    const frozenRate = pendingOrderVatRate(pending);
+    // Unpaid 8% quotes end at the VAT cutoff even though the pending record
+    // itself is retained for 48h so a payment made before the cutoff can still
+    // be reconciled by its late IPN.
+    if (frozenRate !== null && isRetailVatRateExpired(frozenRate)) {
+      return NextResponse.json(
+        {
+          status: "expired",
+          reason: "vat_rate_changed",
+          vatRate: resolveRetailVatRate(),
+          requiresRefresh: true,
+        },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    }
     return NextResponse.json({ status: "pending" }, { headers: { "Cache-Control": "no-store" } });
   }
 

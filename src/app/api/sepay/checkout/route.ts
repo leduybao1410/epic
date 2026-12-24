@@ -1,5 +1,5 @@
 import { recordStorefrontVisit, withWordPressFlow } from "@/lib/wordpress-traffic";
-import { calculateRetailVat, parseInvoiceDetails } from "@/lib/retail-vat";
+import { parseInvoiceDetails, resolveRetailVat } from "@/lib/retail-vat";
 import { hasCoffeePreparationOptions } from "@/lib/product-preparation";
 import { NextResponse } from "next/server";
 import { calculateFee, VtpApiError, VtpConfigError } from "@/lib/viettelpost";
@@ -69,10 +69,21 @@ type SepayCheckoutRequestBody = {
   shippingNote?: string;
   invoiceRequested?: boolean;
   invoiceDetails?: unknown;
+  /** VAT rate the customer quoted/confirmed in checkout; re-checked server-side. */
+  vatRate?: number | string;
+  expectedVatRate?: number | string;
+  quotedVatRate?: number | string;
 };
 
 function isNonEmptyString(v: unknown): v is string {
   return typeof v === "string" && v.trim().length > 0;
+}
+
+function requestedVatRate(body: SepayCheckoutRequestBody): number | undefined {
+  const raw = body?.expectedVatRate ?? body?.quotedVatRate ?? body?.vatRate;
+  if (raw === undefined || raw === null || raw === "") return undefined;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : undefined;
 }
 
 export async function POST(request: Request) {
@@ -239,7 +250,31 @@ async function handlePost(request: Request) {
   const shippingFee = freeShipping ? 0 : (realShippingFee as number);
   const discountAmount = couponResult.discountAmount;
 
-  const { vatBase, vatAmount, total } = calculateRetailVat(subtotal, discountAmount, shippingFee);
+  const { vatRate, vatBase, vatAmount, total } = resolveRetailVat(subtotal, discountAmount, shippingFee);
+
+  // Same stale-quote guard as COD: if the VAT cutoff passed while the form was
+  // open, no signed gateway form / pending record is minted at the old rate.
+  const quotedRate = requestedVatRate(body);
+  if (quotedRate !== undefined && quotedRate !== vatRate) {
+    return NextResponse.json(
+      {
+        error: "The VAT rate for this order has changed. Please review the updated total and confirm again.",
+        code: "VAT_RATE_CHANGED",
+        stale: true,
+        quotedVatRate: quotedRate,
+        currentVatRate: vatRate,
+        vatRate,
+        vatBase,
+        vatAmount,
+        subtotal,
+        shippingFee,
+        discountAmount,
+        total,
+      },
+      { status: 409 },
+    );
+  }
+
   const orderId = generateSepayOrderId();
 
   // Optional customer delivery note — sanitized at checkout time and frozen
@@ -291,7 +326,8 @@ async function handlePost(request: Request) {
     await putPendingOrder({
       orderId,
       amount: total,
-      vatBase, vatAmount, invoice,
+      vatRate, vatBase, vatAmount, invoice,
+      locale,
       subtotal,
       shippingFee,
       realShippingFee,
@@ -385,7 +421,7 @@ async function handlePost(request: Request) {
     subtotal,
     shippingFee,
     discountAmount,
-    vatBase, vatAmount, vatRate: 8,
+    vatBase, vatAmount, vatRate,
     couponCodes: couponResult.items.map((i) => i.code),
     total,
     expiresInSeconds: PENDING_ORDER_TTL_SECONDS,

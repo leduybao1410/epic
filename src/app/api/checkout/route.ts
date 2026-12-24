@@ -1,5 +1,5 @@
 import { recordStorefrontVisit, withWordPressFlow } from "@/lib/wordpress-traffic";
-import { calculateRetailVat, parseInvoiceDetails, invoiceMetadata } from "@/lib/retail-vat";
+import { parseInvoiceDetails, invoiceMetadata, resolveRetailVat, vatFeeName } from "@/lib/retail-vat";
 import { hasCoffeePreparationOptions } from "@/lib/product-preparation";
 import { after, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
@@ -81,10 +81,21 @@ type CheckoutRequestBody = {
   shippingNote?: string;
   invoiceRequested?: boolean;
   invoiceDetails?: unknown;
+  /** VAT rate the customer quoted/confirmed in checkout; re-checked server-side. */
+  vatRate?: number | string;
+  expectedVatRate?: number | string;
+  quotedVatRate?: number | string;
 };
 
 function isNonEmptyString(v: unknown): v is string {
   return typeof v === "string" && v.trim().length > 0;
+}
+
+function requestedVatRate(body: CheckoutRequestBody): number | undefined {
+  const raw = body?.expectedVatRate ?? body?.quotedVatRate ?? body?.vatRate;
+  if (raw === undefined || raw === null || raw === "") return undefined;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : undefined;
 }
 
 export async function POST(request: Request) {
@@ -305,7 +316,32 @@ async function handleCheckout(request: Request, requestId: string) {
   // recorded in the order note below so it isn't lost.
   const shippingFee = freeShipping ? 0 : (realShippingFee as number);
 
-  const { vatBase, vatAmount, total } = calculateRetailVat(subtotal, discountAmount, shippingFee);
+  const { vatRate, vatBase, vatAmount, total } = resolveRetailVat(subtotal, discountAmount, shippingFee);
+
+  // The customer's checkout form carries the rate from the authoritative
+  // shipping quote. If the 2027 cutoff passed while they were filling it in,
+  // refuse to silently charge a different amount: 409 lets the client refresh
+  // the quote and explicitly re-confirm while keeping their form intact.
+  const quotedRate = requestedVatRate(body);
+  if (quotedRate !== undefined && quotedRate !== vatRate) {
+    return NextResponse.json(
+      {
+        error: "The VAT rate for this order has changed. Please review the updated total and confirm again.",
+        code: "VAT_RATE_CHANGED",
+        stale: true,
+        quotedVatRate: quotedRate,
+        currentVatRate: vatRate,
+        vatRate,
+        vatBase,
+        vatAmount,
+        subtotal,
+        shippingFee,
+        discountAmount,
+        total,
+      },
+      { status: 409 },
+    );
+  }
 
   if (campaignCouponApplied && !isCoffeeMonthCampaignActive()) {
     return NextResponse.json(
@@ -381,7 +417,7 @@ async function handleCheckout(request: Request, requestId: string) {
         country: "VN",
       },
       couponLines: couponLinesFromQuote(couponResult),
-      feeLines: [...feeLinesFromQuote(couponResult), { name: "VAT (8%)", total: String(vatAmount), tax_status: "none" }],
+      feeLines: [...feeLinesFromQuote(couponResult), { name: vatFeeName(vatRate), total: String(vatAmount), tax_status: "none" }],
       // Customer's optional delivery note → WooCommerce's native customer_note.
       customerNote: customerNote || undefined,
       // Persist the storefront locale so the customer's order emails render in
@@ -390,7 +426,8 @@ async function handleCheckout(request: Request, requestId: string) {
       metaData: [
         ...invoiceMetadata(invoice),
         { key: "_epic_vat_base", value: String(vatBase) },
-        { key: "_epic_vat_rate", value: "8" },
+        { key: "_epic_vat_rate", value: String(vatRate) },
+        { key: "_epic_vat_amount", value: String(vatAmount) },
         { key: "_epic_locale", value: locale },
         { key: "_epic_checkout_internal_note", value: internalNote },
         ...(shippingBreakdown
@@ -442,7 +479,7 @@ async function handleCheckout(request: Request, requestId: string) {
     subtotal,
     shippingFee,
     discountAmount,
-    vatBase, vatAmount, vatRate: 8,
+    vatBase, vatAmount, vatRate,
     couponCodes: couponResult.items.map((i) => i.code),
     total,
   });

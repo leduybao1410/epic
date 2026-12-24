@@ -161,9 +161,13 @@ export type PendingOrderCoupon = {
 export type PendingOrder = {
   orderId: string;
   amount: number;
+  /** Actual VAT rate frozen with the quote (8% before the 2027 cutoff, 10% from then). Legacy records without this field are treated as 8% when vat fields exist. */
+  vatRate?: number;
   vatBase?: number;
   vatAmount?: number;
   invoice?: import("@/lib/retail-vat").InvoiceDetails;
+  /** Storefront locale frozen with the quote for SePay return URLs/records. */
+  locale?: string;
   subtotal: number;
   shippingFee: number;
   /**
@@ -250,6 +254,8 @@ export type CompletedOrder =
       subtotal: number;
       shippingFee: number;
       discountAmount?: number;
+      vatRate?: number;
+      vatBase?: number;
       vatAmount?: number;
       total: number;
       /** Server order creation time used for a stable Google review ETA. */
@@ -260,6 +266,28 @@ export type CompletedOrder =
       status: "failed";
       reason: string;
       reasonCode?: "campaign_payment_after_cutoff" | "campaign_payment_time_unverifiable";
+    }
+  | {
+      /**
+       * SePay captured money at an old 8% gateway quote across the VAT
+       * cutoff (or without a verifiable transaction date). No WooCommerce
+       * order is created and nothing is repriced automatically: this is
+       * recorded durably for accounting/staff review, and the public status
+       * page must show this state instead of inviting a second payment.
+       */
+      status: "paid_needs_review";
+      reason: string;
+      reasonCode:
+        | "vat_payment_after_cutoff"
+        | "vat_payment_time_unverifiable";
+      paymentRef: string;
+      transactionDate: string | null;
+      amount: number;
+      vatRate?: number;
+      vatBase?: number;
+      /** Durable bell for accounting (the payment-store backend persists this). */
+      needsAccountingReview?: boolean;
+      createdAt?: string;
     };
 
 export async function putCompletedOrder(orderId: string, result: CompletedOrder): Promise<void> {

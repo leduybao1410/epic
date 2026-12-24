@@ -18,6 +18,7 @@ import {
 import { COFFEE_MONTH_COUPON_CODE, isCoffeeMonthCampaignActive } from "@/lib/coffee-month-campaign";
 import { CouponQuoteApiError, CouponQuoteConfigError, quoteCoupon } from "@/lib/coupon";
 import { ProductsUnavailableError } from "@/lib/products";
+import { resolveRetailVat } from "@/lib/retail-vat";
 
 type FeeRequestBody = {
   /** Post-merger (2-tier) structure — the government's province/ward codes + names. */
@@ -40,6 +41,9 @@ type FeeRequestBody = {
    * previewed total matches what /api/checkout actually charges.
    */
   couponCode?: string;
+  /** Optional contact details let server-side coupon auto-apply match the final checkout quote. */
+  email?: string;
+  phone?: string;
 };
 
 export async function POST(request: Request) {
@@ -65,18 +69,39 @@ async function handlePost(request: Request) {
     const weightGrams = cartWeightGrams(lines);
     const standardFreeShipping = isBulkFreeShippingEligible(weightGrams);
     let couponFreeShipping = false;
+    let discountAmount = 0;
     const campaignActive = isCoffeeMonthCampaignActive();
-    if (campaignActive || body.couponCode) {
-      const coupon = await quoteCoupon({
-        code: body.couponCode,
-        items: lines.map((line) => ({
-          product_id: line.bean.id,
-          variation_id: line.variationId,
-          quantity: line.quantity,
-          unit_price: line.unitPrice,
-        })),
-      });
+    const shouldQuoteCoupon = campaignActive || !!body.couponCode || !!body.email || !!body.phone;
+    if (shouldQuoteCoupon) {
+      let coupon: Awaited<ReturnType<typeof quoteCoupon>>;
+      try {
+        coupon = await quoteCoupon({
+          code: body.couponCode,
+          email: body.email,
+          phone: body.phone,
+          items: lines.map((line) => ({
+            product_id: line.bean.id,
+            variation_id: line.variationId,
+            quantity: line.quantity,
+            unit_price: line.unitPrice,
+          })),
+        });
+      } catch (err) {
+        if (!body.couponCode && !campaignActive && (err instanceof CouponQuoteConfigError || err instanceof CouponQuoteApiError)) {
+          console.error("[shipping fee] coupon quote failed with no code typed — proceeding without a discount", err);
+          coupon = { valid: true, message: null, items: [], discountAmount: 0, freeShipping: false };
+        } else {
+          throw err;
+        }
+      }
+      if (body.couponCode && !coupon.valid) {
+        return NextResponse.json(
+          { error: coupon.message ?? "This coupon code is not valid." },
+          { status: 400 },
+        );
+      }
       couponFreeShipping = coupon.valid && coupon.freeShipping;
+      discountAmount = coupon.valid ? coupon.discountAmount : 0;
       // The campaign guard stays the same as /api/checkout: while the Coffee
       // Month offer runs, a quote that didn't land the FREESHIP coupon is a
       // failure, not a fee the customer should pay.
@@ -120,11 +145,24 @@ async function handlePost(request: Request) {
       shippingBreakdown = fee.breakdown;
     }
 
+    // The quote is the single authoritative source for the VAT rate/base/amount
+    // the checkout preview and final checkout must agree on. The final checkout
+    // routes still re-resolve the rate and return 409 if the cutoff passed.
+    const { vatRate, vatBase, vatAmount, total } = resolveRetailVat(
+      subtotal,
+      discountAmount,
+      shippingFee,
+    );
+
     return NextResponse.json({
       subtotal,
+      discountAmount,
       shippingFee,
       shippingBreakdown,
-      total: subtotal + shippingFee,
+      vatRate,
+      vatBase,
+      vatAmount,
+      total,
     });
   } catch (err) {
     if (err instanceof InvalidAddressError) {

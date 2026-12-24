@@ -125,7 +125,14 @@ describe("POST /api/shipping/fee — free-shipping coupons", () => {
     expect(response.status).toBe(200);
     expect(state.quoteCalls).toEqual([{ code: "freeshipforju" }]);
     expect(state.feeCalls).toBe(0);
-    expect(data).toMatchObject({ subtotal: 320000, shippingFee: 0, total: 320000 });
+    expect(data).toMatchObject({
+      subtotal: 320000,
+      shippingFee: 0,
+      vatRate: 8,
+      vatBase: 320000,
+      vatAmount: 25600,
+      total: 345600,
+    });
   });
 
   it("quotes the real fee when no code is typed", async () => {
@@ -135,7 +142,14 @@ describe("POST /api/shipping/fee — free-shipping coupons", () => {
     expect(response.status).toBe(200);
     expect(state.quoteCalls).toEqual([]);
     expect(state.feeCalls).toBe(1);
-    expect(data).toMatchObject({ subtotal: 320000, shippingFee: 18480, total: 338480 });
+    expect(data).toMatchObject({
+      subtotal: 320000,
+      shippingFee: 18480,
+      vatRate: 8,
+      vatBase: 320000,
+      vatAmount: 25600,
+      total: 364080,
+    });
   });
 
   it("ignores a typed coupon that does not grant free shipping", async () => {
@@ -152,7 +166,14 @@ describe("POST /api/shipping/fee — free-shipping coupons", () => {
 
     expect(response.status).toBe(200);
     expect(state.feeCalls).toBe(1);
-    expect(data).toMatchObject({ subtotal: 320000, shippingFee: 18480, total: 338480 });
+    expect(data).toMatchObject({
+      subtotal: 320000,
+      shippingFee: 18480,
+      vatRate: 8,
+      vatBase: 288000,
+      vatAmount: 23040,
+      total: 329520,
+    });
   });
 
   it("still fails while the campaign is active and FREESHIP did not apply", async () => {

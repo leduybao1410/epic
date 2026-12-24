@@ -129,6 +129,9 @@ export type OrderDetail = OrderSummary & {
   line_items: OrderLineItem[];
   subtotal: number;
   shipping_total: number;
+  vat_rate?: number | null;
+  vat_base?: number | null;
+  vat_amount?: number | null;
   discount_total: number;
   shipping_method_title: string;
   customer_note: string;

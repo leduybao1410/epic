@@ -4,7 +4,7 @@
     "invoiceTitle": "VAT 세금계산서 정보",
     "requiredEmailError": "올바른 이메일 주소를 입력하세요.",
     "excludes": "가격에 VAT가 포함되어 있지 않습니다",
-    "cartNote": "VAT 8%와 배송비는 결제 시 계산됩니다",
+    "cartNote": "VAT와 배송비는 결제 시 계산됩니다",
     "afterDiscount": "할인 후 상품 금액",
     "invoiceRequest": "사업자 VAT 세금계산서를 요청합니다",
     "company": "회사명",

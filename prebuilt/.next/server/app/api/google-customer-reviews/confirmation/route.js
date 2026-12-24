@@ -1,0 +1,11 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/google-customer-reviews/confirmation/route.js")
+R.c("server/chunks/[root-of-the-server]__1hlmfsylzmy93._.js")
+R.c("server/chunks/_0y_5z3nhyr0wy._.js")
+R.c("server/chunks/src_lib_google-customer-reviews_server_ts_0szlnda6xeo-t._.js")
+R.c("server/chunks/node_modules_next_1zdbrneapig6o._.js")
+R.c("server/chunks/node_modules_jose_dist_node_esm_jwt_sign_0gmk3t3q3ymgg.js")
+R.c("server/chunks/[root-of-the-server]__02_2sm-ocfxhk._.js")
+R.c("server/chunks/node_modules_next_dist_0n2og9jackhd2._.js")
+R.c("server/chunks/1oeh_server_app_api_google-customer-reviews_confirmation_route_actions_1aye6y9nq-xyu.js")
+R.m(92820)
+module.exports=R.m(92820).exports

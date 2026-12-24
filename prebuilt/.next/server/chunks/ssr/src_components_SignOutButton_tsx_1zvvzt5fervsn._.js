@@ -1,0 +1,3 @@
+module.exports=[20086,a=>{"use strict";var b=a.i(87924),c=a.i(56025),d=a.i(42002),e=a.i(50944),f=a.i(97700);a.s(["SignOutButton",0,function(){let{signOut:a}=(0,c.useAuth)(),{t:g}=(0,d.f)(),h=(0,e.useRouter)(),i=(0,f.f)();async function j(){await a(),h.push(i("/"))}return(0,b.jsx)("button",{type:"button",onClick:j,className:"rounded-full border-[1.5px] border-border px-[20px] py-[9px] text-[13px] tracking-[0.08em] text-body uppercase transition-colors hover:border-ink hover:text-ink",children:g("account.signOut")})}])}];
+
+//# sourceMappingURL=src_components_SignOutButton_tsx_1zvvzt5fervsn._.js.map

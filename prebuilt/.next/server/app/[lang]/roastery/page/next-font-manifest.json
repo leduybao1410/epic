@@ -1,0 +1,14 @@
+{
+  "pages": {},
+  "app": {
+    "[project]/src/app/[lang]/roastery/page": [
+      "static/media/27446c6183f483f6-s.p.17cpaqf5jwrt7.woff2",
+      "static/media/77325a6a4c36b5c4-s.p.201ddt4no241u.woff2",
+      "static/media/449ca871b3feda0d-s.p.40cuxcnm0oaf2.woff2",
+      "static/media/c40ab104e8736d09-s.p.40nt-n84502dc.woff2",
+      "static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pagesUsingSizeAdjust": false
+}

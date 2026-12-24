@@ -1,0 +1,3 @@
+{
+  "/api/public/v1/coffee/[slug]/route": "app/api/public/v1/coffee/[slug]/route.js"
+}

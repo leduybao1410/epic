@@ -1,0 +1,11 @@
+var R=require("../../../chunks/[turbopack]_runtime.js")("server/app/api/reviews/route.js")
+R.c("server/chunks/src_lib_turnstile_ts_1w5bzz-2xnams._.js")
+R.c("server/chunks/_1e-6_3wewdrqt._.js")
+R.c("server/chunks/src_lib_wordpress-traffic_ts_15506js8rlj2b._.js")
+R.c("server/chunks/[root-of-the-server]__02_2sm-ocfxhk._.js")
+R.c("server/chunks/node_modules_next_1zdbrneapig6o._.js")
+R.c("server/chunks/node_modules_next_dist_0n2og9jackhd2._.js")
+R.c("server/chunks/[root-of-the-server]__0f8sylrkwocrs._.js")
+R.c("server/chunks/_next-internal_server_app_api_reviews_route_actions_0yv3cz60h2feb.js")
+R.m(83584)
+module.exports=R.m(83584).exports

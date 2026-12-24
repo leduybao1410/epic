@@ -1,0 +1,3 @@
+module.exports=[15986,a=>{"use strict";var b=a.i(47359),c=a.i(57082);async function d({params:a}){let{lang:e}=await a,f=(0,b.c)(e),g=(0,b.t)(f,"meta.checkout.title",(0,b.t)(f,"checkout.title")),h=(0,b.t)(f,"meta.checkout.description");return{title:g,description:h,alternates:(0,c.U)("/checkout",e),robots:{index:!1,follow:!0},openGraph:(0,c.l)({title:g,description:h,pathname:"/checkout",lang:e}),twitter:(0,c.d)({title:g,description:h})}}a.s(["default",0,function({children:a}){return a},"generateMetadata",0,d])},2455,function(a){a.n(a.i(15986))}];
+
+//# sourceMappingURL=src_app_%5Blang%5D_checkout_layout_tsx_19p3zte8gz-vj._.js.map

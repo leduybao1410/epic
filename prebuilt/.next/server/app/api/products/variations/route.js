@@ -1,0 +1,13 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/products/variations/route.js")
+R.c("server/chunks/src_lib_currency_ts_1ibvq-z-ry7pz._.js")
+R.c("server/chunks/[root-of-the-server]__1vsj-eysuc7ie._.js")
+R.c("server/chunks/node_modules_next_1zdbrneapig6o._.js")
+R.c("server/chunks/src_lib_wordpress-traffic_ts_15506js8rlj2b._.js")
+R.c("server/chunks/src_0uwc3l5wl4_2e._.js")
+R.c("server/chunks/node_modules_next_dist_0n2og9jackhd2._.js")
+R.c("server/chunks/[root-of-the-server]__02_2sm-ocfxhk._.js")
+R.c("server/chunks/_0abdfg5p8uzib._.js")
+R.c("server/chunks/src_lib_data_ts_1xsspd9hj-0n0._.js")
+R.c("server/chunks/_next-internal_server_app_api_products_variations_route_actions_0ekduekm0-q4-.js")
+R.m(79029)
+module.exports=R.m(79029).exports

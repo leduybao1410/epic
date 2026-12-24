@@ -1,0 +1,47 @@
+{
+  "name": "website",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "thumbnails": "node scripts/thumbnails/render.mjs",
+    "social-posts": "node scripts/social-posts/render.mjs",
+    "name-cards": "node scripts/name-cards/render.mjs",
+    "test:e2e:coffee-month": "node scripts/e2e/coffee-month.mjs",
+    "publish-post": "node scripts/social-posts/publish.mjs"
+  },
+  "dependencies": {
+    "jose": "^5.9.6",
+    "next": "16.4.5",
+    "posthog-js": "^1.447.3",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-icons": "^5.7.0",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.5",
+    "qrcode": "^1.5.4",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vitest": "4.1.12"
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.0",
+    "brace-expansion@1": "^1.1.21",
+    "brace-expansion@5": "^5.0.12",
+    "js-yaml@4": "^4.3.2",
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.8"
+    }
+  }
+}

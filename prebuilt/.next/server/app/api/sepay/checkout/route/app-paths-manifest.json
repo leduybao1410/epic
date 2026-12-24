@@ -1,0 +1,3 @@
+{
+  "/api/sepay/checkout/route": "app/api/sepay/checkout/route.js"
+}

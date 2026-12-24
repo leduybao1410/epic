@@ -1,0 +1,40 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/[lang]/layout,_N_T_/[lang]/shipping/layout,_N_T_/[lang]/shipping/page,_N_T_/ru/shipping"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/$d$lang",
+    "/$d$lang/shipping/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 32,
+        "slots": {
+          "children": {
+            "hints": 64,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/ac6db3386ff95e7153f95248ac3bb58e8a886a6fad6c2d4720bfa6ec789ba0aa/$/ru/shipping",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/[lang]/shipping/page"
+    },
+    "isFallback": false
+  }
+}

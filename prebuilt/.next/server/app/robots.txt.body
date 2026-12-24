@@ -1,0 +1,23 @@
+User-Agent: *
+Allow: /
+Allow: /api/public/
+Disallow: /api/
+Disallow: /*/checkout
+
+User-Agent: OAI-SearchBot
+User-Agent: PerplexityBot
+User-Agent: Claude-SearchBot
+User-Agent: Googlebot
+User-Agent: Google-Extended
+User-Agent: Bingbot
+User-Agent: GPTBot
+User-Agent: ClaudeBot
+User-Agent: CCBot
+User-Agent: Applebot-Extended
+User-Agent: meta-externalagent
+Allow: /
+Allow: /api/public/
+Disallow: /api/
+Disallow: /*/checkout
+
+Sitemap: https://www.epicroastery.coffee/sitemap.xml

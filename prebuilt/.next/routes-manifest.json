@@ -1,0 +1,686 @@
+{
+  "version": 3,
+  "pages404": true,
+  "appType": "app",
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:lang/menu",
+      "destination": "/:lang/shop",
+      "statusCode": 308,
+      "regex": "^(?!/_next)(?:/([^/]+?))/menu(?:/)?$"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ],
+      "regex": "^/assets(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/:path*",
+      "headers": [
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ],
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    }
+  ],
+  "onMatchHeaders": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [
+      {
+        "source": "/ingest/static/:path*",
+        "destination": "https://us-assets.i.posthog.com/static/:path*",
+        "regex": "^/ingest/static(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+      },
+      {
+        "source": "/ingest/:path*",
+        "destination": "https://us.i.posthog.com/:path*",
+        "regex": "^/ingest(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+      }
+    ],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/api/account/orders/[orderId]",
+      "regex": "^/api/account/orders/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPorderId": "nxtPorderId"
+      },
+      "namedRegex": "^/api/account/orders/(?<nxtPorderId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/account/reorder/[orderId]",
+      "regex": "^/api/account/reorder/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPorderId": "nxtPorderId"
+      },
+      "namedRegex": "^/api/account/reorder/(?<nxtPorderId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/account/wholesale/invoices/[orderId]",
+      "regex": "^/api/account/wholesale/invoices/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPorderId": "nxtPorderId"
+      },
+      "namedRegex": "^/api/account/wholesale/invoices/(?<nxtPorderId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/coffee/[slug]",
+      "regex": "^/api/public/v1/coffee/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/api/public/v1/coffee/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/events/registrations/[code]",
+      "regex": "^/api/public/v1/events/registrations/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPcode": "nxtPcode"
+      },
+      "namedRegex": "^/api/public/v1/events/registrations/(?<nxtPcode>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/events/[slug]",
+      "regex": "^/api/public/v1/events/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/api/public/v1/events/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/news/[slug]",
+      "regex": "^/api/public/v1/news/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/api/public/v1/news/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/orders/[code]",
+      "regex": "^/api/public/v1/orders/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPcode": "nxtPcode"
+      },
+      "namedRegex": "^/api/public/v1/orders/(?<nxtPcode>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/[lang]",
+      "regex": "^/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/[lang]/account",
+      "regex": "^/([^/]+?)/account(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/account(?:/)?$"
+    },
+    {
+      "page": "/[lang]/account/claim",
+      "regex": "^/([^/]+?)/account/claim(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/account/claim(?:/)?$"
+    },
+    {
+      "page": "/[lang]/account/orders/[orderId]",
+      "regex": "^/([^/]+?)/account/orders/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang",
+        "nxtPorderId": "nxtPorderId"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/account/orders/(?<nxtPorderId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/[lang]/account/signin",
+      "regex": "^/([^/]+?)/account/signin(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/account/signin(?:/)?$"
+    },
+    {
+      "page": "/[lang]/account/wholesale",
+      "regex": "^/([^/]+?)/account/wholesale(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/account/wholesale(?:/)?$"
+    },
+    {
+      "page": "/[lang]/checkout",
+      "regex": "^/([^/]+?)/checkout(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/checkout(?:/)?$"
+    },
+    {
+      "page": "/[lang]/checkout/sepay",
+      "regex": "^/([^/]+?)/checkout/sepay(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/checkout/sepay(?:/)?$"
+    },
+    {
+      "page": "/[lang]/checkout/success",
+      "regex": "^/([^/]+?)/checkout/success(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/checkout/success(?:/)?$"
+    },
+    {
+      "page": "/[lang]/coffee",
+      "regex": "^/([^/]+?)/coffee(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/coffee(?:/)?$"
+    },
+    {
+      "page": "/[lang]/coffee/[slug]",
+      "regex": "^/([^/]+?)/coffee/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang",
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/coffee/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/[lang]/contact",
+      "regex": "^/([^/]+?)/contact(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/contact(?:/)?$"
+    },
+    {
+      "page": "/[lang]/events",
+      "regex": "^/([^/]+?)/events(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/events(?:/)?$"
+    },
+    {
+      "page": "/[lang]/events/[slug]",
+      "regex": "^/([^/]+?)/events/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang",
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/events/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/[lang]/news",
+      "regex": "^/([^/]+?)/news(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/news(?:/)?$"
+    },
+    {
+      "page": "/[lang]/news/[slug]",
+      "regex": "^/([^/]+?)/news/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang",
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/news/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/[lang]/payment",
+      "regex": "^/([^/]+?)/payment(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/payment(?:/)?$"
+    },
+    {
+      "page": "/[lang]/promotion",
+      "regex": "^/([^/]+?)/promotion(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/promotion(?:/)?$"
+    },
+    {
+      "page": "/[lang]/promotion/thue-may-pha-che-tu-dong-2027",
+      "regex": "^/([^/]+?)/promotion/thue\\-may\\-pha\\-che\\-tu\\-dong\\-2027(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/promotion/thue\\-may\\-pha\\-che\\-tu\\-dong\\-2027(?:/)?$"
+    },
+    {
+      "page": "/[lang]/returns",
+      "regex": "^/([^/]+?)/returns(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/returns(?:/)?$"
+    },
+    {
+      "page": "/[lang]/roastery",
+      "regex": "^/([^/]+?)/roastery(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/roastery(?:/)?$"
+    },
+    {
+      "page": "/[lang]/shipping",
+      "regex": "^/([^/]+?)/shipping(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/shipping(?:/)?$"
+    },
+    {
+      "page": "/[lang]/shop",
+      "regex": "^/([^/]+?)/shop(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/shop(?:/)?$"
+    },
+    {
+      "page": "/[lang]/terms",
+      "regex": "^/([^/]+?)/terms(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/terms(?:/)?$"
+    },
+    {
+      "page": "/[lang]/track",
+      "regex": "^/([^/]+?)/track(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/track(?:/)?$"
+    },
+    {
+      "page": "/[lang]/visit",
+      "regex": "^/([^/]+?)/visit(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/visit(?:/)?$"
+    },
+    {
+      "page": "/[lang]/warranty",
+      "regex": "^/([^/]+?)/warranty(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/warranty(?:/)?$"
+    },
+    {
+      "page": "/[lang]/wholesale",
+      "regex": "^/([^/]+?)/wholesale(?:/)?$",
+      "routeKeys": {
+        "nxtPlang": "nxtPlang"
+      },
+      "namedRegex": "^/(?<nxtPlang>[^/]+?)/wholesale(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/api/account/claim",
+      "regex": "^/api/account/claim(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/account/claim(?:/)?$"
+    },
+    {
+      "page": "/api/account/orders",
+      "regex": "^/api/account/orders(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/account/orders(?:/)?$"
+    },
+    {
+      "page": "/api/account/wholesale/orders",
+      "regex": "^/api/account/wholesale/orders(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/account/wholesale/orders(?:/)?$"
+    },
+    {
+      "page": "/api/account/wholesale/products",
+      "regex": "^/api/account/wholesale/products(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/account/wholesale/products(?:/)?$"
+    },
+    {
+      "page": "/api/auth/google",
+      "regex": "^/api/auth/google(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/google(?:/)?$"
+    },
+    {
+      "page": "/api/auth/google/callback",
+      "regex": "^/api/auth/google/callback(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/google/callback(?:/)?$"
+    },
+    {
+      "page": "/api/auth/logout",
+      "regex": "^/api/auth/logout(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/logout(?:/)?$"
+    },
+    {
+      "page": "/api/auth/session",
+      "regex": "^/api/auth/session(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/auth/session(?:/)?$"
+    },
+    {
+      "page": "/api/checkout",
+      "regex": "^/api/checkout(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/checkout(?:/)?$"
+    },
+    {
+      "page": "/api/contact",
+      "regex": "^/api/contact(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/contact(?:/)?$"
+    },
+    {
+      "page": "/api/coupon/quote",
+      "regex": "^/api/coupon/quote(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/coupon/quote(?:/)?$"
+    },
+    {
+      "page": "/api/google-customer-reviews/confirmation",
+      "regex": "^/api/google\\-customer\\-reviews/confirmation(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/google\\-customer\\-reviews/confirmation(?:/)?$"
+    },
+    {
+      "page": "/api/mcp",
+      "regex": "^/api/mcp(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/mcp(?:/)?$"
+    },
+    {
+      "page": "/api/order-lookup",
+      "regex": "^/api/order\\-lookup(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/order\\-lookup(?:/)?$"
+    },
+    {
+      "page": "/api/products/variations",
+      "regex": "^/api/products/variations(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/products/variations(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1",
+      "regex": "^/api/public/v1(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/coffee",
+      "regex": "^/api/public/v1/coffee(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/coffee(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/events",
+      "regex": "^/api/public/v1/events(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/events(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/events/registrations",
+      "regex": "^/api/public/v1/events/registrations(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/events/registrations(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/faqs",
+      "regex": "^/api/public/v1/faqs(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/faqs(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/menu",
+      "regex": "^/api/public/v1/menu(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/menu(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/news",
+      "regex": "^/api/public/v1/news(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/news(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/newsletter-subscriptions",
+      "regex": "^/api/public/v1/newsletter\\-subscriptions(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/newsletter\\-subscriptions(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/openapi.json",
+      "regex": "^/api/public/v1/openapi\\.json(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/openapi\\.json(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/quote-requests",
+      "regex": "^/api/public/v1/quote\\-requests(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/quote\\-requests(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/quotes/options",
+      "regex": "^/api/public/v1/quotes/options(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/quotes/options(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/sample-requests",
+      "regex": "^/api/public/v1/sample\\-requests(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/sample\\-requests(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/samples/options",
+      "regex": "^/api/public/v1/samples/options(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/samples/options(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/search",
+      "regex": "^/api/public/v1/search(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/search(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/services",
+      "regex": "^/api/public/v1/services(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/services(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/site-search",
+      "regex": "^/api/public/v1/site\\-search(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/site\\-search(?:/)?$"
+    },
+    {
+      "page": "/api/public/v1/store",
+      "regex": "^/api/public/v1/store(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/public/v1/store(?:/)?$"
+    },
+    {
+      "page": "/api/reviews",
+      "regex": "^/api/reviews(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/reviews(?:/)?$"
+    },
+    {
+      "page": "/api/sample",
+      "regex": "^/api/sample(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/sample(?:/)?$"
+    },
+    {
+      "page": "/api/search",
+      "regex": "^/api/search(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/search(?:/)?$"
+    },
+    {
+      "page": "/api/sepay/checkout",
+      "regex": "^/api/sepay/checkout(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/sepay/checkout(?:/)?$"
+    },
+    {
+      "page": "/api/sepay/status",
+      "regex": "^/api/sepay/status(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/sepay/status(?:/)?$"
+    },
+    {
+      "page": "/api/sepay/test-payment",
+      "regex": "^/api/sepay/test\\-payment(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/sepay/test\\-payment(?:/)?$"
+    },
+    {
+      "page": "/api/sepay/webhook",
+      "regex": "^/api/sepay/webhook(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/sepay/webhook(?:/)?$"
+    },
+    {
+      "page": "/api/shipping/fee",
+      "regex": "^/api/shipping/fee(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/shipping/fee(?:/)?$"
+    },
+    {
+      "page": "/api/subscribe",
+      "regex": "^/api/subscribe(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/subscribe(?:/)?$"
+    },
+    {
+      "page": "/api/support/chat",
+      "regex": "^/api/support/chat(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/support/chat(?:/)?$"
+    },
+    {
+      "page": "/api/viettelpost/new-provinces",
+      "regex": "^/api/viettelpost/new\\-provinces(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/viettelpost/new\\-provinces(?:/)?$"
+    },
+    {
+      "page": "/api/viettelpost/new-wards",
+      "regex": "^/api/viettelpost/new\\-wards(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/viettelpost/new\\-wards(?:/)?$"
+    },
+    {
+      "page": "/api/wholesale",
+      "regex": "^/api/wholesale(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/wholesale(?:/)?$"
+    },
+    {
+      "page": "/catalog.json",
+      "regex": "^/catalog\\.json(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/catalog\\.json(?:/)?$"
+    },
+    {
+      "page": "/favicon.ico",
+      "regex": "^/favicon\\.ico(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/favicon\\.ico(?:/)?$"
+    },
+    {
+      "page": "/robots.txt",
+      "regex": "^/robots\\.txt(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/robots\\.txt(?:/)?$"
+    },
+    {
+      "page": "/sitemap.xml",
+      "regex": "^/sitemap\\.xml(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/sitemap\\.xml(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": false,
+    "dynamicRSCPrerender": false
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}

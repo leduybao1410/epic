@@ -1,0 +1,13 @@
+var R=require("../../../../../../chunks/[turbopack]_runtime.js")("server/app/api/public/v1/events/[slug]/route.js")
+R.c("server/chunks/[root-of-the-server]__1todziu_5unet._.js")
+R.c("server/chunks/src_lib_events_ts_181tya5-h2u2d._.js")
+R.c("server/chunks/src_lib_public-api_core_ts_1frodivcm-ijn._.js")
+R.c("server/chunks/src_lib_wordpress-traffic_ts_15506js8rlj2b._.js")
+R.c("server/chunks/_1-9__wuplyl4k._.js")
+R.c("server/chunks/node_modules_next_1zdbrneapig6o._.js")
+R.c("server/chunks/[root-of-the-server]__02_2sm-ocfxhk._.js")
+R.c("server/chunks/node_modules_next_dist_0n2og9jackhd2._.js")
+R.c("server/chunks/src_lib_public-api_events_ts_0xbr03dmcwxdv._.js")
+R.c("server/chunks/1oeh_server_app_api_public_v1_events_[slug]_route_actions_0f1q5sgdx61bn.js")
+R.m(47153)
+module.exports=R.m(47153).exports

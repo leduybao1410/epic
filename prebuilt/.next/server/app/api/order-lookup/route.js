@@ -1,0 +1,10 @@
+var R=require("../../../chunks/[turbopack]_runtime.js")("server/app/api/order-lookup/route.js")
+R.c("server/chunks/[root-of-the-server]__04ayt8c47-oln._.js")
+R.c("server/chunks/_046w6wyfiu6lg._.js")
+R.c("server/chunks/src_lib_wordpress-traffic_ts_15506js8rlj2b._.js")
+R.c("server/chunks/[root-of-the-server]__02_2sm-ocfxhk._.js")
+R.c("server/chunks/node_modules_next_dist_0n2og9jackhd2._.js")
+R.c("server/chunks/node_modules_next_1zdbrneapig6o._.js")
+R.c("server/chunks/_next-internal_server_app_api_order-lookup_route_actions_1ixotunu3-hc0.js")
+R.m(88998)
+module.exports=R.m(88998).exports

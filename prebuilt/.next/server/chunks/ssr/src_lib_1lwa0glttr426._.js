@@ -1,0 +1,3 @@
+module.exports=[65631,a=>{"use strict";a.s(["W",0,function(){},"H",0,function(a){return!!a&&!!((a.name??"").trim()||(a.phone??"").trim()||(a.email??"").trim()||(a.streetAddress??"").trim()||(a.newProvinceId??"").trim()||(a.newWardId??"").trim())},"X",0,function(){return null},"G",0,function(a){}])},8548,a=>{"use strict";let b=Date.parse("2027-01-01T00:00:00+07:00");a.s(["P",0,b,"b",0,function(a,b){if(!0!==a)return;let c=b&&"object"==typeof b?b:{},d=a=>"string"==typeof c[a]?c[a].trim().slice(0,500):"",e={company:d("company"),taxId:d("taxId"),address:d("address"),email:d("email")};if(!e.company||!e.taxId||!e.address||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e.email))throw Error("Invalid invoice details");return e}])}];
+
+//# sourceMappingURL=src_lib_1lwa0glttr426._.js.map

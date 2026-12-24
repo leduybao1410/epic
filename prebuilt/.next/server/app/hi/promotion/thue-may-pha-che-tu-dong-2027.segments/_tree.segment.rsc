@@ -1,0 +1,11 @@
+:HL["/_next/static/chunks/13c72uz200sry.css","style"]
+:HL["/_next/static/media/27446c6183f483f6-s.p.17cpaqf5jwrt7.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/449ca871b3feda0d-s.p.40cuxcnm0oaf2.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/5f7025a340c0f0da-s.p.27fa3ydrbgk29.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/77325a6a4c36b5c4-s.p.201ddt4no241u.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/_next/static/media/c40ab104e8736d09-s.p.40nt-n84502dc.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":"thue-may-pha-che-tu-dong-2027","h":96,"c":"$Q4"}]]
+2:[["children",{"s":"promotion","h":64,"c":"$Q3"}]]
+1:[["children",{"s":{"n":"lang","t":"d","k":"hi","s":["api","catalog.json"]},"h":48,"c":"$Q2"}]]
+0:{"b":"utOH3czESpJXPIPySjmNH","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

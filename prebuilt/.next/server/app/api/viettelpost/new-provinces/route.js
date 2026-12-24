@@ -1,0 +1,11 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/viettelpost/new-provinces/route.js")
+R.c("server/chunks/[root-of-the-server]__0rh52ire9mrjb._.js")
+R.c("server/chunks/_08dk5nvaawivk._.js")
+R.c("server/chunks/src_lib_wordpress-traffic_ts_15506js8rlj2b._.js")
+R.c("server/chunks/node_modules_next_1zdbrneapig6o._.js")
+R.c("server/chunks/[root-of-the-server]__02_2sm-ocfxhk._.js")
+R.c("server/chunks/src_lib_viettelpost-address_06jpmfnbe3g74._.js")
+R.c("server/chunks/node_modules_next_dist_0n2og9jackhd2._.js")
+R.c("server/chunks/1oeh_server_app_api_viettelpost_new-provinces_route_actions_1x4zzxin7kgih.js")
+R.m(84336)
+module.exports=R.m(84336).exports

@@ -1,0 +1,3 @@
+module.exports=[23322,e=>{"use strict";async function s(){if("phase-production-build"!==process.env.NEXT_PHASE&&"1"===(process.env.WORDPRESS_TRAFFIC_ENABLED??"1"))try{let{startWordPressTraffic:s}=await e.A(79894);s()}catch{console.warn(JSON.stringify({event:"epic_wordpress_telemetry_start_failed"}))}}e.s(["register",0,s])},79894,e=>{e.v(s=>Promise.all(["server/chunks/[externals]__0ova2te2fs5g9._.js","server/chunks/src_lib_wordpress-traffic_ts_1f3zxrjwkri-5._.js"].map(s=>e.l(s))).then(()=>s(76625)))}];
+
+//# sourceMappingURL=src_15658vcthlvmi._.js.map

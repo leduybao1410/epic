@@ -1,0 +1,45 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/[lang]/layout,_N_T_/[lang]/checkout/layout,_N_T_/[lang]/checkout/sepay/layout,_N_T_/[lang]/checkout/sepay/page,_N_T_/ko/checkout/sepay"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/$d$lang",
+    "/$d$lang/checkout/sepay/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 32,
+        "slots": {
+          "children": {
+            "hints": 64,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/9f96815b56860a913c3120f8c9311cc2c1c31a17b45708218ddd63251ce1b7dd/$/ko/checkout/sepay",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/[lang]/checkout/sepay/page"
+    },
+    "isFallback": false
+  }
+}

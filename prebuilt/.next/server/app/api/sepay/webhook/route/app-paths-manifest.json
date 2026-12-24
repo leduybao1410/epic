@@ -1,0 +1,3 @@
+{
+  "/api/sepay/webhook/route": "app/api/sepay/webhook/route.js"
+}

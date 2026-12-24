@@ -1,0 +1,40 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/[lang]/layout,_N_T_/[lang]/roastery/layout,_N_T_/[lang]/roastery/page,_N_T_/ja/roastery"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/$d$lang",
+    "/$d$lang/roastery/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 32,
+        "slots": {
+          "children": {
+            "hints": 64,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/7082f7b5361ab8008ae48b7b111c59b25396129689088fb1594e00d9cb7b5a1c/$/ja/roastery",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/[lang]/roastery/page"
+    },
+    "isFallback": false
+  }
+}

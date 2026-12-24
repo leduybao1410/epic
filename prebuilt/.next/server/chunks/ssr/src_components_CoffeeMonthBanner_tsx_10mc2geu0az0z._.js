@@ -1,0 +1,3 @@
+module.exports=[30157,a=>{"use strict";var b=a.i(87924),c=a.i(86161),d=a.i(19027),e=a.i(14173),f=a.i(82727),g=a.i(42002);a.s(["CoffeeMonthBanner",0,function({slot:a="catalog_banner"}){let{t:h}=(0,g.f)();return((0,d.f)(),(0,c.F)())?(0,b.jsxs)(f.PromotionSurface,{promotion:(0,e.q)(a),role:"status",className:"mb-6 rounded-xl border border-orange/30 bg-[#f4e8db] px-4 py-3 text-[13px] leading-relaxed text-ink",children:[(0,b.jsx)("span",{className:"font-mono font-semibold tracking-[0.06em] text-orange-dark",children:h("coffeeMonth.bannerLabel")}),(0,b.jsx)("span",{className:"mx-2 text-orange-dark","aria-hidden":"true",children:"·"}),h("coffeeMonth.bannerText")]}):null}])}];
+
+//# sourceMappingURL=src_components_CoffeeMonthBanner_tsx_10mc2geu0az0z._.js.map

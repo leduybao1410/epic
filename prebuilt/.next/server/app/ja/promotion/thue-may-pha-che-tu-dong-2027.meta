@@ -1,0 +1,45 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/[lang]/layout,_N_T_/[lang]/promotion/layout,_N_T_/[lang]/promotion/thue-may-pha-che-tu-dong-2027/layout,_N_T_/[lang]/promotion/thue-may-pha-che-tu-dong-2027/page,_N_T_/ja/promotion/thue-may-pha-che-tu-dong-2027"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/$d$lang",
+    "/$d$lang/promotion/thue-may-pha-che-tu-dong-2027/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 32,
+        "slots": {
+          "children": {
+            "hints": 64,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/0f00191fc24f06b61497c37c41897449e7d79c32bb66103b7ae7c5cd75650f7a/$/ja/promotion/thue-may-pha-che-tu-dong-2027",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/[lang]/promotion/thue-may-pha-che-tu-dong-2027/page"
+    },
+    "isFallback": false
+  }
+}

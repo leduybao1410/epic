@@ -43,13 +43,27 @@ const WP_BASE = (process.env.WC_URL ?? "").replace(/\/$/, "");
  *  (see `availableLocales`/`fallback` on NewsPost). */
 const MASTER_LOCALE: Locale = "vi";
 
-const CATEGORY_MAP: Record<string, NewsCategory> = {
+/**
+ * Maps WordPress category slugs to storefront journal filters. Every canonical
+ * pipeline slug from `wordpress-rust` (`JOURNAL_CATEGORIES`, 11 entries) is
+ * accepted directly, alongside the legacy Vietnamese aliases existing posts
+ * still carry. Keep both sets in sync with `crates/epic-seo/src/lib.rs`.
+ */
+export const CATEGORY_MAP: Record<string, NewsCategory> = {
+  // Canonical pipeline slugs (11) — see Rust JOURNAL_CATEGORIES.
   "roastery-update": "roastery-update",
   "bean-release": "bean-release",
   event: "event",
   press: "press",
+  "coffee-origin": "coffee-origin",
+  retail: "retail",
+  "b2b-roasting": "b2b-roasting",
+  "oem-packaging": "oem-packaging",
+  "cafe-setup": "cafe-setup",
+  "barista-training": "barista-training",
+  equipment: "equipment",
+  // Legacy Vietnamese aliases kept for existing posts.
   "ca-phe-vung-trong": "coffee-origin",
-  // EPIC's 6 B2B/service pillars (added 2026-08-27) — see epic-content-writer skill.
   "ban-le-ca-phe": "retail",
   "rang-ca-phe-b2b": "b2b-roasting",
   "dong-goi-oem": "oem-packaging",
@@ -57,6 +71,19 @@ const CATEGORY_MAP: Record<string, NewsCategory> = {
   "dao-tao-pha-che": "barista-training",
   "may-moc-sua-chua": "equipment",
 };
+
+/** First recognized category slug wins; wholly unknown categories return undefined. */
+export function resolveNewsCategory(
+  categorySlugs: Array<string | null | undefined>,
+): NewsCategory | undefined {
+  for (const slug of categorySlugs) {
+    const normalized = slug?.trim();
+    if (!normalized) continue;
+    const category = CATEGORY_MAP[normalized];
+    if (category) return category;
+  }
+  return undefined;
+}
 
 export class NewsUnavailableError extends Error {}
 
@@ -195,10 +222,10 @@ function partitionPosts(raw: WpPost[], categoryById: Map<number, string>, tagByI
   const topics: Topic[] = [];
   for (const post of raw) {
     if (variantSlugs.has(post.slug)) continue; // handled as a sibling below
-    const primaryCategoryId = post.categories[0];
-    const categorySlug = primaryCategoryId !== undefined ? categoryById.get(primaryCategoryId) : undefined;
-    const category = categorySlug ? CATEGORY_MAP[categorySlug] : undefined;
-    if (!category) continue; // uncategorized / unrecognized category — not part of the journal
+    const category = resolveNewsCategory(
+      (post.categories ?? []).map((id) => categoryById.get(id)),
+    );
+    if (!category) continue; // uncategorized / unrecognized categories — not part of the journal
 
     const variants: Partial<Record<Locale, WpPost>> = {};
     for (const locale of SUPPORTED_LOCALES) {

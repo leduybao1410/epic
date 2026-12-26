@@ -409,6 +409,7 @@ const system = [
   campaignNote,
   feedback ? ("Previous attempt feedback to fix before returning JSON: " + feedback + ". Fix every listed issue and return a complete fresh draft.") : "",
   "Use ONLY the approved facts, market_context and approved photo assets in the brief. Never invent prices, wholesale terms, certifications, client counts, statistics, competitor claims or URLs. Wholesale pricing is quote-only.",
+  "CRITICAL currency rule: Never write any currency amount (₫, VNĐ, VND, USD, $, đồng) other than the exact literal numbers appearing in approved facts. When showing a 6-month worked example or comparison table, express totals as formulas (e.g., \"6 × 1.800.000 ₫\" or \"1.800.000 ₫ + 10.000.000 ₫\") rather than multiplying or summing them into new currency figures.",
   "Answer one concrete reader decision or problem. Every paragraph must add practical value; no generic filler, repetition or sales fluff.",
   "Required structure: an opening paragraph naming the reader and decision; at least 4 H2 sections including \"Góc nhìn thị trường\", \"Vì sao chọn EPIC\" and \"Đọc tiếp trong hành trình\"; at least one numbered or bulleted list of concrete steps or criteria with at least 4 items; at least one comparison table, checklist or worked example with explicit assumptions; at least 2 contextual internal links using class=\"journey-link\" to approved related slugs; exactly one visible localized CTA button using this exact HTML: <div class=\"wp-block-buttons\"><div class=\"wp-block-button\"><a class=\"wp-block-button__link\" href=\"" + ctaHref + "\">" + ctaLabel + "</a></div></div>",
   "In Góc nhìn thị trường, cite the named source and year from market_context (USDA Foreign Agricultural Service, VM2026-0016, 20 May 2026) and keep it about the market, not EPIC. Do not invent any other statistic.",
@@ -849,7 +850,13 @@ function parseJsonContent(payload) {
 }
 const translated = assembled.translations && typeof assembled.translations === "object" ? assembled.translations : {};
 const evaluations = parseJsonContent(evaluation);
+const baseSlug = String(selected.base_slug || "").trim();
 const drafts = { vi, ...translated };
+for (const loc of ["vi", "en", "ru", "hi", "zh", "ko", "ja"]) {
+  if (drafts[loc] && typeof drafts[loc] === "object" && baseSlug) {
+    drafts[loc] = { ...drafts[loc], slug: loc === "vi" ? baseSlug : baseSlug + "-" + loc };
+  }
+}
 return [{ json: { brief: selected.brief, base_slug: selected.base_slug, drafts, evaluations: evaluations.evaluations || evaluations, correctionPass: selected.correction_passes || 0, brief_hash: selected.brief_hash || "" } }];
 `;
 
@@ -859,7 +866,8 @@ if (!selected.selected) return [{ json: { skip: true, code: selected.code || "no
 const now = $now && typeof $now.toJSDate === "function" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date());
 const vnToday = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);
 const manifestDate = selected.manifest_date || selected.manifestDate || vnToday;
-const idempotencyKey = "seo-claim-" + selected.base_slug + "-" + manifestDate;
+const vnHour = new Date(now.getTime() + 7 * 3600000).toISOString().slice(11, 13);
+const idempotencyKey = "seo-claim-" + selected.base_slug + "-" + manifestDate + "-h" + vnHour;
 return [{ json: { ...selected, idempotency_key: idempotencyKey } }];
 `;
 

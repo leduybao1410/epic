@@ -181,7 +181,7 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
     const tuesdayCron = tuesday.nodes.filter((n) => n.type === "n8n-nodes-base.scheduleTrigger").map((n) => n.parameters.rule.interval[0].expression);
     expect(tuesdayCron).toEqual(["0 7 * * *"]);
     const thursdayCron = thursday.nodes.filter((n) => n.type === "n8n-nodes-base.scheduleTrigger").map((n) => n.parameters.rule.interval[0].expression);
-    expect(thursdayCron).toEqual(["0 9 * * *", "15 9 * * *", "30 10 * * *", "0 9 * * *"]);
+    expect(thursdayCron).toEqual(["0 9 * * *", "15 9 * * *", "30 10 * * *", "0 9 * * *", "20 9 * * *"]);
     for (const wf of [tuesday, thursday]) {
       const names = new Set(wf.nodes.map((n) => n.name));
       const refs = new Set<string>();
@@ -1238,7 +1238,7 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
 
   it("fixes buildThursday MCP get-state bodies without writing body onto schedule triggers", () => {
     const schedules = thursday.nodes.filter((n) => n.type === "n8n-nodes-base.scheduleTrigger");
-    expect(schedules.length).toBe(4);
+    expect(schedules.length).toBe(5);
     for (const schedule of schedules) {
       expect(schedule.parameters.body).toBeUndefined();
       expect(schedule.parameters.rule.interval[0].expression).toBeTruthy();
@@ -1343,5 +1343,64 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
         defer_reason: "weekly_pacing_preserves_backlog_through_campaign_end",
       },
     });
+  });
+
+  it("submits sitemap to Google Search Console after publish and runs daily 09:20 GSC sitemap + URL inspection (capped at 10 URLs)", () => {
+    const submitPost = thursday.nodes.find((n: any) => n.name === "Submit sitemap to Search Console");
+    const dailyTrigger = thursday.nodes.find((n: any) => n.name === "Schedule Daily 09:20 GSC Sitemap & Inspect");
+    const inspectNode = thursday.nodes.find((n: any) => n.name === "Inspect URL in Search Console");
+    expect(submitPost?.parameters?.method).toBe("PUT");
+    expect(submitPost?.parameters?.url).toContain("sc-domain%3Aepicroastery.coffee/sitemaps/");
+    expect(submitPost?.parameters?.options?.response?.response?.neverError).toBe(true);
+    expect(dailyTrigger?.parameters?.rule?.interval?.[0]?.expression).toBe("20 9 * * *");
+    expect(inspectNode?.parameters?.method).toBe("POST");
+    expect(inspectNode?.parameters?.url).toBe("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect");
+
+    const okSync = runCode(thursday, "Parse GSC sitemap sync", [{
+      statusCode: 200,
+      body: { sitemap: [{ path: "https://www.epicroastery.coffee/sitemap.xml", lastSubmitted: "2026-12-26T14:30:00Z", lastDownloaded: "2026-12-26T14:31:00Z", warnings: "0", errors: "0", contents: [{ type: "web", submitted: "420", indexed: "380" }] }] },
+    }], {
+      refs: { "Submit sitemap to Search Console": [{ statusCode: 204, body: {} }] },
+    })[0];
+    expect(okSync.ok).toBe(true);
+    expect(okSync.submit.outcome).toBe("submitted");
+    expect(okSync.gsc_sitemap).toMatchObject({ submitted_urls: 420, indexed_urls: 380, errors: 0 });
+
+    const scopeBlocked = runCode(thursday, "Parse GSC sitemap sync", [{
+      statusCode: 200,
+      body: { sitemap: [{ path: "https://www.epicroastery.coffee/sitemap.xml", lastSubmitted: "2026-12-26T14:30:00Z" }] },
+    }], {
+      refs: { "Submit sitemap to Search Console": [{ statusCode: 403, body: { error: { code: 403, message: "Request had insufficient authentication scopes." } } }] },
+    })[0];
+    expect(scopeBlocked.ok).toBe(false);
+    expect(scopeBlocked.submit.outcome).toBe("scope_upgrade_required");
+
+    const twelvePosts = Array.from({ length: 12 }, (_, idx) => ({
+      locale: locales[idx % locales.length],
+      wordpress_slug: idx === 0 ? "test-slug" : `test-slug-${locales[idx % locales.length]}`,
+    }));
+    const prepared = runCode(thursday, "Prepare GSC inspect URLs", [{
+      state: { receipts: [{ status: "published", candidate_id: "c1", completed_at: "2026-12-26T02:00:00Z", posts: twelvePosts }] },
+      now: "2026-12-26T02:20:00Z",
+    }]);
+    expect(prepared).toHaveLength(10);
+    expect(prepared[0].inspect_body).toMatchObject({
+      inspectionUrl: "https://www.epicroastery.coffee/vi/news/test-slug",
+      siteUrl: "sc-domain:epicroastery.coffee",
+    });
+
+    const report = runCode(thursday, "Report GSC sitemap & index sync", [
+      { statusCode: 200, body: { inspectionResult: { indexStatusResult: { verdict: "PASS", coverageState: "Submitted and indexed", indexingState: "INDEXING_ALLOWED", lastCrawlTime: "2026-12-26T10:00:00Z", googleCanonical: "https://www.epicroastery.coffee/vi/news/test-slug", sitemap: ["https://www.epicroastery.coffee/sitemap.xml"] } } } },
+      { statusCode: 200, body: { inspectionResult: { indexStatusResult: { verdict: "NEUTRAL", coverageState: "Discovered - currently not indexed" } } } },
+    ], {
+      refs: {
+        "Prepare GSC inspect URLs": prepared.slice(0, 2),
+        "Parse GSC sitemap sync (daily)": [okSync],
+      },
+    })[0];
+    expect(report.status).toBe("gsc_sync_completed");
+    expect(report.inspected_count).toBe(2);
+    expect(report.indexed_count).toBe(1);
+    expect(report.pending_or_neutral_count).toBe(1);
   });
 });

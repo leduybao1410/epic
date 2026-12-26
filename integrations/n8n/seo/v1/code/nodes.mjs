@@ -1047,3 +1047,162 @@ const manifest = chosen.map((a) => ({
 }));
 return [{ json: { ...validated, drafts, media_manifest: manifest } }];
 `;
+
+export const PARSE_GSC_SITEMAP_SYNC_CODE = String.raw`
+const input = $input.first()?.json || {};
+function readSubmitNode() {
+  if (typeof $ === "undefined") return {};
+  for (const name of ["Submit sitemap to Search Console (daily)", "Submit sitemap to Search Console"]) {
+    try {
+      const item = $(name).first()?.json;
+      if (item !== undefined) return item;
+    } catch {}
+  }
+  return {};
+}
+const submitResp = input.submitResponse || readSubmitNode();
+const listResp = input.listResponse || input;
+const sitemapUrl = "https://www.epicroastery.coffee/sitemap.xml";
+
+function statusOf(resp) {
+  if (!resp || typeof resp !== "object") return 0;
+  if (typeof resp.statusCode === "number") return resp.statusCode;
+  if (typeof resp.status === "number") return resp.status;
+  if (resp.error && typeof resp.error.status === "number") return resp.error.status;
+  if (resp.error && typeof resp.error.code === "number") return resp.error.code;
+  if (resp.body && resp.body.error && typeof resp.body.error.code === "number") return resp.body.error.code;
+  if (resp.sitemap || Array.isArray(resp.sitemap)) return 200;
+  if (Object.keys(resp).length === 0) return 204;
+  return 200;
+}
+function bodyOf(resp) {
+  if (!resp || typeof resp !== "object") return {};
+  if (resp.body && typeof resp.body === "object") return resp.body;
+  return resp;
+}
+
+const submitStatus = statusOf(submitResp);
+const submitBody = bodyOf(submitResp);
+const submitErrMsg = String(submitBody?.error?.message || submitResp?.message || "");
+let submitOutcome = "submitted";
+let submitNote = "Đã gửi sitemap lên Google Search Console.";
+if (submitStatus >= 200 && submitStatus < 300) {
+  submitOutcome = "submitted";
+} else if (submitStatus === 403 && /insufficient|permission|scope/i.test(submitErrMsg)) {
+  submitOutcome = "scope_upgrade_required";
+  submitNote = "Credential GSC hiện chỉ có quyền webmasters.readonly; cần thêm scope https://www.googleapis.com/auth/webmasters để tự submit sitemap.";
+} else if (submitStatus === 401 || submitStatus === 403) {
+  submitOutcome = "auth_error";
+  submitNote = "Lỗi xác thực Google Search Console khi gửi sitemap (" + submitStatus + ").";
+} else {
+  submitOutcome = "http_error";
+  submitNote = "Không gửi được sitemap lên Google Search Console (HTTP " + submitStatus + ").";
+}
+
+const listStatus = statusOf(listResp);
+const listBody = bodyOf(listResp);
+const sitemaps = Array.isArray(listBody.sitemap) ? listBody.sitemap : [];
+const matched = sitemaps.find((s) => s && String(s.path || "").replace(/\/+$/, "") === sitemapUrl) || sitemaps[0] || null;
+const webContents = matched && Array.isArray(matched.contents)
+  ? (matched.contents.find((c) => c && c.type === "web") || matched.contents[0] || null)
+  : null;
+
+return [{ json: {
+  ok: submitOutcome === "submitted" && listStatus >= 200 && listStatus < 300,
+  sitemap_url: sitemapUrl,
+  submit: {
+    outcome: submitOutcome,
+    http_status: submitStatus,
+    note: submitNote,
+    error: submitOutcome === "submitted" ? "" : submitErrMsg.slice(0, 240),
+  },
+  gsc_sitemap: matched ? {
+    path: matched.path || sitemapUrl,
+    last_submitted: matched.lastSubmitted || "",
+    last_downloaded: matched.lastDownloaded || "",
+    is_pending: matched.isPending === true,
+    warnings: Number(matched.warnings || 0),
+    errors: Number(matched.errors || 0),
+    submitted_urls: webContents ? Number(webContents.submitted || 0) : null,
+    indexed_urls: webContents ? Number(webContents.indexed || 0) : null,
+  } : null,
+  list_http_status: listStatus,
+} }];
+`;
+
+export const PREPARE_GSC_INSPECT_REQUESTS_CODE = String.raw`
+const input = $input.first()?.json || {};
+const state = input.state || (typeof $ !== "undefined" ? ($("Parse GSC sync state").first()?.json?.state || {}) : {});
+const now = new Date(input.now || Date.now());
+const vnDateOf = (value) => {
+  const d = new Date(value || 0);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);
+};
+const vnToday = vnDateOf(now);
+const allPublished = (Array.isArray(state.receipts) ? state.receipts : []).filter((r) => r && r.status === "published");
+const todayReceipts = allPublished.filter((r) => vnDateOf(r.completed_at || r.completedAt || r.updated_at || r.updatedAt) === vnToday);
+const target = todayReceipts[0] || allPublished[0] || null;
+if (!target || !Array.isArray(target.posts) || !target.posts.length) {
+  return [{ json: { skipped: true, code: "no_published_urls_to_inspect", urls: [] } }];
+}
+const MAX_INSPECT_URLS = 10;
+const requests = [];
+for (const post of target.posts) {
+  if (requests.length >= MAX_INSPECT_URLS) break;
+  const locale = String(post.locale || "vi");
+  const rawSlug = String(post.wordpress_slug || "");
+  const baseSlug = locale === "vi" ? rawSlug : rawSlug.replace(new RegExp("-" + locale + "$"), "");
+  const url = post.storefront_url || ("https://www.epicroastery.coffee/" + locale + "/news/" + baseSlug);
+  if (!/^https:\/\//.test(url)) continue;
+  requests.push({
+    skipped: false,
+    locale,
+    url,
+    candidate_id: target.candidate_id || "",
+    publication_day: vnDateOf(target.completed_at || target.updated_at),
+    inspect_body: {
+      inspectionUrl: url,
+      siteUrl: "sc-domain:epicroastery.coffee",
+      languageCode: "vi-VN",
+    },
+  });
+}
+if (!requests.length) return [{ json: { skipped: true, code: "no_valid_urls_to_inspect", urls: [] } }];
+return requests.map((req) => ({ json: req }));
+`;
+
+export const PARSE_GSC_INSPECT_CODE = String.raw`
+const responses = $input.all().map((item) => item.json || {});
+const reqs = typeof $ !== "undefined" ? ($("Prepare GSC inspect URLs").all().map((i) => i.json || {})) : [];
+const sitemapSync = typeof $ !== "undefined" ? ($("Parse GSC sitemap sync (daily)").first()?.json || null) : null;
+const results = responses.map((resp, idx) => {
+  const req = reqs[idx] || {};
+  const status = typeof resp.statusCode === "number" ? resp.statusCode : (typeof resp.status === "number" ? resp.status : (resp.inspectionResult ? 200 : 0));
+  const body = resp.body && typeof resp.body === "object" ? resp.body : resp;
+  const idxResult = body?.inspectionResult?.indexStatusResult || null;
+  return {
+    locale: req.locale || "",
+    url: req.url || body?.inspectionResult?.inspectionResultLink || "",
+    http_status: status,
+    verdict: idxResult?.verdict || (status >= 200 && status < 300 ? "UNKNOWN" : "ERROR"),
+    coverage_state: idxResult?.coverageState || "",
+    indexing_state: idxResult?.indexingState || "",
+    last_crawl_time: idxResult?.lastCrawlTime || "",
+    google_canonical: idxResult?.googleCanonical || "",
+    sitemaps: Array.isArray(idxResult?.sitemap) ? idxResult.sitemap : [],
+    error: body?.error?.message || "",
+  };
+});
+const indexedCount = results.filter((r) => r.verdict === "PASS").length;
+const errorCount = results.filter((r) => r.verdict === "ERROR").length;
+return [{ json: {
+  status: errorCount === 0 ? "gsc_sync_completed" : "gsc_sync_partial_error",
+  sitemap_sync: sitemapSync,
+  inspected_count: results.length,
+  indexed_count: indexedCount,
+  pending_or_neutral_count: results.length - indexedCount - errorCount,
+  error_count: errorCount,
+  results,
+} }];
+`;

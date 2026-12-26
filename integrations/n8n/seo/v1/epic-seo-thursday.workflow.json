@@ -404,6 +404,102 @@
     },
     {
       "parameters": {
+        "method": "PUT",
+        "url": "https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Aepicroastery.coffee/sitemaps/https%3A%2F%2Fwww.epicroastery.coffee%2Fsitemap.xml",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "CONFIGURE_EPIC_SEARCH_CONSOLE_CREDENTIAL_IN_N8N",
+          "name": "EPIC Search Console (read-only)"
+        }
+      },
+      "id": "seo-v1-0099",
+      "name": "Submit sitemap to Search Console",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        0
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Aepicroastery.coffee/sitemaps",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "CONFIGURE_EPIC_SEARCH_CONSOLE_CREDENTIAL_IN_N8N",
+          "name": "EPIC Search Console (read-only)"
+        }
+      },
+      "id": "seo-v1-0100",
+      "name": "Read Search Console sitemaps",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        0
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst input = $input.first()?.json || {};\nfunction readSubmitNode() {\n  if (typeof $ === \"undefined\") return {};\n  for (const name of [\"Submit sitemap to Search Console (daily)\", \"Submit sitemap to Search Console\"]) {\n    try {\n      const item = $(name).first()?.json;\n      if (item !== undefined) return item;\n    } catch {}\n  }\n  return {};\n}\nconst submitResp = input.submitResponse || readSubmitNode();\nconst listResp = input.listResponse || input;\nconst sitemapUrl = \"https://www.epicroastery.coffee/sitemap.xml\";\n\nfunction statusOf(resp) {\n  if (!resp || typeof resp !== \"object\") return 0;\n  if (typeof resp.statusCode === \"number\") return resp.statusCode;\n  if (typeof resp.status === \"number\") return resp.status;\n  if (resp.error && typeof resp.error.status === \"number\") return resp.error.status;\n  if (resp.error && typeof resp.error.code === \"number\") return resp.error.code;\n  if (resp.body && resp.body.error && typeof resp.body.error.code === \"number\") return resp.body.error.code;\n  if (resp.sitemap || Array.isArray(resp.sitemap)) return 200;\n  if (Object.keys(resp).length === 0) return 204;\n  return 200;\n}\nfunction bodyOf(resp) {\n  if (!resp || typeof resp !== \"object\") return {};\n  if (resp.body && typeof resp.body === \"object\") return resp.body;\n  return resp;\n}\n\nconst submitStatus = statusOf(submitResp);\nconst submitBody = bodyOf(submitResp);\nconst submitErrMsg = String(submitBody?.error?.message || submitResp?.message || \"\");\nlet submitOutcome = \"submitted\";\nlet submitNote = \"Đã gửi sitemap lên Google Search Console.\";\nif (submitStatus >= 200 && submitStatus < 300) {\n  submitOutcome = \"submitted\";\n} else if (submitStatus === 403 && /insufficient|permission|scope/i.test(submitErrMsg)) {\n  submitOutcome = \"scope_upgrade_required\";\n  submitNote = \"Credential GSC hiện chỉ có quyền webmasters.readonly; cần thêm scope https://www.googleapis.com/auth/webmasters để tự submit sitemap.\";\n} else if (submitStatus === 401 || submitStatus === 403) {\n  submitOutcome = \"auth_error\";\n  submitNote = \"Lỗi xác thực Google Search Console khi gửi sitemap (\" + submitStatus + \").\";\n} else {\n  submitOutcome = \"http_error\";\n  submitNote = \"Không gửi được sitemap lên Google Search Console (HTTP \" + submitStatus + \").\";\n}\n\nconst listStatus = statusOf(listResp);\nconst listBody = bodyOf(listResp);\nconst sitemaps = Array.isArray(listBody.sitemap) ? listBody.sitemap : [];\nconst matched = sitemaps.find((s) => s && String(s.path || \"\").replace(/\\/+$/, \"\") === sitemapUrl) || sitemaps[0] || null;\nconst webContents = matched && Array.isArray(matched.contents)\n  ? (matched.contents.find((c) => c && c.type === \"web\") || matched.contents[0] || null)\n  : null;\n\nreturn [{ json: {\n  ok: submitOutcome === \"submitted\" && listStatus >= 200 && listStatus < 300,\n  sitemap_url: sitemapUrl,\n  submit: {\n    outcome: submitOutcome,\n    http_status: submitStatus,\n    note: submitNote,\n    error: submitOutcome === \"submitted\" ? \"\" : submitErrMsg.slice(0, 240),\n  },\n  gsc_sitemap: matched ? {\n    path: matched.path || sitemapUrl,\n    last_submitted: matched.lastSubmitted || \"\",\n    last_downloaded: matched.lastDownloaded || \"\",\n    is_pending: matched.isPending === true,\n    warnings: Number(matched.warnings || 0),\n    errors: Number(matched.errors || 0),\n    submitted_urls: webContents ? Number(webContents.submitted || 0) : null,\n    indexed_urls: webContents ? Number(webContents.indexed || 0) : null,\n  } : null,\n  list_http_status: listStatus,\n} }];\n"
+      },
+      "id": "seo-v1-0101",
+      "name": "Parse GSC sitemap sync",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        0
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
         "rule": {
           "interval": [
             {
@@ -413,7 +509,7 @@
           ]
         }
       },
-      "id": "seo-v1-0099",
+      "id": "seo-v1-0102",
       "name": "Schedule Daily 09:15 Verify",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -460,7 +556,7 @@
           "name": "EPIC WordPress MCP + SEO Draft"
         }
       },
-      "id": "seo-v1-0100",
+      "id": "seo-v1-0103",
       "name": "Read state for verify",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -474,7 +570,7 @@
       "parameters": {
         "jsCode": "\nfunction parseEnvelope(v) {\n  if (!v || typeof v !== \"object\") return { error: \"empty_mcp_response\" };\n  if (v.error) return { error: v.error.message || \"jsonrpc_error\" };\n  const text = v.result && v.result.content && v.result.content[0] && v.result.result && v.result.content[0].text || (v.result && v.result.content && v.result.content[0] && v.result.content[0].text);\n  if (typeof text !== \"string\") return { error: \"invalid_mcp_envelope\" };\n  const payload = JSON.parse(text);\n  if (v.result.isError) return { error: payload.code || \"ability_error\", payload };\n  return { payload };\n}\nconst parsed = parseEnvelope($input.first().json);\nconst now = $now && typeof $now.toJSDate === \"function\" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date());\nif (parsed.error) return [{ json: { blocked: true, code: parsed.error, state: null, now: now.toISOString() } }];\nreturn [{ json: { state: parsed.payload || {}, now: now.toISOString(), claim_idempotency_key: $json.claim_idempotency_key || \"\" } }];\n"
       },
-      "id": "seo-v1-0101",
+      "id": "seo-v1-0104",
       "name": "Parse verify state",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -488,7 +584,7 @@
       "parameters": {
         "jsCode": "\nconst input = $input.first().json;\nconst state = input.state || {};\nconst now = new Date(input.now || Date.now());\nconst vnToday = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);\nfunction vnDateOf(value) {\n  const d = new Date(value || 0);\n  if (Number.isNaN(d.getTime())) return \"\";\n  return new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);\n}\nconst receipts = Array.isArray(state.receipts) ? state.receipts.filter((r) => r.status === \"published\" && vnDateOf(r.completed_at || r.completedAt || r.updated_at || r.updatedAt || r.created_at || r.createdAt) === vnToday) : [];\nconst latest = receipts[0];\nif (!latest) return [{ json: { skipped: true, code: \"no_same_day_published_receipt\" } }];\nconst posts = Array.isArray(latest.posts) ? latest.posts : [];\nconst detailed = Array.isArray(latest.response?.posts) ? latest.response.posts : [];\nconst candidate = (Array.isArray(state.candidates) ? state.candidates : []).find((c) => c && c.id === latest.candidate_id) || null;\nconst titleByLocale = {};\nfor (const localeEntry of Array.isArray(candidate?.locales) ? candidate.locales : []) {\n  if (localeEntry && localeEntry.locale) titleByLocale[localeEntry.locale] = localeEntry.title || \"\";\n}\nconst expected = posts.map((p) => {\n  const detail = detailed.find((d) => d && d.locale === p.locale && (!p.post_id || d.post_id === p.post_id)) || {};\n  const rawSlug = String(p.wordpress_slug || detail.wordpress_slug || \"\");\n  const baseSlug = p.locale === \"vi\" ? rawSlug : rawSlug.replace(new RegExp(\"-\" + p.locale + \"$\"), \"\");\n  const url = p.storefront_url || detail.storefront_url || (\"https://www.epicroastery.coffee/\" + p.locale + \"/news/\" + baseSlug);\n  return { locale: p.locale, url, title: p.title || detail.title || titleByLocale[p.locale] || \"\", post_id: p.post_id || detail.post_id };\n});\nconst ctaPaths = candidate && candidate.cta_path_i18n && typeof candidate.cta_path_i18n === \"object\" ? candidate.cta_path_i18n : {};\nconst ctaRoutes = [];\nfor (const post of posts) {\n  const path = String(ctaPaths[post.locale] || \"\");\n  if (path.startsWith(\"/\" + post.locale + \"/\")) {\n    ctaRoutes.push({ locale: post.locale, url: \"https://www.epicroastery.coffee\" + path });\n  }\n}\nconst verification = {\n  publishedAt: latest.completed_at || latest.updated_at,\n  checkedAt: input.now || new Date().toISOString(),\n  expected,\n  ctaRoutes,\n  ctaRequired: Boolean(candidate && candidate.campaign_id),\n  expectedLocaleCount: posts.length,\n  profile: input.profile || \"initial\",\n};\nconst requests = [];\nfor (const item of expected) requests.push({ url: item.url, kind: \"html\", locale: item.locale, expected: item });\nrequests.push({ url: \"https://www.epicroastery.coffee/sitemap.xml\", kind: \"sitemap\", locale: \"all\", expected: null });\nfor (const route of ctaRoutes) requests.push({ url: route.url, kind: \"cta\", locale: route.locale, expected: null });\nreturn requests.map((request) => ({ json: { ...request, verification } }));\n"
       },
-      "id": "seo-v1-0102",
+      "id": "seo-v1-0105",
       "name": "Prepare verify requests",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -509,7 +605,7 @@
           },
           "conditions": [
             {
-              "id": "seo-v1-0103",
+              "id": "seo-v1-0106",
               "leftValue": "={{ $json.skipped !== true }}",
               "rightValue": "",
               "operator": {
@@ -523,7 +619,7 @@
         },
         "options": {}
       },
-      "id": "seo-v1-0104",
+      "id": "seo-v1-0107",
       "name": "Has verification targets?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -536,7 +632,7 @@
       "parameters": {
         "jsCode": "const item = $input.first()?.json ?? {}; return [{ json: { status: item.blocked || item.selected === false ? \"blocked_or_skipped\" : \"completed\", detail: item } }];"
       },
-      "id": "seo-v1-0105",
+      "id": "seo-v1-0108",
       "name": "Report no verification targets",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -568,7 +664,7 @@
           }
         }
       },
-      "id": "seo-v1-0106",
+      "id": "seo-v1-0109",
       "name": "Fetch public verification pages",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -582,7 +678,7 @@
       "parameters": {
         "jsCode": "\nconst requests = $(\"Prepare verify requests\").all().map((item) => item.json);\nconst responses = $input.all().map((item) => item.json);\nreturn responses.map((response, index) => {\n  const req = requests[index] || {};\n  return { json: { url: req.url, kind: req.kind || \"html\", expected: req.expected || null, locale: req.locale || \"vi\", verification: req.verification || {}, statusCode: response.statusCode || response.status || 0, body: response.body || \"\" } };\n});\n"
       },
-      "id": "seo-v1-0107",
+      "id": "seo-v1-0110",
       "name": "Merge verification responses",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -596,7 +692,7 @@
       "parameters": {
         "jsCode": "\nconst firstItem = $input.first().json || {};\nlet input;\nif (Array.isArray(firstItem.pages)) {\n  input = firstItem;\n} else {\n  const all = $input.all();\n  const meta = firstItem.verification || {};\n  const htmlPages = [];\n  const ctaPages = [];\n  let sitemap = { status: 0, urls: [] };\n  for (const item of all) {\n    const j = item.json || {};\n    const status = Number(j.statusCode || (j.response && j.response.status) || j.status || 0);\n    const body = typeof j.body === \"string\" ? j.body : \"\";\n    if (j.kind === \"cta\") {\n      ctaPages.push({ url: j.url, status });\n    } else if (j.kind === \"sitemap\" || String(j.url || \"\").endsWith(\"sitemap.xml\")) {\n      const urls = [];\n      const re = /<loc>([^<]+)<[/]loc>/g;\n      let match;\n      while ((match = re.exec(body))) urls.push(match[1].trim());\n      sitemap = { status, urls };\n    } else {\n      const canonicalMatch = body.match(/<link[^>]+rel=\"canonical\"[^>]+href=\"([^\"]+)\"/i);\n      const h1Match = body.match(/<h1[^>]*>([^]*?)<[/]h1>/i);\n      const h1 = h1Match ? h1Match[1].replace(/<[^>]+>/g, \" \").replace(/\\s+/g, \" \").trim() : \"\";\n      const expected = j.expected || {};\n      const contentPresent = body.length > 800 && (!expected.title || body.includes(expected.title.split(\" \")[0]));\n      const noindex = /<meta[^>]+name=[\"']robots[\"'][^>]+content=[\"'][^\"']*noindex/i.test(body);\n      htmlPages.push({ url: j.url, status, html: { status, canonical: canonicalMatch ? canonicalMatch[1] : \"\", h1, contentPresent, noindex } });\n    }\n  }\n  input = {\n    pages: htmlPages,\n    sitemap,\n    expected: meta.expected || [],\n    publishedAt: meta.publishedAt,\n    checkedAt: meta.checkedAt,\n    profile: meta.profile,\n    forceFinal: meta.profile === \"recheck\",\n    ctaRoutes: Array.isArray(meta.ctaRoutes) ? meta.ctaRoutes : [],\n    ctaRequired: meta.ctaRequired === true,\n    expectedLocaleCount: Number(meta.expectedLocaleCount || 0),\n    ctaPages,\n  };\n}\nconst publishedAt = new Date(input.publishedAt || input.published_at || 0);\nconst checkedAt = new Date(input.checkedAt || input.checked_at || Date.now());\nconst pages = Array.isArray(input.pages) ? input.pages : [];\nconst sitemap = input.sitemap || {};\nconst expected = Array.isArray(input.expected) ? input.expected : [];\nconst minutesSince = Number.isNaN(publishedAt.getTime()) ? null : (checkedAt.getTime() - publishedAt.getTime()) / 60000;\nconst inGrace = input.forceFinal !== true && minutesSince !== null && minutesSince >= 0 && minutesSince < 90;\nconst sitemapUrls = new Set((Array.isArray(sitemap.urls) ? sitemap.urls : []).map(String));\nconst sitemapFetchFailed = Number(sitemap.status || 0) < 200 || Number(sitemap.status || 0) >= 300;\nconst byUrl = {};\nfor (const page of pages) byUrl[page.url] = page;\nconst htmlFailures = [], sitemapMissing = [], noindexDetected = [], awaitingHtml = [], awaitingSitemap = [], propagation = [];\nfor (const item of expected) {\n  const page = byUrl[item.url] || null;\n  const html = (page && page.html) || page || {};\n  const status = Number(html.status || (page && page.status) || 0);\n  const htmlOk = status >= 200 && status < 300 && html.canonical === item.url && html.h1 === item.title && html.contentPresent === true;\n  const noindex = html.noindex === true || /noindex/i.test(String(html.metaRobots || \"\"));\n  if (noindex) noindexDetected.push(item.url);\n  if (!htmlOk) {\n    if (inGrace) awaitingHtml.push(item.url);\n    else htmlFailures.push({ url: item.url, reason: status >= 200 && status < 300 ? \"canonical_h1_or_content_mismatch\" : \"http_\" + status });\n  }\n  const inSitemap = sitemapUrls.has(item.url);\n  if (!inSitemap) {\n    if (sitemapFetchFailed) {\n      if (!inGrace) sitemapMissing.push({ url: item.url, reason: \"sitemap_fetch_failed\" });\n    } else if (inGrace) awaitingSitemap.push(item.url);\n    else sitemapMissing.push({ url: item.url, reason: \"sitemap_missing\" });\n  }\n}\nif (inGrace && (awaitingHtml.length || awaitingSitemap.length)) propagation.push(\"within_90_minute_grace\");\nconst ctaFailures = [], awaitingCta = [];\nconst ctaPagesByUrl = {};\nfor (const page of Array.isArray(input.ctaPages) ? input.ctaPages : []) ctaPagesByUrl[page.url] = page;\nconst ctaRoutes = Array.isArray(input.ctaRoutes) ? input.ctaRoutes : [];\nfor (const route of ctaRoutes) {\n  const page = ctaPagesByUrl[route.url] || null;\n  const status = page ? Number(page.status || 0) : 0;\n  if (status < 200 || status >= 300) {\n    if (inGrace) awaitingCta.push(route.url);\n    else ctaFailures.push({ url: route.url, locale: route.locale || \"\", reason: status ? \"http_\" + status : \"missing_response\" });\n  }\n}\nif (input.ctaRequired && ctaRoutes.length < Number(input.expectedLocaleCount || 0)) {\n  ctaFailures.push({ url: \"\", locale: \"\", reason: \"missing_cta_route_contract\" });\n}\nif (inGrace && awaitingCta.length) propagation.push(\"cta_within_90_minute_grace\");\nconst htmlActionable = htmlFailures.length > 0;\nconst sitemapActionable = sitemapMissing.length > 0;\nconst ctaActionable = ctaFailures.length > 0;\nconst actionable = htmlActionable || sitemapActionable || noindexDetected.length > 0 || ctaActionable;\nconst ctaAwaiting = awaitingCta.length > 0;\nreturn [{ json: {\n  ok: !htmlActionable && !sitemapActionable && noindexDetected.length === 0 && !ctaActionable && awaitingHtml.length === 0 && awaitingSitemap.length === 0 && !ctaAwaiting,\n  profile: input.profile || (inGrace && !input.forceFinal ? \"propagation_grace\" : \"final\"),\n  minutes_since_publish: minutesSince === null ? null : Math.round(minutesSince),\n  index: { status: \"unknown\", checked: false, reason: \"Không suy đoán trạng thái index từ HTML/sitemap; cần URL Inspection thủ công.\" },\n  html: { passed: htmlActionable === false && awaitingHtml.length === 0, failures: htmlFailures, awaiting: awaitingHtml },\n  sitemap: { fetched: !sitemapFetchFailed, missing: sitemapMissing, awaiting: awaitingSitemap },\n  cta: { passed: ctaActionable === false && awaitingCta.length === 0, failures: ctaFailures, awaiting: awaitingCta, checked: ctaRoutes.length },\n  robots: { noindex_detected: noindexDetected },\n  propagation,\n  actionable,\n  report: {\n    html: htmlActionable ? \"fail\" : (inGrace ? \"awaiting_propagation\" : \"pass\"),\n    sitemap: sitemapActionable ? \"missing\" : (inGrace ? \"awaiting_propagation\" : \"present\"),\n    cta: ctaActionable ? \"fail\" : (ctaAwaiting ? \"awaiting_propagation\" : \"pass\"),\n    index: \"unknown\",\n  },\n} }];\n"
       },
-      "id": "seo-v1-0108",
+      "id": "seo-v1-0111",
       "name": "Evaluate public verification",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -610,7 +706,7 @@
       "parameters": {
         "jsCode": "const result = $input.first().json; return [{ json: { status: result.ok ? \"verified\" : (result.actionable ? \"actionable_alert\" : \"awaiting_propagation\"), report: result.report, index: result.index, html: result.html, sitemap: result.sitemap, robots: result.robots } }];"
       },
-      "id": "seo-v1-0109",
+      "id": "seo-v1-0112",
       "name": "Report verification",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -631,7 +727,7 @@
           ]
         }
       },
-      "id": "seo-v1-0110",
+      "id": "seo-v1-0113",
       "name": "Schedule Daily 10:30 Recheck (+90m)",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -678,7 +774,7 @@
           "name": "EPIC WordPress MCP + SEO Draft"
         }
       },
-      "id": "seo-v1-0111",
+      "id": "seo-v1-0114",
       "name": "Read state for recheck",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -692,7 +788,7 @@
       "parameters": {
         "jsCode": "\nfunction parseEnvelope(v) {\n  if (!v || typeof v !== \"object\") return { error: \"empty_mcp_response\" };\n  if (v.error) return { error: v.error.message || \"jsonrpc_error\" };\n  const text = v.result && v.result.content && v.result.content[0] && v.result.result && v.result.content[0].text || (v.result && v.result.content && v.result.content[0] && v.result.content[0].text);\n  if (typeof text !== \"string\") return { error: \"invalid_mcp_envelope\" };\n  const payload = JSON.parse(text);\n  if (v.result.isError) return { error: payload.code || \"ability_error\", payload };\n  return { payload };\n}\nconst parsed = parseEnvelope($input.first().json);\nconst now = $now && typeof $now.toJSDate === \"function\" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date());\nif (parsed.error) return [{ json: { blocked: true, code: parsed.error, state: null, now: now.toISOString() } }];\nreturn [{ json: { state: parsed.payload || {}, now: now.toISOString(), claim_idempotency_key: $json.claim_idempotency_key || \"\" } }];\n"
       },
-      "id": "seo-v1-0112",
+      "id": "seo-v1-0115",
       "name": "Parse recheck state",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -706,7 +802,7 @@
       "parameters": {
         "jsCode": "\nconst input = { ...$input.first().json, profile: 'recheck' };\nconst state = input.state || {};\nconst now = new Date(input.now || Date.now());\nconst vnToday = new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10);\nfunction vnDateOf(value) {\n  const d = new Date(value || 0);\n  if (Number.isNaN(d.getTime())) return \"\";\n  return new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);\n}\nconst receipts = Array.isArray(state.receipts) ? state.receipts.filter((r) => r.status === \"published\" && vnDateOf(r.completed_at || r.completedAt || r.updated_at || r.updatedAt || r.created_at || r.createdAt) === vnToday) : [];\nconst latest = receipts[0];\nif (!latest) return [{ json: { skipped: true, code: \"no_same_day_published_receipt\" } }];\nconst posts = Array.isArray(latest.posts) ? latest.posts : [];\nconst detailed = Array.isArray(latest.response?.posts) ? latest.response.posts : [];\nconst candidate = (Array.isArray(state.candidates) ? state.candidates : []).find((c) => c && c.id === latest.candidate_id) || null;\nconst titleByLocale = {};\nfor (const localeEntry of Array.isArray(candidate?.locales) ? candidate.locales : []) {\n  if (localeEntry && localeEntry.locale) titleByLocale[localeEntry.locale] = localeEntry.title || \"\";\n}\nconst expected = posts.map((p) => {\n  const detail = detailed.find((d) => d && d.locale === p.locale && (!p.post_id || d.post_id === p.post_id)) || {};\n  const rawSlug = String(p.wordpress_slug || detail.wordpress_slug || \"\");\n  const baseSlug = p.locale === \"vi\" ? rawSlug : rawSlug.replace(new RegExp(\"-\" + p.locale + \"$\"), \"\");\n  const url = p.storefront_url || detail.storefront_url || (\"https://www.epicroastery.coffee/\" + p.locale + \"/news/\" + baseSlug);\n  return { locale: p.locale, url, title: p.title || detail.title || titleByLocale[p.locale] || \"\", post_id: p.post_id || detail.post_id };\n});\nconst ctaPaths = candidate && candidate.cta_path_i18n && typeof candidate.cta_path_i18n === \"object\" ? candidate.cta_path_i18n : {};\nconst ctaRoutes = [];\nfor (const post of posts) {\n  const path = String(ctaPaths[post.locale] || \"\");\n  if (path.startsWith(\"/\" + post.locale + \"/\")) {\n    ctaRoutes.push({ locale: post.locale, url: \"https://www.epicroastery.coffee\" + path });\n  }\n}\nconst verification = {\n  publishedAt: latest.completed_at || latest.updated_at,\n  checkedAt: input.now || new Date().toISOString(),\n  expected,\n  ctaRoutes,\n  ctaRequired: Boolean(candidate && candidate.campaign_id),\n  expectedLocaleCount: posts.length,\n  profile: input.profile || \"initial\",\n};\nconst requests = [];\nfor (const item of expected) requests.push({ url: item.url, kind: \"html\", locale: item.locale, expected: item });\nrequests.push({ url: \"https://www.epicroastery.coffee/sitemap.xml\", kind: \"sitemap\", locale: \"all\", expected: null });\nfor (const route of ctaRoutes) requests.push({ url: route.url, kind: \"cta\", locale: route.locale, expected: null });\nreturn requests.map((request) => ({ json: { ...request, verification } }));\n"
       },
-      "id": "seo-v1-0113",
+      "id": "seo-v1-0116",
       "name": "Prepare 90m recheck requests",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -727,7 +823,7 @@
           },
           "conditions": [
             {
-              "id": "seo-v1-0114",
+              "id": "seo-v1-0117",
               "leftValue": "={{ $json.skipped !== true }}",
               "rightValue": "",
               "operator": {
@@ -741,7 +837,7 @@
         },
         "options": {}
       },
-      "id": "seo-v1-0115",
+      "id": "seo-v1-0118",
       "name": "Has recheck targets?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -754,7 +850,7 @@
       "parameters": {
         "jsCode": "const item = $input.first()?.json ?? {}; return [{ json: { status: item.blocked || item.selected === false ? \"blocked_or_skipped\" : \"completed\", detail: item } }];"
       },
-      "id": "seo-v1-0116",
+      "id": "seo-v1-0119",
       "name": "Report no recheck targets",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -786,7 +882,7 @@
           }
         }
       },
-      "id": "seo-v1-0117",
+      "id": "seo-v1-0120",
       "name": "Fetch public recheck pages",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -800,7 +896,7 @@
       "parameters": {
         "jsCode": "\nconst requests = $(\"Prepare 90m recheck requests\").all().map((item) => item.json);\nconst responses = $input.all().map((item) => item.json);\nreturn responses.map((response, index) => {\n  const req = requests[index] || {};\n  return { json: { url: req.url, kind: req.kind || \"html\", expected: req.expected || null, locale: req.locale || \"vi\", verification: req.verification || {}, statusCode: response.statusCode || response.status || 0, body: response.body || \"\" } };\n});\n"
       },
-      "id": "seo-v1-0118",
+      "id": "seo-v1-0121",
       "name": "Merge recheck responses",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -814,7 +910,7 @@
       "parameters": {
         "jsCode": "\nconst firstItem = $input.first().json || {};\nlet input;\nif (Array.isArray(firstItem.pages)) {\n  input = firstItem;\n} else {\n  const all = $input.all();\n  const meta = firstItem.verification || {};\n  const htmlPages = [];\n  const ctaPages = [];\n  let sitemap = { status: 0, urls: [] };\n  for (const item of all) {\n    const j = item.json || {};\n    const status = Number(j.statusCode || (j.response && j.response.status) || j.status || 0);\n    const body = typeof j.body === \"string\" ? j.body : \"\";\n    if (j.kind === \"cta\") {\n      ctaPages.push({ url: j.url, status });\n    } else if (j.kind === \"sitemap\" || String(j.url || \"\").endsWith(\"sitemap.xml\")) {\n      const urls = [];\n      const re = /<loc>([^<]+)<[/]loc>/g;\n      let match;\n      while ((match = re.exec(body))) urls.push(match[1].trim());\n      sitemap = { status, urls };\n    } else {\n      const canonicalMatch = body.match(/<link[^>]+rel=\"canonical\"[^>]+href=\"([^\"]+)\"/i);\n      const h1Match = body.match(/<h1[^>]*>([^]*?)<[/]h1>/i);\n      const h1 = h1Match ? h1Match[1].replace(/<[^>]+>/g, \" \").replace(/\\s+/g, \" \").trim() : \"\";\n      const expected = j.expected || {};\n      const contentPresent = body.length > 800 && (!expected.title || body.includes(expected.title.split(\" \")[0]));\n      const noindex = /<meta[^>]+name=[\"']robots[\"'][^>]+content=[\"'][^\"']*noindex/i.test(body);\n      htmlPages.push({ url: j.url, status, html: { status, canonical: canonicalMatch ? canonicalMatch[1] : \"\", h1, contentPresent, noindex } });\n    }\n  }\n  input = {\n    pages: htmlPages,\n    sitemap,\n    expected: meta.expected || [],\n    publishedAt: meta.publishedAt,\n    checkedAt: meta.checkedAt,\n    profile: meta.profile,\n    forceFinal: meta.profile === \"recheck\",\n    ctaRoutes: Array.isArray(meta.ctaRoutes) ? meta.ctaRoutes : [],\n    ctaRequired: meta.ctaRequired === true,\n    expectedLocaleCount: Number(meta.expectedLocaleCount || 0),\n    ctaPages,\n  };\n}\nconst publishedAt = new Date(input.publishedAt || input.published_at || 0);\nconst checkedAt = new Date(input.checkedAt || input.checked_at || Date.now());\nconst pages = Array.isArray(input.pages) ? input.pages : [];\nconst sitemap = input.sitemap || {};\nconst expected = Array.isArray(input.expected) ? input.expected : [];\nconst minutesSince = Number.isNaN(publishedAt.getTime()) ? null : (checkedAt.getTime() - publishedAt.getTime()) / 60000;\nconst inGrace = input.forceFinal !== true && minutesSince !== null && minutesSince >= 0 && minutesSince < 90;\nconst sitemapUrls = new Set((Array.isArray(sitemap.urls) ? sitemap.urls : []).map(String));\nconst sitemapFetchFailed = Number(sitemap.status || 0) < 200 || Number(sitemap.status || 0) >= 300;\nconst byUrl = {};\nfor (const page of pages) byUrl[page.url] = page;\nconst htmlFailures = [], sitemapMissing = [], noindexDetected = [], awaitingHtml = [], awaitingSitemap = [], propagation = [];\nfor (const item of expected) {\n  const page = byUrl[item.url] || null;\n  const html = (page && page.html) || page || {};\n  const status = Number(html.status || (page && page.status) || 0);\n  const htmlOk = status >= 200 && status < 300 && html.canonical === item.url && html.h1 === item.title && html.contentPresent === true;\n  const noindex = html.noindex === true || /noindex/i.test(String(html.metaRobots || \"\"));\n  if (noindex) noindexDetected.push(item.url);\n  if (!htmlOk) {\n    if (inGrace) awaitingHtml.push(item.url);\n    else htmlFailures.push({ url: item.url, reason: status >= 200 && status < 300 ? \"canonical_h1_or_content_mismatch\" : \"http_\" + status });\n  }\n  const inSitemap = sitemapUrls.has(item.url);\n  if (!inSitemap) {\n    if (sitemapFetchFailed) {\n      if (!inGrace) sitemapMissing.push({ url: item.url, reason: \"sitemap_fetch_failed\" });\n    } else if (inGrace) awaitingSitemap.push(item.url);\n    else sitemapMissing.push({ url: item.url, reason: \"sitemap_missing\" });\n  }\n}\nif (inGrace && (awaitingHtml.length || awaitingSitemap.length)) propagation.push(\"within_90_minute_grace\");\nconst ctaFailures = [], awaitingCta = [];\nconst ctaPagesByUrl = {};\nfor (const page of Array.isArray(input.ctaPages) ? input.ctaPages : []) ctaPagesByUrl[page.url] = page;\nconst ctaRoutes = Array.isArray(input.ctaRoutes) ? input.ctaRoutes : [];\nfor (const route of ctaRoutes) {\n  const page = ctaPagesByUrl[route.url] || null;\n  const status = page ? Number(page.status || 0) : 0;\n  if (status < 200 || status >= 300) {\n    if (inGrace) awaitingCta.push(route.url);\n    else ctaFailures.push({ url: route.url, locale: route.locale || \"\", reason: status ? \"http_\" + status : \"missing_response\" });\n  }\n}\nif (input.ctaRequired && ctaRoutes.length < Number(input.expectedLocaleCount || 0)) {\n  ctaFailures.push({ url: \"\", locale: \"\", reason: \"missing_cta_route_contract\" });\n}\nif (inGrace && awaitingCta.length) propagation.push(\"cta_within_90_minute_grace\");\nconst htmlActionable = htmlFailures.length > 0;\nconst sitemapActionable = sitemapMissing.length > 0;\nconst ctaActionable = ctaFailures.length > 0;\nconst actionable = htmlActionable || sitemapActionable || noindexDetected.length > 0 || ctaActionable;\nconst ctaAwaiting = awaitingCta.length > 0;\nreturn [{ json: {\n  ok: !htmlActionable && !sitemapActionable && noindexDetected.length === 0 && !ctaActionable && awaitingHtml.length === 0 && awaitingSitemap.length === 0 && !ctaAwaiting,\n  profile: input.profile || (inGrace && !input.forceFinal ? \"propagation_grace\" : \"final\"),\n  minutes_since_publish: minutesSince === null ? null : Math.round(minutesSince),\n  index: { status: \"unknown\", checked: false, reason: \"Không suy đoán trạng thái index từ HTML/sitemap; cần URL Inspection thủ công.\" },\n  html: { passed: htmlActionable === false && awaitingHtml.length === 0, failures: htmlFailures, awaiting: awaitingHtml },\n  sitemap: { fetched: !sitemapFetchFailed, missing: sitemapMissing, awaiting: awaitingSitemap },\n  cta: { passed: ctaActionable === false && awaitingCta.length === 0, failures: ctaFailures, awaiting: awaitingCta, checked: ctaRoutes.length },\n  robots: { noindex_detected: noindexDetected },\n  propagation,\n  actionable,\n  report: {\n    html: htmlActionable ? \"fail\" : (inGrace ? \"awaiting_propagation\" : \"pass\"),\n    sitemap: sitemapActionable ? \"missing\" : (inGrace ? \"awaiting_propagation\" : \"present\"),\n    cta: ctaActionable ? \"fail\" : (ctaAwaiting ? \"awaiting_propagation\" : \"pass\"),\n    index: \"unknown\",\n  },\n} }];\n"
       },
-      "id": "seo-v1-0119",
+      "id": "seo-v1-0122",
       "name": "Evaluate propagation recheck",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -828,7 +924,7 @@
       "parameters": {
         "jsCode": "const result = $input.first().json; return [{ json: { status: result.ok ? \"recheck_passed\" : (result.actionable ? \"actionable_alert\" : \"awaiting_propagation\"), report: result.report, index: result.index, html: result.html, sitemap: result.sitemap, robots: result.robots } }];"
       },
-      "id": "seo-v1-0120",
+      "id": "seo-v1-0123",
       "name": "Report recheck",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -849,7 +945,7 @@
           ]
         }
       },
-      "id": "seo-v1-0121",
+      "id": "seo-v1-0124",
       "name": "Schedule Daily 09:00 Review 28/56 days",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -896,7 +992,7 @@
           "name": "EPIC WordPress MCP + SEO Draft"
         }
       },
-      "id": "seo-v1-0122",
+      "id": "seo-v1-0125",
       "name": "Read state for reviews",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -910,7 +1006,7 @@
       "parameters": {
         "jsCode": "\nfunction parseEnvelope(v) {\n  if (!v || typeof v !== \"object\") return { error: \"empty_mcp_response\" };\n  if (v.error) return { error: v.error.message || \"jsonrpc_error\" };\n  const text = v.result && v.result.content && v.result.content[0] && v.result.result && v.result.content[0].text || (v.result && v.result.content && v.result.content[0] && v.result.content[0].text);\n  if (typeof text !== \"string\") return { error: \"invalid_mcp_envelope\" };\n  const payload = JSON.parse(text);\n  if (v.result.isError) return { error: payload.code || \"ability_error\", payload };\n  return { payload };\n}\nconst parsed = parseEnvelope($input.first().json);\nconst now = $now && typeof $now.toJSDate === \"function\" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date());\nif (parsed.error) return [{ json: { blocked: true, code: parsed.error, state: null, now: now.toISOString() } }];\nreturn [{ json: { state: parsed.payload || {}, now: now.toISOString(), claim_idempotency_key: $json.claim_idempotency_key || \"\" } }];\n"
       },
-      "id": "seo-v1-0123",
+      "id": "seo-v1-0126",
       "name": "Parse review state",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -924,7 +1020,7 @@
       "parameters": {
         "jsCode": "\nconst input = $input.first().json;\nreturn [{ json: { ...input, reviews: (input.state?.receipts || []).filter((r) => r.status === \"published\").map((r) => ({ candidateId: r.candidate_id, baseSlug: r.publication_key_hash?.slice(0, 12) || \"\", publishedAt: r.completed_at || r.updated_at, review_28_completed: false, review_56_completed: false })) } }];\n"
       },
-      "id": "seo-v1-0124",
+      "id": "seo-v1-0127",
       "name": "Prepare review inputs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -938,7 +1034,7 @@
       "parameters": {
         "jsCode": "\nconst input = $input.first().json || {};\nconst now = new Date(input.now || Date.now());\nconst reviews = Array.isArray(input.reviews) ? input.reviews : [];\nconst vnDate = (d) => new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);\nconst today = vnDate(now);\nconst due = [];\nfor (const review of reviews) {\n  const published = new Date(review.publishedAt || review.published_at || 0);\n  if (Number.isNaN(published.getTime())) continue;\n  if (review.completed === true) continue;\n  for (const days of [28, 56]) {\n    const dueDate = new Date(published.getTime() + days * 86400000);\n    const dueKey = vnDate(dueDate);\n    const completedKey = days === 28 ? \"review_28_completed\" : \"review_56_completed\";\n    if (review[completedKey] === true || (review.reviews && review.reviews[days] && review.reviews[days].completed === true)) continue;\n    if (today >= dueKey) {\n      due.push({\n        candidate_id: review.candidateId || review.candidate_id || \"\",\n        base_slug: review.baseSlug || review.base_slug || \"\",\n        days,\n        due_date: dueKey,\n        overdue_days: Math.max(0, Math.round((new Date(today + \"T00:00:00Z\") - new Date(dueKey + \"T00:00:00Z\")) / 86400000)),\n      });\n    }\n  }\n}\nreturn [{ json: { checked_on: today, due, due_count: due.length, next_steps: due.map((d) => \"Đánh giá \" + d.days + \" ngày cho \" + d.base_slug) } }];\n"
       },
-      "id": "seo-v1-0125",
+      "id": "seo-v1-0128",
       "name": "Select 28/56-day reviews",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -952,13 +1048,316 @@
       "parameters": {
         "jsCode": "const report = $input.first().json; return [{ json: { status: report.due_count ? \"review_due\" : \"no_review_due\", ...report } }];"
       },
-      "id": "seo-v1-0126",
+      "id": "seo-v1-0129",
       "name": "Report review windows",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
         -400,
         1260
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "20 9 * * *"
+            }
+          ]
+        }
+      },
+      "id": "seo-v1-0130",
+      "name": "Schedule Daily 09:20 GSC Sitemap & Inspect",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1400,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ jsonrpc: \"2.0\", id: 1, method: \"tools/call\", params: { name: \"mcp-adapter-execute-ability\", arguments: { ability_name: \"epic-seo/get-state\", parameters: {} } } }) }}",
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "CONFIGURE_EPIC_WORDPRESS_MCP_SEO_DRAFT_CREDENTIAL_IN_N8N",
+          "name": "EPIC WordPress MCP + SEO Draft"
+        }
+      },
+      "id": "seo-v1-0131",
+      "name": "Read state for GSC sync",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1200,
+        1680
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nfunction parseEnvelope(v) {\n  if (!v || typeof v !== \"object\") return { error: \"empty_mcp_response\" };\n  if (v.error) return { error: v.error.message || \"jsonrpc_error\" };\n  const text = v.result && v.result.content && v.result.content[0] && v.result.result && v.result.content[0].text || (v.result && v.result.content && v.result.content[0] && v.result.content[0].text);\n  if (typeof text !== \"string\") return { error: \"invalid_mcp_envelope\" };\n  const payload = JSON.parse(text);\n  if (v.result.isError) return { error: payload.code || \"ability_error\", payload };\n  return { payload };\n}\nconst parsed = parseEnvelope($input.first().json);\nconst now = $now && typeof $now.toJSDate === \"function\" ? $now.toJSDate() : ($now instanceof Date ? $now : new Date());\nif (parsed.error) return [{ json: { blocked: true, code: parsed.error, state: null, now: now.toISOString() } }];\nreturn [{ json: { state: parsed.payload || {}, now: now.toISOString(), claim_idempotency_key: $json.claim_idempotency_key || \"\" } }];\n"
+      },
+      "id": "seo-v1-0132",
+      "name": "Parse GSC sync state",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1000,
+        1680
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Aepicroastery.coffee/sitemaps/https%3A%2F%2Fwww.epicroastery.coffee%2Fsitemap.xml",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "CONFIGURE_EPIC_SEARCH_CONSOLE_CREDENTIAL_IN_N8N",
+          "name": "EPIC Search Console (read-only)"
+        }
+      },
+      "id": "seo-v1-0133",
+      "name": "Submit sitemap to Search Console (daily)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -800,
+        1680
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Aepicroastery.coffee/sitemaps",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "CONFIGURE_EPIC_SEARCH_CONSOLE_CREDENTIAL_IN_N8N",
+          "name": "EPIC Search Console (read-only)"
+        }
+      },
+      "id": "seo-v1-0134",
+      "name": "Read Search Console sitemaps (daily)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -600,
+        1680
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst input = $input.first()?.json || {};\nfunction readSubmitNode() {\n  if (typeof $ === \"undefined\") return {};\n  for (const name of [\"Submit sitemap to Search Console (daily)\", \"Submit sitemap to Search Console\"]) {\n    try {\n      const item = $(name).first()?.json;\n      if (item !== undefined) return item;\n    } catch {}\n  }\n  return {};\n}\nconst submitResp = input.submitResponse || readSubmitNode();\nconst listResp = input.listResponse || input;\nconst sitemapUrl = \"https://www.epicroastery.coffee/sitemap.xml\";\n\nfunction statusOf(resp) {\n  if (!resp || typeof resp !== \"object\") return 0;\n  if (typeof resp.statusCode === \"number\") return resp.statusCode;\n  if (typeof resp.status === \"number\") return resp.status;\n  if (resp.error && typeof resp.error.status === \"number\") return resp.error.status;\n  if (resp.error && typeof resp.error.code === \"number\") return resp.error.code;\n  if (resp.body && resp.body.error && typeof resp.body.error.code === \"number\") return resp.body.error.code;\n  if (resp.sitemap || Array.isArray(resp.sitemap)) return 200;\n  if (Object.keys(resp).length === 0) return 204;\n  return 200;\n}\nfunction bodyOf(resp) {\n  if (!resp || typeof resp !== \"object\") return {};\n  if (resp.body && typeof resp.body === \"object\") return resp.body;\n  return resp;\n}\n\nconst submitStatus = statusOf(submitResp);\nconst submitBody = bodyOf(submitResp);\nconst submitErrMsg = String(submitBody?.error?.message || submitResp?.message || \"\");\nlet submitOutcome = \"submitted\";\nlet submitNote = \"Đã gửi sitemap lên Google Search Console.\";\nif (submitStatus >= 200 && submitStatus < 300) {\n  submitOutcome = \"submitted\";\n} else if (submitStatus === 403 && /insufficient|permission|scope/i.test(submitErrMsg)) {\n  submitOutcome = \"scope_upgrade_required\";\n  submitNote = \"Credential GSC hiện chỉ có quyền webmasters.readonly; cần thêm scope https://www.googleapis.com/auth/webmasters để tự submit sitemap.\";\n} else if (submitStatus === 401 || submitStatus === 403) {\n  submitOutcome = \"auth_error\";\n  submitNote = \"Lỗi xác thực Google Search Console khi gửi sitemap (\" + submitStatus + \").\";\n} else {\n  submitOutcome = \"http_error\";\n  submitNote = \"Không gửi được sitemap lên Google Search Console (HTTP \" + submitStatus + \").\";\n}\n\nconst listStatus = statusOf(listResp);\nconst listBody = bodyOf(listResp);\nconst sitemaps = Array.isArray(listBody.sitemap) ? listBody.sitemap : [];\nconst matched = sitemaps.find((s) => s && String(s.path || \"\").replace(/\\/+$/, \"\") === sitemapUrl) || sitemaps[0] || null;\nconst webContents = matched && Array.isArray(matched.contents)\n  ? (matched.contents.find((c) => c && c.type === \"web\") || matched.contents[0] || null)\n  : null;\n\nreturn [{ json: {\n  ok: submitOutcome === \"submitted\" && listStatus >= 200 && listStatus < 300,\n  sitemap_url: sitemapUrl,\n  submit: {\n    outcome: submitOutcome,\n    http_status: submitStatus,\n    note: submitNote,\n    error: submitOutcome === \"submitted\" ? \"\" : submitErrMsg.slice(0, 240),\n  },\n  gsc_sitemap: matched ? {\n    path: matched.path || sitemapUrl,\n    last_submitted: matched.lastSubmitted || \"\",\n    last_downloaded: matched.lastDownloaded || \"\",\n    is_pending: matched.isPending === true,\n    warnings: Number(matched.warnings || 0),\n    errors: Number(matched.errors || 0),\n    submitted_urls: webContents ? Number(webContents.submitted || 0) : null,\n    indexed_urls: webContents ? Number(webContents.indexed || 0) : null,\n  } : null,\n  list_http_status: listStatus,\n} }];\n"
+      },
+      "id": "seo-v1-0135",
+      "name": "Parse GSC sitemap sync (daily)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        1680
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst input = $input.first()?.json || {};\nconst state = input.state || (typeof $ !== \"undefined\" ? ($(\"Parse GSC sync state\").first()?.json?.state || {}) : {});\nconst now = new Date(input.now || Date.now());\nconst vnDateOf = (value) => {\n  const d = new Date(value || 0);\n  if (Number.isNaN(d.getTime())) return \"\";\n  return new Date(d.getTime() + 7 * 3600000).toISOString().slice(0, 10);\n};\nconst vnToday = vnDateOf(now);\nconst allPublished = (Array.isArray(state.receipts) ? state.receipts : []).filter((r) => r && r.status === \"published\");\nconst todayReceipts = allPublished.filter((r) => vnDateOf(r.completed_at || r.completedAt || r.updated_at || r.updatedAt) === vnToday);\nconst target = todayReceipts[0] || allPublished[0] || null;\nif (!target || !Array.isArray(target.posts) || !target.posts.length) {\n  return [{ json: { skipped: true, code: \"no_published_urls_to_inspect\", urls: [] } }];\n}\nconst MAX_INSPECT_URLS = 10;\nconst requests = [];\nfor (const post of target.posts) {\n  if (requests.length >= MAX_INSPECT_URLS) break;\n  const locale = String(post.locale || \"vi\");\n  const rawSlug = String(post.wordpress_slug || \"\");\n  const baseSlug = locale === \"vi\" ? rawSlug : rawSlug.replace(new RegExp(\"-\" + locale + \"$\"), \"\");\n  const url = post.storefront_url || (\"https://www.epicroastery.coffee/\" + locale + \"/news/\" + baseSlug);\n  if (!/^https:\\/\\//.test(url)) continue;\n  requests.push({\n    skipped: false,\n    locale,\n    url,\n    candidate_id: target.candidate_id || \"\",\n    publication_day: vnDateOf(target.completed_at || target.updated_at),\n    inspect_body: {\n      inspectionUrl: url,\n      siteUrl: \"sc-domain:epicroastery.coffee\",\n      languageCode: \"vi-VN\",\n    },\n  });\n}\nif (!requests.length) return [{ json: { skipped: true, code: \"no_valid_urls_to_inspect\", urls: [] } }];\nreturn requests.map((req) => ({ json: req }));\n"
+      },
+      "id": "seo-v1-0136",
+      "name": "Prepare GSC inspect URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -200,
+        1680
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "seo-v1-0137",
+              "leftValue": "={{ $json.skipped !== true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "seo-v1-0138",
+      "name": "Has GSC inspect URLs?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { status: \"gsc_sitemap_only\", sitemap_sync: $(\"Parse GSC sitemap sync (daily)\").first()?.json || null, detail: $input.first()?.json || {} } }];"
+      },
+      "id": "seo-v1-0139",
+      "name": "Report GSC sitemap only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1860
+      ],
+      "onError": "stopWorkflow"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "neverError": true,
+              "fullResponse": true
+            }
+          }
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify($json.inspect_body) }}"
+      },
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "CONFIGURE_EPIC_SEARCH_CONSOLE_CREDENTIAL_IN_N8N",
+          "name": "EPIC Search Console (read-only)"
+        }
+      },
+      "id": "seo-v1-0140",
+      "name": "Inspect URL in Search Console",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        200,
+        1680
+      ],
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst responses = $input.all().map((item) => item.json || {});\nconst reqs = typeof $ !== \"undefined\" ? ($(\"Prepare GSC inspect URLs\").all().map((i) => i.json || {})) : [];\nconst sitemapSync = typeof $ !== \"undefined\" ? ($(\"Parse GSC sitemap sync (daily)\").first()?.json || null) : null;\nconst results = responses.map((resp, idx) => {\n  const req = reqs[idx] || {};\n  const status = typeof resp.statusCode === \"number\" ? resp.statusCode : (typeof resp.status === \"number\" ? resp.status : (resp.inspectionResult ? 200 : 0));\n  const body = resp.body && typeof resp.body === \"object\" ? resp.body : resp;\n  const idxResult = body?.inspectionResult?.indexStatusResult || null;\n  return {\n    locale: req.locale || \"\",\n    url: req.url || body?.inspectionResult?.inspectionResultLink || \"\",\n    http_status: status,\n    verdict: idxResult?.verdict || (status >= 200 && status < 300 ? \"UNKNOWN\" : \"ERROR\"),\n    coverage_state: idxResult?.coverageState || \"\",\n    indexing_state: idxResult?.indexingState || \"\",\n    last_crawl_time: idxResult?.lastCrawlTime || \"\",\n    google_canonical: idxResult?.googleCanonical || \"\",\n    sitemaps: Array.isArray(idxResult?.sitemap) ? idxResult.sitemap : [],\n    error: body?.error?.message || \"\",\n  };\n});\nconst indexedCount = results.filter((r) => r.verdict === \"PASS\").length;\nconst errorCount = results.filter((r) => r.verdict === \"ERROR\").length;\nreturn [{ json: {\n  status: errorCount === 0 ? \"gsc_sync_completed\" : \"gsc_sync_partial_error\",\n  sitemap_sync: sitemapSync,\n  inspected_count: results.length,\n  indexed_count: indexedCount,\n  pending_or_neutral_count: results.length - indexedCount - errorCount,\n  error_count: errorCount,\n  results,\n} }];\n"
+      },
+      "id": "seo-v1-0141",
+      "name": "Report GSC sitemap & index sync",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        1680
       ],
       "onError": "stopWorkflow"
     }
@@ -1093,6 +1492,39 @@
         [
           {
             "node": "Summarize reread posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize reread posts": {
+      "main": [
+        [
+          {
+            "node": "Submit sitemap to Search Console",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit sitemap to Search Console": {
+      "main": [
+        [
+          {
+            "node": "Read Search Console sitemaps",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Search Console sitemaps": {
+      "main": [
+        [
+          {
+            "node": "Parse GSC sitemap sync",
             "type": "main",
             "index": 0
           }
@@ -1338,6 +1770,112 @@
         [
           {
             "node": "Report review windows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Daily 09:20 GSC Sitemap & Inspect": {
+      "main": [
+        [
+          {
+            "node": "Read state for GSC sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read state for GSC sync": {
+      "main": [
+        [
+          {
+            "node": "Parse GSC sync state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse GSC sync state": {
+      "main": [
+        [
+          {
+            "node": "Submit sitemap to Search Console (daily)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit sitemap to Search Console (daily)": {
+      "main": [
+        [
+          {
+            "node": "Read Search Console sitemaps (daily)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Search Console sitemaps (daily)": {
+      "main": [
+        [
+          {
+            "node": "Parse GSC sitemap sync (daily)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse GSC sitemap sync (daily)": {
+      "main": [
+        [
+          {
+            "node": "Prepare GSC inspect URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare GSC inspect URLs": {
+      "main": [
+        [
+          {
+            "node": "Has GSC inspect URLs?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has GSC inspect URLs?": {
+      "main": [
+        [
+          {
+            "node": "Inspect URL in Search Console",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report GSC sitemap only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inspect URL in Search Console": {
+      "main": [
+        [
+          {
+            "node": "Report GSC sitemap & index sync",
             "type": "main",
             "index": 0
           }

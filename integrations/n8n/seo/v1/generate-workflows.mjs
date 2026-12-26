@@ -13,7 +13,10 @@ import {
   MCP_DRAFT_PLACEHOLDER_CREDENTIAL,
   MCP_PUBLISH_PLACEHOLDER_CREDENTIAL,
   MCP_URL,
+  PARSE_GSC_INSPECT_CODE,
+  PARSE_GSC_SITEMAP_SYNC_CODE,
   PARSE_MEDIA_IMPORT_CODE,
+  PREPARE_GSC_INSPECT_REQUESTS_CODE,
   PREPARE_OPPORTUNITY_INPUT_CODE,
   RENDER_LOCALIZED_MEDIA_CODE,
   SELECT_PUBLISH_SET_CODE,
@@ -153,6 +156,35 @@ function waitNode(name, position, amountExpression) {
     typeVersion: 1.1,
     webhookId: `${id()}-wait`,
     position,
+  };
+}
+
+function gscHttpNode(name, method, url, bodyExpression, position) {
+  const parameters = {
+    method,
+    url,
+    authentication: "predefinedCredentialType",
+    nodeCredentialType: "googleOAuth2Api",
+    sendHeaders: true,
+    headerParameters: { parameters: [{ name: "Accept", value: "application/json" }] },
+    options: { timeout: 30000, response: { response: { neverError: true, fullResponse: true } } },
+  };
+  if (bodyExpression !== null) {
+    parameters.headerParameters.parameters.push({ name: "Content-Type", value: "application/json" });
+    parameters.sendBody = true;
+    parameters.contentType = "raw";
+    parameters.rawContentType = "application/json";
+    parameters.body = bodyExpression;
+  }
+  return {
+    parameters,
+    credentials: GSC_PLACEHOLDER_CREDENTIAL,
+    id: id(),
+    name,
+    type: "n8n-nodes-base.httpRequest",
+    typeVersion: 4.2,
+    position,
+    retryOnFail: false,
   };
 }
 
@@ -1345,6 +1377,12 @@ function buildThursday() {
   nodes.push(codeNode("Split published posts", SPLIT_PUBLISHED_POSTS_CODE, [400, y]));
   nodes.push(mcpNode("Reread published post", "epic-seo/reread-journal", `{ post_id: $json.post_id }`, [600, y]));
   nodes.push(codeNode("Summarize reread posts", `const results = $input.all().map((i) => i.json.result?.content?.[0]?.text || i.json); return [{ json: { status: "published_reread", publication_key: $("Split published posts").first().json.publication_key, posts: results } }];`, [800, y]));
+  const GSC_SITEMAP_PUT_URL = "https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Aepicroastery.coffee/sitemaps/https%3A%2F%2Fwww.epicroastery.coffee%2Fsitemap.xml";
+  const GSC_SITEMAPS_GET_URL = "https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Aepicroastery.coffee/sitemaps";
+  const GSC_INSPECT_POST_URL = "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect";
+  nodes.push(gscHttpNode("Submit sitemap to Search Console", "PUT", GSC_SITEMAP_PUT_URL, null, [1000, y]));
+  nodes.push(gscHttpNode("Read Search Console sitemaps", "GET", GSC_SITEMAPS_GET_URL, null, [1200, y]));
+  nodes.push(codeNode("Parse GSC sitemap sync", PARSE_GSC_SITEMAP_SYNC_CODE, [1400, y]));
 
   // Verification branch 09:15
   const yVerify = 420;
@@ -1384,6 +1422,21 @@ function buildThursday() {
   nodes.push(codeNode("Select 28/56-day reviews", SELECT_REVIEWS_CODE, [-600, yReview]));
   nodes.push(codeNode("Report review windows", `const report = $input.first().json; return [{ json: { status: report.due_count ? "review_due" : "no_review_due", ...report } }];`, [-400, yReview]));
 
+  // Daily 09:20 GSC Sitemap Submit & URL Inspection Sync (mirrors ONTO Sync Coordinator)
+  const yGscSync = 1680;
+  nodes.push(scheduleNode("Schedule Daily 09:20 GSC Sitemap & Inspect", "20 9 * * *", [-1400, yGscSync]));
+  nodes.push(mcpNode("Read state for GSC sync", "epic-seo/get-state", "{}", [-1200, yGscSync]));
+  nodes[nodes.length - 1].parameters.body = `={{ JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "mcp-adapter-execute-ability", arguments: { ability_name: "epic-seo/get-state", parameters: {} } } }) }}`;
+  nodes.push(codeNode("Parse GSC sync state", PARSE_STATE_CODE, [-1000, yGscSync]));
+  nodes.push(gscHttpNode("Submit sitemap to Search Console (daily)", "PUT", GSC_SITEMAP_PUT_URL, null, [-800, yGscSync]));
+  nodes.push(gscHttpNode("Read Search Console sitemaps (daily)", "GET", GSC_SITEMAPS_GET_URL, null, [-600, yGscSync]));
+  nodes.push(codeNode("Parse GSC sitemap sync (daily)", PARSE_GSC_SITEMAP_SYNC_CODE, [-400, yGscSync]));
+  nodes.push(codeNode("Prepare GSC inspect URLs", PREPARE_GSC_INSPECT_REQUESTS_CODE, [-200, yGscSync]));
+  nodes.push(ifNode("Has GSC inspect URLs?", "={{ $json.skipped !== true }}", [0, yGscSync]));
+  nodes.push(codeNode("Report GSC sitemap only", `return [{ json: { status: "gsc_sitemap_only", sitemap_sync: $("Parse GSC sitemap sync (daily)").first()?.json || null, detail: $input.first()?.json || {} } }];`, [0, yGscSync + 180]));
+  nodes.push(gscHttpNode("Inspect URL in Search Console", "POST", GSC_INSPECT_POST_URL, `={{ JSON.stringify($json.inspect_body) }}`, [200, yGscSync]));
+  nodes.push(codeNode("Report GSC sitemap & index sync", PARSE_GSC_INSPECT_CODE, [400, yGscSync]));
+
   connect(connections, "Schedule Daily 09:00 Autopublish", "Read state for publish");
   connect(connections, "Read state for publish", "Prepare publish selection input");
   connect(connections, "Prepare publish selection input", "Select eligible same-day manifest");
@@ -1397,6 +1450,9 @@ function buildThursday() {
   connect(connections, "Publish succeeded?", "Reconcile publication receipt", 1);
   connect(connections, "Split published posts", "Reread published post");
   connect(connections, "Reread published post", "Summarize reread posts");
+  connect(connections, "Summarize reread posts", "Submit sitemap to Search Console");
+  connect(connections, "Submit sitemap to Search Console", "Read Search Console sitemaps");
+  connect(connections, "Read Search Console sitemaps", "Parse GSC sitemap sync");
 
   connect(connections, "Schedule Daily 09:15 Verify", "Read state for verify");
   connect(connections, "Read state for verify", "Parse verify state");
@@ -1423,6 +1479,17 @@ function buildThursday() {
   connect(connections, "Parse review state", "Prepare review inputs");
   connect(connections, "Prepare review inputs", "Select 28/56-day reviews");
   connect(connections, "Select 28/56-day reviews", "Report review windows");
+
+  connect(connections, "Schedule Daily 09:20 GSC Sitemap & Inspect", "Read state for GSC sync");
+  connect(connections, "Read state for GSC sync", "Parse GSC sync state");
+  connect(connections, "Parse GSC sync state", "Submit sitemap to Search Console (daily)");
+  connect(connections, "Submit sitemap to Search Console (daily)", "Read Search Console sitemaps (daily)");
+  connect(connections, "Read Search Console sitemaps (daily)", "Parse GSC sitemap sync (daily)");
+  connect(connections, "Parse GSC sitemap sync (daily)", "Prepare GSC inspect URLs");
+  connect(connections, "Prepare GSC inspect URLs", "Has GSC inspect URLs?");
+  connect(connections, "Has GSC inspect URLs?", "Inspect URL in Search Console", 0);
+  connect(connections, "Has GSC inspect URLs?", "Report GSC sitemap only", 1);
+  connect(connections, "Inspect URL in Search Console", "Report GSC sitemap & index sync");
 
   const names = new Set(Object.keys(connections).concat(...Object.values(connections).flatMap((c) => c.main.flat().map((e) => e.node))));
   const filtered = nodes.filter((n) => names.has(n.name));

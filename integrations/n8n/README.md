@@ -1,8 +1,14 @@
 # EPIC content automation on n8n
 
-Two workflows on the shared n8n instance that write and publish EPIC journal
-articles without an agent session. They replace nothing: the manual
-`epic-content-writer` skill scripts still work and remain the fallback.
+> **Archived legacy jobs (2026-12-20):** `EPIC Content Generator (Tue 09:00)`
+> (`9PINB9jyIt58j9Wo`) and `EPIC Auto Publisher (Thu 09:00)` (`vC843aMTrDah4cSn`)
+> are **archived and retired**. Do not re-activate or import their JSON/REST
+> writes: they used direct WordPress REST, had no Search Console gate, only
+> published VI+EN, and had no durable publication receipts. Their IDs remain
+> only for auditability. The replacement is the versioned, inactive v1
+> workflow set documented under `seo/v1/` and in the final section below.
+
+The legacy descriptions below are kept as historical migration context.
 
 Instance: `https://n8n.onto.vn` (same server as `epic-n8n.n1.tinhgon.xyz`).
 Workflow timezone is `Asia/Ho_Chi_Minh`.
@@ -126,3 +132,54 @@ workflow generates and validates everything but creates no WordPress post.
   Vietnamese FAQ and receives `{translations:{en,ru,hi,zh,ko,ja}}`; the admin
   reviews the draft before publishing. Configure the URL and secret at
   wp-admin → Settings → EPIC Support FAQ.
+
+
+## EPIC SEO v1 versioned workflows (2026-12-20) — inactive until staging
+
+Owned contract: versioned, deterministic exports under `integrations/n8n/seo/v1/`:
+
+| File | Trigger (Asia/Ho_Chi_Minh) | Purpose |
+| --- | --- | --- |
+| `seo/v1/epic-seo-tuesday.workflow.json` | Tue `0 9 * * 2` | Compare complete 28-day Search Console windows, paginate journal inventory across statuses and public storefront destinations, select an unused brief from the versioned source-backed catalogue (`seo/v1/briefs.json`), prefer refreshing an existing article whose brief matches, claim at most one evidence-backed new topic per rolling 7 days (2-set cap), freeze a source-backed brief, generate/evaluate Vietnamese separately, translate/adapt en/ru/hi/zh/ko/ja, validate all seven and save via Rust MCP only |
+| `seo/v1/epic-seo-thursday.workflow.json` | Thu `0 9 * * 4`; Thu `15 9 * * 4`; Thu `30 10 * * 4`; daily `0 9 * * *` | Autopublish the exact eligible Tuesday seven-draft set within 72h (or reconcile), verify public HTML/canonical/content separately from sitemap at 09:15, recheck delayed propagation at +90 minutes, and report 28/56-day reviews separately from Google index (`index = unknown`, never inferred) |
+
+- Both files are generated deterministically by
+  `node integrations/n8n/seo/v1/generate-workflows.mjs` and have `active: false`,
+  placeholder credential IDs (`CONFIGURE_*`), and `meta.legacyStatus: "archived"`.
+  The Tuesday generator embeds the approved editorial catalogue from
+  `seo/v1/briefs.json` into `Select source-backed brief`; each approved brief
+  must carry public fact provenance URLs and explicitly approved photo assets,
+  and `Prepare opportunity input` now reads `state` from
+  `Check blockers & plan inventory`, `inventory` from `Accumulate inventory pages`,
+  the combined GSC windows from `Prepare combined GSC input`, and the selected
+  brief before `Evaluate Tuesday opportunity`. Code-node logic is tested offline
+  by `src/lib/__tests__/seo-n8n-workflows.test.ts` (`npx vitest run`).
+- **Journal writes/reads use only the authenticated WordPress Rust MCP adapter**
+  (`https://admin.epicroastery.coffee/wp-json/mcp/mcp-adapter-default-server`,
+  `mcp-adapter-execute-ability` → `epic-seo/*`). There is no direct
+  `/wp-json/wp/v2/`, `/wc/v3/` or dashboard REST fallback. Search Console is
+  read-only OAuth; public verification only reads storefront HTML/sitemap.
+- Credentials are never stored in workflow JSON and the workflows never read
+  `$env`: assign n8n credentials for the read-only Search Console account, the
+  AI provider, and two separate n8n **Custom Auth** (`httpCustomAuth`)
+  credentials for WordPress MCP. Each Custom Auth credential injects the HTTP
+  Basic `Authorization` header for the Rust MCP adapter plus its scoped
+  `X-Epic-Seo-Credential` header (`EPIC WordPress MCP + SEO Draft` for
+  claim/freeze/save/validate, `EPIC WordPress MCP + SEO Publish` for
+  publish/reconcile). The Rust MCP adapter maps that header into the
+  `epic-seo/*` `credential` parameter when the body does not supply one, so the
+  draft credential cannot publish and `N8N_BLOCK_ENV_ACCESS_IN_NODE` can stay
+  enabled.
+- Search Console API requests target the documented domain property
+  `sc-domain:epicroastery.coffee` (`sites/sc-domain%3Aepicroastery.coffee/...`).
+- **Activation gate:** import as new workflows with `active: false`; configure
+  staging URL/credentials; run one manual dry/staging pass (paused/hold state,
+  missing evidence, duplicate intent, incomplete 7 locales, edit-after-validation,
+  interrupted publication reconciliation); only then enable schedules after
+  explicit production approval. This repository change does not import, deploy
+  or activate any live n8n workflow and performs no live content writes.
+## EPIC SEO v1 daily production update (2026-12-21)
+
+- Both v1 workflows now target the daily Vietnam schedule: draft at `07:00 Asia/Ho_Chi_Minh` (`0 7 * * *`) and publication at `09:00` (`0 9 * * *`), followed by verify `09:15`, propagation recheck `10:30`, and the daily 28/56-day review observer. Legacy `yqqK1U8yeEGxEnVh` must stay inactive.
+- The old 7-day rolling/2-set cap and Tuesday/Thursday weekday checks were replaced by a same-day manifest rule and max one seven-locale publication per Vietnam calendar day (enforced in workflow selection and atomically in the Rust `epic-seo/publish` backend). Quality, source, seven-locale, concurrency/lease, rollback/reconciliation and no-eligible-work gates remain.
+- Before saving drafts, `epic-seo/import-media` imports only approved source-backed external media with ONTO-style provenance/allowlist/robots/bytes/size/dedupe checks through authenticated WordPress Rust MCP; attribution is persisted and figures/captions/alt are rendered per locale, with fail-closed fallback to approved EPIC assets. See `seo/v1/README.md`.

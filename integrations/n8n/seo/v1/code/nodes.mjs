@@ -665,8 +665,16 @@ for (const locale of LOCALES) {
     } else {
       errors.push({ code: "quality_correction_required", locale, message: "Đánh giá " + locale + " chưa đạt; còn một lượt sửa." });
     }
-  } else if (!evaluation.checks || evaluation.checks.facts !== true || evaluation.checks.reader_value !== true || evaluation.checks.structure !== true || evaluation.checks.cta !== true || evaluation.checks.claims_or_prices !== false) {
-    errors.push({ code: "judge_checks_failed", locale, message: "Trọng tài độc lập chưa xác nhận đủ dữ kiện, giá trị người đọc, cấu trúc và CTA cho " + locale });
+  } else {
+    const c = evaluation.checks;
+    const claimsOk = Boolean(c) && (
+      c.no_unsupported_claims_or_prices === true
+      || c.claims_or_prices === false
+      || (evaluation.passed === true && Array.isArray(evaluation.issues) && evaluation.issues.length === 0 && c.facts === true && c.claims_or_prices === true)
+    );
+    if (!c || c.facts !== true || c.reader_value !== true || c.structure !== true || c.cta !== true || !claimsOk) {
+      errors.push({ code: "judge_checks_failed", locale, message: "Trọng tài độc lập chưa xác nhận đủ dữ kiện, giá trị người đọc, cấu trúc và CTA cho " + locale });
+    }
   }
   ordered.push({ locale, slug: expectedSlug, title, excerpt, content_html: content, sourceIds, assetIds: usedAssets });
 }

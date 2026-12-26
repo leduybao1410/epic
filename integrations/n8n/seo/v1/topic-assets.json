@@ -1,0 +1,608 @@
+{
+  "schema": "epic-seo-topic-assets-v1",
+  "version": "2026-12-26.1",
+  "approved_at": "2026-12-26",
+  "total": 30,
+  "assets": [
+    {
+      "id": "topic-01-automatic-espresso-counter",
+      "url": "/assets/seo/01-automatic-espresso-machine-counter.webp",
+      "pillar": "espresso-machines",
+      "recommended_topics": ["máy pha cà phê tự động", "thuê máy pha chế", "quầy bar quán nhỏ"],
+      "approved": true,
+      "illustrative": true,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Máy pha cà phê tự động chiết xuất espresso trên quầy gỗ quán cà phê",
+      "alt_i18n": {
+        "vi": "Máy pha cà phê tự động chiết xuất espresso trên quầy gỗ quán cà phê",
+        "en": "Automatic espresso machine pulling a fresh shot on a warm wooden cafe counter",
+        "ru": "Автоматическая эспрессо-машина готовит свежий эспрессо на деревянной стойке кофейни",
+        "hi": "वॉर्म लकड़ी के कैफे काउंटर पर ताज़ा एस्प्रेसो निकालती ऑटोमैटिक कॉफ़ी मशीन",
+        "zh": "在温暖木质咖啡吧台上萃取新鲜意式浓缩的自动咖啡机",
+        "ko": "따뜻한 원목 카페 카운터에서 신선한 에스프레소를 추출하는 자동 커피 머신",
+        "ja": "温かみのある木製カフェカウンターでエスプレッソを抽出する全自動コーヒーマシン"
+      }
+    },
+    {
+      "id": "topic-02-machine-rental-budget",
+      "url": "/assets/seo/02-machine-rental-budget-planning.webp",
+      "pillar": "espresso-machines",
+      "recommended_topics": ["chi phí thuê máy", "dự trù ngân sách mở quán", "hợp đồng 6 tháng"],
+      "approved": true,
+      "illustrative": true,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Chủ quán lập kế hoạch ngân sách thuê máy pha cà phê bên quầy bar",
+      "alt_i18n": {
+        "vi": "Chủ quán lập kế hoạch ngân sách thuê máy pha cà phê bên quầy bar",
+        "en": "Cafe owner planning coffee machine rental budget beside a sunlit counter",
+        "ru": "Владелец кофейни планирует бюджет аренды кофемашины у солнечной стойки",
+        "hi": "धूप वाले काउंटर के पास कॉफ़ी मशीन किराए का बजट तैयार करते कैफे मालिक",
+        "zh": "咖啡馆主在阳光洒入的吧台旁规划咖啡机租赁预算",
+        "ko": "햇살이 드는 카운터 옆에서 커피 머신 임대 예산을 계획하는 카페 사장",
+        "ja": "日当たりの良いカウンターの横でコーヒーマシンのレンタル予算を計画するカフェオーナー"
+      }
+    },
+    {
+      "id": "topic-03-commercial-vs-automatic",
+      "url": "/assets/seo/03-commercial-espresso-vs-automatic.webp",
+      "pillar": "espresso-machines",
+      "recommended_topics": ["so sánh máy tự động và bán tự động", "thuê hay mua máy pha"],
+      "approved": true,
+      "illustrative": true,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "So sánh máy pha cà phê tự động gọn nhẹ và máy espresso thương mại trên quầy bar",
+      "alt_i18n": {
+        "vi": "So sánh máy pha cà phê tự động gọn nhẹ và máy espresso thương mại trên quầy bar",
+        "en": "Side-by-side comparison of a compact automatic coffee machine and commercial espresso bar",
+        "ru": "Сравнение компактной автоматической кофемашины и коммерческой эспрессо-стойки",
+        "hi": "कॉम्पैक्ट ऑटोमैटिक कॉफ़ी मशीन और कमर्शियल एस्प्रेसो बार की तुलना",
+        "zh": "紧凑型自动咖啡机与商用半自动意式咖啡吧台的并排对比",
+        "ko": "콤팩트 자동 커피 머신과 상업용 에스프레소 바의 나란한 비교",
+        "ja": "コンパクトな全自動コーヒーマシンと業務用エスプレッソバーの比較"
+      }
+    },
+    {
+      "id": "topic-04-machine-maintenance",
+      "url": "/assets/seo/04-machine-maintenance-steam-wand.webp",
+      "pillar": "espresso-machines",
+      "recommended_topics": ["bảo trì máy pha cà phê", "vệ sinh vòi hơi", "bảo hành máy"],
+      "approved": true,
+      "illustrative": true,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Barista vệ sinh vòi hơi và kiểm tra tay pha trong quy trình bảo trì máy hằng ngày",
+      "alt_i18n": {
+        "vi": "Barista vệ sinh vòi hơi và kiểm tra tay pha trong quy trình bảo trì máy hằng ngày",
+        "en": "Barista wiping an espresso steam wand and inspecting a portafilter during daily care",
+        "ru": "Бариста очищает паровой кран и проверяет портафильтр при ежедневном уходе за машиной",
+        "hi": "दैनिक रखरखाव के दौरान स्टीम वैंड साफ करते और पोर्टाफ़िल्टर जांचते बरिस्ता",
+        "zh": "咖啡师在日常保养中擦拭蒸汽棒并检查咖啡手柄滤碗",
+        "ko": "일일 관리 중 스팀 완드를 닦고 포터필터를 점검하는 바리스타",
+        "ja": "日々のメンテナンスでスチームワンドを拭きポルタフィルターを確認するバリスタ"
+      }
+    },
+    {
+      "id": "topic-05-small-cafe-compact-bar",
+      "url": "/assets/seo/05-small-cafe-compact-bar.webp",
+      "pillar": "espresso-machines",
+      "recommended_topics": ["chọn máy cho quán nhỏ", "setup quầy bar tối giản", "mở quán mới"],
+      "approved": true,
+      "illustrative": true,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Bố trí quầy bar quán cà phê nhỏ gọn với máy pha, máy xay và kệ gỗ tối giản",
+      "alt_i18n": {
+        "vi": "Bố trí quầy bar quán cà phê nhỏ gọn với máy pha, máy xay và kệ gỗ tối giản",
+        "en": "Compact minimalist cafe bar layout with espresso machine, grinder, and timber shelving",
+        "ru": "Компактная минималистичная кофейная стойка с кофемашиной, кофемолкой и деревянными полками",
+        "hi": "एस्प्रेसो मशीन, ग्राइंडर और लकड़ी की शेल्फ के साथ कॉम्पैक्ट मिनिमलिस्ट कैफे बार लेआउट",
+        "zh": "配有咖啡机、磨豆机和木质置物架的紧凑极简咖啡吧台布局",
+        "ko": "커피 머신, 그라인더, 원목 선반을 갖춘 콤팩트 미니멀 카페 바 레이아웃",
+        "ja": "コーヒーマシン、グラインダー、木製棚を備えたコンパクトでミニマルなカフェバー"
+      }
+    },
+    {
+      "id": "topic-06-small-batch-drum-roasting",
+      "url": "/assets/seo/06-small-batch-drum-roasting.webp",
+      "pillar": "roasting-b2b",
+      "recommended_topics": ["rang cà phê mẻ nhỏ", "xưởng rang sài gòn", "rang mộc"],
+      "approved": true,
+      "illustrative": true,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Hạt cà phê đặc sản mới rang đổ ra khay làm nguội tại xưởng rang mẻ nhỏ",
+      "alt_i18n": {
+        "vi": "Hạt cà phê đặc sản mới rang đổ ra khay làm nguội tại xưởng rang mẻ nhỏ",
+        "en": "Freshly roasted specialty coffee beans tumbling into a small-batch roaster cooling tray",
+        "ru": "Свежеобжаренные зёрна спешелти кофе высыпаются в охладитель малого ростера",
+        "hi": "स्मॉल-बैच रोस्टर की कूलिंग ट्रे में गिरती ताज़ी भुनी स्पेशलिटी कॉफ़ी बीन्स",
+        "zh": "新鲜烘焙的精品咖啡豆落入小批量烘焙机冷却盘",
+        "ko": "소량 배치 로스터의 쿨링 트레이로 쏟아지는 갓 볶은 스페셜티 원두",
+        "ja": "小ロット焙煎機の冷却トレイに落ちる焙煎したてのスペシャルティコーヒー豆"
+      }
+    },
+    {
+      "id": "topic-07-roast-profile-comparison",
+      "url": "/assets/seo/07-roast-profile-color-comparison.webp",
+      "pillar": "roasting-b2b",
+      "recommended_topics": ["đặt rang riêng theo profile", "mức độ rang cà phê", "gu cà phê quán"],
+      "approved": true,
+      "illustrative": true,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "So sánh ba mức rang sáng, vừa và đậm của hạt cà phê đặc sản trong khay gốm",
+      "alt_i18n": {
+        "vi": "So sánh ba mức rang sáng, vừa và đậm của hạt cà phê đặc sản trong khay gốm",
+        "en": "Overhead comparison of light, medium, and dark roasted coffee beans in ceramic sample trays",
+        "ru": "Сравнение светлой, средней и тёмной обжарки кофейных зёрен в керамических лотках",
+        "hi": "सिरेमिक सैंपल ट्रे में लाइट, मीडियम और डार्क रोस्ट कॉफ़ी बीन्स की तुलना",
+        "zh": "陶瓷样品盘中浅烘、中烘和深烘咖啡豆的俯拍对比",
+        "ko": "세라믹 샘플 트레이에 담긴 라이트, 미디엄, 다크 로스팅 원두 비교",
+        "ja": "セラミックトレイに並べた浅煎り・中煎り・深煎りコーヒー豆の比較"
+      }
+    },
+    {
+      "id": "topic-08-degassing-valves-bags",
+      "url": "/assets/seo/08-coffee-degassing-valves-bags.webp",
+      "pillar": "roasting-b2b",
+      "recommended_topics": ["ủ xả khí cà phê", "bảo quản cà phê rang mộc", "đóng gói theo đơn"],
+      "approved": true,
+      "illustrative": true,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Túi cà phê gắn van xả khí một chiều trên bàn đóng gói tại xưởng rang",
+      "alt_i18n": {
+        "vi": "Túi cà phê gắn van xả khí một chiều trên bàn đóng gói tại xưởng rang",
+        "en": "Unbranded kraft and charcoal coffee bags with one-way degassing valves on a roastery table",
+        "ru": "Крафтовые и угольные пакеты для кофе с дегазационными клапанами на столе обжарочной",
+        "hi": "रोस्टरी पैकिंग टेबल पर वन-वे डीगैसिंग वाल्व वाले अनब्रांडेड कॉफ़ी बैग",
+        "zh": "烘焙工坊包装桌上带有单向排气阀的素面牛皮纸与炭黑咖啡袋",
+        "ko": "로스터리 포장 테이블 위에 놓인 원웨이 디개싱 밸브 커피 백",
+        "ja": "焙煎工房の梱包テーブルに並ぶワンウェイバルブ付きコーヒー袋"
+      }
+    },
+    {
+      "id": "topic-09-wholesale-b2b-tasting",
+      "url": "/assets/seo/09-wholesale-b2b-coffee-tasting.webp",
+      "pillar": "roasting-b2b",
+      "recommended_topics": ["cà phê giá sỉ B2B", "rang thử mẫu trước khi ký hợp đồng", "đối tác xưởng rang"],
+      "approved": true,
+      "illustrative": true,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Thợ rang và chủ quán cùng thử mẫu espresso tại bàn nếm thử của xưởng rang",
+      "alt_i18n": {
+        "vi": "Thợ rang và chủ quán cùng thử mẫu espresso tại bàn nếm thử của xưởng rang",
+        "en": "Coffee roaster and cafe partner tasting espresso samples together at a roastery table",
+        "ru": "Обжарщик и владелец кофейни вместе дегустируют образцы эспрессо за столом в цехе",
+        "hi": "रोस्टरी टेस्टिंग टेबल पर साथ में एस्प्रेसो सैंपल चखते रोस्टर और कैफे पार्टनर",
+        "zh": "烘焙师与咖啡馆主在烘焙工坊品鉴桌前共同品测意式浓缩样品",
+        "ko": "로스터리 테이스팅 테이블에서 함께 에스프레소 샘플을 시음하는 로스터와 카페 파트너",
+        "ja": "焙煎工房のテーブルで一緒にエスプレッソサンプルを試飲するロースターとカフェオーナー"
+      }
+    },
+    {
+      "id": "topic-10-oem-private-label",
+      "url": "/assets/seo/10-oem-private-label-packaging.webp",
+      "pillar": "roasting-b2b",
+      "recommended_topics": ["đóng gói nhãn riêng OEM", "xây dựng thương hiệu cà phê", "cà phê quà tặng"],
+      "approved": true,
+      "illustrative": true,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Bộ túi cà phê trơn tối giản dành cho tư vấn đóng gói nhãn riêng OEM",
+      "alt_i18n": {
+        "vi": "Bộ túi cà phê trơn tối giản dành cho tư vấn đóng gói nhãn riêng OEM",
+        "en": "Minimalist unbranded specialty coffee pouches arranged for OEM private-label consultation",
+        "ru": "Минималистичные пакеты без бренда для консультации по контрактной фасовке кофе OEM",
+        "hi": "OEM प्राइवेट-लेबल परामर्श के लिए सजाए गए मिनिमलिस्ट अनब्रांडेड कॉफ़ी पाउच",
+        "zh": "用于 OEM 贴牌烘焙咨询的极简素面精品咖啡包装袋陈列",
+        "ko": "OEM 프라이빗 라벨 상담을 위해 배치된 미니멀 무지 스페셜티 커피 파우치",
+        "ja": "OEMプライベートラベル相談向けに並べたミニマルな無地スペシャルティコーヒー袋"
+      }
+    },
+    {
+      "id": "topic-11-roastery-beans-drop",
+      "url": "/assets/roastery-beans-drop.jpg",
+      "pillar": "roasting-qc",
+      "recommended_topics": ["kiểm soát chất lượng mẻ rang", "xưởng rang cà phê", "rang tươi mỗi tuần"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Mẻ cà phê vừa rang xong đổ ra khay làm nguội tại xưởng EPIC Coffee Roaster",
+      "alt_i18n": {
+        "vi": "Mẻ cà phê vừa rang xong đổ ra khay làm nguội tại xưởng EPIC Coffee Roaster",
+        "en": "Freshly roasted coffee batch dropping into the cooling tray at EPIC Coffee Roaster",
+        "ru": "Свежеобжаренная партия кофе высыпается в охладитель в цехе EPIC Coffee Roaster",
+        "hi": "EPIC Coffee Roaster में कूलिंग ट्रे में गिरता ताज़ा भुना कॉफ़ी बैच",
+        "zh": "EPIC Coffee Roaster 烘焙工坊中刚出炉落入冷却盘的新鲜咖啡豆",
+        "ko": "EPIC Coffee Roaster 로스터리 쿨링 트레이로 떨어지는 갓 볶은 원두",
+        "ja": "EPIC Coffee Roasterの冷却トレイに落ちる焙煎直後のコーヒー豆"
+      }
+    },
+    {
+      "id": "topic-12-roastery-drum-operator",
+      "url": "/assets/roastery-drum-operator.jpg",
+      "pillar": "roasting-qc",
+      "recommended_topics": ["kỹ thuật rang máy trống", "ổn định hương vị mẻ rang", "đội ngũ rang EPIC"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Thợ rang trực tiếp theo dõi nhiệt độ và điều chỉnh máy rang trống tại EPIC",
+      "alt_i18n": {
+        "vi": "Thợ rang trực tiếp theo dõi nhiệt độ và điều chỉnh máy rang trống tại EPIC",
+        "en": "Roaster operating and monitoring the drum roaster at EPIC Coffee Roaster",
+        "ru": "Обжарщик управляет барабанным ростером и контролирует процесс в EPIC Coffee Roaster",
+        "hi": "EPIC Coffee Roaster में ड्रम रोस्टर का संचालन और निगरानी करते रोस्टर",
+        "zh": "EPIC Coffee Roaster 的烘焙师正在操作并监控滚筒烘豆机",
+        "ko": "EPIC Coffee Roaster에서 드럼 로스터를 직접 조작하고 점검하는 로스터",
+        "ja": "EPIC Coffee Roasterでドラムロースターを操作・管理する焙煎士"
+      }
+    },
+    {
+      "id": "topic-13-inspecting-roasted-beans",
+      "url": "/assets/roaster-inspecting-roasted-beans.jpg",
+      "pillar": "roasting-qc",
+      "recommended_topics": ["kiểm định hạt rang", "cupping chất lượng", "tiêu chuẩn cà phê quán"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Kiểm tra màu sắc và độ đồng đều của hạt cà phê sau khi rang tại EPIC",
+      "alt_i18n": {
+        "vi": "Kiểm tra màu sắc và độ đồng đều của hạt cà phê sau khi rang tại EPIC",
+        "en": "Inspecting roast color and bean uniformity at EPIC Coffee Roaster",
+        "ru": "Проверка цвета обжарки и однородности зёрен в EPIC Coffee Roaster",
+        "hi": "EPIC Coffee Roaster में भुनी हुई कॉफ़ी बीन्स के रंग और एकरूपता की जाँच",
+        "zh": "在 EPIC Coffee Roaster 检查烘焙后咖啡豆的色泽与均匀度",
+        "ko": "EPIC Coffee Roaster에서 로스팅 원두의 색상과 균일도를 확인하는 모습",
+        "ja": "EPIC Coffee Roasterで焙煎豆の色づきと均一性を確認する様子"
+      }
+    },
+    {
+      "id": "topic-14-roastery-drum-machine",
+      "url": "/assets/roastery-machine.jpg",
+      "pillar": "roasting-qc",
+      "recommended_topics": ["hạ tầng xưởng rang B2B", "máy rang trống", "năng lực cung ứng"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Máy rang trống tại xưởng rang EPIC Coffee Roaster ở Sài Gòn",
+      "alt_i18n": {
+        "vi": "Máy rang trống tại xưởng rang EPIC Coffee Roaster ở Sài Gòn",
+        "en": "Drum roaster inside the EPIC Coffee Roaster workshop in Saigon",
+        "ru": "Барабанный ростер в цехе EPIC Coffee Roaster в Сайгоне",
+        "hi": "साइगॉन में EPIC Coffee Roaster वर्कशॉप के अंदर ड्रम रोस्टर",
+        "zh": "西贡 EPIC Coffee Roaster 烘焙工坊内的滚筒烘豆机",
+        "ko": "사이공 EPIC Coffee Roaster 로스터리 작업장의 드럼 로스터",
+        "ja": "サイゴンのEPIC Coffee Roaster焙煎工房のドラムロースター"
+      }
+    },
+    {
+      "id": "topic-15-roaster-finest-beans",
+      "url": "/assets/roaster-finest.jpg",
+      "pillar": "roasting-qc",
+      "recommended_topics": ["chọn hạt cà phê nguyên chất", "phối trộn Arabica Robusta", "nguyên liệu pha máy"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Hạt cà phê rang mộc tuyển chọn cho pha máy và pha thủ công tại EPIC",
+      "alt_i18n": {
+        "vi": "Hạt cà phê rang mộc tuyển chọn cho pha máy và pha thủ công tại EPIC",
+        "en": "Selected freshly roasted whole coffee beans for espresso and filter brewing at EPIC",
+        "ru": "Отборные свежеобжаренные кофейные зёрна для эспрессо и альтернативы в EPIC",
+        "hi": "EPIC में एस्प्रेसो और फ़िल्टर ब्रूइंग के लिए चुनी गई ताज़ी भुनी कॉफ़ी बीन्स",
+        "zh": "EPIC 精选的意式与手冲新鲜烘焙全豆咖啡",
+        "ko": "EPIC에서 에스프레소와 필터 브루잉을 위해 엄선한 로스팅 원두",
+        "ja": "EPICでエスプレッソやフィルター抽出用に厳選された焙煎コーヒー豆"
+      }
+    },
+    {
+      "id": "topic-16-farm-ripe-cherries",
+      "url": "/assets/farm-cherries.jpg",
+      "pillar": "vietnam-origins",
+      "recommended_topics": ["vùng nguyên liệu cà phê Việt Nam", "cà phê Arabica Đà Lạt", "trái chín chọn lọc"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Trái cà phê chín đỏ trên cành tại vùng trồng nguyên liệu của EPIC",
+      "alt_i18n": {
+        "vi": "Trái cà phê chín đỏ trên cành tại vùng trồng nguyên liệu của EPIC",
+        "en": "Ripe red coffee cherries on the branch at EPIC's sourcing farms in Vietnam",
+        "ru": "Спелые красные кофейные ягоды на ветке на фермах-партнёрах EPIC во Вьетнаме",
+        "hi": "वियतनाम में EPIC के पार्टनर फ़ार्म में डाल पर पकी लाल कॉफ़ी चेरी",
+        "zh": "越南 EPIC 合作庄园枝头成熟的红润咖啡鲜果",
+        "ko": "베트남 EPIC 파트너 농장의 가지에 익은 붉은 커피 체리",
+        "ja": "ベトナムのEPIC提携農園で枝に実る完熟した赤いコーヒーチェリー"
+      }
+    },
+    {
+      "id": "topic-17-farm-selective-harvest",
+      "url": "/assets/farm-harvest.jpg",
+      "pillar": "vietnam-origins",
+      "recommended_topics": ["thu hoạch cà phê chín", "cà phê Fine Robusta", "chuỗi cung ứng minh bạch"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Thu hoạch trái cà phê chín chọn lọc bằng tay tại nông trại vùng cao nguyên",
+      "alt_i18n": {
+        "vi": "Thu hoạch trái cà phê chín chọn lọc bằng tay tại nông trại vùng cao nguyên",
+        "en": "Selective hand-harvesting of ripe coffee cherries at a Vietnamese highland farm",
+        "ru": "Выборочный ручной сбор спелых кофейных ягод на высокогорной ферме во Вьетнаме",
+        "hi": "वियतनाम के हाईलैंड फ़ार्म में पकी कॉफ़ी चेरी की हाथ से चुनिंदा तुड़ाई",
+        "zh": "越南高原庄园人工精选采摘成熟咖啡鲜果",
+        "ko": "베트남 고원 농장에서 완숙 커피 체리를 손으로 선별 수확하는 모습",
+        "ja": "ベトナム高地農園での完熟コーヒーチェリーの手摘み収穫"
+      }
+    },
+    {
+      "id": "topic-18-farm-hand-sorting",
+      "url": "/assets/farm-hand-sorting.jpg",
+      "pillar": "vietnam-origins",
+      "recommended_topics": ["phân loại hạt cà phê", "loại bỏ hạt lỗi", "cà phê chất lượng cao"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Phân loại và sàng lọc hạt cà phê thủ công trước khi sơ chế",
+      "alt_i18n": {
+        "vi": "Phân loại và sàng lọc hạt cà phê thủ công trước khi sơ chế",
+        "en": "Hand-sorting coffee cherries and beans for defect removal before processing",
+        "ru": "Ручная сортировка кофейных ягод и зёрен для удаления дефектов перед обработкой",
+        "hi": "प्रोसेसिंग से पहले दोष हटाने के लिए कॉफ़ी चेरी और बीन्स की हाथ से छँटाई",
+        "zh": "在加工前手工分拣剔除瑕疵的咖啡鲜果与生豆",
+        "ko": "가공 전 결점두를 제거하기 위해 커피 체리와 생두를 손으로 선별하는 모습",
+        "ja": "精製前に欠点豆を取り除くためのコーヒーチェリーと生豆の手選別"
+      }
+    },
+    {
+      "id": "topic-19-farm-drying-patio",
+      "url": "/assets/farm-drying-patio.jpg",
+      "pillar": "vietnam-origins",
+      "recommended_topics": ["sơ chế cà phê Natural", "phơi cà phê sân nắng", "hương vị cà phê đặc sản"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Phơi cà phê tự nhiên trên sân nắng tại vùng nguyên liệu cao nguyên",
+      "alt_i18n": {
+        "vi": "Phơi cà phê tự nhiên trên sân nắng tại vùng nguyên liệu cao nguyên",
+        "en": "Sun-drying coffee beans on a highland drying patio in Vietnam",
+        "ru": "Сушка кофейных зёрен на солнце на высокогорной площадке во Вьетнаме",
+        "hi": "वियतनाम में हाईलैंड ड्राइंग पैटियो पर धूप में सूखती कॉफ़ी बीन्स",
+        "zh": "在越南高原晒场上自然日晒干燥的咖啡豆",
+        "ko": "베트남 고원 건조장에서 햇볕에 자연 건조 중인 커피 원두",
+        "ja": "ベトナム高地の乾燥場で天日干しされるコーヒー豆"
+      }
+    },
+    {
+      "id": "topic-20-farm-greenhouse-drying",
+      "url": "/assets/farm-greenhouse.jpg",
+      "pillar": "vietnam-origins",
+      "recommended_topics": ["sơ chế Honey", "nhà kính phơi cà phê", "kiểm soát độ ẩm hạt"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Phơi cà phê trên giàn cao trong nhà kính giúp ổn định độ ẩm và hương vị",
+      "alt_i18n": {
+        "vi": "Phơi cà phê trên giàn cao trong nhà kính giúp ổn định độ ẩm và hương vị",
+        "en": "Raised-bed coffee drying inside a greenhouse for controlled moisture and flavor clarity",
+        "ru": "Сушка кофе на приподнятых кроватях в теплице для контроля влажности и чистоты вкуса",
+        "hi": "नियंत्रित नमी और स्पष्ट स्वाद के लिए ग्रीनहाउस में रेज़्ड बेड पर कॉफ़ी सुखाना",
+        "zh": "温室高架床上干燥咖啡豆以稳定含水率与风味洁净度",
+        "ko": "수분과 깔끔한 풍미를 유지하기 위해 온실 건조대에서 커피를 말리는 모습",
+        "ja": "水分管理とクリアな風味のためのビニールハウス内高床式コーヒー乾燥"
+      }
+    },
+    {
+      "id": "topic-21-espresso-machine-bar",
+      "url": "/assets/espresso-machine.jpg",
+      "pillar": "cafe-operations",
+      "recommended_topics": ["vận hành máy pha espresso", "canh chỉnh chiết xuất", "đào tạo barista"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Máy pha espresso tại quầy bar quán EPIC Coffee Roaster",
+      "alt_i18n": {
+        "vi": "Máy pha espresso tại quầy bar quán EPIC Coffee Roaster",
+        "en": "Espresso machine at the EPIC Coffee Roaster bar counter",
+        "ru": "Эспрессо-машина за барной стойкой EPIC Coffee Roaster",
+        "hi": "EPIC Coffee Roaster के बार काउंटर पर एस्प्रेसो मशीन",
+        "zh": "EPIC Coffee Roaster 吧台上的意式咖啡机",
+        "ko": "EPIC Coffee Roaster 바 카운터의 에스프레소 머신",
+        "ja": "EPIC Coffee Roasterのバーカウンターにあるエスプレッソマシン"
+      }
+    },
+    {
+      "id": "topic-22-bar-counter-workflow",
+      "url": "/assets/bar-counter.jpg",
+      "pillar": "cafe-operations",
+      "recommended_topics": ["quy trình quầy bar giờ cao điểm", "setup quán cà phê", "tối ưu thao tác pha chế"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Quầy pha chế gọn gàng tối ưu luồng vận hành tại EPIC Coffee Roaster",
+      "alt_i18n": {
+        "vi": "Quầy pha chế gọn gàng tối ưu luồng vận hành tại EPIC Coffee Roaster",
+        "en": "Organized coffee bar counter designed for efficient cafe workflow at EPIC",
+        "ru": "Организованная кофейная стойка для эффективной работы бара в EPIC",
+        "hi": "EPIC में कुशल कैफे वर्कफ़्लो के लिए व्यवस्थित कॉफ़ी बार काउंटर",
+        "zh": "EPIC 为高效出杯流程设计的整洁咖啡吧台",
+        "ko": "효율적인 카페 동선을 위해 정돈된 EPIC 커피 바 카운터",
+        "ja": "効率的なカフェオペレーション向けに整えられたEPICのコーヒーバーカウンター"
+      }
+    },
+    {
+      "id": "topic-23-pourover-bar-station",
+      "url": "/assets/cafe-pourover-bar.jpg",
+      "pillar": "cafe-operations",
+      "recommended_topics": ["quầy pha thủ công", "trải nghiệm cà phê đặc sản", "menu filter cho quán"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Quầy pha thủ công pour-over tại quán EPIC Coffee Roaster",
+      "alt_i18n": {
+        "vi": "Quầy pha thủ công pour-over tại quán EPIC Coffee Roaster",
+        "en": "Manual pour-over coffee bar station at EPIC Coffee Roaster",
+        "ru": "Стойка ручного заваривания пуровер в EPIC Coffee Roaster",
+        "hi": "EPIC Coffee Roaster में मैनुअल पोर-ओवर कॉफ़ी बार स्टेशन",
+        "zh": "EPIC Coffee Roaster 门店的手冲咖啡吧台",
+        "ko": "EPIC Coffee Roaster 매장의 핸드드립 푸어오버 바",
+        "ja": "EPIC Coffee Roaster店舗のハンドドリップ・プアオーバーバー"
+      }
+    },
+    {
+      "id": "topic-24-pourover-brewing-ritual",
+      "url": "/assets/pourover.jpg",
+      "pillar": "home-office-horeca",
+      "recommended_topics": ["pha pour-over tại nhà", "công thức pha cà phê V60", "hương vị cà phê rang sáng"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Chiết xuất cà phê pour-over thủ công giữ trọn hương thơm nguyên bản",
+      "alt_i18n": {
+        "vi": "Chiết xuất cà phê pour-over thủ công giữ trọn hương thơm nguyên bản",
+        "en": "Hand-poured filter coffee extraction highlighting clean aroma and flavor",
+        "ru": "Ручное заваривание фильтр-кофе, раскрывающее чистый аромат и вкус",
+        "hi": "शुद्ध सुगंध और स्वाद को उभारने वाला हैंड-पोर्ड फ़िल्टर कॉफ़ी निष्कर्षण",
+        "zh": "凸显纯净香气与风味的手冲滤泡咖啡萃取",
+        "ko": "깔끔한 아로마와 풍미를 살리는 핸드드립 필터 커피 추출",
+        "ja": "澄んだ香りと風味を引き出すハンドドリップコーヒーの抽出"
+      }
+    },
+    {
+      "id": "topic-25-hero-latte-menu",
+      "url": "/assets/hero-latte.jpg",
+      "pillar": "cafe-operations",
+      "recommended_topics": ["công thức cà phê sữa máy", "menu espresso latte", "đánh sữa microfoam"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Ly latte nóng với lớp sữa mịn và nền espresso cân bằng tại EPIC",
+      "alt_i18n": {
+        "vi": "Ly latte nóng với lớp sữa mịn và nền espresso cân bằng tại EPIC",
+        "en": "Hot latte with velvety microfoam poured over balanced espresso at EPIC",
+        "ru": "Горячий латте с бархатистой молочной пеной на основе сбалансированного эспрессо в EPIC",
+        "hi": "EPIC में संतुलित एस्प्रेसो और मखमली माइक्रोफ़ोम के साथ गर्म लाते",
+        "zh": "EPIC 均衡意式浓缩搭配绵密奶泡的热拿铁",
+        "ko": "균형 잡힌 에스프레소와 부드러운 마이크로폼이 어우러진 EPIC 라떼",
+        "ja": "バランスの良いエスプレッソときめ細かいフォームミルクのEPICラテ"
+      }
+    },
+    {
+      "id": "topic-26-craft-signature-drink",
+      "url": "/assets/cafe-craft-drink.jpg",
+      "pillar": "cafe-operations",
+      "recommended_topics": ["menu đồ uống sáng tạo", "tối ưu giá vốn thức uống", "kinh doanh quán cà phê"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Thức uống cà phê sáng tạo phục vụ tại quầy bar EPIC Coffee Roaster",
+      "alt_i18n": {
+        "vi": "Thức uống cà phê sáng tạo phục vụ tại quầy bar EPIC Coffee Roaster",
+        "en": "Signature craft coffee beverage served at EPIC Coffee Roaster",
+        "ru": "Авторский кофейный напиток в EPIC Coffee Roaster",
+        "hi": "EPIC Coffee Roaster में परोसा जाने वाला सिग्नेचर क्राफ्ट कॉफ़ी पेय",
+        "zh": "EPIC Coffee Roaster 门店出品的创意特调咖啡饮品",
+        "ko": "EPIC Coffee Roaster 바에서 제공하는 시그니처 크래프트 커피 음료",
+        "ja": "EPIC Coffee Roasterで提供されるシグネチャークラフトコーヒードリンク"
+      }
+    },
+    {
+      "id": "topic-27-cafe-storefront",
+      "url": "/assets/cafe-storefront.jpg",
+      "pillar": "cafe-operations",
+      "recommended_topics": ["mở quán cà phê Sài Gòn", "mặt tiền quán cà phê", "địa điểm quán EPIC"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Mặt tiền quán cà phê EPIC Coffee Roaster tại Quận 3, TP.HCM",
+      "alt_i18n": {
+        "vi": "Mặt tiền quán cà phê EPIC Coffee Roaster tại Quận 3, TP.HCM",
+        "en": "Storefront of EPIC Coffee Roaster cafe in District 3, Ho Chi Minh City",
+        "ru": "Фасад кофейни EPIC Coffee Roaster в 3-м районе Хошимина",
+        "hi": "हो ची मिन्ह सिटी के डिस्ट्रिक्ट 3 में EPIC Coffee Roaster कैफे का अग्रभाग",
+        "zh": "胡志明市第三郡 EPIC Coffee Roaster 咖啡馆门面",
+        "ko": "호치민시 3군 EPIC Coffee Roaster 카페 외관",
+        "ja": "ホーチミン市3区にあるEPIC Coffee Roasterカフェの外観"
+      }
+    },
+    {
+      "id": "topic-28-interior-overhead",
+      "url": "/assets/interior-overhead.jpg",
+      "pillar": "cafe-operations",
+      "recommended_topics": ["bố trí mặt bằng quán cà phê", "thiết kế không gian quán", "trải nghiệm khách hàng"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Góc nhìn từ trên cao cách bố trí quầy bar và chỗ ngồi quán cà phê EPIC",
+      "alt_i18n": {
+        "vi": "Góc nhìn từ trên cao cách bố trí quầy bar và chỗ ngồi quán cà phê EPIC",
+        "en": "Overhead view of cafe seating and bar floorplan inside EPIC Coffee Roaster",
+        "ru": "Вид сверху на планировку зала и барной стойки в EPIC Coffee Roaster",
+        "hi": "EPIC Coffee Roaster के अंदर सीटिंग और बार फ़्लोरप्लान का ओवरहेड दृश्य",
+        "zh": "EPIC Coffee Roaster 店内吧台与座位动线的俯视布局",
+        "ko": "EPIC Coffee Roaster 매장 내부 좌석과 바 동선의 상단 전경",
+        "ja": "EPIC Coffee Roaster店内の客席とバー配置を上から見たレイアウト"
+      }
+    },
+    {
+      "id": "topic-29-interior-tables-office",
+      "url": "/assets/interior-tables.jpg",
+      "pillar": "home-office-horeca",
+      "recommended_topics": ["cà phê văn phòng", "không gian làm việc tại quán", "HoReCa và nhà hàng"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Không gian bàn gỗ ấm cúng thưởng thức cà phê và làm việc tại EPIC",
+      "alt_i18n": {
+        "vi": "Không gian bàn gỗ ấm cúng thưởng thức cà phê và làm việc tại EPIC",
+        "en": "Warm wooden seating area for coffee and focused work at EPIC Coffee Roaster",
+        "ru": "Уютная зона с деревянными столами для кофе и работы в EPIC Coffee Roaster",
+        "hi": "EPIC Coffee Roaster में कॉफ़ी और काम के लिए आरामदायक लकड़ी की बैठक व्यवस्था",
+        "zh": "EPIC Coffee Roaster 适合品饮咖啡与专注办公的温暖木质座位区",
+        "ko": "커피와 집중 업무에 어울리는 EPIC Coffee Roaster의 따뜻한 원목 좌석 공간",
+        "ja": "コーヒーと仕事に心地よいEPIC Coffee Roasterの木製テーブル席"
+      }
+    },
+    {
+      "id": "topic-30-patio-hospitality",
+      "url": "/assets/patio.jpg",
+      "pillar": "home-office-horeca",
+      "recommended_topics": ["trải nghiệm khách hàng quán cà phê", "cà phê sân vườn", "dịch vụ HoReCa"],
+      "approved": true,
+      "illustrative": false,
+      "rights": "owned",
+      "credit": "EPIC Coffee Roaster",
+      "alt": "Không gian sân ngoài trời thoáng mát phục vụ khách thưởng thức cà phê tại EPIC",
+      "alt_i18n": {
+        "vi": "Không gian sân ngoài trời thoáng mát phục vụ khách thưởng thức cà phê tại EPIC",
+        "en": "Open-air sunlit patio seating for guests at EPIC Coffee Roaster",
+        "ru": "Светлый открытый дворик для гостей в EPIC Coffee Roaster",
+        "hi": "EPIC Coffee Roaster में मेहमानों के लिए खुली धूप वाली पैटियो सीटिंग",
+        "zh": "EPIC Coffee Roaster 供客人休憩品饮的明亮户外庭院座位区",
+        "ko": "손님들이 여유롭게 커피를 즐길 수 있는 EPIC Coffee Roaster의 야외 테라스",
+        "ja": "ゲストがゆったりコーヒーを楽しめるEPIC Coffee Roasterの開放的なパティオ席"
+      }
+    }
+  ]
+}

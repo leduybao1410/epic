@@ -1252,7 +1252,7 @@ describe("EPIC SEO v1 versioned n8n workflows", () => {
   });
 
   it("replenishes ten source-backed evergreen briefs and selects one on Saturday 2026-12-26 after the first three are used", () => {
-    expect(briefCatalog.version).toBe("2026-12-26.1");
+    expect(briefCatalog.version).toBe("2026-12-26.2");
     const nonCampaign = briefCatalog.briefs.filter((item: any) => !item.campaign_id);
     const campaignBriefs = briefCatalog.briefs.filter((item: any) => item.campaign_id === "jan-2027-machine-rental");
     expect(nonCampaign).toHaveLength(13);
